@@ -460,6 +460,13 @@
    "locale": null,
    "sentences": 100
   },
+  "live7b": {
+   "cer": 17.0,
+   "empty": 0,
+   "errors": 0,
+   "locale": null,
+   "sentences": 100
+  },
   "omni300m": {
    "cer": 17.2,
    "empty": 0,
@@ -524,6 +531,13 @@
   },
   "gemini": {
    "cer": 10.4,
+   "empty": 0,
+   "errors": 0,
+   "locale": null,
+   "sentences": 99
+  },
+  "live7b": {
+   "cer": 14.4,
    "empty": 0,
    "errors": 0,
    "locale": null,
@@ -636,6 +650,13 @@
    "locale": null,
    "sentences": 100
   },
+  "live7b": {
+   "cer": 8.9,
+   "empty": 0,
+   "errors": 0,
+   "locale": null,
+   "sentences": 100
+  },
   "omni300m": {
    "cer": 10.4,
    "empty": 0,
@@ -691,6 +712,13 @@
   },
   "gemini": {
    "cer": 4.8,
+   "empty": 0,
+   "errors": 0,
+   "locale": null,
+   "sentences": 100
+  },
+  "live7b": {
+   "cer": 8.8,
    "empty": 0,
    "errors": 0,
    "locale": null,

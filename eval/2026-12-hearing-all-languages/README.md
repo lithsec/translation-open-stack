@@ -48,8 +48,8 @@ MAI, where the plan uses it, hears better than Azure in every one of its 14 lang
     (Standard only) (`code/hear_cloud.py`).
   - Amazon Transcribe streaming, us-east-2, each sentence one stream sent in 200 ms chunks as fast as the socket
     takes them, as Talk sends a turn (`code/hear_transcribe.py`).
-- **Cost:** about $19. Azure 23 h at $0.36, MAI 5 h at $0.54, Azure live 1.4 h at $1, Scribe $0.77, Gemini about $1,
-  Transcribe about $3, Omnilingual about 1.5 GPU-hours.
+- **Cost:** about $20. Azure 23 h at $0.36, MAI 5 h at $0.54, Azure live 1.4 h at $1, Scribe $0.77, Gemini about $1,
+  Transcribe about $3, Omnilingual about 2 GPU-hours.
 
 Not covered: FLEURS has no recordings for Haitian Creole, Akan, Albanian, Basque, Kinyarwanda, Sundanese, Sinhala,
 Traditional Chinese (Mandarin) or European Portuguese. Bengali (Bangladesh) and Norwegian use the Bengali (India) and
@@ -61,17 +61,36 @@ Bokmål recordings. Soniox, which hears some languages when both people's langua
 
 Characters wrong (%), best per language in bold.
 
-| Language | Azure | Azure live | MAI | Transcribe | Omnilingual 7B | Omnilingual 300M | Scribe v2 | Gemini Transcribe |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Belarusian |  |  |  | 2.9 | **2.0** | 4.0 | 2.7 | 2.1 |
-| Hausa |  |  |  |  | **6.3** | 8.2 | **6.3** | 6.6 |
-| Sindhi |  |  |  |  | 10.4 | 10.6 | 10.2 | **8.4** |
-| Nepali | 27.9 | 11.1 |  | 9.3 | 5.9 | 8.5 | 7.9 | **4.8** |
-| Khmer | 30.4 |  |  | 15.3 | **13.2** | 17.2 | 14.6 | 15.3 |
-| Burmese | 12.3 | 10.0 |  | 11.0 | **6.5** | 10.4 | 9.6 | 9.3 |
-| Lao | 19.0 |  |  |  | 11.8 | 17.4 | 10.8 | **10.4** |
-| Hebrew | 11.6 | 11.3 |  | 9.4 | **9.3** | 13.2 | **9.3** | **9.3** |
-| Tamil | **6.4** | 9.7 |  | 7.7 | 7.5 | 9.7 | 8.7 | 6.5 |
+| Language | Azure | Azure live | MAI | Transcribe | Omnilingual 7B | Omnilingual 7B, live service | Omnilingual 300M | Scribe v2 | Gemini Transcribe |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Belarusian |  |  |  | 2.9 | **2.0** |  | 4.0 | 2.7 | 2.1 |
+| Hausa |  |  |  |  | **6.3** |  | 8.2 | **6.3** | 6.6 |
+| Sindhi |  |  |  |  | 10.4 |  | 10.6 | 10.2 | **8.4** |
+| Nepali | 27.9 | 11.1 |  | 9.3 | 5.9 | 8.8 | 8.5 | 7.9 | **4.8** |
+| Khmer | 30.4 |  |  | 15.3 | **13.2** | 17.0 | 17.2 | 14.6 | 15.3 |
+| Burmese | 12.3 | 10.0 |  | 11.0 | **6.5** | 8.9 | 10.4 | 9.6 | 9.3 |
+| Lao | 19.0 |  |  |  | 11.8 | 14.4 | 17.4 | 10.8 | **10.4** |
+| Hebrew | 11.6 | 11.3 |  | 9.4 | **9.3** |  | 13.2 | **9.3** | **9.3** |
+| Tamil | **6.4** | 9.7 |  | 7.7 | 7.5 |  | 9.7 | 8.7 | 6.5 |
+
+## Omnilingual as a call hears it
+
+The Omnilingual columns above hand the recogniser each sentence whole. A call goes through the omni-stt service
+instead, which cuts speech itself (the 7B service's settings: a piece ends after 700 ms of quiet, at 15 s at the
+latest, and needs 400 ms of speech). `code/live_job.py` ran that service's own code (the 7B image) on one L4 and
+streamed each sentence to `/listen` at real speed, then flushed, four sentences at a time. The service doesn't serve
+Nepali or Burmese today (its `OMNI_CODES`), so the job added them for the test.
+
+| Language | Whole sentence | Live service | Wait after the speech ended (p50 / p90) | Best other |
+|---|---:|---:|---|---|
+| Nepali | 5.9% | 8.8% | 2.2 / 4.1 s | Gemini Transcribe 4.8%, Scribe v2 7.9%, Transcribe 9.3% |
+| Burmese | 6.5% | 8.9% | 2.0 / 5.8 s | Gemini Transcribe 9.3%, Scribe v2 9.6%, Azure live 10.0% |
+| Khmer | 13.2% | 17.0% | 2.6 / 5.5 s | Scribe v2 14.6%, Transcribe 15.3% |
+| Lao | 11.8% | 14.4% | 2.4 / 4.9 s | Gemini Transcribe 10.4%, Scribe v2 10.8% |
+
+Through the service, Omnilingual lost 2.4 to 3.8 points. It stays ahead for Burmese, roughly ties Scribe v2 and
+Transcribe for Nepali, and falls behind Transcribe and Scribe v2 for Khmer and Gemini and Scribe v2 for Lao. The
+waits are with the GPU warm; a cold one adds tens of seconds.
 
 ## Every language, on its recogniser today
 
