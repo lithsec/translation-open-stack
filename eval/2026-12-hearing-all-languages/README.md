@@ -526,6 +526,10 @@ Only the sentences with no digits anywhere (sentences in brackets):
 - **Akan and Kinyarwanda:** only Omnilingual hears them. Azure, MAI, Chirp 3, Scribe v2 and Gemini don't list
   them, and Transcribe has Kinyarwanda in batch only, not streaming. Spontaneous Akan (19.3%) is about twice the read
   set (9.1%), and the read set has only four voices.
+- **Akan's read result is suspect.** It was run with the model code `twi_Latn`, which omnilingual-asr's
+  `supported_langs` doesn't list (0.1.0 and 0.2.0; `aka_Latn` is listed), and the pipeline accepts an unknown code
+  without complaint, so it may have run with no language hint. Treat Akan as about 19% (the `aka_Latn` spontaneous
+  result) until the read set is heard again with `aka_Latn`. The service sends `aka_Latn` for Akan.
 - **Sinhala:** Azure's file API drops vowel signs, as it does in Nepali (16.3% against its live stream's 3.3%).
   Gemini mixes in letters from other scripts. Scribe v2, Transcribe and Azure live are within a point of each other.
 - **Portuguese:** everything is within 2.3 points (1.2 among the top six), on a stand-in set.
