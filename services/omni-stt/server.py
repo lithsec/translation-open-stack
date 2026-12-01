@@ -184,6 +184,12 @@ OMNI_CODES = {
     # Cape Verdean Creole (Kabuverdianu): in omnilingual-asr 0.1.0's lang_ids; not in VoxLingua107,
     # so it is served alone (?langs=kea), like Tagalog (eval/2026-10-language-short-check).
     "kea": "kea_Latn",
+    # Lithos Talk's languages with no Azure speech locale (2026-12-01), heard by the 7B behind a cloud
+    # recogniser (eval/2026-12-hearing-all-languages). Codes from omnilingual-asr's supported_langs (0.1.0 and
+    # 0.2.0). VoxLingua107 has sd, be, ha and su, so they can be told apart from other languages; it has no
+    # Akan or Kinyarwanda, so those two are served alone (?langs=ak), as kea and tl are. Akan is aka_Latn:
+    # twi_Latn is not in supported_langs.
+    "sd": "snd_Arab", "be": "bel_Cyrl", "ha": "hau_Latn", "su": "sun_Latn", "ak": "aka_Latn", "rw": "kin_Latn",
 }
 
 # Language ID: the stack's model, at the stack's pinned revision (languages.toml [models.lid]).

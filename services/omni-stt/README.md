@@ -62,7 +62,7 @@ GET /mic      a one-file microphone test page: type the languages and the token,
   client that hands Haitian Creole to another recogniser when it hears the
   switch, as in the 7B-only layout below). An older server refuses `none`
   with 4400 (it is not among `langs`), so a client can tell.
-- Served languages: `en es fr pt it de ru uk zh ja ko vi ar fa id tr bn ur hi sw ro ht km lo tl`
+- Served languages: `en es fr pt it de ru uk zh ja ko vi ar fa id tr bn ur hi sw ro ht km lo tl kea sd be ha su ak rw`
   (`OMNI_CODES` in `server.py`). Anything else is refused at connect with an error and
   close code 4400, as is a mix containing a language VoxLingua107 doesn't know.
 - `start_ms`/`end_ms` count from the connection's first sample.
