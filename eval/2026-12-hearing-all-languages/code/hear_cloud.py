@@ -1,7 +1,7 @@
 # The second pass's cloud recognisers, one FLEURS sentence per request, the language given, three requests at a time:
 #   scribe  ElevenLabs Scribe v2 through OpenRouter (zero retention, ElevenLabs only, as Talk sends it: talkscribe.ts)
 #   gemini  Gemini 3.5 Transcribe (Interactions API, v1beta, eval key; Standard only: Private never uses Gemini)
-#   OPENROUTER_API_KEY=... | GEMINI_API_KEY=... python3 -I hear_cloud.py scribe|gemini languages.json DATA OUT code...
+#   [CONCURRENCY=1] OPENROUTER_API_KEY=... | GEMINI_API_KEY=... python3 -I hear_cloud.py scribe|gemini languages.json DATA OUT code...
 import base64, concurrent.futures as cf, io, json, os, sys, time, urllib.request, uuid, wave
 import numpy as np, soundfile as sf
 SYSTEM, LANGS, DATA, OUT = sys.argv[1:5]; ONLY = sys.argv[5:]
@@ -44,7 +44,7 @@ def one(s, l):
         time.sleep(3 * (a + 1))
     return {"file": s["file"], "hyp": "", "error": err}
 
-ex = cf.ThreadPoolExecutor(3)
+ex = cf.ThreadPoolExecutor(int(os.environ.get("CONCURRENCY", "3")))  # 1 when another eval shares the key
 for l in json.load(open(LANGS))["languages"]:
     if l["code"] not in ONLY: continue
     out = os.path.join(OUT, f"{SYSTEM}_{l['code']}.json")

@@ -7,7 +7,8 @@
 import base64, concurrent.futures as cf, io, json, os, sys, time, urllib.request, wave
 import numpy as np, soundfile as sf
 LANGS, DATA, OUT = sys.argv[1:4]; ONLY = sys.argv[4:]
-LOCALE = {"km": "km-KH", "lo": "lo-LA", "my": "my-MM", "he": "iw-IL", "mn": "mn-MN", "yue": "yue-Hant-HK"}
+LOCALE = {"km": "km-KH", "lo": "lo-LA", "my": "my-MM", "he": "iw-IL", "mn": "mn-MN", "yue": "yue-Hant-HK",
+          "eu": "eu-ES", "pt-PT": "pt-PT", "sq": "sq-AL", "zh-Hant": "cmn-Hant-TW"}  # languages_extra.json
 LOCATION = os.environ.get("CHIRP_LOCATION", "us")
 PROJ = os.environ["GCP_PROJECT"]
 # The recognizer path, "_" being the implicit recognizer; assembled from its parts.

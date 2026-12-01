@@ -1,12 +1,12 @@
 # Amazon Transcribe streaming (us-east-2, the eval key's profile), pinned to the language's locale. Each FLEURS sentence
 # is one stream, its audio sent in 200 ms chunks as fast as the socket takes them (Talk's per-turn way,
 # talktranscribe.ts), the finals joined. Three streams at a time.
-#   AWS_PROFILE=lithos-evals python -I hear_transcribe.py DATA OUT code=locale...   (e.g. ne=ne-NP)
+#   [LANGS=languages_extra.json] AWS_PROFILE=lithos-evals python -I hear_transcribe.py DATA OUT code=locale...   (e.g. ne=ne-NP)
 import asyncio, json, os, sys, time
 import numpy as np, soundfile as sf
 from amazon_transcribe.client import TranscribeStreamingClient
 from amazon_transcribe.handlers import TranscriptResultStreamHandler
-LANGS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "languages.json")
+LANGS = os.environ.get("LANGS") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "languages.json")
 DATA, OUT = sys.argv[1:3]; WANT = dict(a.split("=") for a in sys.argv[3:])
 L = {l["code"]: l for l in json.load(open(LANGS))["languages"]}
 

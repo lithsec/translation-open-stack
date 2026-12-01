@@ -1,0 +1,806 @@
+{
+"code": "ht",
+"card": "omniASR_LLM_7B_bf16",
+"rows": [
+{
+"file": "BEMW_HH16.wav",
+"ref_chars": 72,
+"edits": 0,
+"hyp_chars": 72,
+"digits": false,
+"s": 6.1
+},
+{
+"file": "BFFW_II06.wav",
+"ref_chars": 78,
+"edits": 0,
+"hyp_chars": 78,
+"digits": false,
+"s": 1.93
+},
+{
+"file": "BFMS_4J13.wav",
+"ref_chars": 86,
+"edits": 0,
+"hyp_chars": 86,
+"digits": false,
+"s": 1.95
+},
+{
+"file": "BGFW_NN20.wav",
+"ref_chars": 68,
+"edits": 0,
+"hyp_chars": 68,
+"digits": false,
+"s": 1.62
+},
+{
+"file": "BIFW_4G19.wav",
+"ref_chars": 76,
+"edits": 6,
+"hyp_chars": 80,
+"digits": false,
+"s": 1.92
+},
+{
+"file": "BJFW_3J20.wav",
+"ref_chars": 84,
+"edits": 0,
+"hyp_chars": 84,
+"digits": false,
+"s": 2.11
+},
+{
+"file": "BKMW_4E18.wav",
+"ref_chars": 44,
+"edits": 0,
+"hyp_chars": 44,
+"digits": false,
+"s": 1.07
+},
+{
+"file": "BLMW_4D04.wav",
+"ref_chars": 59,
+"edits": 28,
+"hyp_chars": 33,
+"digits": false,
+"s": 0.9
+},
+{
+"file": "BMMS_4C21.wav",
+"ref_chars": 83,
+"edits": 28,
+"hyp_chars": 104,
+"digits": true,
+"s": 2.38
+},
+{
+"file": "BNFW_4V18.wav",
+"ref_chars": 80,
+"edits": 0,
+"hyp_chars": 80,
+"digits": false,
+"s": 1.91
+},
+{
+"file": "BOFW_3Z22.wav",
+"ref_chars": 76,
+"edits": 1,
+"hyp_chars": 77,
+"digits": false,
+"s": 2.0
+},
+{
+"file": "BPMW_3Y03.wav",
+"ref_chars": 77,
+"edits": 0,
+"hyp_chars": 77,
+"digits": false,
+"s": 1.94
+},
+{
+"file": "BQMW_3X18.wav",
+"ref_chars": 82,
+"edits": 2,
+"hyp_chars": 82,
+"digits": true,
+"s": 2.06
+},
+{
+"file": "BUMN_3B12.wav",
+"ref_chars": 82,
+"edits": 3,
+"hyp_chars": 82,
+"digits": false,
+"s": 1.97
+},
+{
+"file": "BWFW_3G21.wav",
+"ref_chars": 80,
+"edits": 1,
+"hyp_chars": 80,
+"digits": false,
+"s": 1.94
+},
+{
+"file": "BZMW_3M17.wav",
+"ref_chars": 76,
+"edits": 0,
+"hyp_chars": 76,
+"digits": false,
+"s": 1.94
+},
+{
+"file": "CAMW_3N11.wav",
+"ref_chars": 78,
+"edits": 3,
+"hyp_chars": 77,
+"digits": false,
+"s": 1.89
+},
+{
+"file": "CBFW_3O21.wav",
+"ref_chars": 44,
+"edits": 0,
+"hyp_chars": 44,
+"digits": false,
+"s": 1.1
+},
+{
+"file": "CEMN_3U01.wav",
+"ref_chars": 26,
+"edits": 6,
+"hyp_chars": 26,
+"digits": true,
+"s": 0.64
+},
+{
+"file": "CFME_4R13.wav",
+"ref_chars": 73,
+"edits": 0,
+"hyp_chars": 73,
+"digits": false,
+"s": 1.8
+},
+{
+"file": "CGMS_2V20.wav",
+"ref_chars": 59,
+"edits": 0,
+"hyp_chars": 59,
+"digits": false,
+"s": 1.52
+},
+{
+"file": "CHFW_2T10.wav",
+"ref_chars": 78,
+"edits": 2,
+"hyp_chars": 77,
+"digits": false,
+"s": 1.96
+},
+{
+"file": "CIFN_2U12.wav",
+"ref_chars": 65,
+"edits": 1,
+"hyp_chars": 65,
+"digits": false,
+"s": 1.5
+},
+{
+"file": "CJFW_4T25.wav",
+"ref_chars": 81,
+"edits": 5,
+"hyp_chars": 85,
+"digits": false,
+"s": 2.04
+},
+{
+"file": "CKMW_2R19.wav",
+"ref_chars": 75,
+"edits": 4,
+"hyp_chars": 76,
+"digits": false,
+"s": 2.03
+},
+{
+"file": "CLMW_2Q11.wav",
+"ref_chars": 79,
+"edits": 1,
+"hyp_chars": 80,
+"digits": false,
+"s": 2.0
+},
+{
+"file": "CMMW_2P01.wav",
+"ref_chars": 91,
+"edits": 0,
+"hyp_chars": 91,
+"digits": false,
+"s": 2.06
+},
+{
+"file": "CNMW_2F06.wav",
+"ref_chars": 65,
+"edits": 0,
+"hyp_chars": 65,
+"digits": false,
+"s": 1.65
+},
+{
+"file": "CQMW_2Z06.wav",
+"ref_chars": 82,
+"edits": 0,
+"hyp_chars": 82,
+"digits": false,
+"s": 1.97
+},
+{
+"file": "CRMW_2E05.wav",
+"ref_chars": 70,
+"edits": 0,
+"hyp_chars": 70,
+"digits": false,
+"s": 1.75
+},
+{
+"file": "CTFW_3Q19.wav",
+"ref_chars": 74,
+"edits": 0,
+"hyp_chars": 74,
+"digits": false,
+"s": 1.88
+},
+{
+"file": "CUMN_3R05.wav",
+"ref_chars": 77,
+"edits": 1,
+"hyp_chars": 78,
+"digits": false,
+"s": 2.22
+},
+{
+"file": "CVFW_3S06.wav",
+"ref_chars": 76,
+"edits": 1,
+"hyp_chars": 77,
+"digits": false,
+"s": 1.94
+},
+{
+"file": "CXMN_2H19.wav",
+"ref_chars": 80,
+"edits": 0,
+"hyp_chars": 80,
+"digits": false,
+"s": 2.23
+},
+{
+"file": "CYMW_2I10.wav",
+"ref_chars": 70,
+"edits": 6,
+"hyp_chars": 73,
+"digits": true,
+"s": 1.86
+},
+{
+"file": "DAFW_2K06.wav",
+"ref_chars": 23,
+"edits": 1,
+"hyp_chars": 22,
+"digits": false,
+"s": 0.68
+},
+{
+"file": "DBMW_3L04.wav",
+"ref_chars": 73,
+"edits": 1,
+"hyp_chars": 72,
+"digits": false,
+"s": 1.62
+},
+{
+"file": "DCFW_2M11.wav",
+"ref_chars": 83,
+"edits": 0,
+"hyp_chars": 83,
+"digits": false,
+"s": 1.97
+},
+{
+"file": "DDFN_2N05.wav",
+"ref_chars": 83,
+"edits": 2,
+"hyp_chars": 83,
+"digits": false,
+"s": 2.01
+},
+{
+"file": "DEFW_4B06.wav",
+"ref_chars": 84,
+"edits": 1,
+"hyp_chars": 85,
+"digits": false,
+"s": 2.52
+},
+{
+"file": "DFMN_2C07.wav",
+"ref_chars": 82,
+"edits": 0,
+"hyp_chars": 82,
+"digits": false,
+"s": 2.07
+},
+{
+"file": "DGFW_2X02.wav",
+"ref_chars": 82,
+"edits": 0,
+"hyp_chars": 82,
+"digits": false,
+"s": 2.33
+},
+{
+"file": "DHFW_4U10.wav",
+"ref_chars": 78,
+"edits": 0,
+"hyp_chars": 78,
+"digits": false,
+"s": 1.9
+},
+{
+"file": "DJFW_3C13.wav",
+"ref_chars": 74,
+"edits": 0,
+"hyp_chars": 74,
+"digits": false,
+"s": 2.05
+},
+{
+"file": "DNFS_4C19.wav",
+"ref_chars": 80,
+"edits": 0,
+"hyp_chars": 80,
+"digits": false,
+"s": 2.07
+},
+{
+"file": "DUMW_2L18.wav",
+"ref_chars": 83,
+"edits": 0,
+"hyp_chars": 83,
+"digits": false,
+"s": 2.07
+},
+{
+"file": "DZFW_4Q10.wav",
+"ref_chars": 75,
+"edits": 0,
+"hyp_chars": 75,
+"digits": false,
+"s": 2.01
+},
+{
+"file": "EAFW_4A15.wav",
+"ref_chars": 76,
+"edits": 1,
+"hyp_chars": 77,
+"digits": false,
+"s": 2.05
+},
+{
+"file": "EDFW_2O21.wav",
+"ref_chars": 75,
+"edits": 1,
+"hyp_chars": 76,
+"digits": false,
+"s": 1.93
+},
+{
+"file": "EEMW_3E21.wav",
+"ref_chars": 73,
+"edits": 1,
+"hyp_chars": 74,
+"digits": false,
+"s": 2.0
+},
+{
+"file": "EFMN_3F03.wav",
+"ref_chars": 19,
+"edits": 1,
+"hyp_chars": 19,
+"digits": false,
+"s": 0.52
+},
+{
+"file": "EGFW_3G15.wav",
+"ref_chars": 12,
+"edits": 2,
+"hyp_chars": 13,
+"digits": false,
+"s": 0.45
+},
+{
+"file": "EHFW_3H16.wav",
+"ref_chars": 75,
+"edits": 1,
+"hyp_chars": 75,
+"digits": false,
+"s": 1.89
+},
+{
+"file": "EIMW_3I17.wav",
+"ref_chars": 75,
+"edits": 3,
+"hyp_chars": 78,
+"digits": false,
+"s": 2.07
+},
+{
+"file": "EJMW_2G05.wav",
+"ref_chars": 70,
+"edits": 1,
+"hyp_chars": 69,
+"digits": false,
+"s": 1.81
+},
+{
+"file": "EKMN_3Q14.wav",
+"ref_chars": 71,
+"edits": 1,
+"hyp_chars": 71,
+"digits": false,
+"s": 1.77
+},
+{
+"file": "ELMN_3P23.wav",
+"ref_chars": 81,
+"edits": 2,
+"hyp_chars": 81,
+"digits": false,
+"s": 2.12
+},
+{
+"file": "ELMW_4K21.wav",
+"ref_chars": 69,
+"edits": 3,
+"hyp_chars": 70,
+"digits": false,
+"s": 1.88
+},
+{
+"file": "EMFW_4S12.wav",
+"ref_chars": 69,
+"edits": 0,
+"hyp_chars": 69,
+"digits": false,
+"s": 1.78
+},
+{
+"file": "EMMW_4J12.wav",
+"ref_chars": 72,
+"edits": 3,
+"hyp_chars": 75,
+"digits": false,
+"s": 1.83
+},
+{
+"file": "ENMW_4R11.wav",
+"ref_chars": 66,
+"edits": 1,
+"hyp_chars": 65,
+"digits": false,
+"s": 1.64
+},
+{
+"file": "EOMW_3M02.wav",
+"ref_chars": 77,
+"edits": 1,
+"hyp_chars": 77,
+"digits": false,
+"s": 1.93
+},
+{
+"file": "EPFW_3J04.wav",
+"ref_chars": 83,
+"edits": 1,
+"hyp_chars": 84,
+"digits": false,
+"s": 2.22
+},
+{
+"file": "EQME_4N16.wav",
+"ref_chars": 70,
+"edits": 2,
+"hyp_chars": 68,
+"digits": false,
+"s": 1.68
+},
+{
+"file": "EQMW_4V07.wav",
+"ref_chars": 61,
+"edits": 6,
+"hyp_chars": 61,
+"digits": true,
+"s": 1.52
+},
+{
+"file": "ERFS_4O22.wav",
+"ref_chars": 77,
+"edits": 2,
+"hyp_chars": 79,
+"digits": false,
+"s": 1.88
+},
+{
+"file": "ERMW_4U02.wav",
+"ref_chars": 66,
+"edits": 0,
+"hyp_chars": 66,
+"digits": false,
+"s": 1.56
+},
+{
+"file": "ESFW_2K21.wav",
+"ref_chars": 79,
+"edits": 3,
+"hyp_chars": 79,
+"digits": false,
+"s": 2.15
+},
+{
+"file": "ESMW_4T17.wav",
+"ref_chars": 69,
+"edits": 4,
+"hyp_chars": 69,
+"digits": false,
+"s": 2.12
+},
+{
+"file": "ETFW_4Q02.wav",
+"ref_chars": 75,
+"edits": 0,
+"hyp_chars": 75,
+"digits": false,
+"s": 2.18
+},
+{
+"file": "EUMN_4S11.wav",
+"ref_chars": 66,
+"edits": 0,
+"hyp_chars": 66,
+"digits": false,
+"s": 2.27
+},
+{
+"file": "EVMS_4A03.wav",
+"ref_chars": 52,
+"edits": 3,
+"hyp_chars": 54,
+"digits": false,
+"s": 1.33
+},
+{
+"file": "EWFE_4B10.wav",
+"ref_chars": 78,
+"edits": 0,
+"hyp_chars": 78,
+"digits": false,
+"s": 1.96
+},
+{
+"file": "EWMW_2R11.wav",
+"ref_chars": 87,
+"edits": 1,
+"hyp_chars": 87,
+"digits": false,
+"s": 1.97
+},
+{
+"file": "EXFS_4O25.wav",
+"ref_chars": 82,
+"edits": 1,
+"hyp_chars": 82,
+"digits": false,
+"s": 2.05
+},
+{
+"file": "EXFW_2P25.wav",
+"ref_chars": 71,
+"edits": 1,
+"hyp_chars": 72,
+"digits": false,
+"s": 1.84
+},
+{
+"file": "EYMN_4E14.wav",
+"ref_chars": 69,
+"edits": 0,
+"hyp_chars": 69,
+"digits": false,
+"s": 1.63
+},
+{
+"file": "EZMW_2Z02.wav",
+"ref_chars": 73,
+"edits": 0,
+"hyp_chars": 73,
+"digits": false,
+"s": 1.89
+},
+{
+"file": "bemw_a17.wav",
+"ref_chars": 77,
+"edits": 1,
+"hyp_chars": 78,
+"digits": false,
+"s": 2.02
+},
+{
+"file": "bffw_f22.wav",
+"ref_chars": 59,
+"edits": 0,
+"hyp_chars": 59,
+"digits": false,
+"s": 1.66
+},
+{
+"file": "bgfw_l20.wav",
+"ref_chars": 82,
+"edits": 16,
+"hyp_chars": 79,
+"digits": true,
+"s": 2.16
+},
+{
+"file": "bumn_x08.wav",
+"ref_chars": 67,
+"edits": 14,
+"hyp_chars": 76,
+"digits": true,
+"s": 1.92
+},
+{
+"file": "bwfw_r03.wav",
+"ref_chars": 78,
+"edits": 2,
+"hyp_chars": 78,
+"digits": true,
+"s": 1.8
+},
+{
+"file": "ccfn_d01.wav",
+"ref_chars": 83,
+"edits": 2,
+"hyp_chars": 84,
+"digits": true,
+"s": 2.11
+},
+{
+"file": "cemn_y16.wav",
+"ref_chars": 74,
+"edits": 5,
+"hyp_chars": 77,
+"digits": true,
+"s": 2.15
+},
+{
+"file": "cqmw_c07.wav",
+"ref_chars": 64,
+"edits": 0,
+"hyp_chars": 64,
+"digits": false,
+"s": 1.7
+},
+{
+"file": "czfw_c21.wav",
+"ref_chars": 64,
+"edits": 3,
+"hyp_chars": 66,
+"digits": false,
+"s": 1.47
+},
+{
+"file": "dimw_b15.wav",
+"ref_chars": 78,
+"edits": 2,
+"hyp_chars": 79,
+"digits": false,
+"s": 1.88
+},
+{
+"file": "dkmw_e02.wav",
+"ref_chars": 69,
+"edits": 0,
+"hyp_chars": 69,
+"digits": false,
+"s": 1.61
+},
+{
+"file": "dumw_w12.wav",
+"ref_chars": 81,
+"edits": 5,
+"hyp_chars": 80,
+"digits": false,
+"s": 1.93
+},
+{
+"file": "dvmn_u11.wav",
+"ref_chars": 53,
+"edits": 0,
+"hyp_chars": 53,
+"digits": false,
+"s": 1.22
+},
+{
+"file": "dwfw_t02.wav",
+"ref_chars": 82,
+"edits": 2,
+"hyp_chars": 84,
+"digits": false,
+"s": 2.05
+},
+{
+"file": "dxmw_p14.wav",
+"ref_chars": 81,
+"edits": 1,
+"hyp_chars": 81,
+"digits": false,
+"s": 1.89
+},
+{
+"file": "dzfw_m23.wav",
+"ref_chars": 66,
+"edits": 0,
+"hyp_chars": 66,
+"digits": false,
+"s": 1.55
+},
+{
+"file": "eafw_l02.wav",
+"ref_chars": 78,
+"edits": 3,
+"hyp_chars": 75,
+"digits": false,
+"s": 1.8
+},
+{
+"file": "eumw_e01.wav",
+"ref_chars": 71,
+"edits": 0,
+"hyp_chars": 71,
+"digits": false,
+"s": 1.78
+},
+{
+"file": "ewmw_i02.wav",
+"ref_chars": 56,
+"edits": 1,
+"hyp_chars": 56,
+"digits": false,
+"s": 1.32
+},
+{
+"file": "ezmw_j11.wav",
+"ref_chars": 62,
+"edits": 0,
+"hyp_chars": 62,
+"digits": false,
+"s": 1.55
+},
+{
+"file": "fafw_d03.wav",
+"ref_chars": 76,
+"edits": 1,
+"hyp_chars": 76,
+"digits": false,
+"s": 2.02
+},
+{
+"file": "ffmn_v06.wav",
+"ref_chars": 77,
+"edits": 2,
+"hyp_chars": 79,
+"digits": false,
+"s": 1.78
+}
+]
+}

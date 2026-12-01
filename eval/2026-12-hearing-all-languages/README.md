@@ -59,7 +59,8 @@ only ([below](#chirp-3-one-sentence-per-request)). Cut into pieces by the app's 
   Transcribe about $3, Chirp 3 about $2.10, Omnilingual about 2 GPU-hours.
 
 Not covered: FLEURS has no recordings for Haitian Creole, Akan, Albanian, Basque, Kinyarwanda, Sundanese, Sinhala,
-Traditional Chinese (Mandarin) or European Portuguese. Bengali (Bangladesh) and Norwegian use the Bengali (India) and
+Traditional Chinese (Mandarin) or European Portuguese; seven of them were measured on other public sets
+([below](#languages-fleurs-doesnt-have)), Albanian and Traditional Chinese weren't. Bengali (Bangladesh) and Norwegian use the Bengali (India) and
 Bokmål recordings. Soniox, which hears some languages when both people's languages qualify, wasn't run again here.
 
 `runs/` keeps, per recogniser, language and sentence, the characters in the normalised reference and hypothesis, the edits between them, and the seconds per request; not the transcripts. Rerunning the code writes the transcripts, and `code/score.py code/languages.json DATA RUNS results.json` then `code/table.py` rebuild `results.json` and the tables.
@@ -453,6 +454,90 @@ steady noise after 5.5 s (11-12% of the noise alone sent, against 100%) on all t
 the guard rarely fires on it (66-87% of babble alone at 0.06 RMS or 10 dB sent; (c) alone 100%). In Talk at the table
 and in Pair, NearVoiceGate in front already turns distant voices into quiet noise. With x0.85 instead of x0.7, babble
 drops to 38-52% sent, at a cost of 2-6 points of recall at 6 dB.
+
+## Languages FLEURS doesn't have
+
+Seven of the nine languages FLEURS lacks were heard on other public sets, 100 sentences each (Akan's read set has 90),
+by every recogniser that lists the language. **These sets are not FLEURS**: other speakers, other domains, other
+recording conditions, and two are stand-ins that aren't read speech, so their numbers don't compare directly with the
+FLEURS tables above, or with each other. They compare recognisers within one set.
+
+| Set | Source | Licence | Speech | Speakers | Minutes |
+|---|---|---|---|---:|---:|
+| Haitian Creole | CMU Haitian Creole speech (DIPLOMAT, recorded in Haiti, 1998), [speech.cs.cmu.edu/haitian](http://www.speech.cs.cmu.edu/haitian/) | CMU LTI data licence (permissive, attribution) | read, laptop microphone | 100 | 16.9 |
+| Akan (Twi) | [Google WAXAL](https://huggingface.co/datasets/google/WaxalNLP) TTS, Twi, test + validation | CC BY 4.0 | read, studio | 4 | 17.9 |
+| Akan, spontaneous | WAXAL ASR, Akan test (UGSpeechData; Twi and Fante) | CC BY 4.0 | describing pictures | 33 | 32.5 |
+| Basque | [OpenSLR 76](https://openslr.org/76/) (Google, crowd-sourced) | CC BY-SA 4.0 | read | 52 | 11.7 |
+| Kinyarwanda (stand-in) | Digital Umuganda AfriVoice, test, from an ungated CC BY copy on Hugging Face | CC BY 4.0 | describing pictures, lower case, no punctuation | unknown | 33.0 |
+| Sundanese | [OpenSLR 44](https://openslr.org/44/) (Google with Universitas Pendidikan Indonesia) | CC BY-SA 4.0 | read | 40 | 7.5 |
+| Sinhala | [OpenSLR 30](https://openslr.org/30/) (Google, Sri Lanka) | CC BY-SA 4.0 | read, studio | 12 | 9.7 |
+| European Portuguese (stand-in) | [INESC-ID FalAR](https://huggingface.co/datasets/inesc-id/FalAR), Portuguese Parliament 2022-2025, test | CC BY 4.0 | parliamentary speeches | 10 | 37.1 |
+
+- **Sentences:** `code/fetch_extra.py` with `code/languages_extra.json`, seeded (not the first in the file): one
+  sentence per recording, 2-30 s, at most one per speaker until every speaker has one. Only the OpenSLR and CMU sets
+  have no test split; their sentences come from the whole set.
+- **Stand-ins.** Kinyarwanda: the better sets (FLEURS sentences read in Kinyarwanda, and AfriVoice itself) need a
+  Hugging Face sign-in and terms. Portuguese: Common Voice's pt-PT recordings need a Mozilla Data Collective account;
+  FalAR's references are the edited parliamentary record, so only sentences within 5% CER of the corpus' own automatic
+  transcript were taken, which favours clearly spoken ones. Albanian and Traditional Chinese have no open read-speech
+  set outside Common Voice.
+- **Numbers.** These references spell numbers out ("hirurogeita hamar"); a recogniser that writes "70" is right but
+  scores as wrong. In Basque, Azure, Chirp 3 and Gemini wrote digits and Transcribe wrote words, so Basque's spread is partly that. The
+  second table scores only the sentences where neither the reference nor any recogniser's text has a digit.
+- **Overlap with training.** These are old, widely used public sets; a recogniser may have trained on them, which
+  can't be checked. Transcribe's Basque (1.8%) and Omnilingual's Haitian Creole (2.9%) are the most likely to be helped.
+- Same method as above otherwise: the language given, one sentence per request, `code/cer.py`, each set scored on the
+  sentences every recogniser of it answered (Azure gave up on one Portuguese sentence; 0 empty answers).
+  Omnilingual 7B ran on one L4 as before (`code/omni_job.py`, its model codes given directly: the service's
+  `OMNI_CODES` has only Haitian Creole and Portuguese of these). Gemini and Scribe one request at a time.
+
+Characters wrong (%), best per set in bold; the picks follow the routing rule: Standard takes the best of everything,
+Private the best without Gemini (Transcribe only while the AWS AI opt-out is verified), and Omnilingual only when it is
+3+ points better than the best alternative.
+
+| Set | Azure | Azure live | MAI | Transcribe | Omnilingual 7B | Scribe v2 | Gemini Transcribe | Chirp 3 | Standard | Private |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---|
+| Haitian Creole |  |  |  | 5.2 | **2.9** |  | 7.4 |  | Transcribe 5.2 | Transcribe 5.2 |
+| Akan (Twi) |  |  |  |  | **9.1** |  |  |  | Omnilingual 7B 9.1 | Omnilingual 7B 9.1 |
+| Akan, spontaneous |  |  |  |  | **19.3** |  |  |  | Omnilingual 7B 19.3 | Omnilingual 7B 19.3 |
+| Basque | 9.8 | 9.8 |  | **1.8** | 3.3 |  | 9.2 | 6.8 | Transcribe 1.8 | Transcribe 1.8 |
+| Kinyarwanda (stand-in) |  |  |  |  | **3.5** |  |  |  | Omnilingual 7B 3.5 | Omnilingual 7B 3.5 |
+| Sundanese |  |  |  | **1.7** | 2.7 |  | 6.1 |  | Transcribe 1.7 | Transcribe 1.7 |
+| Sinhala | 16.3 | 3.3 |  | 3.0 | 10.9 | **2.3** | 16.9 |  | Scribe v2 2.3 | Scribe v2 2.3 |
+| European Portuguese (stand-in) | 5.5 | 5.9 | **4.6** | 5.8 | 6.9 | 4.7 | 5.2 | 5.2 | MAI 4.6 | MAI 4.6 |
+
+Only the sentences with no digits anywhere (sentences in brackets):
+
+| Set | Azure | Azure live | MAI | Transcribe | Omnilingual 7B | Scribe v2 | Gemini Transcribe | Chirp 3 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Haitian Creole (90) |  |  |  | 3.7 | **1.9** |  | 6.8 |  |
+| Basque (70) | 5.4 | 4.1 |  | **1.7** | 3.5 |  | 4.6 | 2.3 |
+| Sundanese (85) |  |  |  | **1.7** | 3.0 |  | 2.3 |  |
+| Sinhala (92) | 16.1 | 2.9 |  | 3.0 | 10.9 | **2.3** | 16.9 |  |
+| European Portuguese (64) | 2.9 | 3.3 | **1.9** | 3.2 | 5.1 | 3.1 | 2.8 | 2.9 |
+
+(Akan and Kinyarwanda: only Omnilingual, and their sentences have no digits.)
+
+- **Haitian Creole:** Omnilingual is 2.3 points better than Transcribe (1.8 without digits), under the 3-point bar,
+  so Transcribe is the pick by the rule. Gemini is behind both.
+- **Akan and Kinyarwanda:** only Omnilingual hears them. Azure, MAI, Chirp 3, Scribe v2 and Gemini don't list
+  them, and Transcribe has Kinyarwanda in batch only, not streaming. Spontaneous Akan (19.3%) is about twice the read
+  set (9.1%), and the read set has only four voices.
+- **Sinhala:** Azure's file API drops vowel signs, as it does in Nepali (16.3% against its live stream's 3.3%).
+  Gemini mixes in letters from other scripts. Scribe v2, Transcribe and Azure live are within a point of each other.
+- **Portuguese:** everything is within 2.3 points (1.2 among the top six), on a stand-in set.
+- Chirp 3 (Basque and Portuguese, the only GA locales here) is never the best, so whether it may serve Private
+  changes no pick.
+- Not measured: Azure LLM Speech, the only Azure model with Haitian Creole and Sundanese; Albanian and Traditional
+  Chinese (no set).
+- **Cost:** about $7.50. Azure 59 min, $0.35; Azure live 59 min, $0.98; MAI 37 min, $0.33; Transcribe 83 min
+  ($3.30 with its 15 s minimum per stream); Chirp 3 51 billed min, $0.81; Scribe v2 $0.17 (OpenRouter's reported
+  cost); Gemini about $0.50 (estimated at the earlier pass's rate); Omnilingual one L4 job for 35 min, plus a first
+  attempt that ran out of memory (32 GiB instead of 16 for this job), about $1.
+
+`runs_extra/` keeps edit counts only (no transcripts), and `code/score_extra.py code/languages_extra.json DATA
+runs_extra results_extra.json` rebuilds `results_extra.json` and these tables from them. Rerunning the hear scripts on
+the fetched sets writes the transcripts.
 
 ## Every language, on its recogniser today
 
