@@ -528,8 +528,18 @@ Only the sentences with no digits anywhere (sentences in brackets):
   set (9.1%), and the read set has only four voices.
 - **Akan's read result is suspect.** It was run with the model code `twi_Latn`, which omnilingual-asr's
   `supported_langs` doesn't list (0.1.0 and 0.2.0; `aka_Latn` is listed), and the pipeline accepts an unknown code
-  without complaint, so it may have run with no language hint. Treat Akan as about 19% (the `aka_Latn` spontaneous
-  result) until the read set is heard again with `aka_Latn`. The service sends `aka_Latn` for Akan.
+  without complaint, so it may have run with no language hint. The service sends `aka_Latn` for Akan.
+- **Heard again through the live service (2026-12-01).** Both sets went through the deployed omni-stt-7b
+  (revision `omni-stt-7b-00031-quq`, image `omni-stt:5e7c028-7b`, Akan as `aka_Latn`), one `/listen` per clip with the
+  language alone (`langs=ak`, `langs=rw`), as Talk asks:
+  - **Akan (Twi), read: 12.5%** (90 sentences), against 9.1% in the batch run above.
+  - **Kinyarwanda (stand-in): 6.6%** (100 sentences), against 3.5%.
+  - **The two runs differ in more than the code.** The service cuts a clip at its pauses and hears the pieces: 36
+    of 90 Akan clips and 97 of 100 Kinyarwanda clips came back in two or more pieces. The batch run heard each clip
+    whole. So the rise can't be put on `aka_Latn` alone.
+  - **This is one sample.** The service's 7B isn't fully deterministic run to run.
+  - Treat Akan as about 12-19% (read and spontaneous) and Kinyarwanda as about 7% as Talk hears them.
+  - `code/score_live.py` scores it; `runs_extra_live/` has the edit counts.
 - **Sinhala:** Azure's file API drops vowel signs, as it does in Nepali (16.3% against its live stream's 3.3%).
   Gemini mixes in letters from other scripts. Scribe v2, Transcribe and Azure live are within a point of each other.
 - **Portuguese:** everything is within 2.3 points (1.2 among the top six), on a stand-in set.
