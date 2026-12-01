@@ -1,0 +1,373 @@
+{
+ "ht|x-en": {
+  "terraFirst": true,
+  "gemmaRule": false,
+  "gemmaLive": false,
+  "standard": {
+   "route": "hybrid-gemma",
+   "hear": "omni",
+   "translator": "sol",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "best measured (93.3, shootout-gemma4-real)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "hear": "omni",
+   "translator": "sol",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "best measured (93.3, shootout-gemma4-real)"
+  }
+ },
+ "ht|en-x": {
+  "terraFirst": true,
+  "gemmaRule": false,
+  "gemmaLive": false,
+  "standard": {
+   "route": "hybrid-gemma",
+   "hear": "azure",
+   "translator": "sol",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 68.9 vs sol 80 (shootout-gemma4-real): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "hear": "azure",
+   "translator": "sol",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 68.9 vs sol 80 (shootout-gemma4-real): sol (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "ak|x-en": {
+  "terraFirst": true,
+  "gemmaRule": false,
+  "gemmaLive": false,
+  "standard": {
+   "route": "hybrid-gemma",
+   "hear": "omni-7b",
+   "translator": "sol",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "family default (pair not measured)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "hear": "omni-7b",
+   "translator": "sol",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "family default (pair not measured)"
+  }
+ },
+ "ak|en-x": {
+  "terraFirst": true,
+  "gemmaRule": true,
+  "gemmaLive": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "hear": "azure",
+   "translator": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "family default (pair not measured)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "hear": "azure",
+   "translator": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "family default (pair not measured)"
+  }
+ },
+ "eu|x-en": {
+  "terraFirst": true,
+  "gemmaRule": false,
+  "gemmaLive": false,
+  "standard": {
+   "route": "hybrid-gemma",
+   "hear": "azure",
+   "translator": "sol",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "family default (pair not measured)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "hear": "azure",
+   "translator": "sol",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "family default (pair not measured)"
+  }
+ },
+ "eu|en-x": {
+  "terraFirst": true,
+  "gemmaRule": true,
+  "gemmaLive": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "hear": "azure",
+   "translator": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "family default (pair not measured)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "hear": "azure",
+   "translator": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "family default (pair not measured)"
+  }
+ },
+ "rw|x-en": {
+  "terraFirst": true,
+  "gemmaRule": false,
+  "gemmaLive": false,
+  "standard": {
+   "route": "hybrid-gemma",
+   "hear": "omni-7b",
+   "translator": "sol",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "family default (pair not measured)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "hear": "omni-7b",
+   "translator": "sol",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "family default (pair not measured)"
+  }
+ },
+ "rw|en-x": {
+  "terraFirst": true,
+  "gemmaRule": true,
+  "gemmaLive": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "hear": "azure",
+   "translator": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "family default (pair not measured)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "hear": "azure",
+   "translator": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "family default (pair not measured)"
+  }
+ },
+ "su|x-en": {
+  "terraFirst": true,
+  "gemmaRule": false,
+  "gemmaLive": false,
+  "standard": {
+   "route": "hybrid-gemma",
+   "hear": "omni-7b",
+   "translator": "sol",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "family default (pair not measured)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "hear": "omni-7b",
+   "translator": "sol",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "family default (pair not measured)"
+  }
+ },
+ "su|en-x": {
+  "terraFirst": true,
+  "gemmaRule": true,
+  "gemmaLive": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "hear": "azure",
+   "translator": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "family default (pair not measured)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "hear": "azure",
+   "translator": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "family default (pair not measured)"
+  }
+ },
+ "si|x-en": {
+  "terraFirst": true,
+  "gemmaRule": false,
+  "gemmaLive": false,
+  "standard": {
+   "route": "hybrid-gemma",
+   "hear": "azure",
+   "translator": "sol",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "family default (pair not measured)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "hear": "azure",
+   "translator": "sol",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "family default (pair not measured)"
+  }
+ },
+ "si|en-x": {
+  "terraFirst": true,
+  "gemmaRule": true,
+  "gemmaLive": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "hear": "azure",
+   "translator": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "family default (pair not measured)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "hear": "azure",
+   "translator": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "family default (pair not measured)"
+  }
+ },
+ "pt-PT|x-en": {
+  "terraFirst": true,
+  "gemmaRule": true,
+  "gemmaLive": true,
+  "standard": {
+   "route": "mai-gemma",
+   "hear": "mai",
+   "translator": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 94 vs sol 98 (talk-translators-speech): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "mai-gemma",
+   "hear": "mai",
+   "translator": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 94 vs sol 98 (talk-translators-speech): gemma (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "pt-PT|en-x": {
+  "terraFirst": true,
+  "gemmaRule": true,
+  "gemmaLive": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "hear": "azure",
+   "translator": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 95 vs sol 99 (talk-translators-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "hear": "azure",
+   "translator": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 95 vs sol 99 (talk-translators-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  }
+ }
+}
