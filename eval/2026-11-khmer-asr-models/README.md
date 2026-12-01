@@ -188,3 +188,27 @@ Spend: under $1 for the first part (about 7 minutes of Gemini 3.5 Transcribe, 12
 calls; the open models ran locally). Under $2 more for the 2026-11-28 additions: OpenRouter hearing (under $0.20),
 ElevenLabs batch and realtime (about 15 minutes of audio on Lithos's ElevenLabs plan), 72 sol translations and 48
 grading calls.
+
+## Added 2026-11-30: speed, Transcribe against Scribe
+
+Same machine, same hour, 25 sentences (median 15 s of audio). `code/tx_timing.py`, runs in `runs/timing/`.
+
+**After a whole turn** (Talk today; Pair's Khmer speaker today): the time from the end of the turn to the text.
+
+| | Wait p50 (min–max) | Characters wrong |
+|---|---:|---:|
+| Transcribe, Talk's way (new stream per turn, audio sent at once; `talktranscribe.ts`) | 2.03 s (0.98–3.20) | 18.0% |
+| Scribe v2 via OpenRouter (one upload per turn) | 1.96 s (1.04–2.66) | 16.0% |
+
+The same speed; the 0.7 s in the table above was Transcribe streamed live, which Talk does not do.
+
+**Live, at real speed** (first 10 sentences):
+
+| | First words p50 | Final p50 | Characters wrong |
+|---|---:|---:|---:|
+| Transcribe streaming | 2.85 s | 0.61 s after the speech, by its own endpointing | 17.0% |
+| Scribe v2 Realtime | 2.96 s | 0.49 s after an explicit commit | 54.1% |
+| Scribe v3 Live | 2.67 s | 0.81 s after an explicit commit | 33.3% |
+
+Scribe's live models are as fast as Transcribe but hear Khmer two to three times worse than their batch models, and
+ElevenLabs' live endpoint keeps data unless the account is enterprise (OpenRouter has no live route).
