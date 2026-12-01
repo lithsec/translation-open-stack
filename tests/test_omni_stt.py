@@ -43,6 +43,15 @@ def test_parse_langs():
     # Cape Verdean Creole: served alone; the language ID has no label for it.
     assert stt.parse_langs("kea", LID) == ["kea"] and stt.OMNI_CODES["kea"] == "kea_Latn"
     assert "language ID cannot" in _raises(stt.parse_langs, "kea,en", LID)
+    # Talk's languages with no Azure locale: VoxLingua107 knows sd, be, ha and su; not ak or rw (alone only).
+    lid = LID | {"sd", "be", "ha", "su"}
+    for code, omni in (("sd", "snd_Arab"), ("be", "bel_Cyrl"), ("ha", "hau_Latn"), ("su", "sun_Latn"),
+                       ("ak", "aka_Latn"), ("rw", "kin_Latn")):
+        assert stt.OMNI_CODES[code] == omni
+        assert stt.parse_langs(code, lid) == [code]
+    assert stt.parse_langs("sd,en", lid) == ["sd", "en"] and stt.parse_langs("su,en", lid) == ["su", "en"]
+    assert "language ID cannot" in _raises(stt.parse_langs, "ak,en", lid)
+    assert "language ID cannot" in _raises(stt.parse_langs, "rw,en", lid)
     # A hostile value comes back bounded.
     assert len(_raises(stt.parse_langs, "x" * 500, LID)) < 300
 
