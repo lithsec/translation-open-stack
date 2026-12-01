@@ -185,7 +185,9 @@ tail (only finals counted, not partials). Transcribe streaming has no Mongolian 
   below the gate's bar because the noise floor had risen (to a median of 0.033 in Khmer, so the bar was 0.08): the
   floor follows whatever the shut gate hears, speech included. Shorter settings shut the gate more often, and the
   gate sent 36% less Khmer audio at 0.3 s than at 0.6 s. How much of the CER rise is this, and how much is
-  Chirp hearing short pieces worse, wasn't separated.
+  Chirp hearing short pieces worse, wasn't separated. Most of these losses came from the noise the recordings
+  carried, scaled up with the speech, setting off the floor's feedback: see
+  [Does the turn gate drop speech?](#does-the-turn-gate-drop-speech).
 - 3-12% of pieces came back empty (Mongolian fewest, Lao most).
 - **For Pair.** Khmer: Chirp 3 pieces (23.1%, 18.4% at the louder level) hear worse than Transcribe streaming the
   same clips (16.0%); their wait is steadier (p90 2.3 s against Transcribe's 9.1 s for finals) but longer at the
@@ -195,6 +197,180 @@ tail (only finals counted, not partials). Transcribe streaming has no Mongolian 
   whole sentences (8.7%); Azure's live stream wasn't run on these clips.
 - Cost: 209 Chirp 3 billed minutes (per second, rounded up per request) at $0.016, about $3.34;
   22 minutes of Transcribe streaming at $0.024, about $0.53.
+
+## Does the turn gate drop speech?
+
+**Question.** The pieces test above found speech the app's gate never sent. Does the gate drop real speech, when,
+and why? The gate is `RouteHearHub.gate()` (lithos-translate `LithosSpike/RouteHearHub.swift`); `AzureStreamHub.gate()`
+and `StandardHub`'s gate (`StandardTranslateSession.swift`) use the same floor rule with other timings. While the gate
+is shut, its noise floor moves 5% toward every 100 ms chunk it hears, speech included; a chunk is speech above
+`max(0.012, floor * 2.5)`.
+
+**Answer.** Yes, from about 20 dB SNR down, and the cause is the floor rule itself, not the recordings. Clean speech
+at 0.05 RMS loses 10% of its speech chunks at 20 dB SNR, 26% at 15 dB and 63% at 10 dB, in every language tried and
+with stationary or babble noise alike. While the gate is shut, speech under the bar pulls the floor up, which raises
+the bar, so more speech falls under it. From 10 dB up, 99-100% of the missed speech was missed with the floor
+above what the noise alone would have set (2.4 times it at 10 dB, 6 times at 20 dB), and each lockout ended only at
+a chunk 1.4-1.9 times the speech's usual level (median). At 0.05 RMS any of the three candidate rules keeps 99-100%
+of the speech down to 8 dB; they differ in how often noise alone opens the gate. Capping the floor at a fifth of the
+recent speech level (c) was the only one that never opened on a rising noise and stayed under 4 pieces a minute on
+babble alone; (a) opened less on babble down to 10 dB but can't follow noise that rises. Simulated only: nothing
+here was measured on a phone.
+
+**Method** (`code/gate_sim.py`, tables `code/gate_table.py`, numbers `gate/results.json`; local signal processing, no
+requests):
+
+- **Speech:** FLEURS recordings whose own SNR is 35 dB or more (75th-percentile 100 ms RMS against the 10th-percentile
+  20 ms frame), 6 languages (Khmer, Mongolian, Spanish, French, Nepali, Arabic) x 5 clips x 5 sentences, about
+  20 minutes of speech, trimmed as `pieces_clips.py` does, each sentence brought to 0.05 or 0.12 RMS (its
+  75th-percentile 100 ms chunk), joined by 0.6-1.5 s pauses of digital silence after a 1 s lead. Lao has no
+  recording at 35 dB (median 23 dB), so it isn't in this set.
+- **Noise,** added at SNR = level / noise RMS: **pink** (stationary); **babble** (6 other FLEURS speakers in other
+  languages, continuous, summed); **step** (pink at 30 dB, plus a pink burst at the SNR from 3 s to 13 s);
+  **swell** (the same burst rising over 5 s, so a shut gate's floor can follow it up).
+- **The gate** runs on the mixture's chunk RMS (its decisions depend on nothing else); on 18 earlier clips it cuts
+  exactly the pieces `pieces_gate.py`'s line-for-line port does. RouteHearHub: 3 chunks of preroll, 6 quiet chunks
+  end a piece, 15 s cuts one, under 0.3 s is dropped; AzureStreamHub: 5 and 10; StandardHub: 3 and 4.
+  NearVoiceGate (Talk at the table and Pair put it in front of the hub) is ported on chunk RMS too.
+- **Recall:** the share of the clean track's active chunks (over 0.1 x level, -20 dB) inside what the gate sent.
+  **Strong** chunks are over 0.5 x level. A **lockout** is a run of unsent chunks holding over 1 s of active speech.
+  **On noise alone:** the same noise without the speech, through the same gate: pieces a minute and the share of
+  time sent (for a streaming hub, billed audio; for RouteHearHub, uploads of nothing).
+- **Why a strong chunk was missed:** "floor raised by speech" when the gate's floor was over 1.5 x the floor the
+  same rule would have from the noise alone (an always-shut 5% average of the noise-only track).
+- **Candidate floor rules** (simulated only): **(a)** move the floor only on chunks under 1.5 x floor;
+  **(b)** fall fast toward quieter chunks (0.3), rise slowly toward louder ones (0.005), as the app's `SpeechGate`
+  and `NearVoiceGate` already track theirs; **(c)** the app's rule, then the floor capped at a fifth of the
+  speech level (the loud chunks' running level, 10% a loud chunk, x0.999 a chunk otherwise). All three move the
+  floor only while the gate is shut, as today; **(b) updated while open too** is (b) on every chunk.
+
+**Level 0.05, pink noise, RouteHearHub** (recall / on noise alone: pieces a minute (share of time sent))
+
+| Floor rule | 40 dB | 30 dB | 20 dB | 15 dB | 10 dB | 8 dB | 6 dB |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| app today | 99% / 0.0 (0%) | 99% / 0.0 (0%) | 90% / 0.0 (0%) | 74% / 0.0 (0%) | 37% / 0.0 (0%) | 25% / 0.0 (0%) | 21% / 0.1 (0%) |
+| (a) floor from quiet chunks only | 100% / 0.0 (0%) | 100% / 0.0 (0%) | 100% / 0.0 (0%) | 100% / 0.0 (0%) | 99% / 0.0 (0%) | 100% / 1.1 (2%) | 100% / 8.5 (100%) |
+| (b) fall fast, rise slowly | 100% / 0.0 (0%) | 100% / 0.0 (0%) | 100% / 0.0 (0%) | 100% / 0.0 (0%) | 100% / 0.0 (0%) | 100% / 0.0 (0%) | 100% / 3.8 (16%) |
+| (c) floor capped at speech / 5 | 100% / 0.0 (0%) | 100% / 0.0 (0%) | 100% / 0.0 (0%) | 100% / 0.0 (0%) | 99% / 0.0 (0%) | 99% / 0.0 (0%) | 99% / 0.7 (15%) |
+| (b) updated while open too | 100% / 0.0 (0%) | 100% / 0.0 (0%) | 100% / 0.0 (0%) | 99% / 0.0 (0%) | 96% / 0.0 (0%) | 87% / 0.0 (0%) | 71% / 1.7 (3%) |
+
+**Level 0.05, babble noise, RouteHearHub** (recall / on noise alone: pieces a minute (share of time sent))
+
+| Floor rule | 40 dB | 30 dB | 20 dB | 15 dB | 10 dB | 8 dB | 6 dB |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| app today | 99% / 0.0 (0%) | 99% / 0.0 (0%) | 90% / 0.4 (1%) | 75% / 0.5 (1%) | 42% / 0.7 (1%) | 29% / 0.9 (1%) | 39% / 1.5 (5%) |
+| (a) floor from quiet chunks only | 100% / 0.0 (0%) | 100% / 0.0 (0%) | 100% / 0.7 (1%) | 100% / 1.1 (2%) | 100% / 2.4 (4%) | 100% / 6.7 (13%) | 100% / 19.9 (80%) |
+| (b) fall fast, rise slowly | 100% / 0.0 (0%) | 100% / 0.0 (0%) | 100% / 0.8 (1%) | 100% / 16.1 (31%) | 100% / 16.5 (43%) | 100% / 19.9 (53%) | 100% / 22.0 (77%) |
+| (c) floor capped at speech / 5 | 100% / 0.0 (0%) | 100% / 0.0 (0%) | 100% / 0.5 (1%) | 100% / 3.6 (7%) | 99% / 2.1 (19%) | 100% / 2.9 (43%) | 100% / 3.9 (84%) |
+| (b) updated while open too | 100% / 0.0 (0%) | 100% / 0.0 (0%) | 100% / 0.8 (1%) | 100% / 14.6 (28%) | 98% / 15.2 (31%) | 96% / 17.7 (37%) | 91% / 18.0 (41%) |
+
+**Level 0.05, swell noise, RouteHearHub** (recall / on noise alone: pieces a minute (share of time sent))
+
+| Floor rule | 40 dB | 30 dB | 20 dB | 15 dB | 10 dB | 8 dB | 6 dB |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| app today | 99% / 0.0 (0%) | 99% / 0.0 (0%) | 99% / 0.0 (0%) | 99% / 0.0 (0%) | 99% / 0.0 (0%) | 97% / 0.0 (0%) | 97% / 0.0 (0%) |
+| (a) floor from quiet chunks only | 100% / 0.0 (0%) | 100% / 0.0 (0%) | 100% / 0.0 (0%) | 100% / 0.0 (0%) | 100% / 1.2 (14%) | 100% / 1.1 (15%) | 100% / 1.1 (16%) |
+| (b) fall fast, rise slowly | 100% / 0.0 (0%) | 100% / 0.0 (0%) | 100% / 0.0 (0%) | 100% / 0.0 (0%) | 100% / 1.2 (14%) | 100% / 1.1 (15%) | 100% / 1.1 (16%) |
+| (c) floor capped at speech / 5 | 100% / 0.0 (0%) | 100% / 0.0 (0%) | 100% / 0.0 (0%) | 100% / 0.0 (0%) | 100% / 0.0 (0%) | 100% / 0.0 (0%) | 100% / 0.0 (0%) |
+| (b) updated while open too | 100% / 0.0 (0%) | 100% / 0.0 (0%) | 100% / 0.0 (0%) | 100% / 0.0 (0%) | 100% / 1.2 (14%) | 100% / 1.1 (15%) | 100% / 1.1 (16%) |
+
+**Level 0.12, pink noise, RouteHearHub** (recall / on noise alone: pieces a minute (share of time sent))
+
+| Floor rule | 40 dB | 30 dB | 20 dB | 15 dB | 10 dB | 8 dB | 6 dB |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| app today | 100% / 0.0 (0%) | 99% / 0.0 (0%) | 94% / 0.0 (0%) | 85% / 0.0 (0%) | 87% / 3.9 (85%) | 93% / 4.6 (100%) | 97% / 4.5 (100%) |
+| (a) floor from quiet chunks only | 100% / 0.0 (0%) | 100% / 0.0 (0%) | 100% / 0.0 (0%) | 100% / 7.9 (13%) | 100% / 4.5 (100%) | 100% / 4.5 (100%) | 100% / 4.5 (100%) |
+| (b) fall fast, rise slowly | 100% / 0.0 (0%) | 100% / 0.0 (0%) | 100% / 0.0 (0%) | 100% / 0.1 (0%) | 100% / 4.5 (100%) | 100% / 4.5 (100%) | 100% / 4.5 (100%) |
+| (c) floor capped at speech / 5 | 100% / 0.0 (0%) | 100% / 0.0 (0%) | 100% / 0.0 (0%) | 100% / 0.0 (0%) | 100% / 4.5 (100%) | 100% / 4.5 (100%) | 100% / 4.5 (100%) |
+| (b) updated while open too | 100% / 0.0 (0%) | 100% / 0.0 (0%) | 100% / 0.0 (0%) | 100% / 0.1 (0%) | 96% / 1.7 (11%) | 88% / 1.9 (14%) | 73% / 1.7 (16%) |
+
+**Level 0.12, babble noise, RouteHearHub** (recall / on noise alone: pieces a minute (share of time sent))
+
+| Floor rule | 40 dB | 30 dB | 20 dB | 15 dB | 10 dB | 8 dB | 6 dB |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| app today | 100% / 0.0 (0%) | 99% / 0.4 (1%) | 94% / 0.5 (1%) | 87% / 1.1 (2%) | 90% / 3.7 (40%) | 92% / 4.6 (75%) | 96% / 5.2 (90%) |
+| (a) floor from quiet chunks only | 100% / 0.0 (0%) | 100% / 0.4 (1%) | 100% / 1.5 (2%) | 100% / 9.2 (21%) | 100% / 4.7 (100%) | 100% / 4.5 (100%) | 100% / 4.5 (100%) |
+| (b) fall fast, rise slowly | 100% / 0.0 (0%) | 100% / 0.4 (1%) | 100% / 14.9 (37%) | 100% / 21.3 (51%) | 100% / 4.8 (100%) | 100% / 4.5 (100%) | 100% / 4.5 (100%) |
+| (c) floor capped at speech / 5 | 100% / 0.0 (0%) | 100% / 0.4 (1%) | 100% / 3.2 (13%) | 100% / 3.1 (58%) | 100% / 4.5 (100%) | 100% / 4.5 (100%) | 100% / 4.5 (100%) |
+| (b) updated while open too | 100% / 0.0 (0%) | 100% / 0.4 (1%) | 100% / 13.8 (29%) | 100% / 18.0 (37%) | 98% / 17.5 (45%) | 97% / 18.2 (50%) | 92% / 17.5 (51%) |
+
+At 0.12 RMS the swell runs as at 0.05 (the app's gate sent 99% of the speech; (a) and (b) 15-19% of the swell alone from 15 dB, (c) 0-1%).
+
+- **Pieces.** The candidate rules don't cut speech into more pieces: at 0.05 RMS and 10-20 dB pink they send 7-12
+  pieces a minute of speech against the app's 9-12, all of them fewer lockouts (0-2 against 27-117 in 30 clips).
+- **Where each rule fails.** (a) never raises a floor that starts below the noise: from 8 dB at 0.05 RMS the noise
+  alone holds the gate open (100% of the time at 6 dB). (b) sits at the noise's quietest moments, and babble's
+  peaks are far above them: 16-22 pieces a minute on babble alone from 15 dB. Both follow a rising noise too
+  slowly (swell: 14-19% of the noise alone sent from 10 dB). (c) never opened on the swell and opened 2-4 times a
+  minute on babble alone from 15 dB (the app: 0.5-1.5); its share of time sent on babble alone climbs at low SNR
+  (19% at 10 dB, 84% at 6 dB), since there the cap holds the bar below babble's peaks. (b) updated while open too
+  loses speech of its own at low SNR (96% at 10 dB, 71% at 6 dB): the floor creeps up during long speech.
+- **A second trap: the floor learns only while the gate is shut.** If the noise is over 0.025 RMS from the start
+  (the starting floor 0.01 x 2.5), the first chunk opens the gate and the floor never moves: at 0.12 RMS and 10 dB or
+  less, every rule but (b) updated while open too sent 85-100% of pink noise alone (the app's rule 40-90% of babble),
+  cut every 15 s by RouteHearHub (the streaming hubs have no such cut: their gate would never shut). The same happens
+  to an abrupt noise step over the bar (from 10 dB at 0.05 RMS, 15 dB at 0.12): the burst opens the gate and all of
+  it is sent (21% of each clip, the burst's share), with every rule.
+  The high recall in those cells is the gate held open, not the gate working.
+
+**Every hub, the app's floor rule, level 0.05, pink noise** (recall)
+
+| Hub | 40 dB | 30 dB | 20 dB | 15 dB | 10 dB | 8 dB | 6 dB |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| RouteHearHub (0.3 s preroll, 0.6 s end) | 99% | 99% | 90% | 74% | 37% | 25% | 21% |
+| AzureStreamHub (0.5 s, 1 s) | 100% | 100% | 98% | 94% | 61% | 43% | 34% |
+| StandardHub (0.3 s, 0.4 s) | 89% | 87% | 67% | 45% | 24% | 18% | 13% |
+| NearVoiceGate, then RouteHearHub | 100% | 99% | 99% | 88% | 65% | 62% | 52% |
+| NearVoiceGate, then AzureStreamHub | 100% | 100% | 100% | 99% | 86% | 77% | 60% |
+
+**Why the app's gate missed speech** (level 0.05, RouteHearHub: strong chunks missed, seconds)
+
+| Noise | SNR | Missed | Floor raised by speech | Other | Lockouts over 1 s | Floor when missed / noise-only floor (p50) | Lockout ended by a chunk at (x level, p50) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| pink | 40 dB | 2.7 | 2.7 | 0.0 | 4 | 30.84 | 1.62 |
+| pink | 30 dB | 3.9 | 3.9 | 0.0 | 5 | 10.97 | 1.62 |
+| pink | 20 dB | 80.0 | 80.0 | 0.0 | 27 | 5.97 | 1.44 |
+| pink | 15 dB | 212.0 | 212.0 | 0.0 | 65 | 3.68 | 1.69 |
+| pink | 10 dB | 531.5 | 526.2 | 5.3 | 117 | 2.37 | 1.93 |
+| pink | 8 dB | 637.6 | 620.3 | 17.3 | 112 | 2.03 | 2.11 |
+| pink | 6 dB | 675.4 | 614.5 | 60.9 | 89 | 1.74 | 2.31 |
+
+- **Not a slow fall after noise.** A 10 s burst that rises over 5 s lifts the floor with it; in the 5 s after it stops
+  the app's gate still sent 96-99% of the active speech (0.05 RMS), and almost nothing was attributed to the burst's
+  leftover floor (0.1 s). An abrupt burst never lifts the floor at all (above). The losses on these clips are the
+  same speech-raised floor as without the burst.
+- **The hubs.** AzureStreamHub's 1 s hangover leaves the gate shut less often, so speech feeds its floor less, but
+  it loses the same way (61% at 10 dB). StandardHub's 0.4 s shuts at most pauses and loses 11-13% even at 30-40 dB.
+  NearVoiceGate in front helps, because the chunks it holds back reach the hub as quiet noise at its own
+  (minimum-tracking) floor, which pulls the hub's floor down; at 10 dB and below NearVoiceGate itself holds back
+  speech (the candidate rules behind it reach only 95% at 10 dB and 63% at 6 dB).
+- **Every language alike.** At 0.05 RMS and 15 dB pink, recall ran 59-83% across the six languages; at 10 dB 30-42%.
+- **Level.** The gate's rule is a ratio, so 0.12 RMS behaves like 0.05 except where the fixed 0.012 bar or the
+  0.01 starting floor matters: 94% at 20 dB, 85% at 15 dB, then the held-open trap from 10 dB.
+
+**The earlier result was partly the recordings' own noise.** The pieces clips scaled each FLEURS sentence to 0.05
+RMS with the noise it was recorded with. Lao's recordings are at 23 dB SNR (median; none at 35 dB), Khmer's tenth
+percentile is 13 dB. Counted again here, every chunk over 0.02 RMS that no piece carried (the earlier counts of
+23 s, 14 s and 2.4 s were made another way): 89.5 s in Khmer, 65.9 s in Lao and 10.2 s in Mongolian (4.1, 2.9 and
+0.6 s a minute). Sentences recorded under 25 dB lost the most (Khmer 9.5-11.9 s a minute against 0.9-3.3 s at
+25 dB and over; Lao 3.0-7.3 against 2.4). Clean sentences lose some too, because a raised floor carries over the
+next pause into the next sentence:
+
+**The earlier clips** (pieces_clips.py, level 0.05, the app's gate): chunks over 0.02 RMS no piece carried
+
+| Language | Lost, s | Floor when lost (p50) | under 15 dB | 15-25 dB | 25-35 dB | 35 dB and over |
+|---|---:|---:|---:|---:|---:|---:|
+| km | 89.5 | 0.0343 | 11.88 s/min (13) | 9.48 s/min (5) | 0.93 s/min (27) | 3.25 s/min (52) |
+| lo | 65.9 | 0.0246 | 7.27 s/min (14) | 2.95 s/min (63) | 2.4 s/min (22) | none |
+
+With clean recordings and 30 dB pink noise, about as loud as those clips' pauses, the app's gate lost 0.2 s a minute
+of speech over 0.02 RMS (Khmer's recall 97%). So the earlier losses came from the same feedback, set off by noise the
+recordings carried. Speech at real-world SNRs of 20 dB and less triggers it on its own.
+
+- **Not measured:** real calls. The app's input path changes the SNR the gate sees: Apple's voice processing
+  (`setVoiceProcessingEnabled`, on for the speaker and the AirPods mic) suppresses noise, the browser does for a
+  Pair guest, and AudioIO's make-up gain (up to 12x) raises noise and speech together. No phone audio was used
+  here.
 
 ## Every language, on its recogniser today
 
