@@ -30,7 +30,8 @@ MAI, where the plan uses it, hears better than Azure in every one of its 14 lang
 Google Chirp 3, one sentence per request, hears Lao (8.4%), Hebrew (8.7%) and Mongolian (5.9%) better than anything
 else measured, ties Omnilingual 7B for Khmer (13.2%), and is worse for Cantonese (11.2% against Azure's 8.1%) and
 Burmese (41.3%, from one sentence it looped on; 8.4% without it). It has no Sindhi. Standard only, and turn by turn
-only ([below](#chirp-3-one-sentence-per-request)).
+only ([below](#chirp-3-one-sentence-per-request)). Cut into pieces by the app's gate its errors roughly double
+([below](#chirp-3-in-pieces-cut-by-the-apps-gate)).
 
 ## Method
 
@@ -127,6 +128,73 @@ Nepali or Burmese today (its `OMNI_CODES`), so the job added them for the test.
 Through the service, Omnilingual lost 2.4 to 3.8 points. It stays ahead for Burmese, roughly ties Scribe v2 and
 Transcribe for Nepali, and falls behind Transcribe and Scribe v2 for Khmer and Gemini and Scribe v2 for Lao. The
 waits are with the GPU warm; a cold one adds tens of seconds.
+
+## Chirp 3 in pieces, cut by the app's gate
+
+Could Chirp 3 serve Pair's live calls for Khmer, Lao and Mongolian if the phone cut the speech at pauses and sent
+each piece to sync `Recognize` (its own streaming answers only every ~5.5 s)? Pair today streams Khmer to Amazon
+Transcribe, hears Lao turn by turn (the whole utterance after a pause) and streams Mongolian to Azure.
+
+**Clips** (`code/pieces_clips.py`, layouts in `pieces/clips_*.json`): the same FLEURS sentences as above, in order,
+in runs of 4-6 consecutive sentences (seeded), each trimmed of its recording's silence, joined by 0.6-1.5 s pauses of
+faint room noise (RMS 0.002) after a 1 s lead; 19-21 clips and 97-99 sentences per language (Lao's one 159 s
+recording dropped). Each sentence is brought to a phone microphone's speech level, 0.05 RMS (its 75th-percentile
+100 ms chunk), because FLEURS levels vary widely (Lao's are near 0.014, below the gate's fixed 0.012 floor plus
+margin); a logged call measured 0.05 on AirPods and 0.12 on the phone, so 0.12 was also run at the app's setting.
+
+**The cutter** (`code/pieces_gate.py`) is the app's own gate (`RouteHearHub.gate()`), ported line for line: 100 ms
+chunks; a chunk is speech above `max(0.012, noiseFloor * 2.5)`; the floor follows each chunk's RMS by 5% while the
+gate is shut; 3 chunks of preroll; N quiet chunks end a piece (the app: 6, 0.6 s; also 4 and 3, 0.4 s and 0.3 s, the
+nearest to 250 ms the 100 ms chunks allow); 15 s cuts a piece; under 0.3 s is dropped. `code/pieces_chirp.py` sends
+each piece (preroll, speech and quiet tail, as the app does) as one request, three at a time, on an exactly simulated
+clock: sent when the gate closes it, answered the measured request time later, delivered in order.
+
+| Language | Setting | CER | Sentence end to its text, p50 / p90 (n) | Piece end to its answer, p50 / p90 | Request alone, p50 | Pieces per sentence | Pieces cut mid-sentence | Sentence time in no piece |
+|---|---|---:|---|---|---:|---:|---:|---:|
+| Khmer | 0.6 s (app) | 23.1% | 1.78 / 2.33 s (60) | 1.65 / 2.26 s | 1.05 s | 2.33 | 57% | 12.9% |
+| Khmer | 0.4 s | 43.2% | 1.38 / 1.78 s (28) | 1.18 / 1.56 s | 0.78 s | 3.97 | 75% | 34.3% |
+| Khmer | 0.3 s | 52.7% | 1.11 / 1.6 s (18) | 1.06 / 1.33 s | 0.76 s | 4.68 | 79% | 43.1% |
+| Khmer | 0.6 s, level 0.12 | 18.4% | 1.9 / 2.3 s (75) | 1.74 / 2.26 s | 1.15 s | 2.08 | 52% | 6.2% |
+| Lao | 0.6 s (app) | 19.7% | 1.37 / 1.84 s (54) | 1.46 / 1.94 s | 0.86 s | 3.6 | 72% | 14.0% |
+| Lao | 0.4 s | 30.5% | 1.14 / 1.77 s (33) | 1.22 / 1.48 s | 0.82 s | 5.08 | 80% | 25.2% |
+| Lao | 0.3 s | 37.2% | 1.02 / 1.53 s (29) | 1.1 / 1.33 s | 0.8 s | 5.43 | 82% | 32.7% |
+| Lao | 0.6 s, level 0.12 | 15.5% | 1.47 / 2.05 s (64) | 1.51 / 1.99 s | 0.91 s | 3.42 | 71% | 10.8% |
+| Mongolian | 0.6 s (app) | 11.0% | 1.48 / 2.08 s (64) | 1.62 / 2.02 s | 1.01 s | 2.48 | 60% | 6.0% |
+| Mongolian | 0.4 s | 19.5% | 1.22 / 1.65 s (35) | 1.27 / 1.57 s | 0.87 s | 3.49 | 71% | 13.9% |
+| Mongolian | 0.3 s | 31.7% | 0.96 / 1.3 s (22) | 1.07 / 1.34 s | 0.77 s | 4.53 | 78% | 24.8% |
+| Mongolian | 0.6 s, level 0.12 | 8.9% | 1.69 / 2.2 s (78) | 1.65 / 2.09 s | 1.05 s | 2.16 | 54% | 4.1% |
+
+Baselines on the same sentences: Chirp 3 one whole sentence per request, Khmer 13.5%, Lao
+8.4%, Mongolian 6.0%. Amazon Transcribe streaming each whole Khmer clip at real speed
+(`code/pieces_transcribe.py`, 100 ms chunks): 16.0%, its final covering a sentence 0.97 / 9.08 s (p50 / p90) after
+the sentence's speech ended; its finals often run across a 0.6-1.5 s pause into the next sentence, hence the long
+tail (only finals counted, not partials). Transcribe streaming has no Mongolian (`mn-MN` is refused) and no Lao.
+
+- **Waits.** "Sentence end" is the end of the sentence's last loud 20 ms frame in the recording; the wait counts only
+  sentences whose end went out in some piece (n). "Piece end" is the end of the piece's last chunk the gate called
+  speech, so it includes the gate's own quiet wait (0.3-0.6 s). 0 errors and 0 runaway outputs (over 40 characters
+  per second of audio plus 60) in 4,232 requests.
+- **Pieces cost accuracy.** At the app's 0.6 s, CER roughly doubles against whole sentences (Khmer 13.5 to 23.1,
+  Lao 8.4 to 19.7, Mongolian 6.0 to 11.0); at 0.12 RMS it is 18.4, 15.5 and 8.9. Shorter settings are much worse
+  (Khmer 43-53%) and save only 0.3-0.7 s of wait. Much of the extra error is missing text: the pieces' transcripts
+  are 86% (Khmer), 88% (Lao) and 96% (Mongolian) as long as the references at 0.6 s, and 54-75% at 0.3 s.
+- **The gate drops some speech.** "Sentence time in no piece" is the share of each sentence (start to speech end)
+  that no piece carried. Most of it is quiet (median chunk RMS 0.002-0.004: pauses inside sentences and quiet
+  endings), but at 0.6 s some is speech: 100 ms chunks over 0.02 RMS that no piece carried add up to 23 s in Khmer,
+  14 s in Lao and 2.4 s in Mongolian, against speech chunks sent at a median of about 0.035. Every one of them was
+  below the gate's bar because the noise floor had risen (to a median of 0.033 in Khmer, so the bar was 0.08): the
+  floor follows whatever the shut gate hears, speech included. Shorter settings shut the gate more often, and the
+  gate sent 36% less Khmer audio at 0.3 s than at 0.6 s. How much of the CER rise is this, and how much is
+  Chirp hearing short pieces worse, wasn't separated.
+- 3-12% of pieces came back empty (Mongolian fewest, Lao most).
+- **For Pair.** Khmer: Chirp 3 pieces (23.1%, 18.4% at the louder level) hear worse than Transcribe streaming the
+  same clips (16.0%); their wait is steadier (p90 2.3 s against Transcribe's 9.1 s for finals) but longer at the
+  median (1.8 s against 1.0 s). Lao: pieces (19.7%, 15.5%) are far behind Chirp 3 on whole sentences (8.4%) and
+  behind every whole-sentence recogniser measured above (10.4-11.8%); Pair's own turn-by-turn Lao wasn't run on
+  these clips. Mongolian: pieces (11.0%, 8.9%) are behind Chirp 3 whole (6.0%) and level with or behind Azure on
+  whole sentences (8.7%); Azure's live stream wasn't run on these clips.
+- Cost: 209 Chirp 3 billed minutes (per second, rounded up per request) at $0.016, about $3.34;
+  22 minutes of Transcribe streaming at $0.024, about $0.53.
 
 ## Every language, on its recogniser today
 
