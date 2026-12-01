@@ -1,0 +1,2017 @@
+{
+ "km": {
+  "chirp3_pieces_q3": {
+   "audio_sent_s": 690.9,
+   "billed_s": 866,
+   "cer": 52.7,
+   "clips": 19,
+   "dropped_under_0_3s": 0,
+   "edits": 7297,
+   "end_quiet_s": 0.3,
+   "errors": 0,
+   "mid_sentence_cut_share": 0.79,
+   "per_clip": [
+    {
+     "clip": "clip00",
+     "edits": 407,
+     "hyp_chars": 422,
+     "ref_chars": 800
+    },
+    {
+     "clip": "clip01",
+     "edits": 510,
+     "hyp_chars": 566,
+     "ref_chars": 1007
+    },
+    {
+     "clip": "clip02",
+     "edits": 189,
+     "hyp_chars": 308,
+     "ref_chars": 446
+    },
+    {
+     "clip": "clip03",
+     "edits": 411,
+     "hyp_chars": 390,
+     "ref_chars": 733
+    },
+    {
+     "clip": "clip04",
+     "edits": 444,
+     "hyp_chars": 321,
+     "ref_chars": 714
+    },
+    {
+     "clip": "clip05",
+     "edits": 99,
+     "hyp_chars": 522,
+     "ref_chars": 602
+    },
+    {
+     "clip": "clip06",
+     "edits": 300,
+     "hyp_chars": 435,
+     "ref_chars": 671
+    },
+    {
+     "clip": "clip07",
+     "edits": 254,
+     "hyp_chars": 334,
+     "ref_chars": 537
+    },
+    {
+     "clip": "clip08",
+     "edits": 339,
+     "hyp_chars": 398,
+     "ref_chars": 692
+    },
+    {
+     "clip": "clip09",
+     "edits": 357,
+     "hyp_chars": 525,
+     "ref_chars": 809
+    },
+    {
+     "clip": "clip10",
+     "edits": 280,
+     "hyp_chars": 433,
+     "ref_chars": 664
+    },
+    {
+     "clip": "clip11",
+     "edits": 262,
+     "hyp_chars": 472,
+     "ref_chars": 663
+    },
+    {
+     "clip": "clip12",
+     "edits": 616,
+     "hyp_chars": 311,
+     "ref_chars": 864
+    },
+    {
+     "clip": "clip13",
+     "edits": 475,
+     "hyp_chars": 456,
+     "ref_chars": 898
+    },
+    {
+     "clip": "clip14",
+     "edits": 681,
+     "hyp_chars": 251,
+     "ref_chars": 888
+    },
+    {
+     "clip": "clip15",
+     "edits": 378,
+     "hyp_chars": 425,
+     "ref_chars": 739
+    },
+    {
+     "clip": "clip16",
+     "edits": 481,
+     "hyp_chars": 183,
+     "ref_chars": 623
+    },
+    {
+     "clip": "clip17",
+     "edits": 347,
+     "hyp_chars": 305,
+     "ref_chars": 621
+    },
+    {
+     "clip": "clip18",
+     "edits": 467,
+     "hyp_chars": 468,
+     "ref_chars": 887
+    }
+   ],
+   "piece_end_to_answer_s": {
+    "n": 454,
+    "p50": 1.06,
+    "p90": 1.33
+   },
+   "pieces": 454,
+   "pieces_per_sentence": 4.68,
+   "ref_chars": 13858,
+   "request_s": {
+    "n": 454,
+    "p50": 0.76,
+    "p90": 1.03
+   },
+   "runaway": 0,
+   "sentence_end_to_text_s": {
+    "n": 18,
+    "p50": 1.11,
+    "p90": 1.6
+   },
+   "sentences": 97,
+   "sentences_end_not_sent": 79,
+   "speech_not_sent_share": 0.431
+  },
+  "chirp3_pieces_q4": {
+   "audio_sent_s": 799.6,
+   "billed_s": 946,
+   "cer": 43.2,
+   "clips": 19,
+   "dropped_under_0_3s": 0,
+   "edits": 5985,
+   "end_quiet_s": 0.4,
+   "errors": 0,
+   "mid_sentence_cut_share": 0.75,
+   "per_clip": [
+    {
+     "clip": "clip00",
+     "edits": 236,
+     "hyp_chars": 598,
+     "ref_chars": 800
+    },
+    {
+     "clip": "clip01",
+     "edits": 435,
+     "hyp_chars": 651,
+     "ref_chars": 1007
+    },
+    {
+     "clip": "clip02",
+     "edits": 36,
+     "hyp_chars": 415,
+     "ref_chars": 446
+    },
+    {
+     "clip": "clip03",
+     "edits": 358,
+     "hyp_chars": 451,
+     "ref_chars": 733
+    },
+    {
+     "clip": "clip04",
+     "edits": 287,
+     "hyp_chars": 485,
+     "ref_chars": 714
+    },
+    {
+     "clip": "clip05",
+     "edits": 208,
+     "hyp_chars": 426,
+     "ref_chars": 602
+    },
+    {
+     "clip": "clip06",
+     "edits": 166,
+     "hyp_chars": 585,
+     "ref_chars": 671
+    },
+    {
+     "clip": "clip07",
+     "edits": 231,
+     "hyp_chars": 343,
+     "ref_chars": 537
+    },
+    {
+     "clip": "clip08",
+     "edits": 269,
+     "hyp_chars": 467,
+     "ref_chars": 692
+    },
+    {
+     "clip": "clip09",
+     "edits": 283,
+     "hyp_chars": 577,
+     "ref_chars": 809
+    },
+    {
+     "clip": "clip10",
+     "edits": 221,
+     "hyp_chars": 487,
+     "ref_chars": 664
+    },
+    {
+     "clip": "clip11",
+     "edits": 235,
+     "hyp_chars": 482,
+     "ref_chars": 663
+    },
+    {
+     "clip": "clip12",
+     "edits": 585,
+     "hyp_chars": 347,
+     "ref_chars": 864
+    },
+    {
+     "clip": "clip13",
+     "edits": 428,
+     "hyp_chars": 542,
+     "ref_chars": 898
+    },
+    {
+     "clip": "clip14",
+     "edits": 633,
+     "hyp_chars": 291,
+     "ref_chars": 888
+    },
+    {
+     "clip": "clip15",
+     "edits": 318,
+     "hyp_chars": 468,
+     "ref_chars": 739
+    },
+    {
+     "clip": "clip16",
+     "edits": 376,
+     "hyp_chars": 278,
+     "ref_chars": 623
+    },
+    {
+     "clip": "clip17",
+     "edits": 327,
+     "hyp_chars": 315,
+     "ref_chars": 621
+    },
+    {
+     "clip": "clip18",
+     "edits": 353,
+     "hyp_chars": 609,
+     "ref_chars": 887
+    }
+   ],
+   "piece_end_to_answer_s": {
+    "n": 385,
+    "p50": 1.18,
+    "p90": 1.56
+   },
+   "pieces": 385,
+   "pieces_per_sentence": 3.97,
+   "ref_chars": 13858,
+   "request_s": {
+    "n": 385,
+    "p50": 0.78,
+    "p90": 1.16
+   },
+   "runaway": 0,
+   "sentence_end_to_text_s": {
+    "n": 28,
+    "p50": 1.38,
+    "p90": 1.78
+   },
+   "sentences": 97,
+   "sentences_end_not_sent": 69,
+   "speech_not_sent_share": 0.343
+  },
+  "chirp3_pieces_q6": {
+   "audio_sent_s": 1077.1,
+   "billed_s": 1169,
+   "cer": 23.1,
+   "clips": 19,
+   "dropped_under_0_3s": 0,
+   "edits": 3202,
+   "end_quiet_s": 0.6,
+   "errors": 0,
+   "mid_sentence_cut_share": 0.57,
+   "per_clip": [
+    {
+     "clip": "clip00",
+     "edits": 95,
+     "hyp_chars": 773,
+     "ref_chars": 800
+    },
+    {
+     "clip": "clip01",
+     "edits": 173,
+     "hyp_chars": 969,
+     "ref_chars": 1007
+    },
+    {
+     "clip": "clip02",
+     "edits": 53,
+     "hyp_chars": 455,
+     "ref_chars": 446
+    },
+    {
+     "clip": "clip03",
+     "edits": 185,
+     "hyp_chars": 620,
+     "ref_chars": 733
+    },
+    {
+     "clip": "clip04",
+     "edits": 138,
+     "hyp_chars": 649,
+     "ref_chars": 714
+    },
+    {
+     "clip": "clip05",
+     "edits": 89,
+     "hyp_chars": 548,
+     "ref_chars": 602
+    },
+    {
+     "clip": "clip06",
+     "edits": 69,
+     "hyp_chars": 663,
+     "ref_chars": 671
+    },
+    {
+     "clip": "clip07",
+     "edits": 142,
+     "hyp_chars": 500,
+     "ref_chars": 537
+    },
+    {
+     "clip": "clip08",
+     "edits": 94,
+     "hyp_chars": 683,
+     "ref_chars": 692
+    },
+    {
+     "clip": "clip09",
+     "edits": 185,
+     "hyp_chars": 679,
+     "ref_chars": 809
+    },
+    {
+     "clip": "clip10",
+     "edits": 107,
+     "hyp_chars": 567,
+     "ref_chars": 664
+    },
+    {
+     "clip": "clip11",
+     "edits": 104,
+     "hyp_chars": 682,
+     "ref_chars": 663
+    },
+    {
+     "clip": "clip12",
+     "edits": 200,
+     "hyp_chars": 714,
+     "ref_chars": 864
+    },
+    {
+     "clip": "clip13",
+     "edits": 352,
+     "hyp_chars": 620,
+     "ref_chars": 898
+    },
+    {
+     "clip": "clip14",
+     "edits": 296,
+     "hyp_chars": 665,
+     "ref_chars": 888
+    },
+    {
+     "clip": "clip15",
+     "edits": 282,
+     "hyp_chars": 504,
+     "ref_chars": 739
+    },
+    {
+     "clip": "clip16",
+     "edits": 255,
+     "hyp_chars": 423,
+     "ref_chars": 623
+    },
+    {
+     "clip": "clip17",
+     "edits": 115,
+     "hyp_chars": 569,
+     "ref_chars": 621
+    },
+    {
+     "clip": "clip18",
+     "edits": 268,
+     "hyp_chars": 684,
+     "ref_chars": 887
+    }
+   ],
+   "piece_end_to_answer_s": {
+    "n": 226,
+    "p50": 1.65,
+    "p90": 2.26
+   },
+   "pieces": 226,
+   "pieces_per_sentence": 2.33,
+   "ref_chars": 13858,
+   "request_s": {
+    "n": 226,
+    "p50": 1.05,
+    "p90": 1.73
+   },
+   "runaway": 0,
+   "sentence_end_to_text_s": {
+    "n": 60,
+    "p50": 1.78,
+    "p90": 2.33
+   },
+   "sentences": 97,
+   "sentences_end_not_sent": 37,
+   "speech_not_sent_share": 0.129
+  },
+  "chirp3_pieces_q6_L0.12": {
+   "audio_sent_s": 1169.4,
+   "billed_s": 1255,
+   "cer": 18.4,
+   "clips": 19,
+   "dropped_under_0_3s": 0,
+   "edits": 2548,
+   "end_quiet_s": 0.6,
+   "errors": 0,
+   "mid_sentence_cut_share": 0.52,
+   "per_clip": [
+    {
+     "clip": "clip00",
+     "edits": 98,
+     "hyp_chars": 783,
+     "ref_chars": 800
+    },
+    {
+     "clip": "clip01",
+     "edits": 184,
+     "hyp_chars": 958,
+     "ref_chars": 1007
+    },
+    {
+     "clip": "clip02",
+     "edits": 36,
+     "hyp_chars": 416,
+     "ref_chars": 446
+    },
+    {
+     "clip": "clip03",
+     "edits": 206,
+     "hyp_chars": 651,
+     "ref_chars": 733
+    },
+    {
+     "clip": "clip04",
+     "edits": 174,
+     "hyp_chars": 665,
+     "ref_chars": 714
+    },
+    {
+     "clip": "clip05",
+     "edits": 82,
+     "hyp_chars": 558,
+     "ref_chars": 602
+    },
+    {
+     "clip": "clip06",
+     "edits": 76,
+     "hyp_chars": 687,
+     "ref_chars": 671
+    },
+    {
+     "clip": "clip07",
+     "edits": 140,
+     "hyp_chars": 498,
+     "ref_chars": 537
+    },
+    {
+     "clip": "clip08",
+     "edits": 74,
+     "hyp_chars": 675,
+     "ref_chars": 692
+    },
+    {
+     "clip": "clip09",
+     "edits": 164,
+     "hyp_chars": 702,
+     "ref_chars": 809
+    },
+    {
+     "clip": "clip10",
+     "edits": 58,
+     "hyp_chars": 664,
+     "ref_chars": 664
+    },
+    {
+     "clip": "clip11",
+     "edits": 73,
+     "hyp_chars": 657,
+     "ref_chars": 663
+    },
+    {
+     "clip": "clip12",
+     "edits": 156,
+     "hyp_chars": 833,
+     "ref_chars": 864
+    },
+    {
+     "clip": "clip13",
+     "edits": 151,
+     "hyp_chars": 819,
+     "ref_chars": 898
+    },
+    {
+     "clip": "clip14",
+     "edits": 149,
+     "hyp_chars": 793,
+     "ref_chars": 888
+    },
+    {
+     "clip": "clip15",
+     "edits": 272,
+     "hyp_chars": 534,
+     "ref_chars": 739
+    },
+    {
+     "clip": "clip16",
+     "edits": 146,
+     "hyp_chars": 516,
+     "ref_chars": 623
+    },
+    {
+     "clip": "clip17",
+     "edits": 136,
+     "hyp_chars": 582,
+     "ref_chars": 621
+    },
+    {
+     "clip": "clip18",
+     "edits": 173,
+     "hyp_chars": 799,
+     "ref_chars": 887
+    }
+   ],
+   "piece_end_to_answer_s": {
+    "n": 202,
+    "p50": 1.74,
+    "p90": 2.26
+   },
+   "pieces": 202,
+   "pieces_per_sentence": 2.08,
+   "ref_chars": 13858,
+   "request_s": {
+    "n": 202,
+    "p50": 1.15,
+    "p90": 1.77
+   },
+   "runaway": 0,
+   "sentence_end_to_text_s": {
+    "n": 75,
+    "p50": 1.9,
+    "p90": 2.3
+   },
+   "sentences": 97,
+   "sentences_end_not_sent": 22,
+   "speech_not_sent_share": 0.062
+  },
+  "chirp3_whole_sentence": {
+   "cer": 13.5,
+   "edits": 1868,
+   "errors": 0,
+   "ref_chars": 13858,
+   "sentences": 97
+  },
+  "transcribe_stream": {
+   "cer": 16.0,
+   "edits": 2224,
+   "errors": 0,
+   "locale": "km-KH",
+   "per_clip": [
+    {
+     "clip": "clip00",
+     "edits": 123,
+     "hyp_chars": 762,
+     "ref_chars": 800
+    },
+    {
+     "clip": "clip01",
+     "edits": 132,
+     "hyp_chars": 959,
+     "ref_chars": 1007
+    },
+    {
+     "clip": "clip02",
+     "edits": 35,
+     "hyp_chars": 422,
+     "ref_chars": 446
+    },
+    {
+     "clip": "clip03",
+     "edits": 117,
+     "hyp_chars": 674,
+     "ref_chars": 733
+    },
+    {
+     "clip": "clip04",
+     "edits": 149,
+     "hyp_chars": 614,
+     "ref_chars": 714
+    },
+    {
+     "clip": "clip05",
+     "edits": 138,
+     "hyp_chars": 511,
+     "ref_chars": 602
+    },
+    {
+     "clip": "clip06",
+     "edits": 49,
+     "hyp_chars": 638,
+     "ref_chars": 671
+    },
+    {
+     "clip": "clip07",
+     "edits": 125,
+     "hyp_chars": 468,
+     "ref_chars": 537
+    },
+    {
+     "clip": "clip08",
+     "edits": 81,
+     "hyp_chars": 674,
+     "ref_chars": 692
+    },
+    {
+     "clip": "clip09",
+     "edits": 198,
+     "hyp_chars": 704,
+     "ref_chars": 809
+    },
+    {
+     "clip": "clip10",
+     "edits": 80,
+     "hyp_chars": 597,
+     "ref_chars": 664
+    },
+    {
+     "clip": "clip11",
+     "edits": 132,
+     "hyp_chars": 641,
+     "ref_chars": 663
+    },
+    {
+     "clip": "clip12",
+     "edits": 181,
+     "hyp_chars": 841,
+     "ref_chars": 864
+    },
+    {
+     "clip": "clip13",
+     "edits": 82,
+     "hyp_chars": 861,
+     "ref_chars": 898
+    },
+    {
+     "clip": "clip14",
+     "edits": 146,
+     "hyp_chars": 819,
+     "ref_chars": 888
+    },
+    {
+     "clip": "clip15",
+     "edits": 129,
+     "hyp_chars": 668,
+     "ref_chars": 739
+    },
+    {
+     "clip": "clip16",
+     "edits": 83,
+     "hyp_chars": 581,
+     "ref_chars": 623
+    },
+    {
+     "clip": "clip17",
+     "edits": 125,
+     "hyp_chars": 576,
+     "ref_chars": 621
+    },
+    {
+     "clip": "clip18",
+     "edits": 119,
+     "hyp_chars": 831,
+     "ref_chars": 887
+    }
+   ],
+   "ref_chars": 13858,
+   "sentence_end_to_final_s": {
+    "n": 94,
+    "p50": 0.97,
+    "p90": 9.08
+   }
+  }
+ },
+ "lo": {
+  "chirp3_pieces_q3": {
+   "audio_sent_s": 845.5,
+   "billed_s": 1068,
+   "cer": 37.2,
+   "clips": 21,
+   "dropped_under_0_3s": 0,
+   "edits": 4538,
+   "end_quiet_s": 0.3,
+   "errors": 0,
+   "mid_sentence_cut_share": 0.82,
+   "per_clip": [
+    {
+     "clip": "clip00",
+     "edits": 371,
+     "hyp_chars": 255,
+     "ref_chars": 589
+    },
+    {
+     "clip": "clip01",
+     "edits": 170,
+     "hyp_chars": 334,
+     "ref_chars": 437
+    },
+    {
+     "clip": "clip02",
+     "edits": 403,
+     "hyp_chars": 342,
+     "ref_chars": 712
+    },
+    {
+     "clip": "clip03",
+     "edits": 171,
+     "hyp_chars": 497,
+     "ref_chars": 622
+    },
+    {
+     "clip": "clip04",
+     "edits": 171,
+     "hyp_chars": 515,
+     "ref_chars": 651
+    },
+    {
+     "clip": "clip05",
+     "edits": 274,
+     "hyp_chars": 311,
+     "ref_chars": 561
+    },
+    {
+     "clip": "clip06",
+     "edits": 100,
+     "hyp_chars": 322,
+     "ref_chars": 384
+    },
+    {
+     "clip": "clip07",
+     "edits": 247,
+     "hyp_chars": 310,
+     "ref_chars": 493
+    },
+    {
+     "clip": "clip08",
+     "edits": 176,
+     "hyp_chars": 383,
+     "ref_chars": 531
+    },
+    {
+     "clip": "clip09",
+     "edits": 382,
+     "hyp_chars": 393,
+     "ref_chars": 764
+    },
+    {
+     "clip": "clip10",
+     "edits": 224,
+     "hyp_chars": 322,
+     "ref_chars": 513
+    },
+    {
+     "clip": "clip11",
+     "edits": 21,
+     "hyp_chars": 492,
+     "ref_chars": 496
+    },
+    {
+     "clip": "clip12",
+     "edits": 204,
+     "hyp_chars": 387,
+     "ref_chars": 561
+    },
+    {
+     "clip": "clip13",
+     "edits": 213,
+     "hyp_chars": 659,
+     "ref_chars": 830
+    },
+    {
+     "clip": "clip14",
+     "edits": 268,
+     "hyp_chars": 544,
+     "ref_chars": 728
+    },
+    {
+     "clip": "clip15",
+     "edits": 181,
+     "hyp_chars": 492,
+     "ref_chars": 612
+    },
+    {
+     "clip": "clip16",
+     "edits": 335,
+     "hyp_chars": 280,
+     "ref_chars": 598
+    },
+    {
+     "clip": "clip17",
+     "edits": 322,
+     "hyp_chars": 543,
+     "ref_chars": 782
+    },
+    {
+     "clip": "clip18",
+     "edits": 32,
+     "hyp_chars": 358,
+     "ref_chars": 365
+    },
+    {
+     "clip": "clip19",
+     "edits": 82,
+     "hyp_chars": 390,
+     "ref_chars": 450
+    },
+    {
+     "clip": "clip20",
+     "edits": 191,
+     "hyp_chars": 381,
+     "ref_chars": 532
+    }
+   ],
+   "piece_end_to_answer_s": {
+    "n": 538,
+    "p50": 1.1,
+    "p90": 1.33
+   },
+   "pieces": 538,
+   "pieces_per_sentence": 5.43,
+   "ref_chars": 12211,
+   "request_s": {
+    "n": 538,
+    "p50": 0.8,
+    "p90": 1.03
+   },
+   "runaway": 0,
+   "sentence_end_to_text_s": {
+    "n": 29,
+    "p50": 1.02,
+    "p90": 1.53
+   },
+   "sentences": 99,
+   "sentences_end_not_sent": 70,
+   "speech_not_sent_share": 0.327
+  },
+  "chirp3_pieces_q4": {
+   "audio_sent_s": 940.5,
+   "billed_s": 1147,
+   "cer": 30.5,
+   "clips": 21,
+   "dropped_under_0_3s": 0,
+   "edits": 3721,
+   "end_quiet_s": 0.4,
+   "errors": 0,
+   "mid_sentence_cut_share": 0.8,
+   "per_clip": [
+    {
+     "clip": "clip00",
+     "edits": 214,
+     "hyp_chars": 407,
+     "ref_chars": 589
+    },
+    {
+     "clip": "clip01",
+     "edits": 154,
+     "hyp_chars": 350,
+     "ref_chars": 437
+    },
+    {
+     "clip": "clip02",
+     "edits": 371,
+     "hyp_chars": 381,
+     "ref_chars": 712
+    },
+    {
+     "clip": "clip03",
+     "edits": 135,
+     "hyp_chars": 540,
+     "ref_chars": 622
+    },
+    {
+     "clip": "clip04",
+     "edits": 158,
+     "hyp_chars": 533,
+     "ref_chars": 651
+    },
+    {
+     "clip": "clip05",
+     "edits": 265,
+     "hyp_chars": 320,
+     "ref_chars": 561
+    },
+    {
+     "clip": "clip06",
+     "edits": 85,
+     "hyp_chars": 327,
+     "ref_chars": 384
+    },
+    {
+     "clip": "clip07",
+     "edits": 148,
+     "hyp_chars": 403,
+     "ref_chars": 493
+    },
+    {
+     "clip": "clip08",
+     "edits": 165,
+     "hyp_chars": 392,
+     "ref_chars": 531
+    },
+    {
+     "clip": "clip09",
+     "edits": 206,
+     "hyp_chars": 589,
+     "ref_chars": 764
+    },
+    {
+     "clip": "clip10",
+     "edits": 210,
+     "hyp_chars": 352,
+     "ref_chars": 513
+    },
+    {
+     "clip": "clip11",
+     "edits": 30,
+     "hyp_chars": 481,
+     "ref_chars": 496
+    },
+    {
+     "clip": "clip12",
+     "edits": 165,
+     "hyp_chars": 422,
+     "ref_chars": 561
+    },
+    {
+     "clip": "clip13",
+     "edits": 167,
+     "hyp_chars": 718,
+     "ref_chars": 830
+    },
+    {
+     "clip": "clip14",
+     "edits": 251,
+     "hyp_chars": 554,
+     "ref_chars": 728
+    },
+    {
+     "clip": "clip15",
+     "edits": 122,
+     "hyp_chars": 531,
+     "ref_chars": 612
+    },
+    {
+     "clip": "clip16",
+     "edits": 335,
+     "hyp_chars": 280,
+     "ref_chars": 598
+    },
+    {
+     "clip": "clip17",
+     "edits": 256,
+     "hyp_chars": 612,
+     "ref_chars": 782
+    },
+    {
+     "clip": "clip18",
+     "edits": 42,
+     "hyp_chars": 360,
+     "ref_chars": 365
+    },
+    {
+     "clip": "clip19",
+     "edits": 72,
+     "hyp_chars": 400,
+     "ref_chars": 450
+    },
+    {
+     "clip": "clip20",
+     "edits": 170,
+     "hyp_chars": 397,
+     "ref_chars": 532
+    }
+   ],
+   "piece_end_to_answer_s": {
+    "n": 503,
+    "p50": 1.22,
+    "p90": 1.48
+   },
+   "pieces": 503,
+   "pieces_per_sentence": 5.08,
+   "ref_chars": 12211,
+   "request_s": {
+    "n": 503,
+    "p50": 0.82,
+    "p90": 1.08
+   },
+   "runaway": 0,
+   "sentence_end_to_text_s": {
+    "n": 33,
+    "p50": 1.14,
+    "p90": 1.77
+   },
+   "sentences": 99,
+   "sentences_end_not_sent": 66,
+   "speech_not_sent_share": 0.252
+  },
+  "chirp3_pieces_q6": {
+   "audio_sent_s": 1092.4,
+   "billed_s": 1246,
+   "cer": 19.7,
+   "clips": 21,
+   "dropped_under_0_3s": 0,
+   "edits": 2402,
+   "end_quiet_s": 0.6,
+   "errors": 0,
+   "mid_sentence_cut_share": 0.72,
+   "per_clip": [
+    {
+     "clip": "clip00",
+     "edits": 225,
+     "hyp_chars": 437,
+     "ref_chars": 589
+    },
+    {
+     "clip": "clip01",
+     "edits": 136,
+     "hyp_chars": 359,
+     "ref_chars": 437
+    },
+    {
+     "clip": "clip02",
+     "edits": 298,
+     "hyp_chars": 436,
+     "ref_chars": 712
+    },
+    {
+     "clip": "clip03",
+     "edits": 67,
+     "hyp_chars": 601,
+     "ref_chars": 622
+    },
+    {
+     "clip": "clip04",
+     "edits": 122,
+     "hyp_chars": 579,
+     "ref_chars": 651
+    },
+    {
+     "clip": "clip05",
+     "edits": 46,
+     "hyp_chars": 549,
+     "ref_chars": 561
+    },
+    {
+     "clip": "clip06",
+     "edits": 60,
+     "hyp_chars": 356,
+     "ref_chars": 384
+    },
+    {
+     "clip": "clip07",
+     "edits": 94,
+     "hyp_chars": 501,
+     "ref_chars": 493
+    },
+    {
+     "clip": "clip08",
+     "edits": 113,
+     "hyp_chars": 437,
+     "ref_chars": 531
+    },
+    {
+     "clip": "clip09",
+     "edits": 114,
+     "hyp_chars": 684,
+     "ref_chars": 764
+    },
+    {
+     "clip": "clip10",
+     "edits": 173,
+     "hyp_chars": 375,
+     "ref_chars": 513
+    },
+    {
+     "clip": "clip11",
+     "edits": 37,
+     "hyp_chars": 474,
+     "ref_chars": 496
+    },
+    {
+     "clip": "clip12",
+     "edits": 55,
+     "hyp_chars": 545,
+     "ref_chars": 561
+    },
+    {
+     "clip": "clip13",
+     "edits": 137,
+     "hyp_chars": 732,
+     "ref_chars": 830
+    },
+    {
+     "clip": "clip14",
+     "edits": 143,
+     "hyp_chars": 663,
+     "ref_chars": 728
+    },
+    {
+     "clip": "clip15",
+     "edits": 133,
+     "hyp_chars": 530,
+     "ref_chars": 612
+    },
+    {
+     "clip": "clip16",
+     "edits": 42,
+     "hyp_chars": 594,
+     "ref_chars": 598
+    },
+    {
+     "clip": "clip17",
+     "edits": 177,
+     "hyp_chars": 709,
+     "ref_chars": 782
+    },
+    {
+     "clip": "clip18",
+     "edits": 35,
+     "hyp_chars": 353,
+     "ref_chars": 365
+    },
+    {
+     "clip": "clip19",
+     "edits": 44,
+     "hyp_chars": 427,
+     "ref_chars": 450
+    },
+    {
+     "clip": "clip20",
+     "edits": 151,
+     "hyp_chars": 407,
+     "ref_chars": 532
+    }
+   ],
+   "piece_end_to_answer_s": {
+    "n": 356,
+    "p50": 1.46,
+    "p90": 1.94
+   },
+   "pieces": 356,
+   "pieces_per_sentence": 3.6,
+   "ref_chars": 12211,
+   "request_s": {
+    "n": 356,
+    "p50": 0.86,
+    "p90": 1.34
+   },
+   "runaway": 0,
+   "sentence_end_to_text_s": {
+    "n": 54,
+    "p50": 1.37,
+    "p90": 1.84
+   },
+   "sentences": 99,
+   "sentences_end_not_sent": 45,
+   "speech_not_sent_share": 0.14
+  },
+  "chirp3_pieces_q6_L0.12": {
+   "audio_sent_s": 1139.9,
+   "billed_s": 1279,
+   "cer": 15.5,
+   "clips": 21,
+   "dropped_under_0_3s": 0,
+   "edits": 1889,
+   "end_quiet_s": 0.6,
+   "errors": 0,
+   "mid_sentence_cut_share": 0.71,
+   "per_clip": [
+    {
+     "clip": "clip00",
+     "edits": 61,
+     "hyp_chars": 573,
+     "ref_chars": 589
+    },
+    {
+     "clip": "clip01",
+     "edits": 108,
+     "hyp_chars": 385,
+     "ref_chars": 437
+    },
+    {
+     "clip": "clip02",
+     "edits": 69,
+     "hyp_chars": 681,
+     "ref_chars": 712
+    },
+    {
+     "clip": "clip03",
+     "edits": 106,
+     "hyp_chars": 570,
+     "ref_chars": 622
+    },
+    {
+     "clip": "clip04",
+     "edits": 121,
+     "hyp_chars": 575,
+     "ref_chars": 651
+    },
+    {
+     "clip": "clip05",
+     "edits": 36,
+     "hyp_chars": 553,
+     "ref_chars": 561
+    },
+    {
+     "clip": "clip06",
+     "edits": 49,
+     "hyp_chars": 366,
+     "ref_chars": 384
+    },
+    {
+     "clip": "clip07",
+     "edits": 90,
+     "hyp_chars": 488,
+     "ref_chars": 493
+    },
+    {
+     "clip": "clip08",
+     "edits": 91,
+     "hyp_chars": 470,
+     "ref_chars": 531
+    },
+    {
+     "clip": "clip09",
+     "edits": 109,
+     "hyp_chars": 698,
+     "ref_chars": 764
+    },
+    {
+     "clip": "clip10",
+     "edits": 193,
+     "hyp_chars": 366,
+     "ref_chars": 513
+    },
+    {
+     "clip": "clip11",
+     "edits": 16,
+     "hyp_chars": 490,
+     "ref_chars": 496
+    },
+    {
+     "clip": "clip12",
+     "edits": 73,
+     "hyp_chars": 518,
+     "ref_chars": 561
+    },
+    {
+     "clip": "clip13",
+     "edits": 80,
+     "hyp_chars": 773,
+     "ref_chars": 830
+    },
+    {
+     "clip": "clip14",
+     "edits": 178,
+     "hyp_chars": 617,
+     "ref_chars": 728
+    },
+    {
+     "clip": "clip15",
+     "edits": 143,
+     "hyp_chars": 518,
+     "ref_chars": 612
+    },
+    {
+     "clip": "clip16",
+     "edits": 30,
+     "hyp_chars": 597,
+     "ref_chars": 598
+    },
+    {
+     "clip": "clip17",
+     "edits": 148,
+     "hyp_chars": 734,
+     "ref_chars": 782
+    },
+    {
+     "clip": "clip18",
+     "edits": 27,
+     "hyp_chars": 360,
+     "ref_chars": 365
+    },
+    {
+     "clip": "clip19",
+     "edits": 45,
+     "hyp_chars": 426,
+     "ref_chars": 450
+    },
+    {
+     "clip": "clip20",
+     "edits": 116,
+     "hyp_chars": 439,
+     "ref_chars": 532
+    }
+   ],
+   "piece_end_to_answer_s": {
+    "n": 339,
+    "p50": 1.51,
+    "p90": 1.99
+   },
+   "pieces": 339,
+   "pieces_per_sentence": 3.42,
+   "ref_chars": 12211,
+   "request_s": {
+    "n": 339,
+    "p50": 0.91,
+    "p90": 1.39
+   },
+   "runaway": 0,
+   "sentence_end_to_text_s": {
+    "n": 64,
+    "p50": 1.47,
+    "p90": 2.05
+   },
+   "sentences": 99,
+   "sentences_end_not_sent": 35,
+   "speech_not_sent_share": 0.108
+  },
+  "chirp3_whole_sentence": {
+   "cer": 8.4,
+   "edits": 1023,
+   "errors": 0,
+   "ref_chars": 12211,
+   "sentences": 99
+  }
+ },
+ "mn": {
+  "chirp3_pieces_q3": {
+   "audio_sent_s": 633.4,
+   "billed_s": 815,
+   "cer": 31.7,
+   "clips": 20,
+   "dropped_under_0_3s": 0,
+   "edits": 3460,
+   "end_quiet_s": 0.3,
+   "errors": 0,
+   "mid_sentence_cut_share": 0.78,
+   "per_clip": [
+    {
+     "clip": "clip00",
+     "edits": 266,
+     "hyp_chars": 353,
+     "ref_chars": 585
+    },
+    {
+     "clip": "clip01",
+     "edits": 247,
+     "hyp_chars": 233,
+     "ref_chars": 464
+    },
+    {
+     "clip": "clip02",
+     "edits": 231,
+     "hyp_chars": 352,
+     "ref_chars": 551
+    },
+    {
+     "clip": "clip03",
+     "edits": 88,
+     "hyp_chars": 301,
+     "ref_chars": 377
+    },
+    {
+     "clip": "clip04",
+     "edits": 360,
+     "hyp_chars": 328,
+     "ref_chars": 647
+    },
+    {
+     "clip": "clip05",
+     "edits": 145,
+     "hyp_chars": 346,
+     "ref_chars": 468
+    },
+    {
+     "clip": "clip06",
+     "edits": 237,
+     "hyp_chars": 267,
+     "ref_chars": 485
+    },
+    {
+     "clip": "clip07",
+     "edits": 68,
+     "hyp_chars": 416,
+     "ref_chars": 450
+    },
+    {
+     "clip": "clip08",
+     "edits": 88,
+     "hyp_chars": 510,
+     "ref_chars": 568
+    },
+    {
+     "clip": "clip09",
+     "edits": 219,
+     "hyp_chars": 389,
+     "ref_chars": 594
+    },
+    {
+     "clip": "clip10",
+     "edits": 174,
+     "hyp_chars": 400,
+     "ref_chars": 544
+    },
+    {
+     "clip": "clip11",
+     "edits": 147,
+     "hyp_chars": 599,
+     "ref_chars": 700
+    },
+    {
+     "clip": "clip12",
+     "edits": 413,
+     "hyp_chars": 476,
+     "ref_chars": 777
+    },
+    {
+     "clip": "clip13",
+     "edits": 93,
+     "hyp_chars": 304,
+     "ref_chars": 386
+    },
+    {
+     "clip": "clip14",
+     "edits": 55,
+     "hyp_chars": 409,
+     "ref_chars": 438
+    },
+    {
+     "clip": "clip15",
+     "edits": 82,
+     "hyp_chars": 522,
+     "ref_chars": 547
+    },
+    {
+     "clip": "clip16",
+     "edits": 120,
+     "hyp_chars": 443,
+     "ref_chars": 518
+    },
+    {
+     "clip": "clip17",
+     "edits": 128,
+     "hyp_chars": 430,
+     "ref_chars": 520
+    },
+    {
+     "clip": "clip18",
+     "edits": 177,
+     "hyp_chars": 583,
+     "ref_chars": 705
+    },
+    {
+     "clip": "clip19",
+     "edits": 122,
+     "hyp_chars": 529,
+     "ref_chars": 575
+    }
+   ],
+   "piece_end_to_answer_s": {
+    "n": 439,
+    "p50": 1.07,
+    "p90": 1.34
+   },
+   "pieces": 439,
+   "pieces_per_sentence": 4.53,
+   "ref_chars": 10899,
+   "request_s": {
+    "n": 439,
+    "p50": 0.77,
+    "p90": 1.04
+   },
+   "runaway": 0,
+   "sentence_end_to_text_s": {
+    "n": 22,
+    "p50": 0.96,
+    "p90": 1.3
+   },
+   "sentences": 97,
+   "sentences_end_not_sent": 75,
+   "speech_not_sent_share": 0.248
+  },
+  "chirp3_pieces_q4": {
+   "audio_sent_s": 728.4,
+   "billed_s": 876,
+   "cer": 19.5,
+   "clips": 20,
+   "dropped_under_0_3s": 0,
+   "edits": 2125,
+   "end_quiet_s": 0.4,
+   "errors": 0,
+   "mid_sentence_cut_share": 0.71,
+   "per_clip": [
+    {
+     "clip": "clip00",
+     "edits": 176,
+     "hyp_chars": 440,
+     "ref_chars": 585
+    },
+    {
+     "clip": "clip01",
+     "edits": 107,
+     "hyp_chars": 380,
+     "ref_chars": 464
+    },
+    {
+     "clip": "clip02",
+     "edits": 174,
+     "hyp_chars": 410,
+     "ref_chars": 551
+    },
+    {
+     "clip": "clip03",
+     "edits": 60,
+     "hyp_chars": 322,
+     "ref_chars": 377
+    },
+    {
+     "clip": "clip04",
+     "edits": 190,
+     "hyp_chars": 494,
+     "ref_chars": 647
+    },
+    {
+     "clip": "clip05",
+     "edits": 165,
+     "hyp_chars": 349,
+     "ref_chars": 468
+    },
+    {
+     "clip": "clip06",
+     "edits": 134,
+     "hyp_chars": 392,
+     "ref_chars": 485
+    },
+    {
+     "clip": "clip07",
+     "edits": 50,
+     "hyp_chars": 428,
+     "ref_chars": 450
+    },
+    {
+     "clip": "clip08",
+     "edits": 63,
+     "hyp_chars": 522,
+     "ref_chars": 568
+    },
+    {
+     "clip": "clip09",
+     "edits": 129,
+     "hyp_chars": 484,
+     "ref_chars": 594
+    },
+    {
+     "clip": "clip10",
+     "edits": 57,
+     "hyp_chars": 514,
+     "ref_chars": 544
+    },
+    {
+     "clip": "clip11",
+     "edits": 93,
+     "hyp_chars": 650,
+     "ref_chars": 700
+    },
+    {
+     "clip": "clip12",
+     "edits": 269,
+     "hyp_chars": 634,
+     "ref_chars": 777
+    },
+    {
+     "clip": "clip13",
+     "edits": 53,
+     "hyp_chars": 350,
+     "ref_chars": 386
+    },
+    {
+     "clip": "clip14",
+     "edits": 48,
+     "hyp_chars": 413,
+     "ref_chars": 438
+    },
+    {
+     "clip": "clip15",
+     "edits": 52,
+     "hyp_chars": 530,
+     "ref_chars": 547
+    },
+    {
+     "clip": "clip16",
+     "edits": 55,
+     "hyp_chars": 506,
+     "ref_chars": 518
+    },
+    {
+     "clip": "clip17",
+     "edits": 47,
+     "hyp_chars": 499,
+     "ref_chars": 520
+    },
+    {
+     "clip": "clip18",
+     "edits": 147,
+     "hyp_chars": 591,
+     "ref_chars": 705
+    },
+    {
+     "clip": "clip19",
+     "edits": 56,
+     "hyp_chars": 570,
+     "ref_chars": 575
+    }
+   ],
+   "piece_end_to_answer_s": {
+    "n": 339,
+    "p50": 1.27,
+    "p90": 1.57
+   },
+   "pieces": 339,
+   "pieces_per_sentence": 3.49,
+   "ref_chars": 10899,
+   "request_s": {
+    "n": 339,
+    "p50": 0.87,
+    "p90": 1.17
+   },
+   "runaway": 0,
+   "sentence_end_to_text_s": {
+    "n": 35,
+    "p50": 1.22,
+    "p90": 1.65
+   },
+   "sentences": 97,
+   "sentences_end_not_sent": 62,
+   "speech_not_sent_share": 0.139
+  },
+  "chirp3_pieces_q6": {
+   "audio_sent_s": 808.5,
+   "billed_s": 915,
+   "cer": 11.0,
+   "clips": 20,
+   "dropped_under_0_3s": 0,
+   "edits": 1197,
+   "end_quiet_s": 0.6,
+   "errors": 0,
+   "mid_sentence_cut_share": 0.6,
+   "per_clip": [
+    {
+     "clip": "clip00",
+     "edits": 39,
+     "hyp_chars": 604,
+     "ref_chars": 585
+    },
+    {
+     "clip": "clip01",
+     "edits": 29,
+     "hyp_chars": 450,
+     "ref_chars": 464
+    },
+    {
+     "clip": "clip02",
+     "edits": 38,
+     "hyp_chars": 551,
+     "ref_chars": 551
+    },
+    {
+     "clip": "clip03",
+     "edits": 32,
+     "hyp_chars": 352,
+     "ref_chars": 377
+    },
+    {
+     "clip": "clip04",
+     "edits": 80,
+     "hyp_chars": 604,
+     "ref_chars": 647
+    },
+    {
+     "clip": "clip05",
+     "edits": 113,
+     "hyp_chars": 398,
+     "ref_chars": 468
+    },
+    {
+     "clip": "clip06",
+     "edits": 32,
+     "hyp_chars": 479,
+     "ref_chars": 485
+    },
+    {
+     "clip": "clip07",
+     "edits": 69,
+     "hyp_chars": 419,
+     "ref_chars": 450
+    },
+    {
+     "clip": "clip08",
+     "edits": 21,
+     "hyp_chars": 558,
+     "ref_chars": 568
+    },
+    {
+     "clip": "clip09",
+     "edits": 72,
+     "hyp_chars": 563,
+     "ref_chars": 594
+    },
+    {
+     "clip": "clip10",
+     "edits": 43,
+     "hyp_chars": 529,
+     "ref_chars": 544
+    },
+    {
+     "clip": "clip11",
+     "edits": 63,
+     "hyp_chars": 680,
+     "ref_chars": 700
+    },
+    {
+     "clip": "clip12",
+     "edits": 157,
+     "hyp_chars": 746,
+     "ref_chars": 777
+    },
+    {
+     "clip": "clip13",
+     "edits": 43,
+     "hyp_chars": 353,
+     "ref_chars": 386
+    },
+    {
+     "clip": "clip14",
+     "edits": 50,
+     "hyp_chars": 425,
+     "ref_chars": 438
+    },
+    {
+     "clip": "clip15",
+     "edits": 46,
+     "hyp_chars": 528,
+     "ref_chars": 547
+    },
+    {
+     "clip": "clip16",
+     "edits": 39,
+     "hyp_chars": 513,
+     "ref_chars": 518
+    },
+    {
+     "clip": "clip17",
+     "edits": 63,
+     "hyp_chars": 481,
+     "ref_chars": 520
+    },
+    {
+     "clip": "clip18",
+     "edits": 116,
+     "hyp_chars": 635,
+     "ref_chars": 705
+    },
+    {
+     "clip": "clip19",
+     "edits": 52,
+     "hyp_chars": 582,
+     "ref_chars": 575
+    }
+   ],
+   "piece_end_to_answer_s": {
+    "n": 241,
+    "p50": 1.62,
+    "p90": 2.02
+   },
+   "pieces": 241,
+   "pieces_per_sentence": 2.48,
+   "ref_chars": 10899,
+   "request_s": {
+    "n": 241,
+    "p50": 1.01,
+    "p90": 1.42
+   },
+   "runaway": 0,
+   "sentence_end_to_text_s": {
+    "n": 64,
+    "p50": 1.48,
+    "p90": 2.08
+   },
+   "sentences": 97,
+   "sentences_end_not_sent": 33,
+   "speech_not_sent_share": 0.06
+  },
+  "chirp3_pieces_q6_L0.12": {
+   "audio_sent_s": 839.6,
+   "billed_s": 937,
+   "cer": 8.9,
+   "clips": 20,
+   "dropped_under_0_3s": 0,
+   "edits": 973,
+   "end_quiet_s": 0.6,
+   "errors": 0,
+   "mid_sentence_cut_share": 0.54,
+   "per_clip": [
+    {
+     "clip": "clip00",
+     "edits": 41,
+     "hyp_chars": 559,
+     "ref_chars": 585
+    },
+    {
+     "clip": "clip01",
+     "edits": 22,
+     "hyp_chars": 451,
+     "ref_chars": 464
+    },
+    {
+     "clip": "clip02",
+     "edits": 15,
+     "hyp_chars": 554,
+     "ref_chars": 551
+    },
+    {
+     "clip": "clip03",
+     "edits": 29,
+     "hyp_chars": 360,
+     "ref_chars": 377
+    },
+    {
+     "clip": "clip04",
+     "edits": 51,
+     "hyp_chars": 639,
+     "ref_chars": 647
+    },
+    {
+     "clip": "clip05",
+     "edits": 66,
+     "hyp_chars": 445,
+     "ref_chars": 468
+    },
+    {
+     "clip": "clip06",
+     "edits": 60,
+     "hyp_chars": 500,
+     "ref_chars": 485
+    },
+    {
+     "clip": "clip07",
+     "edits": 44,
+     "hyp_chars": 437,
+     "ref_chars": 450
+    },
+    {
+     "clip": "clip08",
+     "edits": 27,
+     "hyp_chars": 559,
+     "ref_chars": 568
+    },
+    {
+     "clip": "clip09",
+     "edits": 78,
+     "hyp_chars": 550,
+     "ref_chars": 594
+    },
+    {
+     "clip": "clip10",
+     "edits": 55,
+     "hyp_chars": 518,
+     "ref_chars": 544
+    },
+    {
+     "clip": "clip11",
+     "edits": 58,
+     "hyp_chars": 685,
+     "ref_chars": 700
+    },
+    {
+     "clip": "clip12",
+     "edits": 124,
+     "hyp_chars": 779,
+     "ref_chars": 777
+    },
+    {
+     "clip": "clip13",
+     "edits": 33,
+     "hyp_chars": 362,
+     "ref_chars": 386
+    },
+    {
+     "clip": "clip14",
+     "edits": 23,
+     "hyp_chars": 440,
+     "ref_chars": 438
+    },
+    {
+     "clip": "clip15",
+     "edits": 40,
+     "hyp_chars": 525,
+     "ref_chars": 547
+    },
+    {
+     "clip": "clip16",
+     "edits": 39,
+     "hyp_chars": 512,
+     "ref_chars": 518
+    },
+    {
+     "clip": "clip17",
+     "edits": 58,
+     "hyp_chars": 490,
+     "ref_chars": 520
+    },
+    {
+     "clip": "clip18",
+     "edits": 65,
+     "hyp_chars": 669,
+     "ref_chars": 705
+    },
+    {
+     "clip": "clip19",
+     "edits": 45,
+     "hyp_chars": 585,
+     "ref_chars": 575
+    }
+   ],
+   "piece_end_to_answer_s": {
+    "n": 210,
+    "p50": 1.65,
+    "p90": 2.09
+   },
+   "pieces": 210,
+   "pieces_per_sentence": 2.16,
+   "ref_chars": 10899,
+   "request_s": {
+    "n": 210,
+    "p50": 1.05,
+    "p90": 1.5
+   },
+   "runaway": 0,
+   "sentence_end_to_text_s": {
+    "n": 78,
+    "p50": 1.69,
+    "p90": 2.2
+   },
+   "sentences": 97,
+   "sentences_end_not_sent": 19,
+   "speech_not_sent_share": 0.041
+  },
+  "chirp3_whole_sentence": {
+   "cer": 6.0,
+   "edits": 651,
+   "errors": 0,
+   "ref_chars": 10899,
+   "sentences": 97
+  }
+ }
+}

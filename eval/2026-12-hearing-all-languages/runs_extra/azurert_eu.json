@@ -1,0 +1,807 @@
+{
+"code": "eu",
+"locale": "eu-ES",
+"system": "azurert",
+"rows": [
+{
+"file": "eum_08421_00308799912.wav",
+"ref_chars": 49,
+"edits": 6,
+"hyp_chars": 51,
+"digits": false,
+"s": 3.06
+},
+{
+"file": "eum_07508_00010034759.wav",
+"ref_chars": 44,
+"edits": 5,
+"hyp_chars": 42,
+"digits": true,
+"s": 3.06
+},
+{
+"file": "euf_03349_02110451402.wav",
+"ref_chars": 65,
+"edits": 0,
+"hyp_chars": 65,
+"digits": false,
+"s": 3.25
+},
+{
+"file": "euf_00295_00281705137.wav",
+"ref_chars": 56,
+"edits": 15,
+"hyp_chars": 51,
+"digits": true,
+"s": 2.77
+},
+{
+"file": "eum_06592_01504278633.wav",
+"ref_chars": 41,
+"edits": 0,
+"hyp_chars": 41,
+"digits": false,
+"s": 2.37
+},
+{
+"file": "eum_02484_00808428712.wav",
+"ref_chars": 33,
+"edits": 0,
+"hyp_chars": 33,
+"digits": false,
+"s": 2.04
+},
+{
+"file": "euf_02436_01652454298.wav",
+"ref_chars": 68,
+"edits": 7,
+"hyp_chars": 63,
+"digits": true,
+"s": 3.13
+},
+{
+"file": "euf_05679_01150659234.wav",
+"ref_chars": 79,
+"edits": 17,
+"hyp_chars": 68,
+"digits": true,
+"s": 2.87
+},
+{
+"file": "euf_01208_01729214467.wav",
+"ref_chars": 40,
+"edits": 4,
+"hyp_chars": 37,
+"digits": true,
+"s": 2.32
+},
+{
+"file": "euf_07505_01012179187.wav",
+"ref_chars": 59,
+"edits": 2,
+"hyp_chars": 60,
+"digits": false,
+"s": 2.61
+},
+{
+"file": "eum_07049_01396929473.wav",
+"ref_chars": 53,
+"edits": 4,
+"hyp_chars": 50,
+"digits": true,
+"s": 3.26
+},
+{
+"file": "euf_08784_01727713050.wav",
+"ref_chars": 53,
+"edits": 12,
+"hyp_chars": 43,
+"digits": true,
+"s": 2.67
+},
+{
+"file": "eum_08886_00344948775.wav",
+"ref_chars": 34,
+"edits": 1,
+"hyp_chars": 35,
+"digits": false,
+"s": 2.53
+},
+{
+"file": "euf_08886_02136694395.wav",
+"ref_chars": 42,
+"edits": 3,
+"hyp_chars": 40,
+"digits": true,
+"s": 1.96
+},
+{
+"file": "euf_08421_00849759348.wav",
+"ref_chars": 39,
+"edits": 16,
+"hyp_chars": 27,
+"digits": true,
+"s": 3.04
+},
+{
+"file": "euf_03034_00999876549.wav",
+"ref_chars": 80,
+"edits": 6,
+"hyp_chars": 77,
+"digits": false,
+"s": 2.91
+},
+{
+"file": "eum_02436_00553526381.wav",
+"ref_chars": 54,
+"edits": 0,
+"hyp_chars": 54,
+"digits": false,
+"s": 3.26
+},
+{
+"file": "euf_09799_00173415499.wav",
+"ref_chars": 40,
+"edits": 0,
+"hyp_chars": 40,
+"digits": false,
+"s": 2.63
+},
+{
+"file": "eum_01523_01970221326.wav",
+"ref_chars": 37,
+"edits": 0,
+"hyp_chars": 37,
+"digits": false,
+"s": 2.42
+},
+{
+"file": "euf_00610_01661962098.wav",
+"ref_chars": 64,
+"edits": 0,
+"hyp_chars": 64,
+"digits": false,
+"s": 2.63
+},
+{
+"file": "euf_09697_01867921874.wav",
+"ref_chars": 45,
+"edits": 11,
+"hyp_chars": 43,
+"digits": false,
+"s": 2.51
+},
+{
+"file": "eum_03034_00728968377.wav",
+"ref_chars": 31,
+"edits": 2,
+"hyp_chars": 30,
+"digits": false,
+"s": 2.22
+},
+{
+"file": "euf_03853_01975866982.wav",
+"ref_chars": 46,
+"edits": 0,
+"hyp_chars": 46,
+"digits": false,
+"s": 2.38
+},
+{
+"file": "eum_07060_01581626458.wav",
+"ref_chars": 40,
+"edits": 2,
+"hyp_chars": 38,
+"digits": false,
+"s": 2.35
+},
+{
+"file": "euf_03397_01532597719.wav",
+"ref_chars": 73,
+"edits": 23,
+"hyp_chars": 65,
+"digits": true,
+"s": 3.43
+},
+{
+"file": "euf_04415_01040241775.wav",
+"ref_chars": 36,
+"edits": 0,
+"hyp_chars": 36,
+"digits": false,
+"s": 1.81
+},
+{
+"file": "eum_03349_00216585449.wav",
+"ref_chars": 58,
+"edits": 11,
+"hyp_chars": 49,
+"digits": true,
+"s": 3.05
+},
+{
+"file": "eum_03853_00150769458.wav",
+"ref_chars": 38,
+"edits": 5,
+"hyp_chars": 37,
+"digits": false,
+"s": 3.0
+},
+{
+"file": "euf_02121_00827261520.wav",
+"ref_chars": 42,
+"edits": 7,
+"hyp_chars": 39,
+"digits": true,
+"s": 2.46
+},
+{
+"file": "eum_09697_00194727715.wav",
+"ref_chars": 81,
+"edits": 0,
+"hyp_chars": 81,
+"digits": false,
+"s": 3.59
+},
+{
+"file": "euf_07060_00811468799.wav",
+"ref_chars": 61,
+"edits": 3,
+"hyp_chars": 60,
+"digits": false,
+"s": 2.21
+},
+{
+"file": "euf_07049_01653286781.wav",
+"ref_chars": 30,
+"edits": 1,
+"hyp_chars": 30,
+"digits": false,
+"s": 2.29
+},
+{
+"file": "euf_04766_01540607390.wav",
+"ref_chars": 37,
+"edits": 0,
+"hyp_chars": 37,
+"digits": false,
+"s": 2.59
+},
+{
+"file": "euf_04310_00032031723.wav",
+"ref_chars": 52,
+"edits": 0,
+"hyp_chars": 52,
+"digits": false,
+"s": 2.61
+},
+{
+"file": "eum_07505_01162998039.wav",
+"ref_chars": 45,
+"edits": 8,
+"hyp_chars": 41,
+"digits": true,
+"s": 3.58
+},
+{
+"file": "eum_01208_01097293720.wav",
+"ref_chars": 57,
+"edits": 6,
+"hyp_chars": 58,
+"digits": false,
+"s": 3.14
+},
+{
+"file": "euf_09334_01509875681.wav",
+"ref_chars": 45,
+"edits": 2,
+"hyp_chars": 46,
+"digits": false,
+"s": 2.6
+},
+{
+"file": "euf_00712_00851877236.wav",
+"ref_chars": 46,
+"edits": 10,
+"hyp_chars": 44,
+"digits": false,
+"s": 2.76
+},
+{
+"file": "eum_00610_00694656103.wav",
+"ref_chars": 42,
+"edits": 1,
+"hyp_chars": 42,
+"digits": false,
+"s": 2.06
+},
+{
+"file": "eum_09334_01377178048.wav",
+"ref_chars": 35,
+"edits": 0,
+"hyp_chars": 35,
+"digits": false,
+"s": 1.9
+},
+{
+"file": "euf_07508_01717779543.wav",
+"ref_chars": 47,
+"edits": 1,
+"hyp_chars": 46,
+"digits": false,
+"s": 2.39
+},
+{
+"file": "euf_07973_00263123206.wav",
+"ref_chars": 78,
+"edits": 6,
+"hyp_chars": 73,
+"digits": true,
+"s": 2.67
+},
+{
+"file": "eum_04766_00666826869.wav",
+"ref_chars": 37,
+"edits": 10,
+"hyp_chars": 32,
+"digits": true,
+"s": 2.5
+},
+{
+"file": "eum_05679_02131345449.wav",
+"ref_chars": 44,
+"edits": 0,
+"hyp_chars": 44,
+"digits": false,
+"s": 2.56
+},
+{
+"file": "euf_02484_01899672315.wav",
+"ref_chars": 51,
+"edits": 2,
+"hyp_chars": 50,
+"digits": false,
+"s": 2.99
+},
+{
+"file": "eum_08784_01682976349.wav",
+"ref_chars": 51,
+"edits": 4,
+"hyp_chars": 48,
+"digits": true,
+"s": 3.11
+},
+{
+"file": "eum_07973_01099769442.wav",
+"ref_chars": 38,
+"edits": 5,
+"hyp_chars": 34,
+"digits": false,
+"s": 2.29
+},
+{
+"file": "eum_00295_01610170964.wav",
+"ref_chars": 41,
+"edits": 0,
+"hyp_chars": 41,
+"digits": false,
+"s": 12.13
+},
+{
+"file": "eum_02121_02138496743.wav",
+"ref_chars": 92,
+"edits": 17,
+"hyp_chars": 78,
+"digits": true,
+"s": 4.07
+},
+{
+"file": "euf_06592_00635757899.wav",
+"ref_chars": 40,
+"edits": 0,
+"hyp_chars": 40,
+"digits": false,
+"s": 2.37
+},
+{
+"file": "euf_03502_00144480478.wav",
+"ref_chars": 39,
+"edits": 4,
+"hyp_chars": 37,
+"digits": false,
+"s": 2.51
+},
+{
+"file": "euf_01523_02103770647.wav",
+"ref_chars": 39,
+"edits": 0,
+"hyp_chars": 39,
+"digits": false,
+"s": 2.29
+},
+{
+"file": "eum_08421_01156099760.wav",
+"ref_chars": 72,
+"edits": 0,
+"hyp_chars": 72,
+"digits": false,
+"s": 4.04
+},
+{
+"file": "eum_06592_01116071361.wav",
+"ref_chars": 49,
+"edits": 22,
+"hyp_chars": 32,
+"digits": true,
+"s": 2.43
+},
+{
+"file": "euf_01208_00028752275.wav",
+"ref_chars": 42,
+"edits": 1,
+"hyp_chars": 41,
+"digits": false,
+"s": 2.13
+},
+{
+"file": "euf_03349_01525079524.wav",
+"ref_chars": 38,
+"edits": 11,
+"hyp_chars": 29,
+"digits": true,
+"s": 2.12
+},
+{
+"file": "eum_08886_00832234690.wav",
+"ref_chars": 59,
+"edits": 1,
+"hyp_chars": 60,
+"digits": false,
+"s": 3.47
+},
+{
+"file": "eum_01523_01694729846.wav",
+"ref_chars": 35,
+"edits": 6,
+"hyp_chars": 36,
+"digits": false,
+"s": 1.81
+},
+{
+"file": "euf_07505_00675033869.wav",
+"ref_chars": 48,
+"edits": 0,
+"hyp_chars": 48,
+"digits": false,
+"s": 1.98
+},
+{
+"file": "eum_07049_00460598576.wav",
+"ref_chars": 62,
+"edits": 0,
+"hyp_chars": 62,
+"digits": false,
+"s": 3.16
+},
+{
+"file": "euf_09697_00124048014.wav",
+"ref_chars": 45,
+"edits": 45,
+"hyp_chars": 13,
+"digits": true,
+"s": 4.93
+},
+{
+"file": "euf_04415_01144599677.wav",
+"ref_chars": 59,
+"edits": 5,
+"hyp_chars": 55,
+"digits": true,
+"s": 2.75
+},
+{
+"file": "eum_02436_00624867315.wav",
+"ref_chars": 84,
+"edits": 8,
+"hyp_chars": 78,
+"digits": true,
+"s": 3.35
+},
+{
+"file": "euf_09799_01787373193.wav",
+"ref_chars": 58,
+"edits": 1,
+"hyp_chars": 59,
+"digits": false,
+"s": 3.36
+},
+{
+"file": "euf_08886_00125102610.wav",
+"ref_chars": 59,
+"edits": 1,
+"hyp_chars": 58,
+"digits": true,
+"s": 3.14
+},
+{
+"file": "euf_07049_00819010368.wav",
+"ref_chars": 43,
+"edits": 0,
+"hyp_chars": 43,
+"digits": false,
+"s": 2.95
+},
+{
+"file": "eum_03853_00084063312.wav",
+"ref_chars": 31,
+"edits": 3,
+"hyp_chars": 29,
+"digits": true,
+"s": 2.56
+},
+{
+"file": "euf_08421_00835854240.wav",
+"ref_chars": 41,
+"edits": 4,
+"hyp_chars": 40,
+"digits": true,
+"s": 2.71
+},
+{
+"file": "eum_07508_01644345744.wav",
+"ref_chars": 74,
+"edits": 0,
+"hyp_chars": 74,
+"digits": false,
+"s": 3.35
+},
+{
+"file": "eum_02484_00759102311.wav",
+"ref_chars": 46,
+"edits": 3,
+"hyp_chars": 47,
+"digits": false,
+"s": 2.15
+},
+{
+"file": "euf_00610_01051858850.wav",
+"ref_chars": 42,
+"edits": 4,
+"hyp_chars": 43,
+"digits": false,
+"s": 2.84
+},
+{
+"file": "eum_03034_00351528833.wav",
+"ref_chars": 46,
+"edits": 4,
+"hyp_chars": 43,
+"digits": false,
+"s": 1.93
+},
+{
+"file": "euf_08784_00238230164.wav",
+"ref_chars": 67,
+"edits": 5,
+"hyp_chars": 67,
+"digits": false,
+"s": 3.42
+},
+{
+"file": "euf_03853_01148302125.wav",
+"ref_chars": 31,
+"edits": 0,
+"hyp_chars": 31,
+"digits": false,
+"s": 2.2
+},
+{
+"file": "euf_09334_01664374227.wav",
+"ref_chars": 60,
+"edits": 3,
+"hyp_chars": 60,
+"digits": false,
+"s": 3.32
+},
+{
+"file": "euf_03034_02111703393.wav",
+"ref_chars": 33,
+"edits": 1,
+"hyp_chars": 33,
+"digits": false,
+"s": 2.27
+},
+{
+"file": "euf_05679_00562895520.wav",
+"ref_chars": 64,
+"edits": 8,
+"hyp_chars": 62,
+"digits": false,
+"s": 2.89
+},
+{
+"file": "euf_07973_01165780719.wav",
+"ref_chars": 45,
+"edits": 0,
+"hyp_chars": 45,
+"digits": false,
+"s": 1.81
+},
+{
+"file": "eum_07505_01389838030.wav",
+"ref_chars": 67,
+"edits": 0,
+"hyp_chars": 67,
+"digits": false,
+"s": 3.88
+},
+{
+"file": "eum_07060_00117705198.wav",
+"ref_chars": 39,
+"edits": 2,
+"hyp_chars": 39,
+"digits": false,
+"s": 2.34
+},
+{
+"file": "euf_07060_01564302865.wav",
+"ref_chars": 68,
+"edits": 0,
+"hyp_chars": 68,
+"digits": false,
+"s": 2.51
+},
+{
+"file": "eum_09334_00980183347.wav",
+"ref_chars": 51,
+"edits": 0,
+"hyp_chars": 51,
+"digits": false,
+"s": 2.14
+},
+{
+"file": "eum_00610_00757252828.wav",
+"ref_chars": 32,
+"edits": 14,
+"hyp_chars": 20,
+"digits": true,
+"s": 2.24
+},
+{
+"file": "euf_07508_00137116619.wav",
+"ref_chars": 65,
+"edits": 3,
+"hyp_chars": 65,
+"digits": false,
+"s": 2.69
+},
+{
+"file": "euf_00712_02040600116.wav",
+"ref_chars": 64,
+"edits": 0,
+"hyp_chars": 64,
+"digits": false,
+"s": 2.64
+},
+{
+"file": "euf_00295_01543577742.wav",
+"ref_chars": 36,
+"edits": 41,
+"hyp_chars": 51,
+"digits": true,
+"s": 3.2
+},
+{
+"file": "eum_03349_00029669340.wav",
+"ref_chars": 75,
+"edits": 16,
+"hyp_chars": 61,
+"digits": true,
+"s": 3.65
+},
+{
+"file": "eum_09697_00802364029.wav",
+"ref_chars": 45,
+"edits": 0,
+"hyp_chars": 45,
+"digits": false,
+"s": 2.67
+},
+{
+"file": "eum_01208_01289394951.wav",
+"ref_chars": 41,
+"edits": 2,
+"hyp_chars": 42,
+"digits": false,
+"s": 2.31
+},
+{
+"file": "euf_02121_01134879554.wav",
+"ref_chars": 72,
+"edits": 16,
+"hyp_chars": 63,
+"digits": false,
+"s": 3.1
+},
+{
+"file": "eum_08784_01760807056.wav",
+"ref_chars": 40,
+"edits": 0,
+"hyp_chars": 40,
+"digits": false,
+"s": 3.12
+},
+{
+"file": "eum_05679_01201806023.wav",
+"ref_chars": 40,
+"edits": 1,
+"hyp_chars": 41,
+"digits": false,
+"s": 2.6
+},
+{
+"file": "euf_02436_00686210329.wav",
+"ref_chars": 55,
+"edits": 0,
+"hyp_chars": 55,
+"digits": false,
+"s": 2.98
+},
+{
+"file": "euf_04766_00548476528.wav",
+"ref_chars": 72,
+"edits": 13,
+"hyp_chars": 63,
+"digits": true,
+"s": 3.22
+},
+{
+"file": "eum_00295_01827976979.wav",
+"ref_chars": 44,
+"edits": 1,
+"hyp_chars": 44,
+"digits": false,
+"s": 2.26
+},
+{
+"file": "eum_04766_02072964067.wav",
+"ref_chars": 55,
+"edits": 0,
+"hyp_chars": 55,
+"digits": false,
+"s": 2.94
+},
+{
+"file": "euf_06592_00241031658.wav",
+"ref_chars": 63,
+"edits": 4,
+"hyp_chars": 61,
+"digits": false,
+"s": 2.6
+},
+{
+"file": "euf_03502_00452996341.wav",
+"ref_chars": 47,
+"edits": 2,
+"hyp_chars": 46,
+"digits": false,
+"s": 2.7
+},
+{
+"file": "eum_07973_01224175797.wav",
+"ref_chars": 44,
+"edits": 2,
+"hyp_chars": 42,
+"digits": false,
+"s": 2.12
+},
+{
+"file": "euf_02484_01322293474.wav",
+"ref_chars": 37,
+"edits": 4,
+"hyp_chars": 34,
+"digits": true,
+"s": 2.99
+}
+]
+}

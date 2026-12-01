@@ -1,0 +1,796 @@
+{
+ "languages": [
+  {
+   "code": "af",
+   "name": "Afrikaans",
+   "fleurs": "af_za",
+   "azure": "af-ZA",
+   "hear": {
+    "standard": "azure",
+    "soniox": "azure",
+    "private": "azure"
+   }
+  },
+  {
+   "code": "am",
+   "name": "Amharic",
+   "fleurs": "am_et",
+   "azure": "am-ET",
+   "hear": {
+    "standard": "azure",
+    "soniox": "azure",
+    "private": "azure"
+   }
+  },
+  {
+   "code": "ar",
+   "name": "Arabic",
+   "fleurs": "ar_eg",
+   "azure": "ar-SA",
+   "hear": {
+    "standard": "mai",
+    "soniox": "soniox",
+    "private": "mai"
+   }
+  },
+  {
+   "code": "hy",
+   "name": "Armenian",
+   "fleurs": "hy_am",
+   "azure": "hy-AM",
+   "hear": {
+    "standard": "azure",
+    "soniox": "azure",
+    "private": "azure"
+   }
+  },
+  {
+   "code": "az",
+   "name": "Azerbaijani",
+   "fleurs": "az_az",
+   "azure": "az-AZ",
+   "hear": {
+    "standard": "azure",
+    "soniox": "azure",
+    "private": "azure"
+   }
+  },
+  {
+   "code": "be",
+   "name": "Belarusian",
+   "fleurs": "be_by",
+   "azure": null,
+   "hear": {
+    "standard": "azure",
+    "soniox": "azure",
+    "private": "azure"
+   }
+  },
+  {
+   "code": "bn-IN",
+   "name": "Bengali (India)",
+   "fleurs": "bn_in",
+   "azure": "bn-IN",
+   "hear": {
+    "standard": "azure",
+    "soniox": "azure",
+    "private": "azure"
+   }
+  },
+  {
+   "code": "bg",
+   "name": "Bulgarian",
+   "fleurs": "bg_bg",
+   "azure": "bg-BG",
+   "hear": {
+    "standard": "azure",
+    "soniox": "azure",
+    "private": "azure"
+   }
+  },
+  {
+   "code": "my",
+   "name": "Burmese",
+   "fleurs": "my_mm",
+   "azure": "my-MM",
+   "hear": {
+    "standard": "azure",
+    "soniox": "azure",
+    "private": "azure"
+   }
+  },
+  {
+   "code": "ca",
+   "name": "Catalan",
+   "fleurs": "ca_es",
+   "azure": "ca-ES",
+   "hear": {
+    "standard": "azure",
+    "soniox": "azure",
+    "private": "azure"
+   }
+  },
+  {
+   "code": "zh-Hans",
+   "name": "Chinese (Simplified)",
+   "fleurs": "cmn_hans_cn",
+   "azure": "zh-CN",
+   "hear": {
+    "standard": "mai",
+    "soniox": "mai",
+    "private": "mai"
+   }
+  },
+  {
+   "code": "hr",
+   "name": "Croatian",
+   "fleurs": "hr_hr",
+   "azure": "hr-HR",
+   "hear": {
+    "standard": "azure",
+    "soniox": "azure",
+    "private": "azure"
+   }
+  },
+  {
+   "code": "cs",
+   "name": "Czech",
+   "fleurs": "cs_cz",
+   "azure": "cs-CZ",
+   "hear": {
+    "standard": "azure",
+    "soniox": "azure",
+    "private": "azure"
+   }
+  },
+  {
+   "code": "da",
+   "name": "Danish",
+   "fleurs": "da_dk",
+   "azure": "da-DK",
+   "hear": {
+    "standard": "azure",
+    "soniox": "azure",
+    "private": "azure"
+   }
+  },
+  {
+   "code": "nl",
+   "name": "Dutch",
+   "fleurs": "nl_nl",
+   "azure": "nl-NL",
+   "hear": {
+    "standard": "azure",
+    "soniox": "azure",
+    "private": "azure"
+   }
+  },
+  {
+   "code": "en",
+   "name": "English",
+   "fleurs": "en_us",
+   "azure": "en-US",
+   "hear": {
+    "standard": "azure",
+    "soniox": "soniox",
+    "private": "azure"
+   }
+  },
+  {
+   "code": "et",
+   "name": "Estonian",
+   "fleurs": "et_ee",
+   "azure": "et-EE",
+   "hear": {
+    "standard": "azure",
+    "soniox": "azure",
+    "private": "azure"
+   }
+  },
+  {
+   "code": "fil",
+   "name": "Filipino",
+   "fleurs": "fil_ph",
+   "azure": "fil-PH",
+   "hear": {
+    "standard": "mai",
+    "soniox": "mai",
+    "private": "mai"
+   }
+  },
+  {
+   "code": "fi",
+   "name": "Finnish",
+   "fleurs": "fi_fi",
+   "azure": "fi-FI",
+   "hear": {
+    "standard": "azure",
+    "soniox": "azure",
+    "private": "azure"
+   }
+  },
+  {
+   "code": "fr",
+   "name": "French",
+   "fleurs": "fr_fr",
+   "azure": "fr-FR",
+   "hear": {
+    "standard": "mai",
+    "soniox": "soniox",
+    "private": "mai"
+   }
+  },
+  {
+   "code": "gl",
+   "name": "Galician",
+   "fleurs": "gl_es",
+   "azure": "gl-ES",
+   "hear": {
+    "standard": "azure",
+    "soniox": "azure",
+    "private": "azure"
+   }
+  },
+  {
+   "code": "ka",
+   "name": "Georgian",
+   "fleurs": "ka_ge",
+   "azure": "ka-GE",
+   "hear": {
+    "standard": "azure",
+    "soniox": "azure",
+    "private": "azure"
+   }
+  },
+  {
+   "code": "de",
+   "name": "German",
+   "fleurs": "de_de",
+   "azure": "de-DE",
+   "hear": {
+    "standard": "azure",
+    "soniox": "azure",
+    "private": "azure"
+   }
+  },
+  {
+   "code": "el",
+   "name": "Greek",
+   "fleurs": "el_gr",
+   "azure": "el-GR",
+   "hear": {
+    "standard": "azure",
+    "soniox": "azure",
+    "private": "azure"
+   }
+  },
+  {
+   "code": "gu",
+   "name": "Gujarati",
+   "fleurs": "gu_in",
+   "azure": "gu-IN",
+   "hear": {
+    "standard": "azure",
+    "soniox": "azure",
+    "private": "azure"
+   }
+  },
+  {
+   "code": "ha",
+   "name": "Hausa",
+   "fleurs": "ha_ng",
+   "azure": null,
+   "hear": {
+    "standard": "azure",
+    "soniox": "azure",
+    "private": "azure"
+   }
+  },
+  {
+   "code": "he",
+   "name": "Hebrew",
+   "fleurs": "he_il",
+   "azure": "he-IL",
+   "hear": {
+    "standard": "azure",
+    "soniox": "azure",
+    "private": "azure"
+   }
+  },
+  {
+   "code": "hi",
+   "name": "Hindi",
+   "fleurs": "hi_in",
+   "azure": "hi-IN",
+   "hear": {
+    "standard": "mai",
+    "soniox": "soniox",
+    "private": "mai"
+   }
+  },
+  {
+   "code": "hu",
+   "name": "Hungarian",
+   "fleurs": "hu_hu",
+   "azure": "hu-HU",
+   "hear": {
+    "standard": "azure",
+    "soniox": "azure",
+    "private": "azure"
+   }
+  },
+  {
+   "code": "is",
+   "name": "Icelandic",
+   "fleurs": "is_is",
+   "azure": "is-IS",
+   "hear": {
+    "standard": "azure",
+    "soniox": "azure",
+    "private": "azure"
+   }
+  },
+  {
+   "code": "id",
+   "name": "Indonesian",
+   "fleurs": "id_id",
+   "azure": "id-ID",
+   "hear": {
+    "standard": "azure",
+    "soniox": "azure",
+    "private": "azure"
+   }
+  },
+  {
+   "code": "it",
+   "name": "Italian",
+   "fleurs": "it_it",
+   "azure": "it-IT",
+   "hear": {
+    "standard": "azure",
+    "soniox": "azure",
+    "private": "azure"
+   }
+  },
+  {
+   "code": "ja",
+   "name": "Japanese",
+   "fleurs": "ja_jp",
+   "azure": "ja-JP",
+   "hear": {
+    "standard": "mai",
+    "soniox": "mai",
+    "private": "mai"
+   }
+  },
+  {
+   "code": "jv",
+   "name": "Javanese",
+   "fleurs": "jv_id",
+   "azure": "jv-ID",
+   "hear": {
+    "standard": "azure",
+    "soniox": "azure",
+    "private": "azure"
+   }
+  },
+  {
+   "code": "kn",
+   "name": "Kannada",
+   "fleurs": "kn_in",
+   "azure": "kn-IN",
+   "hear": {
+    "standard": "azure",
+    "soniox": "azure",
+    "private": "azure"
+   }
+  },
+  {
+   "code": "kk",
+   "name": "Kazakh",
+   "fleurs": "kk_kz",
+   "azure": "kk-KZ",
+   "hear": {
+    "standard": "azure",
+    "soniox": "azure",
+    "private": "azure"
+   }
+  },
+  {
+   "code": "km",
+   "name": "Khmer",
+   "fleurs": "km_kh",
+   "azure": "km-KH",
+   "hear": {
+    "standard": "omni-7b",
+    "soniox": "omni-7b",
+    "private": "omni-7b"
+   }
+  },
+  {
+   "code": "ko",
+   "name": "Korean",
+   "fleurs": "ko_kr",
+   "azure": "ko-KR",
+   "hear": {
+    "standard": "mai",
+    "soniox": "mai",
+    "private": "mai"
+   }
+  },
+  {
+   "code": "lo",
+   "name": "Lao",
+   "fleurs": "lo_la",
+   "azure": "lo-LA",
+   "hear": {
+    "standard": "omni-7b",
+    "soniox": "omni-7b",
+    "private": "omni-7b"
+   }
+  },
+  {
+   "code": "lv",
+   "name": "Latvian",
+   "fleurs": "lv_lv",
+   "azure": "lv-LV",
+   "hear": {
+    "standard": "azure",
+    "soniox": "azure",
+    "private": "azure"
+   }
+  },
+  {
+   "code": "lt",
+   "name": "Lithuanian",
+   "fleurs": "lt_lt",
+   "azure": "lt-LT",
+   "hear": {
+    "standard": "azure",
+    "soniox": "azure",
+    "private": "azure"
+   }
+  },
+  {
+   "code": "mk",
+   "name": "Macedonian",
+   "fleurs": "mk_mk",
+   "azure": "mk-MK",
+   "hear": {
+    "standard": "azure",
+    "soniox": "azure",
+    "private": "azure"
+   }
+  },
+  {
+   "code": "ms",
+   "name": "Malay",
+   "fleurs": "ms_my",
+   "azure": "ms-MY",
+   "hear": {
+    "standard": "azure",
+    "soniox": "azure",
+    "private": "azure"
+   }
+  },
+  {
+   "code": "ml",
+   "name": "Malayalam",
+   "fleurs": "ml_in",
+   "azure": "ml-IN",
+   "hear": {
+    "standard": "azure",
+    "soniox": "azure",
+    "private": "azure"
+   }
+  },
+  {
+   "code": "mr",
+   "name": "Marathi",
+   "fleurs": "mr_in",
+   "azure": "mr-IN",
+   "hear": {
+    "standard": "azure",
+    "soniox": "azure",
+    "private": "azure"
+   }
+  },
+  {
+   "code": "mn",
+   "name": "Mongolian",
+   "fleurs": "mn_mn",
+   "azure": "mn-MN",
+   "hear": {
+    "standard": "azure",
+    "soniox": "azure",
+    "private": "azure"
+   }
+  },
+  {
+   "code": "ne",
+   "name": "Nepali",
+   "fleurs": "ne_np",
+   "azure": "ne-NP",
+   "hear": {
+    "standard": "azure",
+    "soniox": "azure",
+    "private": "azure"
+   }
+  },
+  {
+   "code": "nb",
+   "name": "Norwegian Bokmål",
+   "fleurs": "nb_no",
+   "azure": "nb-NO",
+   "hear": {
+    "standard": "azure",
+    "soniox": "azure",
+    "private": "azure"
+   }
+  },
+  {
+   "code": "fa",
+   "name": "Persian",
+   "fleurs": "fa_ir",
+   "azure": "fa-IR",
+   "hear": {
+    "standard": "mai",
+    "soniox": "soniox",
+    "private": "mai"
+   }
+  },
+  {
+   "code": "pl",
+   "name": "Polish",
+   "fleurs": "pl_pl",
+   "azure": "pl-PL",
+   "hear": {
+    "standard": "azure",
+    "soniox": "azure",
+    "private": "azure"
+   }
+  },
+  {
+   "code": "pt-BR",
+   "name": "Portuguese (Brazil)",
+   "fleurs": "pt_br",
+   "azure": "pt-BR",
+   "hear": {
+    "standard": "mai",
+    "soniox": "mai",
+    "private": "mai"
+   }
+  },
+  {
+   "code": "pa",
+   "name": "Punjabi",
+   "fleurs": "pa_in",
+   "azure": "pa-IN",
+   "hear": {
+    "standard": "azure",
+    "soniox": "azure",
+    "private": "azure"
+   }
+  },
+  {
+   "code": "ro",
+   "name": "Romanian",
+   "fleurs": "ro_ro",
+   "azure": "ro-RO",
+   "hear": {
+    "standard": "azure",
+    "soniox": "azure",
+    "private": "azure"
+   }
+  },
+  {
+   "code": "ru",
+   "name": "Russian",
+   "fleurs": "ru_ru",
+   "azure": "ru-RU",
+   "hear": {
+    "standard": "mai",
+    "soniox": "mai",
+    "private": "mai"
+   }
+  },
+  {
+   "code": "sr",
+   "name": "Serbian",
+   "fleurs": "sr_rs",
+   "azure": "sr-RS",
+   "hear": {
+    "standard": "azure",
+    "soniox": "azure",
+    "private": "azure"
+   }
+  },
+  {
+   "code": "sd",
+   "name": "Sindhi",
+   "fleurs": "sd_in",
+   "azure": null,
+   "hear": {
+    "standard": "azure",
+    "soniox": "azure",
+    "private": "azure"
+   }
+  },
+  {
+   "code": "sk",
+   "name": "Slovak",
+   "fleurs": "sk_sk",
+   "azure": "sk-SK",
+   "hear": {
+    "standard": "azure",
+    "soniox": "azure",
+    "private": "azure"
+   }
+  },
+  {
+   "code": "sl",
+   "name": "Slovenian",
+   "fleurs": "sl_si",
+   "azure": "sl-SI",
+   "hear": {
+    "standard": "azure",
+    "soniox": "azure",
+    "private": "azure"
+   }
+  },
+  {
+   "code": "es",
+   "name": "Spanish",
+   "fleurs": "es_419",
+   "azure": "es-MX",
+   "hear": {
+    "standard": "mai",
+    "soniox": "soniox",
+    "private": "mai"
+   }
+  },
+  {
+   "code": "sw",
+   "name": "Swahili",
+   "fleurs": "sw_ke",
+   "azure": "sw-KE",
+   "hear": {
+    "standard": "mai",
+    "soniox": "mai",
+    "private": "mai"
+   }
+  },
+  {
+   "code": "sv",
+   "name": "Swedish",
+   "fleurs": "sv_se",
+   "azure": "sv-SE",
+   "hear": {
+    "standard": "azure",
+    "soniox": "azure",
+    "private": "azure"
+   }
+  },
+  {
+   "code": "ta",
+   "name": "Tamil",
+   "fleurs": "ta_in",
+   "azure": "ta-IN",
+   "hear": {
+    "standard": "azure",
+    "soniox": "azure",
+    "private": "azure"
+   }
+  },
+  {
+   "code": "te",
+   "name": "Telugu",
+   "fleurs": "te_in",
+   "azure": "te-IN",
+   "hear": {
+    "standard": "azure",
+    "soniox": "azure",
+    "private": "azure"
+   }
+  },
+  {
+   "code": "th",
+   "name": "Thai",
+   "fleurs": "th_th",
+   "azure": "th-TH",
+   "hear": {
+    "standard": "azure",
+    "soniox": "azure",
+    "private": "azure"
+   }
+  },
+  {
+   "code": "tr",
+   "name": "Turkish",
+   "fleurs": "tr_tr",
+   "azure": "tr-TR",
+   "hear": {
+    "standard": "azure",
+    "soniox": "azure",
+    "private": "azure"
+   }
+  },
+  {
+   "code": "uk",
+   "name": "Ukrainian",
+   "fleurs": "uk_ua",
+   "azure": "uk-UA",
+   "hear": {
+    "standard": "mai",
+    "soniox": "soniox",
+    "private": "mai"
+   }
+  },
+  {
+   "code": "ur",
+   "name": "Urdu",
+   "fleurs": "ur_pk",
+   "azure": "ur-IN",
+   "hear": {
+    "standard": "azure",
+    "soniox": "azure",
+    "private": "azure"
+   }
+  },
+  {
+   "code": "uz",
+   "name": "Uzbek",
+   "fleurs": "uz_uz",
+   "azure": "uz-UZ",
+   "hear": {
+    "standard": "azure",
+    "soniox": "azure",
+    "private": "azure"
+   }
+  },
+  {
+   "code": "vi",
+   "name": "Vietnamese",
+   "fleurs": "vi_vn",
+   "azure": "vi-VN",
+   "hear": {
+    "standard": "mai",
+    "soniox": "soniox",
+    "private": "mai"
+   }
+  },
+  {
+   "code": "zu",
+   "name": "Zulu",
+   "fleurs": "zu_za",
+   "azure": "zu-ZA",
+   "hear": {
+    "standard": "azure",
+    "soniox": "azure",
+    "private": "azure"
+   }
+  },
+  {
+   "code": "yue",
+   "name": "Cantonese",
+   "fleurs": "yue_hant_hk",
+   "azure": "zh-HK",
+   "hear": {
+    "standard": "?",
+    "soniox": "?",
+    "private": "?"
+   }
+  }
+ ],
+ "no_fleurs": [
+  "ak",
+  "sq",
+  "eu",
+  "zh-Hant",
+  "rw",
+  "pt-PT",
+  "si",
+  "su",
+  "ht"
+ ]
+}

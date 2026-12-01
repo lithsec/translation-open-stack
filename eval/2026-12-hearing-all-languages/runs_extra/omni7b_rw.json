@@ -1,0 +1,806 @@
+{
+"code": "rw",
+"card": "omniASR_LLM_7B_bf16",
+"rows": [
+{
+"file": "rw_afrivoice_test0_000014.wav",
+"ref_chars": 119,
+"edits": 1,
+"hyp_chars": 119,
+"digits": false,
+"s": 2.65
+},
+{
+"file": "rw_afrivoice_test0_000019.wav",
+"ref_chars": 108,
+"edits": 2,
+"hyp_chars": 107,
+"digits": false,
+"s": 2.49
+},
+{
+"file": "rw_afrivoice_test0_000039.wav",
+"ref_chars": 121,
+"edits": 0,
+"hyp_chars": 121,
+"digits": false,
+"s": 2.75
+},
+{
+"file": "rw_afrivoice_test0_000058.wav",
+"ref_chars": 162,
+"edits": 1,
+"hyp_chars": 161,
+"digits": false,
+"s": 3.6
+},
+{
+"file": "rw_afrivoice_test0_000088.wav",
+"ref_chars": 163,
+"edits": 2,
+"hyp_chars": 161,
+"digits": false,
+"s": 3.51
+},
+{
+"file": "rw_afrivoice_test0_000177.wav",
+"ref_chars": 189,
+"edits": 2,
+"hyp_chars": 189,
+"digits": false,
+"s": 4.13
+},
+{
+"file": "rw_afrivoice_test0_000246.wav",
+"ref_chars": 145,
+"edits": 0,
+"hyp_chars": 145,
+"digits": false,
+"s": 3.35
+},
+{
+"file": "rw_afrivoice_test0_000249.wav",
+"ref_chars": 147,
+"edits": 3,
+"hyp_chars": 146,
+"digits": false,
+"s": 3.29
+},
+{
+"file": "rw_afrivoice_test0_000278.wav",
+"ref_chars": 218,
+"edits": 1,
+"hyp_chars": 218,
+"digits": false,
+"s": 4.73
+},
+{
+"file": "rw_afrivoice_test0_000298.wav",
+"ref_chars": 179,
+"edits": 3,
+"hyp_chars": 179,
+"digits": false,
+"s": 3.94
+},
+{
+"file": "rw_afrivoice_test0_000312.wav",
+"ref_chars": 179,
+"edits": 3,
+"hyp_chars": 182,
+"digits": false,
+"s": 3.93
+},
+{
+"file": "rw_afrivoice_test0_000355.wav",
+"ref_chars": 116,
+"edits": 0,
+"hyp_chars": 116,
+"digits": false,
+"s": 2.6
+},
+{
+"file": "rw_afrivoice_test0_000365.wav",
+"ref_chars": 143,
+"edits": 6,
+"hyp_chars": 141,
+"digits": false,
+"s": 3.07
+},
+{
+"file": "rw_afrivoice_test0_000377.wav",
+"ref_chars": 167,
+"edits": 0,
+"hyp_chars": 167,
+"digits": false,
+"s": 3.67
+},
+{
+"file": "rw_afrivoice_test0_000436.wav",
+"ref_chars": 125,
+"edits": 0,
+"hyp_chars": 125,
+"digits": false,
+"s": 2.91
+},
+{
+"file": "rw_afrivoice_test0_000457.wav",
+"ref_chars": 203,
+"edits": 8,
+"hyp_chars": 196,
+"digits": false,
+"s": 4.44
+},
+{
+"file": "rw_afrivoice_test0_000514.wav",
+"ref_chars": 110,
+"edits": 2,
+"hyp_chars": 110,
+"digits": false,
+"s": 2.71
+},
+{
+"file": "rw_afrivoice_test0_000525.wav",
+"ref_chars": 147,
+"edits": 0,
+"hyp_chars": 147,
+"digits": false,
+"s": 3.58
+},
+{
+"file": "rw_afrivoice_test0_000566.wav",
+"ref_chars": 158,
+"edits": 3,
+"hyp_chars": 155,
+"digits": false,
+"s": 3.62
+},
+{
+"file": "rw_afrivoice_test0_000595.wav",
+"ref_chars": 176,
+"edits": 2,
+"hyp_chars": 175,
+"digits": false,
+"s": 3.96
+},
+{
+"file": "rw_afrivoice_test0_000596.wav",
+"ref_chars": 191,
+"edits": 5,
+"hyp_chars": 191,
+"digits": false,
+"s": 4.32
+},
+{
+"file": "rw_afrivoice_test0_000647.wav",
+"ref_chars": 130,
+"edits": 0,
+"hyp_chars": 130,
+"digits": false,
+"s": 3.17
+},
+{
+"file": "rw_afrivoice_test0_000657.wav",
+"ref_chars": 124,
+"edits": 2,
+"hyp_chars": 125,
+"digits": false,
+"s": 2.99
+},
+{
+"file": "rw_afrivoice_test0_000671.wav",
+"ref_chars": 189,
+"edits": 0,
+"hyp_chars": 189,
+"digits": false,
+"s": 4.33
+},
+{
+"file": "rw_afrivoice_test0_000713.wav",
+"ref_chars": 177,
+"edits": 2,
+"hyp_chars": 176,
+"digits": false,
+"s": 3.99
+},
+{
+"file": "rw_afrivoice_test0_000771.wav",
+"ref_chars": 144,
+"edits": 0,
+"hyp_chars": 144,
+"digits": false,
+"s": 3.45
+},
+{
+"file": "rw_afrivoice_test0_000807.wav",
+"ref_chars": 181,
+"edits": 0,
+"hyp_chars": 181,
+"digits": false,
+"s": 4.19
+},
+{
+"file": "rw_afrivoice_test0_000874.wav",
+"ref_chars": 180,
+"edits": 0,
+"hyp_chars": 180,
+"digits": false,
+"s": 4.11
+},
+{
+"file": "rw_afrivoice_test0_000879.wav",
+"ref_chars": 194,
+"edits": 3,
+"hyp_chars": 193,
+"digits": false,
+"s": 4.46
+},
+{
+"file": "rw_afrivoice_test0_000883.wav",
+"ref_chars": 124,
+"edits": 0,
+"hyp_chars": 124,
+"digits": false,
+"s": 2.96
+},
+{
+"file": "rw_afrivoice_test0_000938.wav",
+"ref_chars": 133,
+"edits": 0,
+"hyp_chars": 133,
+"digits": false,
+"s": 3.18
+},
+{
+"file": "rw_afrivoice_test0_001068.wav",
+"ref_chars": 199,
+"edits": 4,
+"hyp_chars": 195,
+"digits": false,
+"s": 4.46
+},
+{
+"file": "rw_afrivoice_test0_001083.wav",
+"ref_chars": 120,
+"edits": 5,
+"hyp_chars": 125,
+"digits": false,
+"s": 3.12
+},
+{
+"file": "rw_afrivoice_test0_001143.wav",
+"ref_chars": 108,
+"edits": 29,
+"hyp_chars": 118,
+"digits": false,
+"s": 3.02
+},
+{
+"file": "rw_afrivoice_test0_001154.wav",
+"ref_chars": 141,
+"edits": 15,
+"hyp_chars": 144,
+"digits": false,
+"s": 3.47
+},
+{
+"file": "rw_afrivoice_test0_001328.wav",
+"ref_chars": 136,
+"edits": 2,
+"hyp_chars": 137,
+"digits": false,
+"s": 3.34
+},
+{
+"file": "rw_afrivoice_test0_001334.wav",
+"ref_chars": 182,
+"edits": 3,
+"hyp_chars": 183,
+"digits": false,
+"s": 4.34
+},
+{
+"file": "rw_afrivoice_test0_001352.wav",
+"ref_chars": 226,
+"edits": 6,
+"hyp_chars": 224,
+"digits": false,
+"s": 5.2
+},
+{
+"file": "rw_afrivoice_test0_001376.wav",
+"ref_chars": 123,
+"edits": 5,
+"hyp_chars": 126,
+"digits": false,
+"s": 3.17
+},
+{
+"file": "rw_afrivoice_test0_001391.wav",
+"ref_chars": 128,
+"edits": 1,
+"hyp_chars": 127,
+"digits": false,
+"s": 3.19
+},
+{
+"file": "rw_afrivoice_test0_001454.wav",
+"ref_chars": 144,
+"edits": 0,
+"hyp_chars": 144,
+"digits": false,
+"s": 3.57
+},
+{
+"file": "rw_afrivoice_test0_001504.wav",
+"ref_chars": 161,
+"edits": 2,
+"hyp_chars": 163,
+"digits": false,
+"s": 4.01
+},
+{
+"file": "rw_afrivoice_test0_001538.wav",
+"ref_chars": 168,
+"edits": 6,
+"hyp_chars": 170,
+"digits": false,
+"s": 4.03
+},
+{
+"file": "rw_afrivoice_test0_001558.wav",
+"ref_chars": 253,
+"edits": 3,
+"hyp_chars": 255,
+"digits": false,
+"s": 5.91
+},
+{
+"file": "rw_afrivoice_test0_001559.wav",
+"ref_chars": 186,
+"edits": 14,
+"hyp_chars": 193,
+"digits": false,
+"s": 4.67
+},
+{
+"file": "rw_afrivoice_test0_001633.wav",
+"ref_chars": 163,
+"edits": 1,
+"hyp_chars": 164,
+"digits": false,
+"s": 3.98
+},
+{
+"file": "rw_afrivoice_test0_001653.wav",
+"ref_chars": 228,
+"edits": 6,
+"hyp_chars": 234,
+"digits": false,
+"s": 5.44
+},
+{
+"file": "rw_afrivoice_test0_001670.wav",
+"ref_chars": 91,
+"edits": 9,
+"hyp_chars": 96,
+"digits": false,
+"s": 2.59
+},
+{
+"file": "rw_afrivoice_test0_001787.wav",
+"ref_chars": 138,
+"edits": 18,
+"hyp_chars": 150,
+"digits": false,
+"s": 3.88
+},
+{
+"file": "rw_afrivoice_test0_001796.wav",
+"ref_chars": 192,
+"edits": 2,
+"hyp_chars": 193,
+"digits": false,
+"s": 4.69
+},
+{
+"file": "rw_afrivoice_test0_001798.wav",
+"ref_chars": 221,
+"edits": 0,
+"hyp_chars": 221,
+"digits": false,
+"s": 5.32
+},
+{
+"file": "rw_afrivoice_test0_001879.wav",
+"ref_chars": 177,
+"edits": 13,
+"hyp_chars": 175,
+"digits": false,
+"s": 4.34
+},
+{
+"file": "rw_afrivoice_test0_001957.wav",
+"ref_chars": 202,
+"edits": 2,
+"hyp_chars": 203,
+"digits": false,
+"s": 4.97
+},
+{
+"file": "rw_afrivoice_test0_002118.wav",
+"ref_chars": 160,
+"edits": 7,
+"hyp_chars": 164,
+"digits": false,
+"s": 3.64
+},
+{
+"file": "rw_afrivoice_test0_002121.wav",
+"ref_chars": 148,
+"edits": 2,
+"hyp_chars": 146,
+"digits": false,
+"s": 3.23
+},
+{
+"file": "rw_afrivoice_test0_002196.wav",
+"ref_chars": 177,
+"edits": 2,
+"hyp_chars": 176,
+"digits": false,
+"s": 3.87
+},
+{
+"file": "rw_afrivoice_test0_002262.wav",
+"ref_chars": 150,
+"edits": 2,
+"hyp_chars": 152,
+"digits": false,
+"s": 3.41
+},
+{
+"file": "rw_afrivoice_test0_002404.wav",
+"ref_chars": 151,
+"edits": 4,
+"hyp_chars": 153,
+"digits": false,
+"s": 3.38
+},
+{
+"file": "rw_afrivoice_test0_002441.wav",
+"ref_chars": 146,
+"edits": 2,
+"hyp_chars": 147,
+"digits": false,
+"s": 3.24
+},
+{
+"file": "rw_afrivoice_test0_002532.wav",
+"ref_chars": 149,
+"edits": 3,
+"hyp_chars": 147,
+"digits": false,
+"s": 3.22
+},
+{
+"file": "rw_afrivoice_test0_002536.wav",
+"ref_chars": 145,
+"edits": 4,
+"hyp_chars": 144,
+"digits": false,
+"s": 3.2
+},
+{
+"file": "rw_afrivoice_test0_002591.wav",
+"ref_chars": 120,
+"edits": 1,
+"hyp_chars": 120,
+"digits": false,
+"s": 2.74
+},
+{
+"file": "rw_afrivoice_test0_002596.wav",
+"ref_chars": 170,
+"edits": 7,
+"hyp_chars": 175,
+"digits": false,
+"s": 3.82
+},
+{
+"file": "rw_afrivoice_test0_002733.wav",
+"ref_chars": 156,
+"edits": 1,
+"hyp_chars": 155,
+"digits": false,
+"s": 3.44
+},
+{
+"file": "rw_afrivoice_test0_002742.wav",
+"ref_chars": 157,
+"edits": 2,
+"hyp_chars": 156,
+"digits": false,
+"s": 3.49
+},
+{
+"file": "rw_afrivoice_test0_002744.wav",
+"ref_chars": 116,
+"edits": 1,
+"hyp_chars": 117,
+"digits": false,
+"s": 2.65
+},
+{
+"file": "rw_afrivoice_test0_002788.wav",
+"ref_chars": 167,
+"edits": 0,
+"hyp_chars": 167,
+"digits": false,
+"s": 3.79
+},
+{
+"file": "rw_afrivoice_test0_002795.wav",
+"ref_chars": 152,
+"edits": 2,
+"hyp_chars": 151,
+"digits": false,
+"s": 3.53
+},
+{
+"file": "rw_afrivoice_test0_002799.wav",
+"ref_chars": 212,
+"edits": 3,
+"hyp_chars": 213,
+"digits": false,
+"s": 4.74
+},
+{
+"file": "rw_afrivoice_test0_002835.wav",
+"ref_chars": 172,
+"edits": 0,
+"hyp_chars": 172,
+"digits": false,
+"s": 3.84
+},
+{
+"file": "rw_afrivoice_test0_002847.wav",
+"ref_chars": 162,
+"edits": 2,
+"hyp_chars": 162,
+"digits": false,
+"s": 3.7
+},
+{
+"file": "rw_afrivoice_test0_002853.wav",
+"ref_chars": 146,
+"edits": 4,
+"hyp_chars": 148,
+"digits": false,
+"s": 3.41
+},
+{
+"file": "rw_afrivoice_test0_002877.wav",
+"ref_chars": 164,
+"edits": 3,
+"hyp_chars": 162,
+"digits": false,
+"s": 3.76
+},
+{
+"file": "rw_afrivoice_test0_002879.wav",
+"ref_chars": 159,
+"edits": 7,
+"hyp_chars": 155,
+"digits": false,
+"s": 3.57
+},
+{
+"file": "rw_afrivoice_test0_002903.wav",
+"ref_chars": 168,
+"edits": 8,
+"hyp_chars": 163,
+"digits": false,
+"s": 3.68
+},
+{
+"file": "rw_afrivoice_test0_002916.wav",
+"ref_chars": 127,
+"edits": 11,
+"hyp_chars": 125,
+"digits": false,
+"s": 2.96
+},
+{
+"file": "rw_afrivoice_test0_003001.wav",
+"ref_chars": 177,
+"edits": 6,
+"hyp_chars": 177,
+"digits": false,
+"s": 4.29
+},
+{
+"file": "rw_afrivoice_test0_003017.wav",
+"ref_chars": 199,
+"edits": 0,
+"hyp_chars": 199,
+"digits": false,
+"s": 4.43
+},
+{
+"file": "rw_afrivoice_test0_003111.wav",
+"ref_chars": 191,
+"edits": 4,
+"hyp_chars": 190,
+"digits": false,
+"s": 4.39
+},
+{
+"file": "rw_afrivoice_test0_003380.wav",
+"ref_chars": 212,
+"edits": 33,
+"hyp_chars": 216,
+"digits": false,
+"s": 5.2
+},
+{
+"file": "rw_afrivoice_test0_003478.wav",
+"ref_chars": 127,
+"edits": 2,
+"hyp_chars": 127,
+"digits": false,
+"s": 3.39
+},
+{
+"file": "rw_afrivoice_test0_003481.wav",
+"ref_chars": 179,
+"edits": 3,
+"hyp_chars": 178,
+"digits": false,
+"s": 4.19
+},
+{
+"file": "rw_afrivoice_test0_003501.wav",
+"ref_chars": 159,
+"edits": 0,
+"hyp_chars": 159,
+"digits": false,
+"s": 3.84
+},
+{
+"file": "rw_afrivoice_test0_003556.wav",
+"ref_chars": 99,
+"edits": 1,
+"hyp_chars": 99,
+"digits": false,
+"s": 2.55
+},
+{
+"file": "rw_afrivoice_test0_003560.wav",
+"ref_chars": 173,
+"edits": 1,
+"hyp_chars": 173,
+"digits": false,
+"s": 4.19
+},
+{
+"file": "rw_afrivoice_test0_003561.wav",
+"ref_chars": 170,
+"edits": 0,
+"hyp_chars": 170,
+"digits": false,
+"s": 4.05
+},
+{
+"file": "rw_afrivoice_test0_003566.wav",
+"ref_chars": 128,
+"edits": 6,
+"hyp_chars": 131,
+"digits": false,
+"s": 3.38
+},
+{
+"file": "rw_afrivoice_test0_003688.wav",
+"ref_chars": 207,
+"edits": 2,
+"hyp_chars": 208,
+"digits": false,
+"s": 5.09
+},
+{
+"file": "rw_afrivoice_test0_003761.wav",
+"ref_chars": 163,
+"edits": 11,
+"hyp_chars": 167,
+"digits": false,
+"s": 3.65
+},
+{
+"file": "rw_afrivoice_test0_003780.wav",
+"ref_chars": 141,
+"edits": 9,
+"hyp_chars": 137,
+"digits": false,
+"s": 3.25
+},
+{
+"file": "rw_afrivoice_test0_003784.wav",
+"ref_chars": 133,
+"edits": 2,
+"hyp_chars": 133,
+"digits": false,
+"s": 3.09
+},
+{
+"file": "rw_afrivoice_test0_003791.wav",
+"ref_chars": 194,
+"edits": 26,
+"hyp_chars": 189,
+"digits": false,
+"s": 4.08
+},
+{
+"file": "rw_afrivoice_test0_003822.wav",
+"ref_chars": 181,
+"edits": 7,
+"hyp_chars": 181,
+"digits": false,
+"s": 4.16
+},
+{
+"file": "rw_afrivoice_test0_003891.wav",
+"ref_chars": 149,
+"edits": 2,
+"hyp_chars": 150,
+"digits": false,
+"s": 3.4
+},
+{
+"file": "rw_afrivoice_test0_003915.wav",
+"ref_chars": 123,
+"edits": 3,
+"hyp_chars": 122,
+"digits": false,
+"s": 3.01
+},
+{
+"file": "rw_afrivoice_test0_004007.wav",
+"ref_chars": 162,
+"edits": 0,
+"hyp_chars": 162,
+"digits": false,
+"s": 3.6
+},
+{
+"file": "rw_afrivoice_test0_004050.wav",
+"ref_chars": 194,
+"edits": 152,
+"hyp_chars": 145,
+"digits": false,
+"s": 3.35
+},
+{
+"file": "rw_afrivoice_test0_004078.wav",
+"ref_chars": 207,
+"edits": 4,
+"hyp_chars": 205,
+"digits": false,
+"s": 4.87
+},
+{
+"file": "rw_afrivoice_test0_004127.wav",
+"ref_chars": 171,
+"edits": 2,
+"hyp_chars": 171,
+"digits": false,
+"s": 3.72
+},
+{
+"file": "rw_afrivoice_test0_004243.wav",
+"ref_chars": 237,
+"edits": 19,
+"hyp_chars": 231,
+"digits": false,
+"s": 4.95
+}
+]
+}

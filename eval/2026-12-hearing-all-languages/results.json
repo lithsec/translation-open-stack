@@ -1,0 +1,1132 @@
+{
+ "af": {
+  "azure": {
+   "cer": 7.9,
+   "empty": 0,
+   "errors": 0,
+   "locale": "af-ZA",
+   "sentences": 100
+  }
+ },
+ "am": {
+  "azure": {
+   "cer": 7.2,
+   "empty": 0,
+   "errors": 0,
+   "locale": "am-ET",
+   "sentences": 100
+  }
+ },
+ "ar": {
+  "azure": {
+   "cer": 3.7,
+   "empty": 0,
+   "errors": 0,
+   "locale": "ar-SA",
+   "sentences": 100
+  },
+  "mai": {
+   "cer": 2.4,
+   "empty": 0,
+   "errors": 0,
+   "locale": "ar-SA",
+   "sentences": 100
+  }
+ },
+ "az": {
+  "azure": {
+   "cer": 4.8,
+   "empty": 0,
+   "errors": 0,
+   "locale": "az-AZ",
+   "sentences": 100
+  }
+ },
+ "be": {
+  "gemini": {
+   "cer": 2.1,
+   "empty": 0,
+   "errors": 0,
+   "locale": null,
+   "sentences": 100
+  },
+  "omni300m": {
+   "cer": 4.0,
+   "empty": 0,
+   "errors": 0,
+   "locale": null,
+   "sentences": 100
+  },
+  "omni7b": {
+   "cer": 2.0,
+   "empty": 0,
+   "errors": 0,
+   "locale": null,
+   "sentences": 100
+  },
+  "scribe": {
+   "cer": 2.7,
+   "empty": 0,
+   "errors": 0,
+   "locale": null,
+   "sentences": 100
+  },
+  "transcribe": {
+   "cer": 2.9,
+   "empty": 0,
+   "errors": 0,
+   "locale": "be-BY",
+   "sentences": 100
+  }
+ },
+ "bg": {
+  "azure": {
+   "cer": 4.0,
+   "empty": 0,
+   "errors": 0,
+   "locale": "bg-BG",
+   "sentences": 100
+  }
+ },
+ "bn-IN": {
+  "azure": {
+   "cer": 3.3,
+   "empty": 0,
+   "errors": 0,
+   "locale": "bn-IN",
+   "sentences": 100
+  }
+ },
+ "ca": {
+  "azure": {
+   "cer": 2.7,
+   "empty": 0,
+   "errors": 0,
+   "locale": "ca-ES",
+   "sentences": 100
+  }
+ },
+ "cs": {
+  "azure": {
+   "cer": 2.7,
+   "empty": 0,
+   "errors": 0,
+   "locale": "cs-CZ",
+   "sentences": 100
+  }
+ },
+ "da": {
+  "azure": {
+   "cer": 7.4,
+   "empty": 0,
+   "errors": 0,
+   "locale": "da-DK",
+   "sentences": 100
+  }
+ },
+ "de": {
+  "azure": {
+   "cer": 1.3,
+   "empty": 0,
+   "errors": 0,
+   "locale": "de-DE",
+   "sentences": 100
+  }
+ },
+ "el": {
+  "azure": {
+   "cer": 3.3,
+   "empty": 0,
+   "errors": 0,
+   "locale": "el-GR",
+   "sentences": 100
+  }
+ },
+ "en": {
+  "azure": {
+   "cer": 2.4,
+   "empty": 0,
+   "errors": 0,
+   "locale": "en-US",
+   "sentences": 100
+  }
+ },
+ "es": {
+  "azure": {
+   "cer": 1.4,
+   "empty": 0,
+   "errors": 0,
+   "locale": "es-MX",
+   "sentences": 100
+  },
+  "mai": {
+   "cer": 1.0,
+   "empty": 0,
+   "errors": 0,
+   "locale": "es-MX",
+   "sentences": 100
+  }
+ },
+ "et": {
+  "azure": {
+   "cer": 5.3,
+   "empty": 0,
+   "errors": 0,
+   "locale": "et-EE",
+   "sentences": 100
+  }
+ },
+ "fa": {
+  "azure": {
+   "cer": 7.5,
+   "empty": 0,
+   "errors": 0,
+   "locale": "fa-IR",
+   "sentences": 100
+  },
+  "mai": {
+   "cer": 4.0,
+   "empty": 0,
+   "errors": 0,
+   "locale": "fa-IR",
+   "sentences": 100
+  }
+ },
+ "fi": {
+  "azure": {
+   "cer": 2.4,
+   "empty": 0,
+   "errors": 0,
+   "locale": "fi-FI",
+   "sentences": 100
+  }
+ },
+ "fil": {
+  "azure": {
+   "cer": 5.4,
+   "empty": 0,
+   "errors": 0,
+   "locale": "fil-PH",
+   "sentences": 100
+  },
+  "mai": {
+   "cer": 3.5,
+   "empty": 0,
+   "errors": 0,
+   "locale": "fil-PH",
+   "sentences": 100
+  }
+ },
+ "fr": {
+  "azure": {
+   "cer": 1.9,
+   "empty": 0,
+   "errors": 0,
+   "locale": "fr-FR",
+   "sentences": 100
+  },
+  "mai": {
+   "cer": 1.5,
+   "empty": 0,
+   "errors": 0,
+   "locale": "fr-FR",
+   "sentences": 100
+  }
+ },
+ "gl": {
+  "azure": {
+   "cer": 6.1,
+   "empty": 0,
+   "errors": 0,
+   "locale": "gl-ES",
+   "sentences": 100
+  }
+ },
+ "gu": {
+  "azure": {
+   "cer": 4.1,
+   "empty": 0,
+   "errors": 0,
+   "locale": "gu-IN",
+   "sentences": 100
+  }
+ },
+ "ha": {
+  "gemini": {
+   "cer": 6.6,
+   "cer_own": 7.6,
+   "empty": 0,
+   "errors": 0,
+   "locale": null,
+   "sentences": 95,
+   "sentences_own": 100
+  },
+  "omni300m": {
+   "cer": 8.2,
+   "empty": 0,
+   "errors": 5,
+   "locale": null,
+   "sentences": 95
+  },
+  "omni7b": {
+   "cer": 6.3,
+   "empty": 0,
+   "errors": 5,
+   "locale": null,
+   "sentences": 95
+  },
+  "scribe": {
+   "cer": 6.3,
+   "cer_own": 7.1,
+   "empty": 0,
+   "errors": 0,
+   "locale": null,
+   "sentences": 95,
+   "sentences_own": 100
+  }
+ },
+ "he": {
+  "azure": {
+   "cer": 11.6,
+   "empty": 0,
+   "errors": 0,
+   "locale": "he-IL",
+   "sentences": 100
+  },
+  "azurert": {
+   "cer": 11.3,
+   "empty": 0,
+   "errors": 0,
+   "locale": "he-IL",
+   "sentences": 100
+  },
+  "chirp3": {
+   "cer": 8.7,
+   "empty": 0,
+   "errors": 0,
+   "locale": "iw-IL",
+   "sentences": 100
+  },
+  "gemini": {
+   "cer": 9.3,
+   "empty": 0,
+   "errors": 0,
+   "locale": null,
+   "sentences": 100
+  },
+  "omni300m": {
+   "cer": 13.2,
+   "empty": 0,
+   "errors": 0,
+   "locale": null,
+   "sentences": 100
+  },
+  "omni7b": {
+   "cer": 9.3,
+   "empty": 0,
+   "errors": 0,
+   "locale": null,
+   "sentences": 100
+  },
+  "scribe": {
+   "cer": 9.3,
+   "empty": 0,
+   "errors": 0,
+   "locale": null,
+   "sentences": 100
+  },
+  "transcribe": {
+   "cer": 9.4,
+   "empty": 0,
+   "errors": 0,
+   "locale": "he-IL",
+   "sentences": 100
+  }
+ },
+ "hi": {
+  "azure": {
+   "cer": 3.5,
+   "empty": 0,
+   "errors": 0,
+   "locale": "hi-IN",
+   "sentences": 100
+  },
+  "mai": {
+   "cer": 2.7,
+   "empty": 0,
+   "errors": 0,
+   "locale": "hi-IN",
+   "sentences": 100
+  }
+ },
+ "hr": {
+  "azure": {
+   "cer": 7.3,
+   "empty": 0,
+   "errors": 0,
+   "locale": "hr-HR",
+   "sentences": 100
+  }
+ },
+ "hu": {
+  "azure": {
+   "cer": 3.9,
+   "empty": 0,
+   "errors": 0,
+   "locale": "hu-HU",
+   "sentences": 100
+  }
+ },
+ "hy": {
+  "azure": {
+   "cer": 5.2,
+   "empty": 0,
+   "errors": 0,
+   "locale": "hy-AM",
+   "sentences": 100
+  }
+ },
+ "id": {
+  "azure": {
+   "cer": 1.5,
+   "empty": 0,
+   "errors": 0,
+   "locale": "id-ID",
+   "sentences": 100
+  }
+ },
+ "is": {
+  "azure": {
+   "cer": 5.8,
+   "empty": 0,
+   "errors": 0,
+   "locale": "is-IS",
+   "sentences": 45
+  }
+ },
+ "it": {
+  "azure": {
+   "cer": 1.1,
+   "empty": 0,
+   "errors": 0,
+   "locale": "it-IT",
+   "sentences": 100
+  }
+ },
+ "ja": {
+  "azure": {
+   "cer": 4.6,
+   "empty": 0,
+   "errors": 0,
+   "locale": "ja-JP",
+   "sentences": 100
+  },
+  "mai": {
+   "cer": 2.3,
+   "empty": 0,
+   "errors": 0,
+   "locale": "ja-JP",
+   "sentences": 100
+  }
+ },
+ "jv": {
+  "azure": {
+   "cer": 6.2,
+   "empty": 0,
+   "errors": 0,
+   "locale": "jv-ID",
+   "sentences": 100
+  }
+ },
+ "ka": {
+  "azure": {
+   "cer": 5.7,
+   "empty": 0,
+   "errors": 0,
+   "locale": "ka-GE",
+   "sentences": 100
+  }
+ },
+ "kk": {
+  "azure": {
+   "cer": 4.9,
+   "empty": 0,
+   "errors": 0,
+   "locale": "kk-KZ",
+   "sentences": 100
+  }
+ },
+ "km": {
+  "azure": {
+   "cer": 30.4,
+   "empty": 0,
+   "errors": 0,
+   "locale": "km-KH",
+   "sentences": 100
+  },
+  "chirp3": {
+   "cer": 13.2,
+   "empty": 0,
+   "errors": 0,
+   "locale": "km-KH",
+   "sentences": 100
+  },
+  "gemini": {
+   "cer": 15.3,
+   "empty": 0,
+   "errors": 0,
+   "locale": null,
+   "sentences": 100
+  },
+  "live7b": {
+   "cer": 17.0,
+   "empty": 0,
+   "errors": 0,
+   "locale": null,
+   "sentences": 100
+  },
+  "omni300m": {
+   "cer": 17.2,
+   "empty": 0,
+   "errors": 0,
+   "locale": null,
+   "sentences": 100
+  },
+  "omni7b": {
+   "cer": 13.2,
+   "empty": 0,
+   "errors": 0,
+   "locale": null,
+   "sentences": 100
+  },
+  "scribe": {
+   "cer": 14.6,
+   "empty": 0,
+   "errors": 0,
+   "locale": null,
+   "sentences": 100
+  },
+  "transcribe": {
+   "cer": 15.3,
+   "empty": 0,
+   "errors": 0,
+   "locale": "km-KH",
+   "sentences": 100
+  }
+ },
+ "kn": {
+  "azure": {
+   "cer": 3.4,
+   "empty": 0,
+   "errors": 0,
+   "locale": "kn-IN",
+   "sentences": 100
+  }
+ },
+ "ko": {
+  "azure": {
+   "cer": 4.6,
+   "empty": 0,
+   "errors": 0,
+   "locale": "ko-KR",
+   "sentences": 100
+  },
+  "mai": {
+   "cer": 3.5,
+   "empty": 0,
+   "errors": 0,
+   "locale": "ko-KR",
+   "sentences": 100
+  }
+ },
+ "lo": {
+  "azure": {
+   "cer": 19.0,
+   "cer_own": 19.4,
+   "empty": 0,
+   "errors": 0,
+   "locale": "lo-LA",
+   "sentences": 99,
+   "sentences_own": 100
+  },
+  "chirp3": {
+   "cer": 8.4,
+   "empty": 0,
+   "errors": 1,
+   "locale": "lo-LA",
+   "sentences": 99
+  },
+  "gemini": {
+   "cer": 10.4,
+   "cer_own": 11.4,
+   "empty": 0,
+   "errors": 0,
+   "locale": null,
+   "sentences": 99,
+   "sentences_own": 100
+  },
+  "live7b": {
+   "cer": 14.4,
+   "cer_own": 15.2,
+   "empty": 0,
+   "errors": 0,
+   "locale": null,
+   "sentences": 99,
+   "sentences_own": 100
+  },
+  "omni300m": {
+   "cer": 17.4,
+   "empty": 0,
+   "errors": 1,
+   "locale": null,
+   "sentences": 99
+  },
+  "omni7b": {
+   "cer": 11.8,
+   "empty": 0,
+   "errors": 1,
+   "locale": null,
+   "sentences": 99
+  },
+  "scribe": {
+   "cer": 10.8,
+   "cer_own": 13.4,
+   "empty": 0,
+   "errors": 0,
+   "locale": null,
+   "sentences": 99,
+   "sentences_own": 100
+  }
+ },
+ "lt": {
+  "azure": {
+   "cer": 4.1,
+   "empty": 0,
+   "errors": 0,
+   "locale": "lt-LT",
+   "sentences": 100
+  }
+ },
+ "lv": {
+  "azure": {
+   "cer": 2.9,
+   "empty": 0,
+   "errors": 0,
+   "locale": "lv-LV",
+   "sentences": 100
+  }
+ },
+ "mk": {
+  "azure": {
+   "cer": 4.9,
+   "empty": 0,
+   "errors": 0,
+   "locale": "mk-MK",
+   "sentences": 100
+  }
+ },
+ "ml": {
+  "azure": {
+   "cer": 3.7,
+   "empty": 0,
+   "errors": 0,
+   "locale": "ml-IN",
+   "sentences": 100
+  }
+ },
+ "mn": {
+  "azure": {
+   "cer": 8.7,
+   "empty": 0,
+   "errors": 0,
+   "locale": "mn-MN",
+   "sentences": 100
+  },
+  "chirp3": {
+   "cer": 5.9,
+   "empty": 0,
+   "errors": 0,
+   "locale": "mn-MN",
+   "sentences": 100
+  }
+ },
+ "mr": {
+  "azure": {
+   "cer": 4.9,
+   "empty": 0,
+   "errors": 0,
+   "locale": "mr-IN",
+   "sentences": 100
+  }
+ },
+ "ms": {
+  "azure": {
+   "cer": 2.2,
+   "empty": 0,
+   "errors": 0,
+   "locale": "ms-MY",
+   "sentences": 100
+  }
+ },
+ "my": {
+  "azure": {
+   "cer": 12.3,
+   "empty": 1,
+   "errors": 0,
+   "locale": "my-MM",
+   "sentences": 100
+  },
+  "azurert": {
+   "cer": 10.0,
+   "empty": 0,
+   "errors": 0,
+   "locale": "my-MM",
+   "sentences": 100
+  },
+  "chirp3": {
+   "cer": 41.3,
+   "empty": 0,
+   "errors": 0,
+   "locale": "my-MM",
+   "sentences": 100
+  },
+  "gemini": {
+   "cer": 9.3,
+   "empty": 0,
+   "errors": 0,
+   "locale": null,
+   "sentences": 100
+  },
+  "live7b": {
+   "cer": 8.9,
+   "empty": 0,
+   "errors": 0,
+   "locale": null,
+   "sentences": 100
+  },
+  "omni300m": {
+   "cer": 10.4,
+   "empty": 0,
+   "errors": 0,
+   "locale": null,
+   "sentences": 100
+  },
+  "omni7b": {
+   "cer": 6.5,
+   "empty": 0,
+   "errors": 0,
+   "locale": null,
+   "sentences": 100
+  },
+  "scribe": {
+   "cer": 9.6,
+   "empty": 0,
+   "errors": 0,
+   "locale": null,
+   "sentences": 100
+  },
+  "transcribe": {
+   "cer": 11.0,
+   "empty": 0,
+   "errors": 0,
+   "locale": "my-MM",
+   "sentences": 100
+  }
+ },
+ "nb": {
+  "azure": {
+   "cer": 3.7,
+   "empty": 0,
+   "errors": 0,
+   "locale": "nb-NO",
+   "sentences": 100
+  }
+ },
+ "ne": {
+  "azure": {
+   "cer": 27.9,
+   "empty": 0,
+   "errors": 0,
+   "locale": "ne-NP",
+   "sentences": 100
+  },
+  "azurert": {
+   "cer": 11.1,
+   "empty": 0,
+   "errors": 0,
+   "locale": "ne-NP",
+   "sentences": 100
+  },
+  "gemini": {
+   "cer": 4.8,
+   "empty": 0,
+   "errors": 0,
+   "locale": null,
+   "sentences": 100
+  },
+  "live7b": {
+   "cer": 8.8,
+   "empty": 0,
+   "errors": 0,
+   "locale": null,
+   "sentences": 100
+  },
+  "omni300m": {
+   "cer": 8.5,
+   "empty": 0,
+   "errors": 0,
+   "locale": null,
+   "sentences": 100
+  },
+  "omni7b": {
+   "cer": 5.9,
+   "empty": 0,
+   "errors": 0,
+   "locale": null,
+   "sentences": 100
+  },
+  "scribe": {
+   "cer": 7.9,
+   "empty": 0,
+   "errors": 0,
+   "locale": null,
+   "sentences": 100
+  },
+  "transcribe": {
+   "cer": 9.3,
+   "empty": 0,
+   "errors": 0,
+   "locale": "ne-NP",
+   "sentences": 100
+  }
+ },
+ "nl": {
+  "azure": {
+   "cer": 2.1,
+   "empty": 0,
+   "errors": 0,
+   "locale": "nl-NL",
+   "sentences": 100
+  }
+ },
+ "pa": {
+  "azure": {
+   "cer": 5.2,
+   "empty": 0,
+   "errors": 0,
+   "locale": "pa-IN",
+   "sentences": 100
+  }
+ },
+ "pl": {
+  "azure": {
+   "cer": 2.3,
+   "empty": 0,
+   "errors": 0,
+   "locale": "pl-PL",
+   "sentences": 100
+  }
+ },
+ "pt-BR": {
+  "azure": {
+   "cer": 2.3,
+   "empty": 0,
+   "errors": 0,
+   "locale": "pt-BR",
+   "sentences": 100
+  },
+  "mai": {
+   "cer": 1.4,
+   "empty": 0,
+   "errors": 0,
+   "locale": "pt-BR",
+   "sentences": 100
+  }
+ },
+ "ro": {
+  "azure": {
+   "cer": 3.5,
+   "empty": 0,
+   "errors": 0,
+   "locale": "ro-RO",
+   "sentences": 100
+  }
+ },
+ "ru": {
+  "azure": {
+   "cer": 1.8,
+   "empty": 0,
+   "errors": 0,
+   "locale": "ru-RU",
+   "sentences": 100
+  },
+  "mai": {
+   "cer": 1.0,
+   "empty": 0,
+   "errors": 0,
+   "locale": "ru-RU",
+   "sentences": 100
+  }
+ },
+ "sd": {
+  "gemini": {
+   "cer": 8.4,
+   "empty": 0,
+   "errors": 0,
+   "locale": null,
+   "sentences": 100
+  },
+  "omni300m": {
+   "cer": 10.6,
+   "empty": 0,
+   "errors": 0,
+   "locale": null,
+   "sentences": 100
+  },
+  "omni7b": {
+   "cer": 10.4,
+   "empty": 0,
+   "errors": 0,
+   "locale": null,
+   "sentences": 100
+  },
+  "scribe": {
+   "cer": 10.2,
+   "empty": 0,
+   "errors": 0,
+   "locale": null,
+   "sentences": 100
+  }
+ },
+ "sk": {
+  "azure": {
+   "cer": 5.6,
+   "empty": 0,
+   "errors": 0,
+   "locale": "sk-SK",
+   "sentences": 100
+  }
+ },
+ "sl": {
+  "azure": {
+   "cer": 6.6,
+   "empty": 0,
+   "errors": 0,
+   "locale": "sl-SI",
+   "sentences": 100
+  }
+ },
+ "sr": {
+  "azure": {
+   "cer": 4.2,
+   "empty": 0,
+   "errors": 0,
+   "locale": "sr-RS",
+   "sentences": 100
+  }
+ },
+ "sv": {
+  "azure": {
+   "cer": 2.5,
+   "empty": 0,
+   "errors": 0,
+   "locale": "sv-SE",
+   "sentences": 100
+  }
+ },
+ "sw": {
+  "azure": {
+   "cer": 11.4,
+   "empty": 6,
+   "errors": 0,
+   "locale": "sw-KE",
+   "sentences": 100
+  },
+  "mai": {
+   "cer": 3.7,
+   "empty": 0,
+   "errors": 0,
+   "locale": "sw-KE",
+   "sentences": 100
+  }
+ },
+ "ta": {
+  "azure": {
+   "cer": 6.4,
+   "cer_own": 11.1,
+   "empty": 0,
+   "errors": 0,
+   "locale": "ta-IN",
+   "sentences": 98,
+   "sentences_own": 100
+  },
+  "azurert": {
+   "cer": 9.7,
+   "cer_own": 15.6,
+   "empty": 0,
+   "errors": 0,
+   "locale": "ta-IN",
+   "sentences": 98,
+   "sentences_own": 100
+  },
+  "gemini": {
+   "cer": 6.5,
+   "cer_own": 12.3,
+   "empty": 0,
+   "errors": 0,
+   "locale": null,
+   "sentences": 98,
+   "sentences_own": 100
+  },
+  "omni300m": {
+   "cer": 9.7,
+   "empty": 0,
+   "errors": 2,
+   "locale": null,
+   "sentences": 98
+  },
+  "omni7b": {
+   "cer": 7.5,
+   "empty": 0,
+   "errors": 2,
+   "locale": null,
+   "sentences": 98
+  },
+  "scribe": {
+   "cer": 8.7,
+   "cer_own": 14.5,
+   "empty": 0,
+   "errors": 0,
+   "locale": null,
+   "sentences": 98,
+   "sentences_own": 100
+  },
+  "transcribe": {
+   "cer": 7.7,
+   "cer_own": 13.7,
+   "empty": 0,
+   "errors": 0,
+   "locale": "ta-IN",
+   "sentences": 98,
+   "sentences_own": 100
+  }
+ },
+ "te": {
+  "azure": {
+   "cer": 5.2,
+   "empty": 0,
+   "errors": 0,
+   "locale": "te-IN",
+   "sentences": 100
+  }
+ },
+ "th": {
+  "azure": {
+   "cer": 6.8,
+   "empty": 0,
+   "errors": 0,
+   "locale": "th-TH",
+   "sentences": 100
+  }
+ },
+ "tr": {
+  "azure": {
+   "cer": 1.5,
+   "empty": 0,
+   "errors": 0,
+   "locale": "tr-TR",
+   "sentences": 100
+  }
+ },
+ "uk": {
+  "azure": {
+   "cer": 2.9,
+   "empty": 0,
+   "errors": 0,
+   "locale": "uk-UA",
+   "sentences": 100
+  },
+  "mai": {
+   "cer": 1.1,
+   "empty": 0,
+   "errors": 0,
+   "locale": "uk-UA",
+   "sentences": 100
+  }
+ },
+ "ur": {
+  "azure": {
+   "cer": 6.3,
+   "empty": 0,
+   "errors": 0,
+   "locale": "ur-IN",
+   "sentences": 100
+  }
+ },
+ "uz": {
+  "azure": {
+   "cer": 6.2,
+   "empty": 0,
+   "errors": 0,
+   "locale": "uz-UZ",
+   "sentences": 100
+  }
+ },
+ "vi": {
+  "azure": {
+   "cer": 5.4,
+   "empty": 0,
+   "errors": 0,
+   "locale": "vi-VN",
+   "sentences": 100
+  },
+  "mai": {
+   "cer": 3.0,
+   "empty": 0,
+   "errors": 0,
+   "locale": "vi-VN",
+   "sentences": 100
+  }
+ },
+ "yue": {
+  "azure": {
+   "cer": 8.1,
+   "empty": 0,
+   "errors": 0,
+   "locale": "zh-HK",
+   "sentences": 100
+  },
+  "chirp3": {
+   "cer": 11.2,
+   "empty": 0,
+   "errors": 0,
+   "locale": "yue-Hant-HK",
+   "sentences": 100
+  }
+ },
+ "zh-Hans": {
+  "azure": {
+   "cer": 6.0,
+   "empty": 0,
+   "errors": 0,
+   "locale": "zh-CN",
+   "sentences": 100
+  },
+  "mai": {
+   "cer": 5.7,
+   "empty": 0,
+   "errors": 0,
+   "locale": "zh-CN",
+   "sentences": 100
+  }
+ },
+ "zu": {
+  "azure": {
+   "cer": 7.7,
+   "empty": 0,
+   "errors": 0,
+   "locale": "zu-ZA",
+   "sentences": 100
+  }
+ }
+}

@@ -1,0 +1,728 @@
+{
+"code": "ak",
+"service": "omni-stt-7b revision omni-stt-7b-00031-quq (image omni-stt:5e7c028-7b)",
+"langs": "ak",
+"speed": 0,
+"rows": [
+{
+"file": "twi_1011.wav",
+"ref_chars": 186,
+"edits": 20,
+"hyp_chars": 183,
+"digits": false,
+"utterances": 2
+},
+{
+"file": "twi_167.wav",
+"ref_chars": 19,
+"edits": 3,
+"hyp_chars": 20,
+"digits": false,
+"utterances": 1
+},
+{
+"file": "twi_588.wav",
+"ref_chars": 40,
+"edits": 26,
+"hyp_chars": 66,
+"digits": false,
+"utterances": 2
+},
+{
+"file": "twi_405.wav",
+"ref_chars": 55,
+"edits": 8,
+"hyp_chars": 60,
+"digits": false,
+"utterances": 1
+},
+{
+"file": "twi_5.wav",
+"ref_chars": 180,
+"edits": 16,
+"hyp_chars": 181,
+"digits": false,
+"utterances": 3
+},
+{
+"file": "twi_603.wav",
+"ref_chars": 21,
+"edits": 7,
+"hyp_chars": 20,
+"digits": false,
+"utterances": 1
+},
+{
+"file": "twi_877.wav",
+"ref_chars": 75,
+"edits": 4,
+"hyp_chars": 75,
+"digits": false,
+"utterances": 2
+},
+{
+"file": "twi_15.wav",
+"ref_chars": 137,
+"edits": 62,
+"hyp_chars": 85,
+"digits": false,
+"utterances": 4
+},
+{
+"file": "twi_737.wav",
+"ref_chars": 182,
+"edits": 43,
+"hyp_chars": 173,
+"digits": false,
+"utterances": 2
+},
+{
+"file": "twi_1039.wav",
+"ref_chars": 134,
+"edits": 3,
+"hyp_chars": 133,
+"digits": false,
+"utterances": 2
+},
+{
+"file": "twi_109.wav",
+"ref_chars": 21,
+"edits": 2,
+"hyp_chars": 22,
+"digits": false,
+"utterances": 1
+},
+{
+"file": "twi_691.wav",
+"ref_chars": 26,
+"edits": 3,
+"hyp_chars": 26,
+"digits": false,
+"utterances": 1
+},
+{
+"file": "twi_880.wav",
+"ref_chars": 100,
+"edits": 11,
+"hyp_chars": 102,
+"digits": false,
+"utterances": 3
+},
+{
+"file": "twi_389.wav",
+"ref_chars": 41,
+"edits": 1,
+"hyp_chars": 41,
+"digits": false,
+"utterances": 1
+},
+{
+"file": "twi_106.wav",
+"ref_chars": 29,
+"edits": 8,
+"hyp_chars": 30,
+"digits": false,
+"utterances": 1
+},
+{
+"file": "twi_726.wav",
+"ref_chars": 53,
+"edits": 12,
+"hyp_chars": 49,
+"digits": false,
+"utterances": 1
+},
+{
+"file": "twi_1023.wav",
+"ref_chars": 137,
+"edits": 17,
+"hyp_chars": 136,
+"digits": false,
+"utterances": 2
+},
+{
+"file": "twi_362.wav",
+"ref_chars": 59,
+"edits": 7,
+"hyp_chars": 61,
+"digits": false,
+"utterances": 1
+},
+{
+"file": "twi_153.wav",
+"ref_chars": 36,
+"edits": 9,
+"hyp_chars": 35,
+"digits": false,
+"utterances": 1
+},
+{
+"file": "twi_563.wav",
+"ref_chars": 41,
+"edits": 1,
+"hyp_chars": 42,
+"digits": false,
+"utterances": 1
+},
+{
+"file": "twi_979.wav",
+"ref_chars": 116,
+"edits": 17,
+"hyp_chars": 117,
+"digits": false,
+"utterances": 3
+},
+{
+"file": "twi_436.wav",
+"ref_chars": 43,
+"edits": 4,
+"hyp_chars": 40,
+"digits": false,
+"utterances": 1
+},
+{
+"file": "twi_101.wav",
+"ref_chars": 17,
+"edits": 1,
+"hyp_chars": 16,
+"digits": false,
+"utterances": 1
+},
+{
+"file": "twi_964.wav",
+"ref_chars": 151,
+"edits": 13,
+"hyp_chars": 148,
+"digits": false,
+"utterances": 2
+},
+{
+"file": "twi_686.wav",
+"ref_chars": 44,
+"edits": 7,
+"hyp_chars": 45,
+"digits": false,
+"utterances": 1
+},
+{
+"file": "twi_403.wav",
+"ref_chars": 108,
+"edits": 19,
+"hyp_chars": 105,
+"digits": false,
+"utterances": 2
+},
+{
+"file": "twi_132.wav",
+"ref_chars": 39,
+"edits": 13,
+"hyp_chars": 40,
+"digits": false,
+"utterances": 1
+},
+{
+"file": "twi_761.wav",
+"ref_chars": 80,
+"edits": 4,
+"hyp_chars": 80,
+"digits": false,
+"utterances": 1
+},
+{
+"file": "twi_870.wav",
+"ref_chars": 109,
+"edits": 22,
+"hyp_chars": 113,
+"digits": false,
+"utterances": 2
+},
+{
+"file": "twi_392.wav",
+"ref_chars": 38,
+"edits": 0,
+"hyp_chars": 38,
+"digits": false,
+"utterances": 1
+},
+{
+"file": "twi_60.wav",
+"ref_chars": 60,
+"edits": 13,
+"hyp_chars": 59,
+"digits": false,
+"utterances": 3
+},
+{
+"file": "twi_757.wav",
+"ref_chars": 108,
+"edits": 3,
+"hyp_chars": 108,
+"digits": false,
+"utterances": 1
+},
+{
+"file": "twi_859.wav",
+"ref_chars": 67,
+"edits": 7,
+"hyp_chars": 67,
+"digits": false,
+"utterances": 2
+},
+{
+"file": "twi_308.wav",
+"ref_chars": 81,
+"edits": 1,
+"hyp_chars": 81,
+"digits": false,
+"utterances": 2
+},
+{
+"file": "twi_188.wav",
+"ref_chars": 46,
+"edits": 3,
+"hyp_chars": 48,
+"digits": false,
+"utterances": 1
+},
+{
+"file": "twi_523.wav",
+"ref_chars": 58,
+"edits": 5,
+"hyp_chars": 57,
+"digits": false,
+"utterances": 1
+},
+{
+"file": "twi_898.wav",
+"ref_chars": 49,
+"edits": 6,
+"hyp_chars": 43,
+"digits": false,
+"utterances": 1
+},
+{
+"file": "twi_455.wav",
+"ref_chars": 36,
+"edits": 2,
+"hyp_chars": 35,
+"digits": false,
+"utterances": 1
+},
+{
+"file": "twi_177.wav",
+"ref_chars": 111,
+"edits": 10,
+"hyp_chars": 110,
+"digits": false,
+"utterances": 2
+},
+{
+"file": "twi_555.wav",
+"ref_chars": 40,
+"edits": 6,
+"hyp_chars": 39,
+"digits": false,
+"utterances": 1
+},
+{
+"file": "twi_968.wav",
+"ref_chars": 94,
+"edits": 13,
+"hyp_chars": 95,
+"digits": false,
+"utterances": 2
+},
+{
+"file": "twi_393.wav",
+"ref_chars": 46,
+"edits": 6,
+"hyp_chars": 45,
+"digits": false,
+"utterances": 2
+},
+{
+"file": "twi_165.wav",
+"ref_chars": 49,
+"edits": 4,
+"hyp_chars": 50,
+"digits": false,
+"utterances": 1
+},
+{
+"file": "twi_789.wav",
+"ref_chars": 116,
+"edits": 5,
+"hyp_chars": 114,
+"digits": false,
+"utterances": 1
+},
+{
+"file": "twi_1043.wav",
+"ref_chars": 133,
+"edits": 11,
+"hyp_chars": 132,
+"digits": false,
+"utterances": 2
+},
+{
+"file": "twi_352.wav",
+"ref_chars": 34,
+"edits": 0,
+"hyp_chars": 34,
+"digits": false,
+"utterances": 1
+},
+{
+"file": "twi_128.wav",
+"ref_chars": 53,
+"edits": 7,
+"hyp_chars": 51,
+"digits": false,
+"utterances": 1
+},
+{
+"file": "twi_562.wav",
+"ref_chars": 29,
+"edits": 6,
+"hyp_chars": 28,
+"digits": false,
+"utterances": 1
+},
+{
+"file": "twi_863.wav",
+"ref_chars": 109,
+"edits": 10,
+"hyp_chars": 105,
+"digits": false,
+"utterances": 3
+},
+{
+"file": "twi_268.wav",
+"ref_chars": 82,
+"edits": 10,
+"hyp_chars": 81,
+"digits": false,
+"utterances": 3
+},
+{
+"file": "twi_17.wav",
+"ref_chars": 168,
+"edits": 10,
+"hyp_chars": 166,
+"digits": false,
+"utterances": 4
+},
+{
+"file": "twi_620.wav",
+"ref_chars": 35,
+"edits": 2,
+"hyp_chars": 33,
+"digits": false,
+"utterances": 1
+},
+{
+"file": "twi_1037.wav",
+"ref_chars": 170,
+"edits": 20,
+"hyp_chars": 157,
+"digits": false,
+"utterances": 2
+},
+{
+"file": "twi_341.wav",
+"ref_chars": 128,
+"edits": 10,
+"hyp_chars": 126,
+"digits": false,
+"utterances": 2
+},
+{
+"file": "twi_156.wav",
+"ref_chars": 105,
+"edits": 32,
+"hyp_chars": 94,
+"digits": false,
+"utterances": 1
+},
+{
+"file": "twi_591.wav",
+"ref_chars": 17,
+"edits": 5,
+"hyp_chars": 19,
+"digits": false,
+"utterances": 1
+},
+{
+"file": "twi_1028.wav",
+"ref_chars": 72,
+"edits": 7,
+"hyp_chars": 75,
+"digits": false,
+"utterances": 2
+},
+{
+"file": "twi_19.wav",
+"ref_chars": 146,
+"edits": 36,
+"hyp_chars": 135,
+"digits": false,
+"utterances": 2
+},
+{
+"file": "twi_607.wav",
+"ref_chars": 20,
+"edits": 1,
+"hyp_chars": 19,
+"digits": false,
+"utterances": 1
+},
+{
+"file": "twi_182.wav",
+"ref_chars": 26,
+"edits": 4,
+"hyp_chars": 26,
+"digits": false,
+"utterances": 1
+},
+{
+"file": "twi_769.wav",
+"ref_chars": 51,
+"edits": 7,
+"hyp_chars": 49,
+"digits": false,
+"utterances": 1
+},
+{
+"file": "twi_791.wav",
+"ref_chars": 89,
+"edits": 5,
+"hyp_chars": 86,
+"digits": false,
+"utterances": 1
+},
+{
+"file": "twi_881.wav",
+"ref_chars": 87,
+"edits": 5,
+"hyp_chars": 85,
+"digits": false,
+"utterances": 2
+},
+{
+"file": "twi_130.wav",
+"ref_chars": 156,
+"edits": 7,
+"hyp_chars": 156,
+"digits": false,
+"utterances": 2
+},
+{
+"file": "twi_580.wav",
+"ref_chars": 89,
+"edits": 2,
+"hyp_chars": 90,
+"digits": false,
+"utterances": 1
+},
+{
+"file": "twi_945.wav",
+"ref_chars": 134,
+"edits": 15,
+"hyp_chars": 135,
+"digits": false,
+"utterances": 1
+},
+{
+"file": "twi_133.wav",
+"ref_chars": 25,
+"edits": 3,
+"hyp_chars": 27,
+"digits": false,
+"utterances": 1
+},
+{
+"file": "twi_777.wav",
+"ref_chars": 47,
+"edits": 10,
+"hyp_chars": 46,
+"digits": false,
+"utterances": 1
+},
+{
+"file": "twi_933.wav",
+"ref_chars": 40,
+"edits": 4,
+"hyp_chars": 42,
+"digits": false,
+"utterances": 1
+},
+{
+"file": "twi_517.wav",
+"ref_chars": 46,
+"edits": 2,
+"hyp_chars": 45,
+"digits": false,
+"utterances": 1
+},
+{
+"file": "twi_37.wav",
+"ref_chars": 110,
+"edits": 9,
+"hyp_chars": 107,
+"digits": false,
+"utterances": 2
+},
+{
+"file": "twi_1047.wav",
+"ref_chars": 207,
+"edits": 15,
+"hyp_chars": 202,
+"digits": false,
+"utterances": 2
+},
+{
+"file": "twi_577.wav",
+"ref_chars": 23,
+"edits": 1,
+"hyp_chars": 23,
+"digits": false,
+"utterances": 1
+},
+{
+"file": "twi_184.wav",
+"ref_chars": 24,
+"edits": 2,
+"hyp_chars": 22,
+"digits": false,
+"utterances": 1
+},
+{
+"file": "twi_1048.wav",
+"ref_chars": 90,
+"edits": 5,
+"hyp_chars": 90,
+"digits": false,
+"utterances": 2
+},
+{
+"file": "twi_544.wav",
+"ref_chars": 46,
+"edits": 3,
+"hyp_chars": 45,
+"digits": false,
+"utterances": 1
+},
+{
+"file": "twi_142.wav",
+"ref_chars": 23,
+"edits": 5,
+"hyp_chars": 24,
+"digits": false,
+"utterances": 1
+},
+{
+"file": "twi_991.wav",
+"ref_chars": 61,
+"edits": 21,
+"hyp_chars": 49,
+"digits": false,
+"utterances": 1
+},
+{
+"file": "twi_590.wav",
+"ref_chars": 43,
+"edits": 8,
+"hyp_chars": 45,
+"digits": false,
+"utterances": 1
+},
+{
+"file": "twi_33.wav",
+"ref_chars": 149,
+"edits": 21,
+"hyp_chars": 136,
+"digits": false,
+"utterances": 4
+},
+{
+"file": "twi_550.wav",
+"ref_chars": 71,
+"edits": 4,
+"hyp_chars": 70,
+"digits": false,
+"utterances": 1
+},
+{
+"file": "twi_31.wav",
+"ref_chars": 96,
+"edits": 22,
+"hyp_chars": 92,
+"digits": false,
+"utterances": 4
+},
+{
+"file": "twi_776.wav",
+"ref_chars": 88,
+"edits": 2,
+"hyp_chars": 87,
+"digits": false,
+"utterances": 1
+},
+{
+"file": "twi_786.wav",
+"ref_chars": 129,
+"edits": 6,
+"hyp_chars": 129,
+"digits": false,
+"utterances": 1
+},
+{
+"file": "twi_773.wav",
+"ref_chars": 31,
+"edits": 5,
+"hyp_chars": 30,
+"digits": false,
+"utterances": 1
+},
+{
+"file": "twi_624.wav",
+"ref_chars": 24,
+"edits": 1,
+"hyp_chars": 24,
+"digits": false,
+"utterances": 1
+},
+{
+"file": "twi_512.wav",
+"ref_chars": 66,
+"edits": 19,
+"hyp_chars": 77,
+"digits": false,
+"utterances": 2
+},
+{
+"file": "twi_576.wav",
+"ref_chars": 24,
+"edits": 12,
+"hyp_chars": 34,
+"digits": false,
+"utterances": 2
+},
+{
+"file": "twi_728.wav",
+"ref_chars": 63,
+"edits": 1,
+"hyp_chars": 64,
+"digits": false,
+"utterances": 1
+},
+{
+"file": "twi_567.wav",
+"ref_chars": 28,
+"edits": 8,
+"hyp_chars": 27,
+"digits": false,
+"utterances": 1
+}
+]
+}
