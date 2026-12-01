@@ -29,8 +29,8 @@ MAI, where the plan uses it, hears better than Azure in every one of its 14 lang
 
 Google Chirp 3, one sentence per request, hears Lao (8.4%), Hebrew (8.7%) and Mongolian (5.9%) better than anything
 else measured, ties Omnilingual 7B for Khmer (13.2%), and is worse for Cantonese (11.2% against Azure's 8.1%) and
-Burmese (41.3%, from one sentence it looped on; 8.4% without it). It has no Sindhi. Standard only, and turn by turn
-only ([below](#chirp-3-one-sentence-per-request)). Cut into pieces by the app's gate its errors roughly double
+Burmese (41.3%, from one sentence it looped on; 8.4% without it). It has no Sindhi. Both privacy levels (owner, 2026-12-01: GA, Speech-to-Text's
+terms, nothing stored), and turn by turn only ([below](#chirp-3-one-sentence-per-request)). Cut into pieces by the app's gate its errors roughly double
 ([below](#chirp-3-in-pieces-cut-by-the-apps-gate)).
 
 ## Method
@@ -106,7 +106,10 @@ wasn't run. Sync `Recognize` takes at most 60 s of audio: it refused the one lon
   outright; Azure stays ahead.
 - **Response time** (request sent to response received, whole sentences of about 12 s): median 1.6 s, 90th
   percentile 2.2 s across the 599 requests (Hebrew and Cantonese fastest, median 1.4 s; Khmer slowest, 1.8 s).
-- **Standard only.** Chirp 3 is a Google AI service, so it never serves Private.
+- **Both privacy levels.** First written as Standard only (a Google AI service). The owner allowed Private on
+  2026-12-01: chirp_3 is GA at `us` for km-KH, lo-LA and mn-MN (Speech v2 Locations API), so Cloud Speech-to-Text's
+  data terms apply (sync audio processed in memory, not stored, not used for training without data-logging opt-in).
+  Never for under-18 accounts (the no-Google route).
 - **Turn by turn only.** Streaming Chirp 3 sends its text in blocks about 5.5 s apart (the 2026-11 Lao and Khmer
   eval, `../2026-11-chirp3-lao-khmer`), so it fits hearing a finished turn, not live captions.
 - Cost: 131 billed minutes (per second, rounded up per request) at $0.016, about $2.10.
