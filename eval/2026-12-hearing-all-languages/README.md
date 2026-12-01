@@ -19,7 +19,8 @@ Three more languages have no Azure language at all, so the routes that can't use
 accounts) can't hear them today; at Standard an adult gets Gemini Live, not measured here. Omnilingual 7B hears them:
 Belarusian 2.0%, Hausa 6.3%, Sindhi 10.4% (Gemini Transcribe 8.4%).
 
-Amazon Transcribe, the one cloud recogniser Private may use (with the AWS account's verified AI opt-out), streams
+Amazon Transcribe, which Private may use while the AWS account's AI opt-out is verified (as Azure and MAI serve Private
+today; Gemini never does, and Scribe at Private hasn't been decided), streams
 Nepali (9.3%), Burmese (11.0%), Hebrew (9.4%), Tamil (7.7%), Belarusian (2.9%) and Khmer (15.3%), but not Lao,
 Hausa or Sindhi (its streaming language list has none of them; Hausa is batch only). Where it streams it is never the
 best of the recognisers measured, but it beats Azure in Nepali and Hebrew.
