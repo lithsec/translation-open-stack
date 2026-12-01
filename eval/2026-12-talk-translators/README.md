@@ -21,7 +21,7 @@ cost for every translator) are in [`results.md`](results.md).
 ## How it was run
 
 - **Sentences.** For each language, the first 25 FLEURS sentence ids (in the hearing eval's file order) that every
-  recogniser in [`../2026-12-hearing-all-languages`](../2026-12-hearing-all-languages/) answered, and that have an
+  recogniser in `../2026-12-hearing-all-languages` (PR #107, branch `eval/hearing-all-languages-2026-12`) answered, and that have an
   English FLEURS text. The ids and the recogniser per language are in [`items.json`](items.json). FLEURS is parallel,
   so the same id has an English reference (en_us, fetched from the test/dev/train lists as `code/fetch.py` does).
 - **Into English (x→en).** The source is what the best Standard recogniser heard: lowest CER among azure, azurert,
