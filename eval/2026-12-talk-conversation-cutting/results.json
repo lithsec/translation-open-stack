@@ -1,0 +1,4632 @@
+{
+ "plan": {
+  "es-en": "breath",
+  "fr-en": "breath",
+  "en-es": "clause",
+  "en-fr": "clause",
+  "en-de": "room",
+  "en-ko": "room",
+  "en-vi": "room",
+  "en-ar": "room",
+  "vi-en": "room",
+  "ar-en": "room",
+  "de-en": "sentence",
+  "ko-en": "sentence"
+ },
+ "today": {
+  "es-en": "boundary",
+  "fr-en": "boundary"
+ },
+ "directions": {
+  "ar-en": {
+   "clause": {
+    "turns": 12,
+    "graded": 12,
+    "accuracy": 71.3,
+    "critical": 7,
+    "firstWordsP50S": 3.26,
+    "firstWordsP90S": 5.87,
+    "wordLagP50S": 2.29,
+    "wordLagP90S": 4.02,
+    "piecesPerTurn": 8.33,
+    "cuts": 69,
+    "midClauseShare": 0.928,
+    "failedUnits": 0,
+    "tokens": {
+     "bedrock": [
+      43026,
+      860
+     ],
+     "foundry": [
+      0,
+      0
+     ]
+    }
+   },
+   "room": {
+    "turns": 12,
+    "graded": 12,
+    "accuracy": 71.9,
+    "critical": 7,
+    "firstWordsP50S": 3.26,
+    "firstWordsP90S": 5.86,
+    "wordLagP50S": 2.28,
+    "wordLagP90S": 4.06,
+    "piecesPerTurn": 8.17,
+    "cuts": 67,
+    "midClauseShare": 0.925,
+    "failedUnits": 0,
+    "tokens": {
+     "bedrock": [
+      42178,
+      857
+     ],
+     "foundry": [
+      0,
+      0
+     ]
+    }
+   },
+   "sentence": {
+    "turns": 12,
+    "graded": 12,
+    "accuracy": 91.1,
+    "critical": 3.5,
+    "firstWordsP50S": 9.41,
+    "firstWordsP90S": 15.15,
+    "wordLagP50S": 4.59,
+    "wordLagP90S": 10.98,
+    "piecesPerTurn": 2.58,
+    "cuts": 0,
+    "midClauseShare": null,
+    "failedUnits": 0,
+    "tokens": {
+     "bedrock": [
+      11234,
+      758
+     ],
+     "foundry": [
+      0,
+      0
+     ]
+    }
+   },
+   "vs": {
+    "clause": {
+     "diff": -19.8,
+     "lo": -31.9,
+     "hi": -6.6,
+     "turns": 12
+    },
+    "room": {
+     "diff": -19.2,
+     "lo": -30.9,
+     "hi": -6.2,
+     "turns": 12
+    }
+   }
+  },
+  "de-en": {
+   "sentence": {
+    "turns": 12,
+    "graded": 12,
+    "accuracy": 78.6,
+    "critical": 6,
+    "firstWordsP50S": 11.74,
+    "firstWordsP90S": 14.99,
+    "wordLagP50S": 2.94,
+    "wordLagP90S": 8.7,
+    "piecesPerTurn": 5.67,
+    "cuts": 0,
+    "midClauseShare": null,
+    "failedUnits": 0,
+    "tokens": {
+     "bedrock": [
+      21035,
+      922
+     ],
+     "foundry": [
+      0,
+      0
+     ]
+    }
+   },
+   "vs": {}
+  },
+  "en-ar": {
+   "clause": {
+    "turns": 12,
+    "graded": 12,
+    "accuracy": 71.0,
+    "critical": 9,
+    "firstWordsP50S": 5.26,
+    "firstWordsP90S": 6.77,
+    "wordLagP50S": 1.64,
+    "wordLagP90S": 3.5,
+    "piecesPerTurn": 7.83,
+    "cuts": 29,
+    "midClauseShare": 0.655,
+    "failedUnits": 0,
+    "tokens": {
+     "bedrock": [
+      30595,
+      1088
+     ],
+     "foundry": [
+      0,
+      0
+     ]
+    }
+   },
+   "room": {
+    "turns": 12,
+    "graded": 12,
+    "accuracy": 70.5,
+    "critical": 9.5,
+    "firstWordsP50S": 5.4,
+    "firstWordsP90S": 6.81,
+    "wordLagP50S": 1.64,
+    "wordLagP90S": 3.5,
+    "piecesPerTurn": 7.75,
+    "cuts": 28,
+    "midClauseShare": 0.679,
+    "failedUnits": 0,
+    "tokens": {
+     "bedrock": [
+      30193,
+      1083
+     ],
+     "foundry": [
+      0,
+      0
+     ]
+    }
+   },
+   "sentence": {
+    "turns": 12,
+    "graded": 12,
+    "accuracy": 73.6,
+    "critical": 9.5,
+    "firstWordsP50S": 7.83,
+    "firstWordsP90S": 10.0,
+    "wordLagP50S": 1.83,
+    "wordLagP90S": 5.65,
+    "piecesPerTurn": 5.42,
+    "cuts": 0,
+    "midClauseShare": null,
+    "failedUnits": 0,
+    "tokens": {
+     "bedrock": [
+      18776,
+      1075
+     ],
+     "foundry": [
+      0,
+      0
+     ]
+    }
+   },
+   "vs": {
+    "clause": {
+     "diff": -2.5,
+     "lo": -7.0,
+     "hi": 2.7,
+     "turns": 12
+    },
+    "room": {
+     "diff": -3.1,
+     "lo": -6.8,
+     "hi": 0.8,
+     "turns": 12
+    }
+   }
+  },
+  "en-de": {
+   "clause": {
+    "turns": 12,
+    "graded": 12,
+    "accuracy": 69.7,
+    "critical": 11.5,
+    "firstWordsP50S": 6.0,
+    "firstWordsP90S": 6.58,
+    "wordLagP50S": 1.88,
+    "wordLagP90S": 3.81,
+    "piecesPerTurn": 6.08,
+    "cuts": 31,
+    "midClauseShare": 0.419,
+    "failedUnits": 0,
+    "tokens": {
+     "bedrock": [
+      26018,
+      945
+     ],
+     "foundry": [
+      0,
+      0
+     ]
+    }
+   },
+   "room": {
+    "turns": 12,
+    "graded": 12,
+    "accuracy": 71.9,
+    "critical": 10.5,
+    "firstWordsP50S": 6.03,
+    "firstWordsP90S": 6.51,
+    "wordLagP50S": 1.9,
+    "wordLagP90S": 4.03,
+    "piecesPerTurn": 5.83,
+    "cuts": 28,
+    "midClauseShare": 0.429,
+    "failedUnits": 0,
+    "tokens": {
+     "bedrock": [
+      24773,
+      941
+     ],
+     "foundry": [
+      0,
+      0
+     ]
+    }
+   },
+   "sentence": {
+    "turns": 12,
+    "graded": 12,
+    "accuracy": 79.1,
+    "critical": 7.5,
+    "firstWordsP50S": 7.77,
+    "firstWordsP90S": 9.26,
+    "wordLagP50S": 2.3,
+    "wordLagP90S": 6.41,
+    "piecesPerTurn": 3.5,
+    "cuts": 0,
+    "midClauseShare": null,
+    "failedUnits": 0,
+    "tokens": {
+     "bedrock": [
+      12896,
+      894
+     ],
+     "foundry": [
+      0,
+      0
+     ]
+    }
+   },
+   "vs": {
+    "clause": {
+     "diff": -9.4,
+     "lo": -14.9,
+     "hi": -4.0,
+     "turns": 12
+    },
+    "room": {
+     "diff": -7.2,
+     "lo": -12.5,
+     "hi": -2.0,
+     "turns": 12
+    }
+   }
+  },
+  "en-es": {
+   "clause": {
+    "turns": 12,
+    "graded": 12,
+    "accuracy": 71.6,
+    "critical": 11.5,
+    "firstWordsP50S": 5.49,
+    "firstWordsP90S": 6.32,
+    "wordLagP50S": 1.78,
+    "wordLagP90S": 3.68,
+    "piecesPerTurn": 7,
+    "cuts": 37,
+    "midClauseShare": 0.541,
+    "failedUnits": 0,
+    "tokens": {
+     "bedrock": [
+      29608,
+      891
+     ],
+     "foundry": [
+      0,
+      0
+     ]
+    }
+   },
+   "sentence": {
+    "turns": 12,
+    "graded": 12,
+    "accuracy": 74.8,
+    "critical": 10.5,
+    "firstWordsP50S": 7.81,
+    "firstWordsP90S": 9.63,
+    "wordLagP50S": 2.3,
+    "wordLagP90S": 6.5,
+    "piecesPerTurn": 3.92,
+    "cuts": 0,
+    "midClauseShare": null,
+    "failedUnits": 0,
+    "tokens": {
+     "bedrock": [
+      14177,
+      875
+     ],
+     "foundry": [
+      0,
+      0
+     ]
+    }
+   },
+   "vs": {
+    "clause": {
+     "diff": -3.2,
+     "lo": -9.8,
+     "hi": 3.5,
+     "turns": 12
+    }
+   }
+  },
+  "en-fr": {
+   "clause": {
+    "turns": 12,
+    "graded": 12,
+    "accuracy": 80.5,
+    "critical": 4,
+    "firstWordsP50S": 4.89,
+    "firstWordsP90S": 5.64,
+    "wordLagP50S": 1.8,
+    "wordLagP90S": 3.63,
+    "piecesPerTurn": 6.75,
+    "cuts": 30,
+    "midClauseShare": 0.467,
+    "failedUnits": 0,
+    "tokens": {
+     "bedrock": [
+      28139,
+      1019
+     ],
+     "foundry": [
+      0,
+      0
+     ]
+    }
+   },
+   "sentence": {
+    "turns": 12,
+    "graded": 12,
+    "accuracy": 85.4,
+    "critical": 2,
+    "firstWordsP50S": 7.77,
+    "firstWordsP90S": 9.33,
+    "wordLagP50S": 2.24,
+    "wordLagP90S": 6.71,
+    "piecesPerTurn": 4.25,
+    "cuts": 0,
+    "midClauseShare": null,
+    "failedUnits": 0,
+    "tokens": {
+     "bedrock": [
+      15280,
+      986
+     ],
+     "foundry": [
+      0,
+      0
+     ]
+    }
+   },
+   "vs": {
+    "clause": {
+     "diff": -5.0,
+     "lo": -14.0,
+     "hi": 2.8,
+     "turns": 12
+    }
+   }
+  },
+  "en-ko": {
+   "clause": {
+    "turns": 12,
+    "graded": 12,
+    "accuracy": 74.1,
+    "critical": 4,
+    "firstWordsP50S": 5.87,
+    "firstWordsP90S": 6.76,
+    "wordLagP50S": 2.03,
+    "wordLagP90S": 3.91,
+    "piecesPerTurn": 5.25,
+    "cuts": 33,
+    "midClauseShare": 0.394,
+    "failedUnits": 0,
+    "tokens": {
+     "bedrock": [
+      24587,
+      1140
+     ],
+     "foundry": [
+      0,
+      0
+     ]
+    }
+   },
+   "room": {
+    "turns": 12,
+    "graded": 12,
+    "accuracy": 77.2,
+    "critical": 3,
+    "firstWordsP50S": 5.89,
+    "firstWordsP90S": 6.67,
+    "wordLagP50S": 2.19,
+    "wordLagP90S": 4.71,
+    "piecesPerTurn": 4.5,
+    "cuts": 24,
+    "midClauseShare": 0.375,
+    "failedUnits": 0,
+    "tokens": {
+     "bedrock": [
+      20775,
+      1084
+     ],
+     "foundry": [
+      0,
+      0
+     ]
+    }
+   },
+   "sentence": {
+    "turns": 12,
+    "graded": 12,
+    "accuracy": 88.7,
+    "critical": 4,
+    "firstWordsP50S": 7.71,
+    "firstWordsP90S": 9.8,
+    "wordLagP50S": 2.98,
+    "wordLagP90S": 6.94,
+    "piecesPerTurn": 2.5,
+    "cuts": 0,
+    "midClauseShare": null,
+    "failedUnits": 0,
+    "tokens": {
+     "bedrock": [
+      9883,
+      1015
+     ],
+     "foundry": [
+      0,
+      0
+     ]
+    }
+   },
+   "vs": {
+    "clause": {
+     "diff": -14.6,
+     "lo": -24.8,
+     "hi": -2.3,
+     "turns": 12
+    },
+    "room": {
+     "diff": -11.5,
+     "lo": -19.9,
+     "hi": -2.0,
+     "turns": 12
+    }
+   }
+  },
+  "en-vi": {
+   "clause": {
+    "turns": 12,
+    "graded": 12,
+    "accuracy": 68.0,
+    "critical": 10.0,
+    "firstWordsP50S": 5.3,
+    "firstWordsP90S": 5.65,
+    "wordLagP50S": 1.59,
+    "wordLagP90S": 3.52,
+    "piecesPerTurn": 8,
+    "cuts": 26,
+    "midClauseShare": 0.615,
+    "failedUnits": 0,
+    "tokens": {
+     "bedrock": [
+      30470,
+      1102
+     ],
+     "foundry": [
+      0,
+      0
+     ]
+    }
+   },
+   "room": {
+    "turns": 12,
+    "graded": 12,
+    "accuracy": 67.8,
+    "critical": 10.5,
+    "firstWordsP50S": 5.3,
+    "firstWordsP90S": 5.65,
+    "wordLagP50S": 1.59,
+    "wordLagP90S": 3.54,
+    "piecesPerTurn": 7.83,
+    "cuts": 24,
+    "midClauseShare": 0.625,
+    "failedUnits": 0,
+    "tokens": {
+     "bedrock": [
+      29711,
+      1103
+     ],
+     "foundry": [
+      0,
+      0
+     ]
+    }
+   },
+   "sentence": {
+    "turns": 12,
+    "graded": 12,
+    "accuracy": 73.3,
+    "critical": 7.5,
+    "firstWordsP50S": 6.58,
+    "firstWordsP90S": 10.11,
+    "wordLagP50S": 1.72,
+    "wordLagP90S": 5.46,
+    "piecesPerTurn": 5.83,
+    "cuts": 0,
+    "midClauseShare": null,
+    "failedUnits": 0,
+    "tokens": {
+     "bedrock": [
+      20018,
+      1068
+     ],
+     "foundry": [
+      0,
+      0
+     ]
+    }
+   },
+   "vs": {
+    "clause": {
+     "diff": -5.3,
+     "lo": -10.6,
+     "hi": -1.0,
+     "turns": 12
+    },
+    "room": {
+     "diff": -5.5,
+     "lo": -9.9,
+     "hi": -1.6,
+     "turns": 12
+    }
+   }
+  },
+  "es-en": {
+   "boundary": {
+    "turns": 12,
+    "graded": 12,
+    "accuracy": 81.9,
+    "critical": 4,
+    "firstWordsP50S": 3.88,
+    "firstWordsP90S": 6.35,
+    "wordLagP50S": 3.04,
+    "wordLagP90S": 6.06,
+    "piecesPerTurn": 6.67,
+    "cuts": 35,
+    "midClauseShare": 0.543,
+    "failedUnits": 0,
+    "tokens": {
+     "bedrock": [
+      6579,
+      220
+     ],
+     "foundry": [
+      21592,
+      772
+     ]
+    }
+   },
+   "breath": {
+    "turns": 12,
+    "graded": 12,
+    "accuracy": 71.8,
+    "critical": 9,
+    "firstWordsP50S": 5.06,
+    "firstWordsP90S": 5.57,
+    "wordLagP50S": 1.95,
+    "wordLagP90S": 3.2,
+    "piecesPerTurn": 11.17,
+    "cuts": 89,
+    "midClauseShare": 0.607,
+    "failedUnits": 0,
+    "tokens": {
+     "bedrock": [
+      670,
+      6
+     ],
+     "foundry": [
+      46911,
+      1313
+     ]
+    }
+   },
+   "clause": {
+    "turns": 12,
+    "graded": 12,
+    "accuracy": 75.7,
+    "critical": 7,
+    "firstWordsP50S": 4.0,
+    "firstWordsP90S": 5.75,
+    "wordLagP50S": 2.35,
+    "wordLagP90S": 4.2,
+    "piecesPerTurn": 9.17,
+    "cuts": 65,
+    "midClauseShare": 0.615,
+    "failedUnits": 0,
+    "tokens": {
+     "bedrock": [
+      4148,
+      97
+     ],
+     "foundry": [
+      34772,
+      1040
+     ]
+    }
+   },
+   "sentence": {
+    "turns": 12,
+    "graded": 12,
+    "accuracy": 89.0,
+    "critical": 4,
+    "firstWordsP50S": 9.44,
+    "firstWordsP90S": 12.78,
+    "wordLagP50S": 3.43,
+    "wordLagP90S": 8.25,
+    "piecesPerTurn": 3.75,
+    "cuts": 0,
+    "midClauseShare": null,
+    "failedUnits": 0,
+    "tokens": {
+     "bedrock": [
+      14745,
+      817
+     ],
+     "foundry": [
+      0,
+      0
+     ]
+    }
+   },
+   "vs": {
+    "breath": {
+     "diff": -10.2,
+     "lo": -17.7,
+     "hi": -3.1,
+     "turns": 12
+    },
+    "clause": {
+     "diff": -6.2,
+     "lo": -13.0,
+     "hi": -0.9,
+     "turns": 12
+    },
+    "sentence": {
+     "diff": 7.1,
+     "lo": 3.2,
+     "hi": 11.1,
+     "turns": 12
+    }
+   }
+  },
+  "fr-en": {
+   "boundary": {
+    "turns": 12,
+    "graded": 12,
+    "accuracy": 83.8,
+    "critical": 2,
+    "firstWordsP50S": 2.5,
+    "firstWordsP90S": 7.48,
+    "wordLagP50S": 2.42,
+    "wordLagP90S": 6.22,
+    "piecesPerTurn": 5.08,
+    "cuts": 34,
+    "midClauseShare": 0.559,
+    "failedUnits": 0,
+    "tokens": {
+     "bedrock": [
+      2076,
+      68
+     ],
+     "foundry": [
+      21834,
+      863
+     ]
+    }
+   },
+   "breath": {
+    "turns": 12,
+    "graded": 12,
+    "accuracy": 72.5,
+    "critical": 7.0,
+    "firstWordsP50S": 3.62,
+    "firstWordsP90S": 5.19,
+    "wordLagP50S": 1.64,
+    "wordLagP90S": 2.84,
+    "piecesPerTurn": 9.5,
+    "cuts": 87,
+    "midClauseShare": 0.517,
+    "failedUnits": 0,
+    "tokens": {
+     "bedrock": [
+      0,
+      0
+     ],
+     "foundry": [
+      44412,
+      1344
+     ]
+    }
+   },
+   "clause": {
+    "turns": 12,
+    "graded": 12,
+    "accuracy": 81.2,
+    "critical": 4.5,
+    "firstWordsP50S": 3.46,
+    "firstWordsP90S": 4.69,
+    "wordLagP50S": 2.09,
+    "wordLagP90S": 4.04,
+    "piecesPerTurn": 7.17,
+    "cuts": 59,
+    "midClauseShare": 0.644,
+    "failedUnits": 0,
+    "tokens": {
+     "bedrock": [
+      1273,
+      35
+     ],
+     "foundry": [
+      32264,
+      1129
+     ]
+    }
+   },
+   "sentence": {
+    "turns": 12,
+    "graded": 12,
+    "accuracy": 92.0,
+    "critical": 1,
+    "firstWordsP50S": 9.48,
+    "firstWordsP90S": 14.37,
+    "wordLagP50S": 3.03,
+    "wordLagP90S": 9.49,
+    "piecesPerTurn": 2.25,
+    "cuts": 0,
+    "midClauseShare": null,
+    "failedUnits": 0,
+    "tokens": {
+     "bedrock": [
+      9922,
+      692
+     ],
+     "foundry": [
+      0,
+      0
+     ]
+    }
+   },
+   "vs": {
+    "breath": {
+     "diff": -11.2,
+     "lo": -19.5,
+     "hi": -1.5,
+     "turns": 12
+    },
+    "clause": {
+     "diff": -2.6,
+     "lo": -11.3,
+     "hi": 6.3,
+     "turns": 12
+    },
+    "sentence": {
+     "diff": 8.2,
+     "lo": 2.8,
+     "hi": 14.9,
+     "turns": 12
+    }
+   }
+  },
+  "ko-en": {
+   "sentence": {
+    "turns": 12,
+    "graded": 12,
+    "accuracy": 95.1,
+    "critical": 3,
+    "firstWordsP50S": 10.74,
+    "firstWordsP90S": 13.26,
+    "wordLagP50S": 4.87,
+    "wordLagP90S": 8.81,
+    "piecesPerTurn": 2.17,
+    "cuts": 0,
+    "midClauseShare": null,
+    "failedUnits": 0,
+    "tokens": {
+     "bedrock": [
+      9742,
+      693
+     ],
+     "foundry": [
+      0,
+      0
+     ]
+    }
+   },
+   "vs": {}
+  },
+  "vi-en": {
+   "clause": {
+    "turns": 12,
+    "graded": 12,
+    "accuracy": 63.4,
+    "critical": 11.0,
+    "firstWordsP50S": 4.25,
+    "firstWordsP90S": 5.21,
+    "wordLagP50S": 2.17,
+    "wordLagP90S": 4.07,
+    "piecesPerTurn": 10.25,
+    "cuts": 52,
+    "midClauseShare": 0.962,
+    "failedUnits": 0,
+    "tokens": {
+     "bedrock": [
+      0,
+      0
+     ],
+     "foundry": [
+      38744,
+      3181
+     ]
+    }
+   },
+   "room": {
+    "turns": 12,
+    "graded": 12,
+    "accuracy": 65.3,
+    "critical": 9.5,
+    "firstWordsP50S": 3.79,
+    "firstWordsP90S": 4.95,
+    "wordLagP50S": 2.18,
+    "wordLagP90S": 4.36,
+    "piecesPerTurn": 9.42,
+    "cuts": 42,
+    "midClauseShare": 0.976,
+    "failedUnits": 0,
+    "tokens": {
+     "bedrock": [
+      0,
+      0
+     ],
+     "foundry": [
+      35041,
+      3303
+     ]
+    }
+   },
+   "sentence": {
+    "turns": 12,
+    "graded": 12,
+    "accuracy": 76.7,
+    "critical": 5.5,
+    "firstWordsP50S": 7.4,
+    "firstWordsP90S": 13.41,
+    "wordLagP50S": 2.62,
+    "wordLagP90S": 6.72,
+    "piecesPerTurn": 5.92,
+    "cuts": 0,
+    "midClauseShare": null,
+    "failedUnits": 0,
+    "tokens": {
+     "bedrock": [
+      0,
+      0
+     ],
+     "foundry": [
+      19352,
+      3223
+     ]
+    }
+   },
+   "vs": {
+    "clause": {
+     "diff": -13.3,
+     "lo": -20.2,
+     "hi": -7.6,
+     "turns": 12
+    },
+    "room": {
+     "diff": -11.4,
+     "lo": -18.8,
+     "hi": -5.7,
+     "turns": 12
+    }
+   }
+  }
+ },
+ "judge": {
+  "model": "gemini-flash-latest",
+  "rounds": 2,
+  "grades": {
+   "round1": {
+    "en-es_c0|en|0": {
+     "sentence": {
+      "accuracy": 65,
+      "critical": 1
+     },
+     "clause": {
+      "accuracy": 65,
+      "critical": 1
+     }
+    },
+    "en-es_c0|en|2": {
+     "sentence": {
+      "accuracy": 85,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 82,
+      "critical": 0
+     }
+    },
+    "en-es_c0|en|4": {
+     "sentence": {
+      "accuracy": 65,
+      "critical": 1
+     },
+     "clause": {
+      "accuracy": 45,
+      "critical": 1
+     }
+    },
+    "en-es_c0|en|6": {
+     "sentence": {
+      "accuracy": 58,
+      "critical": 2
+     },
+     "clause": {
+      "accuracy": 52,
+      "critical": 2
+     }
+    },
+    "en-es_c0|en|8": {
+     "sentence": {
+      "accuracy": 45,
+      "critical": 1
+     },
+     "clause": {
+      "accuracy": 72,
+      "critical": 0
+     }
+    },
+    "en-es_c0|en|10": {
+     "sentence": {
+      "accuracy": 58,
+      "critical": 3
+     },
+     "clause": {
+      "accuracy": 55,
+      "critical": 3
+     }
+    },
+    "en-es_c1|en|1": {
+     "sentence": {
+      "accuracy": 100,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 95,
+      "critical": 0
+     }
+    },
+    "en-es_c1|en|3": {
+     "sentence": {
+      "accuracy": 85,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 88,
+      "critical": 0
+     }
+    },
+    "en-es_c1|en|5": {
+     "sentence": {
+      "accuracy": 72,
+      "critical": 1
+     },
+     "clause": {
+      "accuracy": 45,
+      "critical": 3
+     }
+    },
+    "en-es_c1|en|7": {
+     "sentence": {
+      "accuracy": 90,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 92,
+      "critical": 0
+     }
+    },
+    "en-es_c1|en|9": {
+     "sentence": {
+      "accuracy": 100,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 100,
+      "critical": 0
+     }
+    },
+    "en-es_c1|en|11": {
+     "sentence": {
+      "accuracy": 80,
+      "critical": 1
+     },
+     "clause": {
+      "accuracy": 78,
+      "critical": 1
+     }
+    },
+    "en-fr_c0|en|0": {
+     "sentence": {
+      "accuracy": 100,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 78,
+      "critical": 1
+     }
+    },
+    "en-fr_c0|en|2": {
+     "sentence": {
+      "accuracy": 80,
+      "critical": 1
+     },
+     "clause": {
+      "accuracy": 80,
+      "critical": 1
+     }
+    },
+    "en-fr_c0|en|4": {
+     "sentence": {
+      "accuracy": 75,
+      "critical": 1
+     },
+     "clause": {
+      "accuracy": 92,
+      "critical": 0
+     }
+    },
+    "en-fr_c0|en|6": {
+     "sentence": {
+      "accuracy": 92,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 75,
+      "critical": 1
+     }
+    },
+    "en-fr_c0|en|8": {
+     "sentence": {
+      "accuracy": 100,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 60,
+      "critical": 1
+     }
+    },
+    "en-fr_c0|en|10": {
+     "sentence": {
+      "accuracy": 80,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 95,
+      "critical": 0
+     }
+    },
+    "en-fr_c1|en|1": {
+     "sentence": {
+      "accuracy": 65,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 65,
+      "critical": 0
+     }
+    },
+    "en-fr_c1|en|3": {
+     "sentence": {
+      "accuracy": 95,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 95,
+      "critical": 0
+     }
+    },
+    "en-fr_c1|en|5": {
+     "sentence": {
+      "accuracy": 80,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 78,
+      "critical": 0
+     }
+    },
+    "en-fr_c1|en|7": {
+     "sentence": {
+      "accuracy": 75,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 72,
+      "critical": 0
+     }
+    },
+    "en-fr_c1|en|9": {
+     "sentence": {
+      "accuracy": 100,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 100,
+      "critical": 0
+     }
+    },
+    "en-fr_c1|en|11": {
+     "sentence": {
+      "accuracy": 78,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 73,
+      "critical": 0
+     }
+    },
+    "en-de_c0|en|0": {
+     "sentence": {
+      "accuracy": 95,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 85,
+      "critical": 0
+     },
+     "room": {
+      "accuracy": 85,
+      "critical": 0
+     }
+    },
+    "en-de_c0|en|2": {
+     "sentence": {
+      "accuracy": 60,
+      "critical": 2
+     },
+     "clause": {
+      "accuracy": 40,
+      "critical": 3
+     },
+     "room": {
+      "accuracy": 40,
+      "critical": 3
+     }
+    },
+    "en-de_c0|en|4": {
+     "sentence": {
+      "accuracy": 50,
+      "critical": 1
+     },
+     "clause": {
+      "accuracy": 55,
+      "critical": 1
+     },
+     "room": {
+      "accuracy": 55,
+      "critical": 1
+     }
+    },
+    "en-de_c0|en|6": {
+     "sentence": {
+      "accuracy": 100,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 98,
+      "critical": 0
+     },
+     "room": {
+      "accuracy": 98,
+      "critical": 0
+     }
+    },
+    "en-de_c0|en|8": {
+     "sentence": {
+      "accuracy": 65,
+      "critical": 1
+     },
+     "clause": {
+      "accuracy": 55,
+      "critical": 2
+     },
+     "room": {
+      "accuracy": 55,
+      "critical": 2
+     }
+    },
+    "en-de_c0|en|10": {
+     "sentence": {
+      "accuracy": 50,
+      "critical": 1
+     },
+     "clause": {
+      "accuracy": 50,
+      "critical": 1
+     },
+     "room": {
+      "accuracy": 50,
+      "critical": 1
+     }
+    },
+    "en-de_c0|de|1": {
+     "sentence": {
+      "accuracy": 80,
+      "critical": 0
+     }
+    },
+    "en-de_c0|de|3": {
+     "sentence": {
+      "accuracy": 75,
+      "critical": 1
+     }
+    },
+    "en-de_c0|de|5": {
+     "sentence": {
+      "accuracy": 55,
+      "critical": 2
+     }
+    },
+    "en-de_c0|de|7": {
+     "sentence": {
+      "accuracy": 80,
+      "critical": 0
+     }
+    },
+    "en-de_c0|de|9": {
+     "sentence": {
+      "accuracy": 98,
+      "critical": 0
+     }
+    },
+    "en-de_c0|de|11": {
+     "sentence": {
+      "accuracy": 50,
+      "critical": 1
+     }
+    },
+    "en-de_c1|en|1": {
+     "sentence": {
+      "accuracy": 95,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 75,
+      "critical": 1
+     },
+     "room": {
+      "accuracy": 98,
+      "critical": 0
+     }
+    },
+    "en-de_c1|en|3": {
+     "sentence": {
+      "accuracy": 68,
+      "critical": 2
+     },
+     "clause": {
+      "accuracy": 60,
+      "critical": 2
+     },
+     "room": {
+      "accuracy": 60,
+      "critical": 2
+     }
+    },
+    "en-de_c1|en|5": {
+     "sentence": {
+      "accuracy": 96,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 88,
+      "critical": 0
+     },
+     "room": {
+      "accuracy": 88,
+      "critical": 0
+     }
+    },
+    "en-de_c1|en|7": {
+     "sentence": {
+      "accuracy": 100,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 100,
+      "critical": 0
+     },
+     "room": {
+      "accuracy": 100,
+      "critical": 0
+     }
+    },
+    "en-de_c1|en|9": {
+     "sentence": {
+      "accuracy": 90,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 85,
+      "critical": 0
+     },
+     "room": {
+      "accuracy": 88,
+      "critical": 0
+     }
+    },
+    "en-de_c1|en|11": {
+     "sentence": {
+      "accuracy": 78,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 50,
+      "critical": 1
+     },
+     "room": {
+      "accuracy": 50,
+      "critical": 1
+     }
+    },
+    "en-de_c1|de|0": {
+     "sentence": {
+      "accuracy": 95,
+      "critical": 0
+     }
+    },
+    "en-de_c1|de|2": {
+     "sentence": {
+      "accuracy": 80,
+      "critical": 0
+     }
+    },
+    "en-de_c1|de|4": {
+     "sentence": {
+      "accuracy": 92,
+      "critical": 0
+     }
+    },
+    "en-de_c1|de|6": {
+     "sentence": {
+      "accuracy": 55,
+      "critical": 1
+     }
+    },
+    "en-de_c1|de|8": {
+     "sentence": {
+      "accuracy": 80,
+      "critical": 1
+     }
+    },
+    "en-de_c1|de|10": {
+     "sentence": {
+      "accuracy": 100,
+      "critical": 0
+     }
+    },
+    "en-ko_c0|en|0": {
+     "sentence": {
+      "accuracy": 98,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 82,
+      "critical": 0
+     },
+     "room": {
+      "accuracy": 82,
+      "critical": 0
+     }
+    },
+    "en-ko_c0|en|2": {
+     "sentence": {
+      "accuracy": 90,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 85,
+      "critical": 0
+     },
+     "room": {
+      "accuracy": 85,
+      "critical": 0
+     }
+    },
+    "en-ko_c0|en|4": {
+     "sentence": {
+      "accuracy": 100,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 85,
+      "critical": 0
+     },
+     "room": {
+      "accuracy": 85,
+      "critical": 0
+     }
+    },
+    "en-ko_c0|en|6": {
+     "sentence": {
+      "accuracy": 98,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 58,
+      "critical": 1
+     },
+     "room": {
+      "accuracy": 82,
+      "critical": 0
+     }
+    },
+    "en-ko_c0|en|8": {
+     "sentence": {
+      "accuracy": 98,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 65,
+      "critical": 0
+     },
+     "room": {
+      "accuracy": 65,
+      "critical": 0
+     }
+    },
+    "en-ko_c0|en|10": {
+     "sentence": {
+      "accuracy": 75,
+      "critical": 1
+     },
+     "clause": {
+      "accuracy": 65,
+      "critical": 1
+     },
+     "room": {
+      "accuracy": 75,
+      "critical": 1
+     }
+    },
+    "en-ko_c1|en|1": {
+     "sentence": {
+      "accuracy": 68,
+      "critical": 1
+     },
+     "clause": {
+      "accuracy": 60,
+      "critical": 1
+     },
+     "room": {
+      "accuracy": 62,
+      "critical": 1
+     }
+    },
+    "en-ko_c1|en|3": {
+     "sentence": {
+      "accuracy": 98,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 68,
+      "critical": 0
+     },
+     "room": {
+      "accuracy": 65,
+      "critical": 0
+     }
+    },
+    "en-ko_c1|en|5": {
+     "sentence": {
+      "accuracy": 100,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 78,
+      "critical": 0
+     },
+     "room": {
+      "accuracy": 78,
+      "critical": 0
+     }
+    },
+    "en-ko_c1|en|7": {
+     "sentence": {
+      "accuracy": 75,
+      "critical": 1
+     },
+     "clause": {
+      "accuracy": 85,
+      "critical": 0
+     },
+     "room": {
+      "accuracy": 75,
+      "critical": 1
+     }
+    },
+    "en-ko_c1|en|9": {
+     "sentence": {
+      "accuracy": 65,
+      "critical": 1
+     },
+     "clause": {
+      "accuracy": 95,
+      "critical": 0
+     },
+     "room": {
+      "accuracy": 95,
+      "critical": 0
+     }
+    },
+    "en-ko_c1|en|11": {
+     "sentence": {
+      "accuracy": 98,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 55,
+      "critical": 1
+     },
+     "room": {
+      "accuracy": 75,
+      "critical": 0
+     }
+    },
+    "en-vi_c0|en|0": {
+     "sentence": {
+      "accuracy": 88,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 88,
+      "critical": 0
+     },
+     "room": {
+      "accuracy": 88,
+      "critical": 0
+     }
+    },
+    "en-vi_c0|en|2": {
+     "sentence": {
+      "accuracy": 50,
+      "critical": 2
+     },
+     "clause": {
+      "accuracy": 55,
+      "critical": 2
+     },
+     "room": {
+      "accuracy": 55,
+      "critical": 2
+     }
+    },
+    "en-vi_c0|en|4": {
+     "sentence": {
+      "accuracy": 65,
+      "critical": 1
+     },
+     "clause": {
+      "accuracy": 50,
+      "critical": 2
+     },
+     "room": {
+      "accuracy": 55,
+      "critical": 1
+     }
+    },
+    "en-vi_c0|en|6": {
+     "sentence": {
+      "accuracy": 60,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 62,
+      "critical": 0
+     },
+     "room": {
+      "accuracy": 55,
+      "critical": 1
+     }
+    },
+    "en-vi_c0|en|8": {
+     "sentence": {
+      "accuracy": 98,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 98,
+      "critical": 0
+     },
+     "room": {
+      "accuracy": 98,
+      "critical": 0
+     }
+    },
+    "en-es_c0|es|1": {
+     "sentence": {
+      "accuracy": 82,
+      "critical": 0
+     },
+     "boundary": {
+      "accuracy": 82,
+      "critical": 0
+     },
+     "breath": {
+      "accuracy": 50,
+      "critical": 2
+     },
+     "clause": {
+      "accuracy": 60,
+      "critical": 1
+     }
+    },
+    "en-es_c0|es|3": {
+     "sentence": {
+      "accuracy": 90,
+      "critical": 0
+     },
+     "boundary": {
+      "accuracy": 88,
+      "critical": 0
+     },
+     "breath": {
+      "accuracy": 80,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 85,
+      "critical": 0
+     }
+    },
+    "en-es_c0|es|5": {
+     "sentence": {
+      "accuracy": 65,
+      "critical": 1
+     },
+     "boundary": {
+      "accuracy": 65,
+      "critical": 1
+     },
+     "breath": {
+      "accuracy": 65,
+      "critical": 1
+     },
+     "clause": {
+      "accuracy": 65,
+      "critical": 1
+     }
+    },
+    "en-es_c0|es|7": {
+     "sentence": {
+      "accuracy": 95,
+      "critical": 0
+     },
+     "boundary": {
+      "accuracy": 75,
+      "critical": 0
+     },
+     "breath": {
+      "accuracy": 60,
+      "critical": 1
+     },
+     "clause": {
+      "accuracy": 85,
+      "critical": 0
+     }
+    },
+    "en-es_c0|es|9": {
+     "sentence": {
+      "accuracy": 100,
+      "critical": 0
+     },
+     "boundary": {
+      "accuracy": 85,
+      "critical": 0
+     },
+     "breath": {
+      "accuracy": 50,
+      "critical": 1
+     },
+     "clause": {
+      "accuracy": 50,
+      "critical": 1
+     }
+    },
+    "en-es_c0|es|11": {
+     "sentence": {
+      "accuracy": 75,
+      "critical": 1
+     },
+     "boundary": {
+      "accuracy": 75,
+      "critical": 1
+     },
+     "breath": {
+      "accuracy": 55,
+      "critical": 2
+     },
+     "clause": {
+      "accuracy": 75,
+      "critical": 1
+     }
+    },
+    "en-es_c1|es|0": {
+     "sentence": {
+      "accuracy": 75,
+      "critical": 2
+     },
+     "boundary": {
+      "accuracy": 75,
+      "critical": 2
+     },
+     "breath": {
+      "accuracy": 70,
+      "critical": 2
+     },
+     "clause": {
+      "accuracy": 60,
+      "critical": 3
+     }
+    },
+    "en-es_c1|es|2": {
+     "sentence": {
+      "accuracy": 95,
+      "critical": 0
+     },
+     "boundary": {
+      "accuracy": 75,
+      "critical": 0
+     },
+     "breath": {
+      "accuracy": 80,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 75,
+      "critical": 0
+     }
+    },
+    "en-es_c1|es|4": {
+     "sentence": {
+      "accuracy": 92,
+      "critical": 0
+     },
+     "boundary": {
+      "accuracy": 80,
+      "critical": 0
+     },
+     "breath": {
+      "accuracy": 75,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 75,
+      "critical": 0
+     }
+    },
+    "en-es_c1|es|6": {
+     "sentence": {
+      "accuracy": 100,
+      "critical": 0
+     },
+     "boundary": {
+      "accuracy": 90,
+      "critical": 0
+     },
+     "breath": {
+      "accuracy": 92,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 90,
+      "critical": 0
+     }
+    },
+    "en-es_c1|es|8": {
+     "sentence": {
+      "accuracy": 95,
+      "critical": 0
+     },
+     "boundary": {
+      "accuracy": 88,
+      "critical": 0
+     },
+     "breath": {
+      "accuracy": 90,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 85,
+      "critical": 0
+     }
+    },
+    "en-es_c1|es|10": {
+     "sentence": {
+      "accuracy": 100,
+      "critical": 0
+     },
+     "boundary": {
+      "accuracy": 100,
+      "critical": 0
+     },
+     "breath": {
+      "accuracy": 85,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 95,
+      "critical": 0
+     }
+    },
+    "en-fr_c0|fr|1": {
+     "sentence": {
+      "accuracy": 95,
+      "critical": 0
+     },
+     "boundary": {
+      "accuracy": 98,
+      "critical": 0
+     },
+     "breath": {
+      "accuracy": 65,
+      "critical": 1
+     },
+     "clause": {
+      "accuracy": 75,
+      "critical": 1
+     }
+    },
+    "en-fr_c0|fr|3": {
+     "sentence": {
+      "accuracy": 78,
+      "critical": 1
+     },
+     "boundary": {
+      "accuracy": 75,
+      "critical": 1
+     },
+     "breath": {
+      "accuracy": 65,
+      "critical": 1
+     },
+     "clause": {
+      "accuracy": 75,
+      "critical": 1
+     }
+    },
+    "en-fr_c0|fr|5": {
+     "sentence": {
+      "accuracy": 100,
+      "critical": 0
+     },
+     "boundary": {
+      "accuracy": 85,
+      "critical": 0
+     },
+     "breath": {
+      "accuracy": 92,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 100,
+      "critical": 0
+     }
+    },
+    "en-fr_c0|fr|7": {
+     "sentence": {
+      "accuracy": 100,
+      "critical": 0
+     },
+     "boundary": {
+      "accuracy": 92,
+      "critical": 0
+     },
+     "breath": {
+      "accuracy": 75,
+      "critical": 1
+     },
+     "clause": {
+      "accuracy": 88,
+      "critical": 0
+     }
+    },
+    "en-fr_c0|fr|9": {
+     "sentence": {
+      "accuracy": 96,
+      "critical": 0
+     },
+     "boundary": {
+      "accuracy": 92,
+      "critical": 0
+     },
+     "breath": {
+      "accuracy": 70,
+      "critical": 1
+     },
+     "clause": {
+      "accuracy": 60,
+      "critical": 1
+     }
+    },
+    "en-fr_c0|fr|11": {
+     "sentence": {
+      "accuracy": 80,
+      "critical": 0
+     },
+     "boundary": {
+      "accuracy": 80,
+      "critical": 0
+     },
+     "breath": {
+      "accuracy": 78,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 78,
+      "critical": 0
+     }
+    },
+    "en-fr_c1|fr|0": {
+     "sentence": {
+      "accuracy": 98,
+      "critical": 0
+     },
+     "boundary": {
+      "accuracy": 78,
+      "critical": 0
+     },
+     "breath": {
+      "accuracy": 70,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 72,
+      "critical": 0
+     }
+    },
+    "en-fr_c1|fr|2": {
+     "sentence": {
+      "accuracy": 88,
+      "critical": 0
+     },
+     "boundary": {
+      "accuracy": 75,
+      "critical": 1
+     },
+     "breath": {
+      "accuracy": 65,
+      "critical": 1
+     },
+     "clause": {
+      "accuracy": 75,
+      "critical": 1
+     }
+    },
+    "en-fr_c1|fr|4": {
+     "sentence": {
+      "accuracy": 85,
+      "critical": 0
+     },
+     "boundary": {
+      "accuracy": 82,
+      "critical": 0
+     },
+     "breath": {
+      "accuracy": 65,
+      "critical": 1
+     },
+     "clause": {
+      "accuracy": 82,
+      "critical": 0
+     }
+    },
+    "en-fr_c1|fr|6": {
+     "sentence": {
+      "accuracy": 100,
+      "critical": 0
+     },
+     "boundary": {
+      "accuracy": 65,
+      "critical": 0
+     },
+     "breath": {
+      "accuracy": 90,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 95,
+      "critical": 0
+     }
+    },
+    "en-fr_c1|fr|8": {
+     "sentence": {
+      "accuracy": 85,
+      "critical": 0
+     },
+     "boundary": {
+      "accuracy": 82,
+      "critical": 0
+     },
+     "breath": {
+      "accuracy": 75,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 78,
+      "critical": 0
+     }
+    },
+    "en-fr_c1|fr|10": {
+     "sentence": {
+      "accuracy": 100,
+      "critical": 0
+     },
+     "boundary": {
+      "accuracy": 100,
+      "critical": 0
+     },
+     "breath": {
+      "accuracy": 65,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 100,
+      "critical": 0
+     }
+    },
+    "en-ko_c0|ko|1": {
+     "sentence": {
+      "accuracy": 100,
+      "critical": 0
+     }
+    },
+    "en-ko_c0|ko|3": {
+     "sentence": {
+      "accuracy": 85,
+      "critical": 1
+     }
+    },
+    "en-ko_c0|ko|5": {
+     "sentence": {
+      "accuracy": 100,
+      "critical": 0
+     }
+    },
+    "en-ko_c0|ko|7": {
+     "sentence": {
+      "accuracy": 100,
+      "critical": 0
+     }
+    },
+    "en-ko_c0|ko|9": {
+     "sentence": {
+      "accuracy": 98,
+      "critical": 0
+     }
+    },
+    "en-ko_c0|ko|11": {
+     "sentence": {
+      "accuracy": 80,
+      "critical": 1
+     }
+    },
+    "en-ko_c1|ko|0": {
+     "sentence": {
+      "accuracy": 100,
+      "critical": 0
+     }
+    },
+    "en-ko_c1|ko|2": {
+     "sentence": {
+      "accuracy": 80,
+      "critical": 1
+     }
+    },
+    "en-ko_c1|ko|4": {
+     "sentence": {
+      "accuracy": 100,
+      "critical": 0
+     }
+    },
+    "en-ko_c1|ko|6": {
+     "sentence": {
+      "accuracy": 100,
+      "critical": 0
+     }
+    },
+    "en-ko_c1|ko|8": {
+     "sentence": {
+      "accuracy": 98,
+      "critical": 0
+     }
+    },
+    "en-ko_c1|ko|10": {
+     "sentence": {
+      "accuracy": 100,
+      "critical": 0
+     }
+    },
+    "en-vi_c0|en|10": {
+     "sentence": {
+      "accuracy": 75,
+      "critical": 1
+     },
+     "clause": {
+      "accuracy": 72,
+      "critical": 1
+     },
+     "room": {
+      "accuracy": 72,
+      "critical": 1
+     }
+    },
+    "en-vi_c0|vi|1": {
+     "sentence": {
+      "accuracy": 55,
+      "critical": 1
+     },
+     "clause": {
+      "accuracy": 55,
+      "critical": 1
+     },
+     "room": {
+      "accuracy": 55,
+      "critical": 1
+     }
+    },
+    "en-vi_c0|vi|3": {
+     "sentence": {
+      "accuracy": 80,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 78,
+      "critical": 0
+     },
+     "room": {
+      "accuracy": 75,
+      "critical": 0
+     }
+    },
+    "en-vi_c0|vi|5": {
+     "sentence": {
+      "accuracy": 75,
+      "critical": 1
+     },
+     "clause": {
+      "accuracy": 68,
+      "critical": 1
+     },
+     "room": {
+      "accuracy": 62,
+      "critical": 1
+     }
+    },
+    "en-vi_c0|vi|7": {
+     "sentence": {
+      "accuracy": 70,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 65,
+      "critical": 0
+     },
+     "room": {
+      "accuracy": 65,
+      "critical": 0
+     }
+    },
+    "en-vi_c0|vi|9": {
+     "sentence": {
+      "accuracy": 72,
+      "critical": 1
+     },
+     "clause": {
+      "accuracy": 55,
+      "critical": 2
+     },
+     "room": {
+      "accuracy": 65,
+      "critical": 1
+     }
+    },
+    "en-vi_c0|vi|11": {
+     "sentence": {
+      "accuracy": 60,
+      "critical": 1
+     },
+     "clause": {
+      "accuracy": 50,
+      "critical": 1
+     },
+     "room": {
+      "accuracy": 60,
+      "critical": 1
+     }
+    },
+    "en-vi_c1|en|1": {
+     "sentence": {
+      "accuracy": 65,
+      "critical": 1
+     },
+     "clause": {
+      "accuracy": 65,
+      "critical": 1
+     },
+     "room": {
+      "accuracy": 65,
+      "critical": 1
+     }
+    },
+    "en-vi_c1|en|3": {
+     "sentence": {
+      "accuracy": 98,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 82,
+      "critical": 0
+     },
+     "room": {
+      "accuracy": 82,
+      "critical": 0
+     }
+    },
+    "en-vi_c1|en|5": {
+     "sentence": {
+      "accuracy": 60,
+      "critical": 1
+     },
+     "clause": {
+      "accuracy": 55,
+      "critical": 1
+     },
+     "room": {
+      "accuracy": 55,
+      "critical": 1
+     }
+    },
+    "en-vi_c1|en|7": {
+     "sentence": {
+      "accuracy": 55,
+      "critical": 1
+     },
+     "clause": {
+      "accuracy": 55,
+      "critical": 1
+     },
+     "room": {
+      "accuracy": 55,
+      "critical": 1
+     }
+    },
+    "en-vi_c1|en|9": {
+     "sentence": {
+      "accuracy": 75,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 55,
+      "critical": 1
+     },
+     "room": {
+      "accuracy": 55,
+      "critical": 1
+     }
+    },
+    "en-vi_c1|en|11": {
+     "sentence": {
+      "accuracy": 78,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 78,
+      "critical": 0
+     },
+     "room": {
+      "accuracy": 78,
+      "critical": 0
+     }
+    },
+    "en-vi_c1|vi|0": {
+     "sentence": {
+      "accuracy": 95,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 80,
+      "critical": 0
+     },
+     "room": {
+      "accuracy": 80,
+      "critical": 0
+     }
+    },
+    "en-vi_c1|vi|2": {
+     "sentence": {
+      "accuracy": 80,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 75,
+      "critical": 0
+     },
+     "room": {
+      "accuracy": 75,
+      "critical": 0
+     }
+    },
+    "en-vi_c1|vi|4": {
+     "sentence": {
+      "accuracy": 55,
+      "critical": 2
+     },
+     "clause": {
+      "accuracy": 25,
+      "critical": 3
+     },
+     "room": {
+      "accuracy": 25,
+      "critical": 3
+     }
+    },
+    "en-vi_c1|vi|6": {
+     "sentence": {
+      "accuracy": 90,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 80,
+      "critical": 0
+     },
+     "room": {
+      "accuracy": 82,
+      "critical": 0
+     }
+    },
+    "en-vi_c1|vi|8": {
+     "sentence": {
+      "accuracy": 85,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 65,
+      "critical": 1
+     },
+     "room": {
+      "accuracy": 80,
+      "critical": 0
+     }
+    },
+    "en-vi_c1|vi|10": {
+     "sentence": {
+      "accuracy": 100,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 60,
+      "critical": 2
+     },
+     "room": {
+      "accuracy": 60,
+      "critical": 2
+     }
+    },
+    "en-ar_c0|en|0": {
+     "sentence": {
+      "accuracy": 92,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 85,
+      "critical": 0
+     },
+     "room": {
+      "accuracy": 85,
+      "critical": 0
+     }
+    },
+    "en-ar_c0|en|2": {
+     "sentence": {
+      "accuracy": 65,
+      "critical": 1
+     },
+     "clause": {
+      "accuracy": 55,
+      "critical": 1
+     },
+     "room": {
+      "accuracy": 55,
+      "critical": 1
+     }
+    },
+    "en-ar_c0|en|4": {
+     "sentence": {
+      "accuracy": 85,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 82,
+      "critical": 0
+     },
+     "room": {
+      "accuracy": 82,
+      "critical": 0
+     }
+    },
+    "en-ar_c0|en|6": {
+     "sentence": {
+      "accuracy": 70,
+      "critical": 1
+     },
+     "clause": {
+      "accuracy": 55,
+      "critical": 2
+     },
+     "room": {
+      "accuracy": 55,
+      "critical": 2
+     }
+    },
+    "en-ar_c0|en|8": {
+     "sentence": {
+      "accuracy": 65,
+      "critical": 1
+     },
+     "clause": {
+      "accuracy": 65,
+      "critical": 1
+     },
+     "room": {
+      "accuracy": 65,
+      "critical": 1
+     }
+    },
+    "en-ar_c0|en|10": {
+     "sentence": {
+      "accuracy": 52,
+      "critical": 2
+     },
+     "clause": {
+      "accuracy": 45,
+      "critical": 3
+     },
+     "room": {
+      "accuracy": 48,
+      "critical": 2
+     }
+    },
+    "en-ar_c0|ar|1": {
+     "sentence": {
+      "accuracy": 93,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 92,
+      "critical": 0
+     },
+     "room": {
+      "accuracy": 92,
+      "critical": 0
+     }
+    },
+    "en-ar_c0|ar|3": {
+     "sentence": {
+      "accuracy": 92,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 65,
+      "critical": 1
+     },
+     "room": {
+      "accuracy": 65,
+      "critical": 1
+     }
+    },
+    "en-ar_c0|ar|5": {
+     "sentence": {
+      "accuracy": 90,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 65,
+      "critical": 1
+     },
+     "room": {
+      "accuracy": 65,
+      "critical": 1
+     }
+    },
+    "en-ar_c0|ar|7": {
+     "sentence": {
+      "accuracy": 65,
+      "critical": 2
+     },
+     "clause": {
+      "accuracy": 45,
+      "critical": 2
+     },
+     "room": {
+      "accuracy": 45,
+      "critical": 2
+     }
+    },
+    "en-ar_c0|ar|9": {
+     "sentence": {
+      "accuracy": 98,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 50,
+      "critical": 1
+     },
+     "room": {
+      "accuracy": 50,
+      "critical": 1
+     }
+    },
+    "en-ar_c0|ar|11": {
+     "sentence": {
+      "accuracy": 100,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 95,
+      "critical": 0
+     },
+     "room": {
+      "accuracy": 95,
+      "critical": 0
+     }
+    },
+    "en-ar_c1|en|1": {
+     "sentence": {
+      "accuracy": 95,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 92,
+      "critical": 0
+     },
+     "room": {
+      "accuracy": 92,
+      "critical": 0
+     }
+    },
+    "en-ar_c1|en|3": {
+     "sentence": {
+      "accuracy": 45,
+      "critical": 1
+     },
+     "clause": {
+      "accuracy": 55,
+      "critical": 1
+     },
+     "room": {
+      "accuracy": 55,
+      "critical": 1
+     }
+    },
+    "en-ar_c1|en|5": {
+     "sentence": {
+      "accuracy": 65,
+      "critical": 2
+     },
+     "clause": {
+      "accuracy": 82,
+      "critical": 0
+     },
+     "room": {
+      "accuracy": 70,
+      "critical": 1
+     }
+    },
+    "en-ar_c1|en|7": {
+     "sentence": {
+      "accuracy": 98,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 95,
+      "critical": 0
+     },
+     "room": {
+      "accuracy": 95,
+      "critical": 0
+     }
+    },
+    "en-ar_c1|en|9": {
+     "sentence": {
+      "accuracy": 55,
+      "critical": 1
+     },
+     "clause": {
+      "accuracy": 55,
+      "critical": 1
+     },
+     "room": {
+      "accuracy": 55,
+      "critical": 1
+     }
+    },
+    "en-ar_c1|en|11": {
+     "sentence": {
+      "accuracy": 98,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 85,
+      "critical": 0
+     },
+     "room": {
+      "accuracy": 85,
+      "critical": 0
+     }
+    },
+    "en-ar_c1|ar|0": {
+     "sentence": {
+      "accuracy": 98,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 45,
+      "critical": 1
+     },
+     "room": {
+      "accuracy": 45,
+      "critical": 1
+     }
+    },
+    "en-ar_c1|ar|2": {
+     "sentence": {
+      "accuracy": 100,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 65,
+      "critical": 0
+     },
+     "room": {
+      "accuracy": 70,
+      "critical": 0
+     }
+    },
+    "en-ar_c1|ar|4": {
+     "sentence": {
+      "accuracy": 98,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 95,
+      "critical": 0
+     },
+     "room": {
+      "accuracy": 93,
+      "critical": 0
+     }
+    },
+    "en-ar_c1|ar|6": {
+     "sentence": {
+      "accuracy": 95,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 65,
+      "critical": 1
+     },
+     "room": {
+      "accuracy": 65,
+      "critical": 1
+     }
+    },
+    "en-ar_c1|ar|8": {
+     "sentence": {
+      "accuracy": 98,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 78,
+      "critical": 0
+     },
+     "room": {
+      "accuracy": 82,
+      "critical": 0
+     }
+    },
+    "en-ar_c1|ar|10": {
+     "sentence": {
+      "accuracy": 70,
+      "critical": 1
+     },
+     "clause": {
+      "accuracy": 100,
+      "critical": 0
+     },
+     "room": {
+      "accuracy": 100,
+      "critical": 0
+     }
+    }
+   },
+   "round2": {
+    "en-es_c0|en|0": {
+     "sentence": {
+      "accuracy": 65,
+      "critical": 1
+     },
+     "clause": {
+      "accuracy": 65,
+      "critical": 1
+     }
+    },
+    "en-es_c0|en|2": {
+     "sentence": {
+      "accuracy": 82,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 80,
+      "critical": 0
+     }
+    },
+    "en-es_c0|en|4": {
+     "sentence": {
+      "accuracy": 65,
+      "critical": 1
+     },
+     "clause": {
+      "accuracy": 45,
+      "critical": 1
+     }
+    },
+    "en-es_c0|en|6": {
+     "sentence": {
+      "accuracy": 55,
+      "critical": 3
+     },
+     "clause": {
+      "accuracy": 50,
+      "critical": 3
+     }
+    },
+    "en-es_c0|en|8": {
+     "sentence": {
+      "accuracy": 45,
+      "critical": 1
+     },
+     "clause": {
+      "accuracy": 65,
+      "critical": 0
+     }
+    },
+    "en-es_c0|en|10": {
+     "sentence": {
+      "accuracy": 55,
+      "critical": 3
+     },
+     "clause": {
+      "accuracy": 50,
+      "critical": 3
+     }
+    },
+    "en-es_c0|es|1": {
+     "sentence": {
+      "accuracy": 85,
+      "critical": 0
+     },
+     "boundary": {
+      "accuracy": 85,
+      "critical": 0
+     },
+     "breath": {
+      "accuracy": 50,
+      "critical": 2
+     },
+     "clause": {
+      "accuracy": 65,
+      "critical": 1
+     }
+    },
+    "en-es_c0|es|3": {
+     "sentence": {
+      "accuracy": 92,
+      "critical": 0
+     },
+     "boundary": {
+      "accuracy": 88,
+      "critical": 0
+     },
+     "breath": {
+      "accuracy": 82,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 85,
+      "critical": 0
+     }
+    },
+    "en-es_c0|es|5": {
+     "sentence": {
+      "accuracy": 65,
+      "critical": 1
+     },
+     "boundary": {
+      "accuracy": 65,
+      "critical": 1
+     },
+     "breath": {
+      "accuracy": 65,
+      "critical": 1
+     },
+     "clause": {
+      "accuracy": 65,
+      "critical": 1
+     }
+    },
+    "en-es_c0|es|7": {
+     "sentence": {
+      "accuracy": 92,
+      "critical": 0
+     },
+     "boundary": {
+      "accuracy": 82,
+      "critical": 0
+     },
+     "breath": {
+      "accuracy": 65,
+      "critical": 1
+     },
+     "clause": {
+      "accuracy": 82,
+      "critical": 0
+     }
+    },
+    "en-es_c0|es|9": {
+     "sentence": {
+      "accuracy": 100,
+      "critical": 0
+     },
+     "boundary": {
+      "accuracy": 85,
+      "critical": 0
+     },
+     "breath": {
+      "accuracy": 50,
+      "critical": 1
+     },
+     "clause": {
+      "accuracy": 50,
+      "critical": 1
+     }
+    },
+    "en-es_c0|es|11": {
+     "sentence": {
+      "accuracy": 75,
+      "critical": 1
+     },
+     "boundary": {
+      "accuracy": 75,
+      "critical": 1
+     },
+     "breath": {
+      "accuracy": 55,
+      "critical": 2
+     },
+     "clause": {
+      "accuracy": 75,
+      "critical": 1
+     }
+    },
+    "en-es_c1|en|1": {
+     "sentence": {
+      "accuracy": 100,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 95,
+      "critical": 0
+     }
+    },
+    "en-es_c1|en|3": {
+     "sentence": {
+      "accuracy": 85,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 88,
+      "critical": 0
+     }
+    },
+    "en-es_c1|en|5": {
+     "sentence": {
+      "accuracy": 75,
+      "critical": 1
+     },
+     "clause": {
+      "accuracy": 45,
+      "critical": 3
+     }
+    },
+    "en-es_c1|en|7": {
+     "sentence": {
+      "accuracy": 88,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 92,
+      "critical": 0
+     }
+    },
+    "en-es_c1|en|9": {
+     "sentence": {
+      "accuracy": 100,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 100,
+      "critical": 0
+     }
+    },
+    "en-es_c1|en|11": {
+     "sentence": {
+      "accuracy": 78,
+      "critical": 1
+     },
+     "clause": {
+      "accuracy": 75,
+      "critical": 1
+     }
+    },
+    "en-es_c1|es|0": {
+     "sentence": {
+      "accuracy": 78,
+      "critical": 2
+     },
+     "boundary": {
+      "accuracy": 78,
+      "critical": 2
+     },
+     "breath": {
+      "accuracy": 75,
+      "critical": 2
+     },
+     "clause": {
+      "accuracy": 70,
+      "critical": 3
+     }
+    },
+    "en-es_c1|es|2": {
+     "sentence": {
+      "accuracy": 95,
+      "critical": 0
+     },
+     "boundary": {
+      "accuracy": 75,
+      "critical": 0
+     },
+     "breath": {
+      "accuracy": 80,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 75,
+      "critical": 0
+     }
+    },
+    "en-es_c1|es|4": {
+     "sentence": {
+      "accuracy": 95,
+      "critical": 0
+     },
+     "boundary": {
+      "accuracy": 78,
+      "critical": 0
+     },
+     "breath": {
+      "accuracy": 75,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 80,
+      "critical": 0
+     }
+    },
+    "en-es_c1|es|6": {
+     "sentence": {
+      "accuracy": 100,
+      "critical": 0
+     },
+     "boundary": {
+      "accuracy": 92,
+      "critical": 0
+     },
+     "breath": {
+      "accuracy": 95,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 90,
+      "critical": 0
+     }
+    },
+    "en-es_c1|es|8": {
+     "sentence": {
+      "accuracy": 95,
+      "critical": 0
+     },
+     "boundary": {
+      "accuracy": 85,
+      "critical": 0
+     },
+     "breath": {
+      "accuracy": 88,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 85,
+      "critical": 0
+     }
+    },
+    "en-es_c1|es|10": {
+     "sentence": {
+      "accuracy": 100,
+      "critical": 0
+     },
+     "boundary": {
+      "accuracy": 100,
+      "critical": 0
+     },
+     "breath": {
+      "accuracy": 90,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 95,
+      "critical": 0
+     }
+    },
+    "en-fr_c0|en|0": {
+     "sentence": {
+      "accuracy": 98,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 75,
+      "critical": 1
+     }
+    },
+    "en-fr_c0|en|2": {
+     "sentence": {
+      "accuracy": 80,
+      "critical": 1
+     },
+     "clause": {
+      "accuracy": 80,
+      "critical": 1
+     }
+    },
+    "en-fr_c0|en|4": {
+     "sentence": {
+      "accuracy": 75,
+      "critical": 1
+     },
+     "clause": {
+      "accuracy": 92,
+      "critical": 0
+     }
+    },
+    "en-fr_c0|en|6": {
+     "sentence": {
+      "accuracy": 95,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 78,
+      "critical": 1
+     }
+    },
+    "en-fr_c0|en|8": {
+     "sentence": {
+      "accuracy": 100,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 60,
+      "critical": 1
+     }
+    },
+    "en-fr_c0|en|10": {
+     "sentence": {
+      "accuracy": 85,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 95,
+      "critical": 0
+     }
+    },
+    "en-fr_c0|fr|1": {
+     "sentence": {
+      "accuracy": 95,
+      "critical": 0
+     },
+     "boundary": {
+      "accuracy": 98,
+      "critical": 0
+     },
+     "breath": {
+      "accuracy": 65,
+      "critical": 1
+     },
+     "clause": {
+      "accuracy": 75,
+      "critical": 1
+     }
+    },
+    "en-fr_c0|fr|3": {
+     "sentence": {
+      "accuracy": 78,
+      "critical": 1
+     },
+     "boundary": {
+      "accuracy": 75,
+      "critical": 1
+     },
+     "breath": {
+      "accuracy": 60,
+      "critical": 1
+     },
+     "clause": {
+      "accuracy": 75,
+      "critical": 1
+     }
+    },
+    "en-fr_c0|fr|5": {
+     "sentence": {
+      "accuracy": 100,
+      "critical": 0
+     },
+     "boundary": {
+      "accuracy": 85,
+      "critical": 0
+     },
+     "breath": {
+      "accuracy": 92,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 100,
+      "critical": 0
+     }
+    },
+    "en-fr_c0|fr|7": {
+     "sentence": {
+      "accuracy": 100,
+      "critical": 0
+     },
+     "boundary": {
+      "accuracy": 92,
+      "critical": 0
+     },
+     "breath": {
+      "accuracy": 75,
+      "critical": 1
+     },
+     "clause": {
+      "accuracy": 88,
+      "critical": 0
+     }
+    },
+    "en-fr_c0|fr|9": {
+     "sentence": {
+      "accuracy": 95,
+      "critical": 0
+     },
+     "boundary": {
+      "accuracy": 95,
+      "critical": 0
+     },
+     "breath": {
+      "accuracy": 70,
+      "critical": 1
+     },
+     "clause": {
+      "accuracy": 60,
+      "critical": 1
+     }
+    },
+    "en-fr_c0|fr|11": {
+     "sentence": {
+      "accuracy": 85,
+      "critical": 0
+     },
+     "boundary": {
+      "accuracy": 85,
+      "critical": 0
+     },
+     "breath": {
+      "accuracy": 85,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 85,
+      "critical": 0
+     }
+    },
+    "en-fr_c1|en|1": {
+     "sentence": {
+      "accuracy": 75,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 75,
+      "critical": 0
+     }
+    },
+    "en-fr_c1|en|3": {
+     "sentence": {
+      "accuracy": 95,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 95,
+      "critical": 0
+     }
+    },
+    "en-fr_c1|en|5": {
+     "sentence": {
+      "accuracy": 80,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 78,
+      "critical": 0
+     }
+    },
+    "en-fr_c1|en|7": {
+     "sentence": {
+      "accuracy": 75,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 72,
+      "critical": 0
+     }
+    },
+    "en-fr_c1|en|9": {
+     "sentence": {
+      "accuracy": 100,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 100,
+      "critical": 0
+     }
+    },
+    "en-fr_c1|en|11": {
+     "sentence": {
+      "accuracy": 72,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 68,
+      "critical": 0
+     }
+    },
+    "en-fr_c1|fr|0": {
+     "sentence": {
+      "accuracy": 98,
+      "critical": 0
+     },
+     "boundary": {
+      "accuracy": 78,
+      "critical": 0
+     },
+     "breath": {
+      "accuracy": 62,
+      "critical": 1
+     },
+     "clause": {
+      "accuracy": 68,
+      "critical": 1
+     }
+    },
+    "en-fr_c1|fr|2": {
+     "sentence": {
+      "accuracy": 85,
+      "critical": 0
+     },
+     "boundary": {
+      "accuracy": 70,
+      "critical": 1
+     },
+     "breath": {
+      "accuracy": 65,
+      "critical": 1
+     },
+     "clause": {
+      "accuracy": 70,
+      "critical": 1
+     }
+    },
+    "en-fr_c1|fr|4": {
+     "sentence": {
+      "accuracy": 85,
+      "critical": 0
+     },
+     "boundary": {
+      "accuracy": 80,
+      "critical": 0
+     },
+     "breath": {
+      "accuracy": 65,
+      "critical": 1
+     },
+     "clause": {
+      "accuracy": 78,
+      "critical": 0
+     }
+    },
+    "en-fr_c1|fr|6": {
+     "sentence": {
+      "accuracy": 100,
+      "critical": 0
+     },
+     "boundary": {
+      "accuracy": 65,
+      "critical": 0
+     },
+     "breath": {
+      "accuracy": 92,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 95,
+      "critical": 0
+     }
+    },
+    "en-fr_c1|fr|8": {
+     "sentence": {
+      "accuracy": 82,
+      "critical": 0
+     },
+     "boundary": {
+      "accuracy": 85,
+      "critical": 0
+     },
+     "breath": {
+      "accuracy": 75,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 78,
+      "critical": 0
+     }
+    },
+    "en-fr_c1|fr|10": {
+     "sentence": {
+      "accuracy": 100,
+      "critical": 0
+     },
+     "boundary": {
+      "accuracy": 98,
+      "critical": 0
+     },
+     "breath": {
+      "accuracy": 60,
+      "critical": 1
+     },
+     "clause": {
+      "accuracy": 98,
+      "critical": 0
+     }
+    },
+    "en-de_c0|en|0": {
+     "sentence": {
+      "accuracy": 98,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 85,
+      "critical": 0
+     },
+     "room": {
+      "accuracy": 85,
+      "critical": 0
+     }
+    },
+    "en-de_c0|en|2": {
+     "sentence": {
+      "accuracy": 60,
+      "critical": 2
+     },
+     "clause": {
+      "accuracy": 40,
+      "critical": 3
+     },
+     "room": {
+      "accuracy": 40,
+      "critical": 3
+     }
+    },
+    "en-de_c0|en|4": {
+     "sentence": {
+      "accuracy": 45,
+      "critical": 1
+     },
+     "clause": {
+      "accuracy": 55,
+      "critical": 1
+     },
+     "room": {
+      "accuracy": 55,
+      "critical": 1
+     }
+    },
+    "en-de_c0|en|6": {
+     "sentence": {
+      "accuracy": 96,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 98,
+      "critical": 0
+     },
+     "room": {
+      "accuracy": 98,
+      "critical": 0
+     }
+    },
+    "en-de_c0|en|8": {
+     "sentence": {
+      "accuracy": 72,
+      "critical": 1
+     },
+     "clause": {
+      "accuracy": 55,
+      "critical": 2
+     },
+     "room": {
+      "accuracy": 55,
+      "critical": 2
+     }
+    },
+    "en-de_c0|en|10": {
+     "sentence": {
+      "accuracy": 55,
+      "critical": 1
+     },
+     "clause": {
+      "accuracy": 50,
+      "critical": 1
+     },
+     "room": {
+      "accuracy": 50,
+      "critical": 1
+     }
+    },
+    "en-de_c0|de|1": {
+     "sentence": {
+      "accuracy": 80,
+      "critical": 0
+     }
+    },
+    "en-de_c0|de|3": {
+     "sentence": {
+      "accuracy": 72,
+      "critical": 1
+     }
+    },
+    "en-de_c0|de|5": {
+     "sentence": {
+      "accuracy": 55,
+      "critical": 2
+     }
+    },
+    "en-de_c0|de|7": {
+     "sentence": {
+      "accuracy": 80,
+      "critical": 0
+     }
+    },
+    "en-de_c0|de|9": {
+     "sentence": {
+      "accuracy": 98,
+      "critical": 0
+     }
+    },
+    "en-de_c0|de|11": {
+     "sentence": {
+      "accuracy": 50,
+      "critical": 1
+     }
+    },
+    "en-de_c1|en|1": {
+     "sentence": {
+      "accuracy": 95,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 70,
+      "critical": 1
+     },
+     "room": {
+      "accuracy": 98,
+      "critical": 0
+     }
+    },
+    "en-de_c1|en|3": {
+     "sentence": {
+      "accuracy": 65,
+      "critical": 2
+     },
+     "clause": {
+      "accuracy": 55,
+      "critical": 2
+     },
+     "room": {
+      "accuracy": 55,
+      "critical": 2
+     }
+    },
+    "en-de_c1|en|5": {
+     "sentence": {
+      "accuracy": 98,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 85,
+      "critical": 0
+     },
+     "room": {
+      "accuracy": 85,
+      "critical": 0
+     }
+    },
+    "en-de_c1|en|7": {
+     "sentence": {
+      "accuracy": 100,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 100,
+      "critical": 0
+     },
+     "room": {
+      "accuracy": 100,
+      "critical": 0
+     }
+    },
+    "en-de_c1|en|9": {
+     "sentence": {
+      "accuracy": 92,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 88,
+      "critical": 0
+     },
+     "room": {
+      "accuracy": 88,
+      "critical": 0
+     }
+    },
+    "en-de_c1|en|11": {
+     "sentence": {
+      "accuracy": 75,
+      "critical": 1
+     },
+     "clause": {
+      "accuracy": 50,
+      "critical": 2
+     },
+     "room": {
+      "accuracy": 50,
+      "critical": 2
+     }
+    },
+    "en-de_c1|de|0": {
+     "sentence": {
+      "accuracy": 95,
+      "critical": 0
+     }
+    },
+    "en-de_c1|de|2": {
+     "sentence": {
+      "accuracy": 88,
+      "critical": 0
+     }
+    },
+    "en-de_c1|de|4": {
+     "sentence": {
+      "accuracy": 90,
+      "critical": 0
+     }
+    },
+    "en-de_c1|de|6": {
+     "sentence": {
+      "accuracy": 60,
+      "critical": 1
+     }
+    },
+    "en-de_c1|de|8": {
+     "sentence": {
+      "accuracy": 78,
+      "critical": 1
+     }
+    },
+    "en-de_c1|de|10": {
+     "sentence": {
+      "accuracy": 100,
+      "critical": 0
+     }
+    },
+    "en-ko_c0|en|0": {
+     "sentence": {
+      "accuracy": 98,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 85,
+      "critical": 0
+     },
+     "room": {
+      "accuracy": 85,
+      "critical": 0
+     }
+    },
+    "en-ko_c0|en|2": {
+     "sentence": {
+      "accuracy": 92,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 85,
+      "critical": 0
+     },
+     "room": {
+      "accuracy": 85,
+      "critical": 0
+     }
+    },
+    "en-ko_c0|en|4": {
+     "sentence": {
+      "accuracy": 98,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 85,
+      "critical": 0
+     },
+     "room": {
+      "accuracy": 85,
+      "critical": 0
+     }
+    },
+    "en-ko_c0|en|6": {
+     "sentence": {
+      "accuracy": 98,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 65,
+      "critical": 1
+     },
+     "room": {
+      "accuracy": 85,
+      "critical": 0
+     }
+    },
+    "en-ko_c0|en|8": {
+     "sentence": {
+      "accuracy": 98,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 65,
+      "critical": 0
+     },
+     "room": {
+      "accuracy": 65,
+      "critical": 0
+     }
+    },
+    "en-ko_c0|en|10": {
+     "sentence": {
+      "accuracy": 80,
+      "critical": 1
+     },
+     "clause": {
+      "accuracy": 70,
+      "critical": 1
+     },
+     "room": {
+      "accuracy": 80,
+      "critical": 1
+     }
+    },
+    "en-ko_c0|ko|1": {
+     "sentence": {
+      "accuracy": 98,
+      "critical": 0
+     }
+    },
+    "en-ko_c0|ko|3": {
+     "sentence": {
+      "accuracy": 85,
+      "critical": 1
+     }
+    },
+    "en-ko_c0|ko|5": {
+     "sentence": {
+      "accuracy": 100,
+      "critical": 0
+     }
+    },
+    "en-ko_c0|ko|7": {
+     "sentence": {
+      "accuracy": 100,
+      "critical": 0
+     }
+    },
+    "en-ko_c0|ko|9": {
+     "sentence": {
+      "accuracy": 98,
+      "critical": 0
+     }
+    },
+    "en-ko_c0|ko|11": {
+     "sentence": {
+      "accuracy": 80,
+      "critical": 1
+     }
+    },
+    "en-ko_c1|en|1": {
+     "sentence": {
+      "accuracy": 65,
+      "critical": 1
+     },
+     "clause": {
+      "accuracy": 55,
+      "critical": 1
+     },
+     "room": {
+      "accuracy": 55,
+      "critical": 1
+     }
+    },
+    "en-ko_c1|en|3": {
+     "sentence": {
+      "accuracy": 98,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 70,
+      "critical": 0
+     },
+     "room": {
+      "accuracy": 65,
+      "critical": 0
+     }
+    },
+    "en-ko_c1|en|5": {
+     "sentence": {
+      "accuracy": 98,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 75,
+      "critical": 0
+     },
+     "room": {
+      "accuracy": 75,
+      "critical": 0
+     }
+    },
+    "en-ko_c1|en|7": {
+     "sentence": {
+      "accuracy": 78,
+      "critical": 1
+     },
+     "clause": {
+      "accuracy": 88,
+      "critical": 0
+     },
+     "room": {
+      "accuracy": 75,
+      "critical": 1
+     }
+    },
+    "en-ko_c1|en|9": {
+     "sentence": {
+      "accuracy": 65,
+      "critical": 1
+     },
+     "clause": {
+      "accuracy": 95,
+      "critical": 0
+     },
+     "room": {
+      "accuracy": 95,
+      "critical": 0
+     }
+    },
+    "en-ko_c1|en|11": {
+     "sentence": {
+      "accuracy": 98,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 60,
+      "critical": 1
+     },
+     "room": {
+      "accuracy": 78,
+      "critical": 0
+     }
+    },
+    "en-ko_c1|ko|0": {
+     "sentence": {
+      "accuracy": 100,
+      "critical": 0
+     }
+    },
+    "en-ko_c1|ko|2": {
+     "sentence": {
+      "accuracy": 82,
+      "critical": 1
+     }
+    },
+    "en-ko_c1|ko|4": {
+     "sentence": {
+      "accuracy": 100,
+      "critical": 0
+     }
+    },
+    "en-ko_c1|ko|6": {
+     "sentence": {
+      "accuracy": 100,
+      "critical": 0
+     }
+    },
+    "en-ko_c1|ko|8": {
+     "sentence": {
+      "accuracy": 98,
+      "critical": 0
+     }
+    },
+    "en-ko_c1|ko|10": {
+     "sentence": {
+      "accuracy": 100,
+      "critical": 0
+     }
+    },
+    "en-vi_c0|en|0": {
+     "sentence": {
+      "accuracy": 88,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 88,
+      "critical": 0
+     },
+     "room": {
+      "accuracy": 88,
+      "critical": 0
+     }
+    },
+    "en-vi_c0|en|2": {
+     "sentence": {
+      "accuracy": 55,
+      "critical": 2
+     },
+     "clause": {
+      "accuracy": 58,
+      "critical": 2
+     },
+     "room": {
+      "accuracy": 58,
+      "critical": 2
+     }
+    },
+    "en-vi_c0|en|4": {
+     "sentence": {
+      "accuracy": 75,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 55,
+      "critical": 1
+     },
+     "room": {
+      "accuracy": 60,
+      "critical": 1
+     }
+    },
+    "en-vi_c0|en|6": {
+     "sentence": {
+      "accuracy": 52,
+      "critical": 2
+     },
+     "clause": {
+      "accuracy": 53,
+      "critical": 2
+     },
+     "room": {
+      "accuracy": 47,
+      "critical": 3
+     }
+    },
+    "en-vi_c0|en|8": {
+     "sentence": {
+      "accuracy": 100,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 100,
+      "critical": 0
+     },
+     "room": {
+      "accuracy": 100,
+      "critical": 0
+     }
+    },
+    "en-vi_c0|en|10": {
+     "sentence": {
+      "accuracy": 74,
+      "critical": 1
+     },
+     "clause": {
+      "accuracy": 72,
+      "critical": 1
+     },
+     "room": {
+      "accuracy": 72,
+      "critical": 1
+     }
+    },
+    "en-vi_c0|vi|1": {
+     "sentence": {
+      "accuracy": 60,
+      "critical": 1
+     },
+     "clause": {
+      "accuracy": 55,
+      "critical": 1
+     },
+     "room": {
+      "accuracy": 55,
+      "critical": 1
+     }
+    },
+    "en-vi_c0|vi|3": {
+     "sentence": {
+      "accuracy": 85,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 85,
+      "critical": 0
+     },
+     "room": {
+      "accuracy": 80,
+      "critical": 0
+     }
+    },
+    "en-vi_c0|vi|5": {
+     "sentence": {
+      "accuracy": 75,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 65,
+      "critical": 0
+     },
+     "room": {
+      "accuracy": 60,
+      "critical": 0
+     }
+    },
+    "en-vi_c0|vi|7": {
+     "sentence": {
+      "accuracy": 65,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 60,
+      "critical": 0
+     },
+     "room": {
+      "accuracy": 65,
+      "critical": 0
+     }
+    },
+    "en-vi_c0|vi|9": {
+     "sentence": {
+      "accuracy": 70,
+      "critical": 1
+     },
+     "clause": {
+      "accuracy": 55,
+      "critical": 2
+     },
+     "room": {
+      "accuracy": 65,
+      "critical": 2
+     }
+    },
+    "en-vi_c0|vi|11": {
+     "sentence": {
+      "accuracy": 55,
+      "critical": 1
+     },
+     "clause": {
+      "accuracy": 50,
+      "critical": 1
+     },
+     "room": {
+      "accuracy": 55,
+      "critical": 1
+     }
+    },
+    "en-vi_c1|en|1": {
+     "sentence": {
+      "accuracy": 65,
+      "critical": 1
+     },
+     "clause": {
+      "accuracy": 65,
+      "critical": 1
+     },
+     "room": {
+      "accuracy": 65,
+      "critical": 1
+     }
+    },
+    "en-vi_c1|en|3": {
+     "sentence": {
+      "accuracy": 98,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 82,
+      "critical": 0
+     },
+     "room": {
+      "accuracy": 82,
+      "critical": 0
+     }
+    },
+    "en-vi_c1|en|5": {
+     "sentence": {
+      "accuracy": 65,
+      "critical": 1
+     },
+     "clause": {
+      "accuracy": 60,
+      "critical": 1
+     },
+     "room": {
+      "accuracy": 60,
+      "critical": 1
+     }
+    },
+    "en-vi_c1|en|7": {
+     "sentence": {
+      "accuracy": 60,
+      "critical": 1
+     },
+     "clause": {
+      "accuracy": 50,
+      "critical": 1
+     },
+     "room": {
+      "accuracy": 50,
+      "critical": 1
+     }
+    },
+    "en-vi_c1|en|9": {
+     "sentence": {
+      "accuracy": 80,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 55,
+      "critical": 2
+     },
+     "room": {
+      "accuracy": 55,
+      "critical": 2
+     }
+    },
+    "en-vi_c1|en|11": {
+     "sentence": {
+      "accuracy": 80,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 78,
+      "critical": 0
+     },
+     "room": {
+      "accuracy": 78,
+      "critical": 0
+     }
+    },
+    "en-vi_c1|vi|0": {
+     "sentence": {
+      "accuracy": 95,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 85,
+      "critical": 0
+     },
+     "room": {
+      "accuracy": 85,
+      "critical": 0
+     }
+    },
+    "en-vi_c1|vi|2": {
+     "sentence": {
+      "accuracy": 82,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 75,
+      "critical": 0
+     },
+     "room": {
+      "accuracy": 75,
+      "critical": 0
+     }
+    },
+    "en-vi_c1|vi|4": {
+     "sentence": {
+      "accuracy": 60,
+      "critical": 2
+     },
+     "clause": {
+      "accuracy": 35,
+      "critical": 3
+     },
+     "room": {
+      "accuracy": 35,
+      "critical": 3
+     }
+    },
+    "en-vi_c1|vi|6": {
+     "sentence": {
+      "accuracy": 92,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 80,
+      "critical": 0
+     },
+     "room": {
+      "accuracy": 82,
+      "critical": 0
+     }
+    },
+    "en-vi_c1|vi|8": {
+     "sentence": {
+      "accuracy": 85,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 65,
+      "critical": 2
+     },
+     "room": {
+      "accuracy": 72,
+      "critical": 1
+     }
+    },
+    "en-vi_c1|vi|10": {
+     "sentence": {
+      "accuracy": 100,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 55,
+      "critical": 2
+     },
+     "room": {
+      "accuracy": 55,
+      "critical": 2
+     }
+    },
+    "en-ar_c0|en|0": {
+     "sentence": {
+      "accuracy": 88,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 82,
+      "critical": 0
+     },
+     "room": {
+      "accuracy": 82,
+      "critical": 0
+     }
+    },
+    "en-ar_c0|en|2": {
+     "sentence": {
+      "accuracy": 70,
+      "critical": 1
+     },
+     "clause": {
+      "accuracy": 60,
+      "critical": 1
+     },
+     "room": {
+      "accuracy": 60,
+      "critical": 1
+     }
+    },
+    "en-ar_c0|en|4": {
+     "sentence": {
+      "accuracy": 88,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 85,
+      "critical": 0
+     },
+     "room": {
+      "accuracy": 85,
+      "critical": 0
+     }
+    },
+    "en-ar_c0|en|6": {
+     "sentence": {
+      "accuracy": 65,
+      "critical": 1
+     },
+     "clause": {
+      "accuracy": 55,
+      "critical": 2
+     },
+     "room": {
+      "accuracy": 55,
+      "critical": 2
+     }
+    },
+    "en-ar_c0|en|8": {
+     "sentence": {
+      "accuracy": 65,
+      "critical": 1
+     },
+     "clause": {
+      "accuracy": 65,
+      "critical": 1
+     },
+     "room": {
+      "accuracy": 65,
+      "critical": 1
+     }
+    },
+    "en-ar_c0|en|10": {
+     "sentence": {
+      "accuracy": 50,
+      "critical": 2
+     },
+     "clause": {
+      "accuracy": 40,
+      "critical": 3
+     },
+     "room": {
+      "accuracy": 45,
+      "critical": 3
+     }
+    },
+    "en-ar_c0|ar|1": {
+     "sentence": {
+      "accuracy": 85,
+      "critical": 1
+     },
+     "clause": {
+      "accuracy": 95,
+      "critical": 0
+     },
+     "room": {
+      "accuracy": 95,
+      "critical": 0
+     }
+    },
+    "en-ar_c0|ar|3": {
+     "sentence": {
+      "accuracy": 92,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 65,
+      "critical": 1
+     },
+     "room": {
+      "accuracy": 65,
+      "critical": 1
+     }
+    },
+    "en-ar_c0|ar|5": {
+     "sentence": {
+      "accuracy": 90,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 60,
+      "critical": 1
+     },
+     "room": {
+      "accuracy": 60,
+      "critical": 1
+     }
+    },
+    "en-ar_c0|ar|7": {
+     "sentence": {
+      "accuracy": 65,
+      "critical": 2
+     },
+     "clause": {
+      "accuracy": 55,
+      "critical": 2
+     },
+     "room": {
+      "accuracy": 55,
+      "critical": 2
+     }
+    },
+    "en-ar_c0|ar|9": {
+     "sentence": {
+      "accuracy": 95,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 45,
+      "critical": 1
+     },
+     "room": {
+      "accuracy": 45,
+      "critical": 1
+     }
+    },
+    "en-ar_c0|ar|11": {
+     "sentence": {
+      "accuracy": 98,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 95,
+      "critical": 0
+     },
+     "room": {
+      "accuracy": 95,
+      "critical": 0
+     }
+    },
+    "en-ar_c1|en|1": {
+     "sentence": {
+      "accuracy": 92,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 90,
+      "critical": 0
+     },
+     "room": {
+      "accuracy": 90,
+      "critical": 0
+     }
+    },
+    "en-ar_c1|en|3": {
+     "sentence": {
+      "accuracy": 50,
+      "critical": 2
+     },
+     "clause": {
+      "accuracy": 60,
+      "critical": 1
+     },
+     "room": {
+      "accuracy": 60,
+      "critical": 1
+     }
+    },
+    "en-ar_c1|en|5": {
+     "sentence": {
+      "accuracy": 62,
+      "critical": 2
+     },
+     "clause": {
+      "accuracy": 82,
+      "critical": 0
+     },
+     "room": {
+      "accuracy": 72,
+      "critical": 1
+     }
+    },
+    "en-ar_c1|en|7": {
+     "sentence": {
+      "accuracy": 98,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 95,
+      "critical": 0
+     },
+     "room": {
+      "accuracy": 95,
+      "critical": 0
+     }
+    },
+    "en-ar_c1|en|9": {
+     "sentence": {
+      "accuracy": 55,
+      "critical": 1
+     },
+     "clause": {
+      "accuracy": 55,
+      "critical": 1
+     },
+     "room": {
+      "accuracy": 55,
+      "critical": 1
+     }
+    },
+    "en-ar_c1|en|11": {
+     "sentence": {
+      "accuracy": 98,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 85,
+      "critical": 0
+     },
+     "room": {
+      "accuracy": 85,
+      "critical": 0
+     }
+    },
+    "en-ar_c1|ar|0": {
+     "sentence": {
+      "accuracy": 100,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 45,
+      "critical": 1
+     },
+     "room": {
+      "accuracy": 45,
+      "critical": 1
+     }
+    },
+    "en-ar_c1|ar|2": {
+     "sentence": {
+      "accuracy": 98,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 70,
+      "critical": 0
+     },
+     "room": {
+      "accuracy": 75,
+      "critical": 0
+     }
+    },
+    "en-ar_c1|ar|4": {
+     "sentence": {
+      "accuracy": 98,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 92,
+      "critical": 0
+     },
+     "room": {
+      "accuracy": 90,
+      "critical": 0
+     }
+    },
+    "en-ar_c1|ar|6": {
+     "sentence": {
+      "accuracy": 95,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 55,
+      "critical": 1
+     },
+     "room": {
+      "accuracy": 55,
+      "critical": 1
+     }
+    },
+    "en-ar_c1|ar|8": {
+     "sentence": {
+      "accuracy": 98,
+      "critical": 0
+     },
+     "clause": {
+      "accuracy": 75,
+      "critical": 0
+     },
+     "room": {
+      "accuracy": 78,
+      "critical": 0
+     }
+    },
+    "en-ar_c1|ar|10": {
+     "sentence": {
+      "accuracy": 75,
+      "critical": 1
+     },
+     "clause": {
+      "accuracy": 100,
+      "critical": 0
+     },
+     "room": {
+      "accuracy": 100,
+      "critical": 0
+     }
+    }
+   }
+  }
+ },
+ "usage": {
+  "audioSentSeconds": {
+   "azure": 1943,
+   "mai": 1399
+  },
+  "bedrockTokens": [
+   532527,
+   22334
+  ],
+  "foundryTokens": [
+   294922,
+   16168
+  ],
+  "judgeTokensPerRound": [
+   69273,
+   74522
+  ]
+ }
+}

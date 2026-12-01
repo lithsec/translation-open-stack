@@ -1,0 +1,2958 @@
+{
+ "source": "FLEURS test (google/fleurs, CC-BY 4.0)",
+ "note": "FLEURS test ids (the dataset's id and its file) per conversation, speaker and turn, with the turn's place in the speaker's stream (s). No audio or text.",
+ "conversations": [
+  {
+   "id": "en-es_c0",
+   "seconds": 322.5,
+   "turns": [
+    {
+     "turn": 0,
+     "lang": "en",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1740",
+       "file": "10903101168349732260.wav",
+       "start": 0.5,
+       "end": 8.76
+      },
+      {
+       "fleursId": "1969",
+       "file": "12517884865939916901.wav",
+       "start": 9.29,
+       "end": 21.59
+      }
+     ]
+    },
+    {
+     "turn": 1,
+     "lang": "es",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1850",
+       "file": "11332717590072579276.wav",
+       "start": 22.919,
+       "end": 39.819
+      },
+      {
+       "fleursId": "1707",
+       "file": "10709805377955401211.wav",
+       "start": 39.983,
+       "end": 50.603
+      }
+     ]
+    },
+    {
+     "turn": 2,
+     "lang": "en",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1897",
+       "file": "10861831846737909528.wav",
+       "start": 51.878,
+       "end": 59.888
+      }
+     ]
+    },
+    {
+     "turn": 3,
+     "lang": "es",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1915",
+       "file": "11070561966470863495.wav",
+       "start": 60.879,
+       "end": 75.679
+      },
+      {
+       "fleursId": "1964",
+       "file": "10286137499198568147.wav",
+       "start": 76.553,
+       "end": 86.373
+      }
+     ]
+    },
+    {
+     "turn": 4,
+     "lang": "en",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1675",
+       "file": "10052240106321793346.wav",
+       "start": 86.98,
+       "end": 95.67
+      }
+     ]
+    },
+    {
+     "turn": 5,
+     "lang": "es",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1897",
+       "file": "11025828704961531289.wav",
+       "start": 96.913,
+       "end": 103.933
+      }
+     ]
+    },
+    {
+     "turn": 6,
+     "lang": "en",
+     "monologue": true,
+     "sentences": [
+      {
+       "fleursId": "1779",
+       "file": "12725120105000747485.wav",
+       "start": 105.271,
+       "end": 116.071
+      },
+      {
+       "fleursId": "1802",
+       "file": "1042003289011443756.wav",
+       "start": 116.966,
+       "end": 122.566
+      },
+      {
+       "fleursId": "1790",
+       "file": "10731896540541531669.wav",
+       "start": 123.303,
+       "end": 137.763
+      },
+      {
+       "fleursId": "1789",
+       "file": "10768814098664478369.wav",
+       "start": 138.472,
+       "end": 151.742
+      }
+     ]
+    },
+    {
+     "turn": 7,
+     "lang": "es",
+     "monologue": true,
+     "sentences": [
+      {
+       "fleursId": "1665",
+       "file": "1125685612956279552.wav",
+       "start": 152.9,
+       "end": 167.96
+      },
+      {
+       "fleursId": "1747",
+       "file": "10149016836336603986.wav",
+       "start": 168.668,
+       "end": 173.178
+      },
+      {
+       "fleursId": "1694",
+       "file": "11557638029465577385.wav",
+       "start": 173.676,
+       "end": 181.766
+      },
+      {
+       "fleursId": "1697",
+       "file": "10236991702517253859.wav",
+       "start": 182.321,
+       "end": 187.981
+      }
+     ]
+    },
+    {
+     "turn": 8,
+     "lang": "en",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1941",
+       "file": "11853072634976133891.wav",
+       "start": 189.313,
+       "end": 196.043
+      },
+      {
+       "fleursId": "1830",
+       "file": "11668734600035674277.wav",
+       "start": 196.968,
+       "end": 206.458
+      }
+     ]
+    },
+    {
+     "turn": 9,
+     "lang": "es",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1776",
+       "file": "10859546879791578252.wav",
+       "start": 207.618,
+       "end": 216.728
+      }
+     ]
+    },
+    {
+     "turn": 10,
+     "lang": "en",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1712",
+       "file": "11766033532714442721.wav",
+       "start": 217.79,
+       "end": 235.21
+      },
+      {
+       "fleursId": "1691",
+       "file": "12382404601461539160.wav",
+       "start": 235.419,
+       "end": 244.779
+      },
+      {
+       "fleursId": "1831",
+       "file": "11781376959217630586.wav",
+       "start": 245.452,
+       "end": 260.812
+      }
+     ]
+    },
+    {
+     "turn": 11,
+     "lang": "es",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1937",
+       "file": "10844880591943993561.wav",
+       "start": 261.804,
+       "end": 290.554
+      },
+      {
+       "fleursId": "1863",
+       "file": "11620717093650049400.wav",
+       "start": 291.465,
+       "end": 305.425
+      },
+      {
+       "fleursId": "1837",
+       "file": "10326364514449199568.wav",
+       "start": 306.411,
+       "end": 319.501
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "en-es_c1",
+   "seconds": 286.2,
+   "turns": [
+    {
+     "turn": 0,
+     "lang": "es",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1957",
+       "file": "11013431883875309605.wav",
+       "start": 0.5,
+       "end": 6.01
+      },
+      {
+       "fleursId": "1708",
+       "file": "10975282397110463233.wav",
+       "start": 6.736,
+       "end": 19.746
+      }
+     ]
+    },
+    {
+     "turn": 1,
+     "lang": "en",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1778",
+       "file": "11665346626937246597.wav",
+       "start": 20.475,
+       "end": 25.515
+      },
+      {
+       "fleursId": "1911",
+       "file": "11880309600276730497.wav",
+       "start": 25.753,
+       "end": 40.633
+      }
+     ]
+    },
+    {
+     "turn": 2,
+     "lang": "es",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1752",
+       "file": "10691134238979765472.wav",
+       "start": 41.845,
+       "end": 51.535
+      }
+     ]
+    },
+    {
+     "turn": 3,
+     "lang": "en",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1671",
+       "file": "12784232275162817860.wav",
+       "start": 52.148,
+       "end": 62.168
+      },
+      {
+       "fleursId": "1792",
+       "file": "12018418318980824126.wav",
+       "start": 62.319,
+       "end": 68.199
+      }
+     ]
+    },
+    {
+     "turn": 4,
+     "lang": "es",
+     "monologue": true,
+     "sentences": [
+      {
+       "fleursId": "1844",
+       "file": "10292824205703786391.wav",
+       "start": 69.309,
+       "end": 76.999
+      },
+      {
+       "fleursId": "1876",
+       "file": "11390537729060877887.wav",
+       "start": 77.26,
+       "end": 85.42
+      },
+      {
+       "fleursId": "1733",
+       "file": "1139090966481665172.wav",
+       "start": 86.069,
+       "end": 105.209
+      },
+      {
+       "fleursId": "1801",
+       "file": "10366594263663833763.wav",
+       "start": 105.776,
+       "end": 118.216
+      }
+     ]
+    },
+    {
+     "turn": 5,
+     "lang": "en",
+     "monologue": true,
+     "sentences": [
+      {
+       "fleursId": "1893",
+       "file": "11536232800365538941.wav",
+       "start": 119.118,
+       "end": 129.318
+      },
+      {
+       "fleursId": "1794",
+       "file": "1146643745158029931.wav",
+       "start": 129.989,
+       "end": 138.869
+      },
+      {
+       "fleursId": "1866",
+       "file": "11705046490861852963.wav",
+       "start": 139.498,
+       "end": 147.358
+      },
+      {
+       "fleursId": "1952",
+       "file": "10492761258488775721.wav",
+       "start": 148.327,
+       "end": 156.907
+      }
+     ]
+    },
+    {
+     "turn": 6,
+     "lang": "es",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1779",
+       "file": "10800534950017924150.wav",
+       "start": 158.303,
+       "end": 167.933
+      },
+      {
+       "fleursId": "1917",
+       "file": "10776414556001102972.wav",
+       "start": 168.481,
+       "end": 176.641
+      }
+     ]
+    },
+    {
+     "turn": 7,
+     "lang": "en",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1855",
+       "file": "10405958125670257178.wav",
+       "start": 177.826,
+       "end": 188.746
+      }
+     ]
+    },
+    {
+     "turn": 8,
+     "lang": "es",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "2001",
+       "file": "1001146817223348054.wav",
+       "start": 189.46,
+       "end": 202.05
+      },
+      {
+       "fleursId": "1852",
+       "file": "10050510856477907332.wav",
+       "start": 202.285,
+       "end": 223.425
+      },
+      {
+       "fleursId": "1848",
+       "file": "11449333388417771996.wav",
+       "start": 223.852,
+       "end": 234.412
+      }
+     ]
+    },
+    {
+     "turn": 9,
+     "lang": "en",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1674",
+       "file": "10492135991603561867.wav",
+       "start": 235.623,
+       "end": 241.263
+      }
+     ]
+    },
+    {
+     "turn": 10,
+     "lang": "es",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1953",
+       "file": "11177781854944651626.wav",
+       "start": 242.496,
+       "end": 248.766
+      }
+     ]
+    },
+    {
+     "turn": 11,
+     "lang": "en",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1990",
+       "file": "10938576782105608041.wav",
+       "start": 250.085,
+       "end": 258.845
+      },
+      {
+       "fleursId": "1667",
+       "file": "11554335886429174193.wav",
+       "start": 259.264,
+       "end": 273.484
+      },
+      {
+       "fleursId": "1710",
+       "file": "11260391063812418810.wav",
+       "start": 274.053,
+       "end": 283.173
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "en-fr_c0",
+   "seconds": 245.8,
+   "turns": [
+    {
+     "turn": 0,
+     "lang": "en",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1990",
+       "file": "10938576782105608041.wav",
+       "start": 0.5,
+       "end": 9.26
+      },
+      {
+       "fleursId": "1757",
+       "file": "12156117084384995618.wav",
+       "start": 9.754,
+       "end": 20.514
+      },
+      {
+       "fleursId": "1870",
+       "file": "11827077161070295147.wav",
+       "start": 20.92,
+       "end": 25.24
+      }
+     ]
+    },
+    {
+     "turn": 1,
+     "lang": "fr",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1913",
+       "file": "10143749263702132703.wav",
+       "start": 26.27,
+       "end": 36.18
+      },
+      {
+       "fleursId": "1893",
+       "file": "11962196321446720509.wav",
+       "start": 36.515,
+       "end": 49.905
+      }
+     ]
+    },
+    {
+     "turn": 2,
+     "lang": "en",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1939",
+       "file": "11820398005906165915.wav",
+       "start": 50.596,
+       "end": 57.616
+      },
+      {
+       "fleursId": "1858",
+       "file": "10751756685109361684.wav",
+       "start": 58.4,
+       "end": 64.7
+      }
+     ]
+    },
+    {
+     "turn": 3,
+     "lang": "fr",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1948",
+       "file": "1206682315590486480.wav",
+       "start": 65.394,
+       "end": 76.034
+      },
+      {
+       "fleursId": "2004",
+       "file": "10166091086920486572.wav",
+       "start": 76.836,
+       "end": 85.116
+      }
+     ]
+    },
+    {
+     "turn": 4,
+     "lang": "en",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1955",
+       "file": "12239464249642485259.wav",
+       "start": 86.199,
+       "end": 93.399
+      },
+      {
+       "fleursId": "1893",
+       "file": "11536232800365538941.wav",
+       "start": 93.704,
+       "end": 103.904
+      }
+     ]
+    },
+    {
+     "turn": 5,
+     "lang": "fr",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1818",
+       "file": "11682027895910012832.wav",
+       "start": 105.17,
+       "end": 115.94
+      }
+     ]
+    },
+    {
+     "turn": 6,
+     "lang": "en",
+     "monologue": true,
+     "sentences": [
+      {
+       "fleursId": "2008",
+       "file": "12700569942235742079.wav",
+       "start": 116.895,
+       "end": 126.555
+      },
+      {
+       "fleursId": "1794",
+       "file": "1146643745158029931.wav",
+       "start": 126.863,
+       "end": 135.743
+      },
+      {
+       "fleursId": "1760",
+       "file": "12596571867015231445.wav",
+       "start": 135.966,
+       "end": 142.866
+      },
+      {
+       "fleursId": "1950",
+       "file": "10167324587744183095.wav",
+       "start": 143.594,
+       "end": 155.054
+      }
+     ]
+    },
+    {
+     "turn": 7,
+     "lang": "fr",
+     "monologue": true,
+     "sentences": [
+      {
+       "fleursId": "1755",
+       "file": "11431212784065590790.wav",
+       "start": 155.84,
+       "end": 159.37
+      },
+      {
+       "fleursId": "1685",
+       "file": "10451502537136425109.wav",
+       "start": 159.613,
+       "end": 167.383
+      },
+      {
+       "fleursId": "1916",
+       "file": "12853298508770593283.wav",
+       "start": 167.911,
+       "end": 176.551
+      },
+      {
+       "fleursId": "2003",
+       "file": "12145447530749713446.wav",
+       "start": 176.8,
+       "end": 184.46
+      }
+     ]
+    },
+    {
+     "turn": 8,
+     "lang": "en",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1952",
+       "file": "10492761258488775721.wav",
+       "start": 185.145,
+       "end": 193.725
+      }
+     ]
+    },
+    {
+     "turn": 9,
+     "lang": "fr",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1841",
+       "file": "12271397797191229695.wav",
+       "start": 194.94,
+       "end": 207.37
+      },
+      {
+       "fleursId": "1866",
+       "file": "118005971910520590.wav",
+       "start": 208.103,
+       "end": 218.583
+      },
+      {
+       "fleursId": "1828",
+       "file": "122946205367383977.wav",
+       "start": 219.443,
+       "end": 224.683
+      }
+     ]
+    },
+    {
+     "turn": 10,
+     "lang": "en",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1749",
+       "file": "1054805305879816018.wav",
+       "start": 225.343,
+       "end": 234.943
+      }
+     ]
+    },
+    {
+     "turn": 11,
+     "lang": "fr",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1675",
+       "file": "11743576916303436440.wav",
+       "start": 236.247,
+       "end": 242.817
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "en-fr_c1",
+   "seconds": 279.3,
+   "turns": [
+    {
+     "turn": 0,
+     "lang": "fr",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1857",
+       "file": "10138021779681596478.wav",
+       "start": 0.5,
+       "end": 7.83
+      },
+      {
+       "fleursId": "1903",
+       "file": "12549203010893340688.wav",
+       "start": 8.412,
+       "end": 16.952
+      }
+     ]
+    },
+    {
+     "turn": 1,
+     "lang": "en",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1798",
+       "file": "1218355507714944126.wav",
+       "start": 17.98,
+       "end": 31.12
+      },
+      {
+       "fleursId": "1807",
+       "file": "1273817225649957097.wav",
+       "start": 32.11,
+       "end": 44.33
+      }
+     ]
+    },
+    {
+     "turn": 2,
+     "lang": "fr",
+     "monologue": true,
+     "sentences": [
+      {
+       "fleursId": "1726",
+       "file": "12010154632627664704.wav",
+       "start": 45.287,
+       "end": 58.667
+      },
+      {
+       "fleursId": "1805",
+       "file": "10481242713503018126.wav",
+       "start": 59.532,
+       "end": 67.762
+      },
+      {
+       "fleursId": "1917",
+       "file": "11249797993904983848.wav",
+       "start": 68.453,
+       "end": 77.083
+      },
+      {
+       "fleursId": "1993",
+       "file": "10879520346624605576.wav",
+       "start": 77.585,
+       "end": 88.125
+      }
+     ]
+    },
+    {
+     "turn": 3,
+     "lang": "en",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1987",
+       "file": "10937407360976471523.wav",
+       "start": 89.504,
+       "end": 96.514
+      }
+     ]
+    },
+    {
+     "turn": 4,
+     "lang": "fr",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1966",
+       "file": "11897674795285346876.wav",
+       "start": 97.446,
+       "end": 103.936
+      },
+      {
+       "fleursId": "1713",
+       "file": "10929892609691631011.wav",
+       "start": 104.26,
+       "end": 113.88
+      },
+      {
+       "fleursId": "1691",
+       "file": "12833993233507250191.wav",
+       "start": 114.646,
+       "end": 124.576
+      }
+     ]
+    },
+    {
+     "turn": 5,
+     "lang": "en",
+     "monologue": true,
+     "sentences": [
+      {
+       "fleursId": "1938",
+       "file": "10235738076911595987.wav",
+       "start": 125.57,
+       "end": 136.94
+      },
+      {
+       "fleursId": "1824",
+       "file": "12190760535244332971.wav",
+       "start": 137.554,
+       "end": 152.524
+      },
+      {
+       "fleursId": "2005",
+       "file": "10471564175308895403.wav",
+       "start": 153.134,
+       "end": 158.404
+      },
+      {
+       "fleursId": "1662",
+       "file": "10614481583312370701.wav",
+       "start": 158.885,
+       "end": 167.225
+      }
+     ]
+    },
+    {
+     "turn": 6,
+     "lang": "fr",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1731",
+       "file": "12075385725888039173.wav",
+       "start": 168.032,
+       "end": 172.702
+      }
+     ]
+    },
+    {
+     "turn": 7,
+     "lang": "en",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1991",
+       "file": "1116401173651214130.wav",
+       "start": 174.015,
+       "end": 184.055
+      },
+      {
+       "fleursId": "1846",
+       "file": "10344335557154974057.wav",
+       "start": 184.493,
+       "end": 195.443
+      },
+      {
+       "fleursId": "1779",
+       "file": "12725120105000747485.wav",
+       "start": 195.64,
+       "end": 206.44
+      }
+     ]
+    },
+    {
+     "turn": 8,
+     "lang": "fr",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1864",
+       "file": "11634268379217352583.wav",
+       "start": 207.537,
+       "end": 218.397
+      },
+      {
+       "fleursId": "1667",
+       "file": "12405478354284816354.wav",
+       "start": 218.746,
+       "end": 231.126
+      }
+     ]
+    },
+    {
+     "turn": 9,
+     "lang": "en",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1698",
+       "file": "11966709226632417907.wav",
+       "start": 232.118,
+       "end": 238.538
+      }
+     ]
+    },
+    {
+     "turn": 10,
+     "lang": "fr",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1906",
+       "file": "11533511509432532232.wav",
+       "start": 239.158,
+       "end": 246.478
+      }
+     ]
+    },
+    {
+     "turn": 11,
+     "lang": "en",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1864",
+       "file": "11318597463051480163.wav",
+       "start": 247.14,
+       "end": 265.91
+      },
+      {
+       "fleursId": "1752",
+       "file": "10536763405165824117.wav",
+       "start": 266.127,
+       "end": 276.327
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "en-de_c0",
+   "seconds": 367.5,
+   "turns": [
+    {
+     "turn": 0,
+     "lang": "en",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1803",
+       "file": "11987168412167267165.wav",
+       "start": 0.5,
+       "end": 8.71
+      },
+      {
+       "fleursId": "1895",
+       "file": "11200231708585274851.wav",
+       "start": 9.014,
+       "end": 19.144
+      }
+     ]
+    },
+    {
+     "turn": 1,
+     "lang": "de",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1772",
+       "file": "10342213717361642954.wav",
+       "start": 20.123,
+       "end": 25.213
+      },
+      {
+       "fleursId": "1682",
+       "file": "11321324965961472908.wav",
+       "start": 26.193,
+       "end": 44.913
+      }
+     ]
+    },
+    {
+     "turn": 2,
+     "lang": "en",
+     "monologue": true,
+     "sentences": [
+      {
+       "fleursId": "1701",
+       "file": "11147918080606585533.wav",
+       "start": 45.807,
+       "end": 56.427
+      },
+      {
+       "fleursId": "2005",
+       "file": "10471564175308895403.wav",
+       "start": 57.421,
+       "end": 62.691
+      },
+      {
+       "fleursId": "1675",
+       "file": "10052240106321793346.wav",
+       "start": 63.162,
+       "end": 71.852
+      },
+      {
+       "fleursId": "1982",
+       "file": "10481451226514948764.wav",
+       "start": 72.165,
+       "end": 82.305
+      }
+     ]
+    },
+    {
+     "turn": 3,
+     "lang": "de",
+     "monologue": true,
+     "sentences": [
+      {
+       "fleursId": "1923",
+       "file": "10672259812560738589.wav",
+       "start": 83.62,
+       "end": 97.47
+      },
+      {
+       "fleursId": "1717",
+       "file": "10618529918679729733.wav",
+       "start": 98.338,
+       "end": 112.078
+      },
+      {
+       "fleursId": "1936",
+       "file": "11438904996847579220.wav",
+       "start": 113.068,
+       "end": 149.488
+      },
+      {
+       "fleursId": "1945",
+       "file": "1100650137365357330.wav",
+       "start": 149.649,
+       "end": 154.919
+      }
+     ]
+    },
+    {
+     "turn": 4,
+     "lang": "en",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1712",
+       "file": "11766033532714442721.wav",
+       "start": 156.167,
+       "end": 173.587
+      }
+     ]
+    },
+    {
+     "turn": 5,
+     "lang": "de",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1690",
+       "file": "11863178777922928400.wav",
+       "start": 174.587,
+       "end": 188.767
+      },
+      {
+       "fleursId": "1725",
+       "file": "11358439474534725072.wav",
+       "start": 189.603,
+       "end": 212.683
+      },
+      {
+       "fleursId": "1814",
+       "file": "116671316040599931.wav",
+       "start": 213.559,
+       "end": 232.459
+      }
+     ]
+    },
+    {
+     "turn": 6,
+     "lang": "en",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1740",
+       "file": "10903101168349732260.wav",
+       "start": 233.46,
+       "end": 241.72
+      }
+     ]
+    },
+    {
+     "turn": 7,
+     "lang": "de",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1894",
+       "file": "10365333717345563614.wav",
+       "start": 242.93,
+       "end": 251.46
+      },
+      {
+       "fleursId": "1983",
+       "file": "10550358236047036338.wav",
+       "start": 251.687,
+       "end": 265.487
+      }
+     ]
+    },
+    {
+     "turn": 8,
+     "lang": "en",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1711",
+       "file": "1043394666292127188.wav",
+       "start": 266.576,
+       "end": 281.906
+      },
+      {
+       "fleursId": "1897",
+       "file": "10861831846737909528.wav",
+       "start": 282.14,
+       "end": 290.15
+      },
+      {
+       "fleursId": "1831",
+       "file": "11781376959217630586.wav",
+       "start": 290.564,
+       "end": 305.924
+      }
+     ]
+    },
+    {
+     "turn": 9,
+     "lang": "de",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1917",
+       "file": "10665020118682546787.wav",
+       "start": 306.66,
+       "end": 322.28
+      }
+     ]
+    },
+    {
+     "turn": 10,
+     "lang": "en",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1941",
+       "file": "11853072634976133891.wav",
+       "start": 323.592,
+       "end": 330.322
+      },
+      {
+       "fleursId": "1825",
+       "file": "12782801286775256949.wav",
+       "start": 330.928,
+       "end": 340.168
+      }
+     ]
+    },
+    {
+     "turn": 11,
+     "lang": "de",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1944",
+       "file": "10347138311808731867.wav",
+       "start": 341.18,
+       "end": 364.46
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "en-de_c1",
+   "seconds": 373.2,
+   "turns": [
+    {
+     "turn": 0,
+     "lang": "de",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1977",
+       "file": "112002364196740352.wav",
+       "start": 0.5,
+       "end": 9.87
+      }
+     ]
+    },
+    {
+     "turn": 1,
+     "lang": "en",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1955",
+       "file": "12239464249642485259.wav",
+       "start": 10.64,
+       "end": 17.84
+      },
+      {
+       "fleursId": "1749",
+       "file": "1054805305879816018.wav",
+       "start": 18.327,
+       "end": 27.927
+      }
+     ]
+    },
+    {
+     "turn": 2,
+     "lang": "de",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1817",
+       "file": "11833581125162793735.wav",
+       "start": 29.263,
+       "end": 35.443
+      },
+      {
+       "fleursId": "1709",
+       "file": "11916043699055235066.wav",
+       "start": 35.698,
+       "end": 49.518
+      }
+     ]
+    },
+    {
+     "turn": 3,
+     "lang": "en",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1990",
+       "file": "10938576782105608041.wav",
+       "start": 50.27,
+       "end": 59.03
+      },
+      {
+       "fleursId": "1975",
+       "file": "11265842188315045636.wav",
+       "start": 59.745,
+       "end": 70.485
+      },
+      {
+       "fleursId": "1710",
+       "file": "11260391063812418810.wav",
+       "start": 70.806,
+       "end": 79.926
+      }
+     ]
+    },
+    {
+     "turn": 4,
+     "lang": "de",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1961",
+       "file": "10539427407639372945.wav",
+       "start": 80.88,
+       "end": 109.4
+      },
+      {
+       "fleursId": "1935",
+       "file": "10477370799955229240.wav",
+       "start": 109.635,
+       "end": 116.435
+      },
+      {
+       "fleursId": "1896",
+       "file": "11290601054905065123.wav",
+       "start": 117.323,
+       "end": 132.673
+      }
+     ]
+    },
+    {
+     "turn": 5,
+     "lang": "en",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1911",
+       "file": "11880309600276730497.wav",
+       "start": 133.675,
+       "end": 148.555
+      }
+     ]
+    },
+    {
+     "turn": 6,
+     "lang": "de",
+     "monologue": true,
+     "sentences": [
+      {
+       "fleursId": "1753",
+       "file": "11128806973804730946.wav",
+       "start": 149.414,
+       "end": 178.394
+      },
+      {
+       "fleursId": "1713",
+       "file": "10504450071805589678.wav",
+       "start": 179.247,
+       "end": 202.287
+      },
+      {
+       "fleursId": "1991",
+       "file": "10732445453292558670.wav",
+       "start": 203.182,
+       "end": 226.402
+      },
+      {
+       "fleursId": "1852",
+       "file": "10171859810965764480.wav",
+       "start": 227.11,
+       "end": 270.49
+      }
+     ]
+    },
+    {
+     "turn": 7,
+     "lang": "en",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1674",
+       "file": "10492135991603561867.wav",
+       "start": 271.632,
+       "end": 277.272
+      }
+     ]
+    },
+    {
+     "turn": 8,
+     "lang": "de",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1869",
+       "file": "10287357790080034783.wav",
+       "start": 278.42,
+       "end": 289.46
+      },
+      {
+       "fleursId": "1805",
+       "file": "10371526464884803925.wav",
+       "start": 289.655,
+       "end": 303.455
+      }
+     ]
+    },
+    {
+     "turn": 9,
+     "lang": "en",
+     "monologue": true,
+     "sentences": [
+      {
+       "fleursId": "1893",
+       "file": "11536232800365538941.wav",
+       "start": 304.354,
+       "end": 314.554
+      },
+      {
+       "fleursId": "1750",
+       "file": "11974497390699501411.wav",
+       "start": 315.004,
+       "end": 319.624
+      },
+      {
+       "fleursId": "2001",
+       "file": "1116140877447157610.wav",
+       "start": 319.966,
+       "end": 327.286
+      },
+      {
+       "fleursId": "1814",
+       "file": "11559094331412401332.wav",
+       "start": 327.503,
+       "end": 335.183
+      }
+     ]
+    },
+    {
+     "turn": 10,
+     "lang": "de",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1777",
+       "file": "10243976286554101786.wav",
+       "start": 336.556,
+       "end": 351.436
+      }
+     ]
+    },
+    {
+     "turn": 11,
+     "lang": "en",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1999",
+       "file": "11596505942268625598.wav",
+       "start": 352.323,
+       "end": 361.083
+      },
+      {
+       "fleursId": "1952",
+       "file": "10492761258488775721.wav",
+       "start": 361.571,
+       "end": 370.151
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "en-ko_c0",
+   "seconds": 281.0,
+   "turns": [
+    {
+     "turn": 0,
+     "lang": "en",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1685",
+       "file": "1045619486290403122.wav",
+       "start": 0.5,
+       "end": 14.42
+      },
+      {
+       "fleursId": "1909",
+       "file": "10849792007407044602.wav",
+       "start": 14.763,
+       "end": 20.403
+      },
+      {
+       "fleursId": "1870",
+       "file": "11827077161070295147.wav",
+       "start": 21.331,
+       "end": 25.651
+      }
+     ]
+    },
+    {
+     "turn": 1,
+     "lang": "ko",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1883",
+       "file": "10015989594226850325.wav",
+       "start": 26.719,
+       "end": 39.199
+      },
+      {
+       "fleursId": "1742",
+       "file": "10505940208824594418.wav",
+       "start": 40.046,
+       "end": 50.366
+      }
+     ]
+    },
+    {
+     "turn": 2,
+     "lang": "en",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1806",
+       "file": "1036771894648013441.wav",
+       "start": 51.36,
+       "end": 61.26
+      }
+     ]
+    },
+    {
+     "turn": 3,
+     "lang": "ko",
+     "monologue": true,
+     "sentences": [
+      {
+       "fleursId": "1776",
+       "file": "11394748796925515761.wav",
+       "start": 62.283,
+       "end": 73.983
+      },
+      {
+       "fleursId": "1818",
+       "file": "13473315610153377506.wav",
+       "start": 74.907,
+       "end": 82.367
+      },
+      {
+       "fleursId": "1804",
+       "file": "11341660294355646596.wav",
+       "start": 82.956,
+       "end": 95.546
+      },
+      {
+       "fleursId": "1929",
+       "file": "1007237877117014760.wav",
+       "start": 96.046,
+       "end": 106.846
+      }
+     ]
+    },
+    {
+     "turn": 4,
+     "lang": "en",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1728",
+       "file": "10197164397713068203.wav",
+       "start": 108.109,
+       "end": 113.869
+      }
+     ]
+    },
+    {
+     "turn": 5,
+     "lang": "ko",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1801",
+       "file": "10111865575098096607.wav",
+       "start": 115.06,
+       "end": 127.16
+      }
+     ]
+    },
+    {
+     "turn": 6,
+     "lang": "en",
+     "monologue": true,
+     "sentences": [
+      {
+       "fleursId": "1821",
+       "file": "1270296314827012368.wav",
+       "start": 127.829,
+       "end": 134.189
+      },
+      {
+       "fleursId": "1955",
+       "file": "12239464249642485259.wav",
+       "start": 134.98,
+       "end": 142.18
+      },
+      {
+       "fleursId": "1990",
+       "file": "10938576782105608041.wav",
+       "start": 142.381,
+       "end": 151.141
+      },
+      {
+       "fleursId": "1952",
+       "file": "10492761258488775721.wav",
+       "start": 151.405,
+       "end": 159.985
+      }
+     ]
+    },
+    {
+     "turn": 7,
+     "lang": "ko",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1699",
+       "file": "13962545215242501803.wav",
+       "start": 160.747,
+       "end": 175.407
+      },
+      {
+       "fleursId": "1976",
+       "file": "14001830473685192920.wav",
+       "start": 176.239,
+       "end": 187.279
+      }
+     ]
+    },
+    {
+     "turn": 8,
+     "lang": "en",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1866",
+       "file": "11705046490861852963.wav",
+       "start": 188.061,
+       "end": 195.921
+      },
+      {
+       "fleursId": "1668",
+       "file": "12519810849995407480.wav",
+       "start": 196.787,
+       "end": 210.097
+      }
+     ]
+    },
+    {
+     "turn": 9,
+     "lang": "ko",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1829",
+       "file": "10449970185079774245.wav",
+       "start": 210.815,
+       "end": 220.825
+      },
+      {
+       "fleursId": "1873",
+       "file": "13202092354797311780.wav",
+       "start": 221.573,
+       "end": 233.453
+      },
+      {
+       "fleursId": "1673",
+       "file": "11472033285601460505.wav",
+       "start": 233.898,
+       "end": 246.528
+      }
+     ]
+    },
+    {
+     "turn": 10,
+     "lang": "en",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1710",
+       "file": "11260391063812418810.wav",
+       "start": 247.783,
+       "end": 256.903
+      },
+      {
+       "fleursId": "1757",
+       "file": "12156117084384995618.wav",
+       "start": 257.171,
+       "end": 267.931
+      }
+     ]
+    },
+    {
+     "turn": 11,
+     "lang": "ko",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1682",
+       "file": "12195093133167599866.wav",
+       "start": 268.648,
+       "end": 277.978
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "en-ko_c1",
+   "seconds": 276.1,
+   "turns": [
+    {
+     "turn": 0,
+     "lang": "ko",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1696",
+       "file": "12195514766787871900.wav",
+       "start": 0.5,
+       "end": 11.32
+      },
+      {
+       "fleursId": "1868",
+       "file": "12679683349083702127.wav",
+       "start": 12.027,
+       "end": 24.427
+      },
+      {
+       "fleursId": "1662",
+       "file": "10115200572671025618.wav",
+       "start": 24.735,
+       "end": 34.555
+      }
+     ]
+    },
+    {
+     "turn": 1,
+     "lang": "en",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1908",
+       "file": "10969774925516121312.wav",
+       "start": 35.519,
+       "end": 40.019
+      },
+      {
+       "fleursId": "1814",
+       "file": "11559094331412401332.wav",
+       "start": 40.174,
+       "end": 47.854
+      },
+      {
+       "fleursId": "1896",
+       "file": "12230326991067783666.wav",
+       "start": 48.467,
+       "end": 63.467
+      }
+     ]
+    },
+    {
+     "turn": 2,
+     "lang": "ko",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1964",
+       "file": "11800040547070956694.wav",
+       "start": 64.585,
+       "end": 78.445
+      },
+      {
+       "fleursId": "1695",
+       "file": "11512640885331138301.wav",
+       "start": 79.205,
+       "end": 94.865
+      }
+     ]
+    },
+    {
+     "turn": 3,
+     "lang": "en",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1858",
+       "file": "10751756685109361684.wav",
+       "start": 96.095,
+       "end": 102.395
+      }
+     ]
+    },
+    {
+     "turn": 4,
+     "lang": "ko",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1666",
+       "file": "11356572884265750080.wav",
+       "start": 103.005,
+       "end": 110.755
+      },
+      {
+       "fleursId": "1826",
+       "file": "10315643998667715978.wav",
+       "start": 111.28,
+       "end": 119.97
+      }
+     ]
+    },
+    {
+     "turn": 5,
+     "lang": "en",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1893",
+       "file": "11536232800365538941.wav",
+       "start": 121.11,
+       "end": 131.31
+      }
+     ]
+    },
+    {
+     "turn": 6,
+     "lang": "ko",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1807",
+       "file": "13279866726337799163.wav",
+       "start": 132.374,
+       "end": 142.144
+      }
+     ]
+    },
+    {
+     "turn": 7,
+     "lang": "en",
+     "monologue": true,
+     "sentences": [
+      {
+       "fleursId": "1722",
+       "file": "11617272550749387741.wav",
+       "start": 143.145,
+       "end": 152.565
+      },
+      {
+       "fleursId": "2008",
+       "file": "12700569942235742079.wav",
+       "start": 153.174,
+       "end": 162.834
+      },
+      {
+       "fleursId": "1867",
+       "file": "12682843461389402977.wav",
+       "start": 163.557,
+       "end": 170.577
+      },
+      {
+       "fleursId": "1680",
+       "file": "10894616243452123700.wav",
+       "start": 171.048,
+       "end": 181.248
+      }
+     ]
+    },
+    {
+     "turn": 8,
+     "lang": "ko",
+     "monologue": true,
+     "sentences": [
+      {
+       "fleursId": "1847",
+       "file": "13945086694115527705.wav",
+       "start": 182.162,
+       "end": 194.102
+      },
+      {
+       "fleursId": "1934",
+       "file": "12000153514430269279.wav",
+       "start": 194.722,
+       "end": 204.862
+      },
+      {
+       "fleursId": "1727",
+       "file": "12488893150512482567.wav",
+       "start": 205.668,
+       "end": 215.898
+      },
+      {
+       "fleursId": "1879",
+       "file": "11709240773390553836.wav",
+       "start": 216.571,
+       "end": 223.291
+      }
+     ]
+    },
+    {
+     "turn": 9,
+     "lang": "en",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1999",
+       "file": "11596505942268625598.wav",
+       "start": 223.991,
+       "end": 232.751
+      },
+      {
+       "fleursId": "1882",
+       "file": "11504385604540375365.wav",
+       "start": 233.639,
+       "end": 239.819
+      }
+     ]
+    },
+    {
+     "turn": 10,
+     "lang": "ko",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1862",
+       "file": "11622050030345895189.wav",
+       "start": 240.459,
+       "end": 255.029
+      }
+     ]
+    },
+    {
+     "turn": 11,
+     "lang": "en",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "2004",
+       "file": "12570605547501325774.wav",
+       "start": 255.745,
+       "end": 262.225
+      },
+      {
+       "fleursId": "1671",
+       "file": "12784232275162817860.wav",
+       "start": 263.073,
+       "end": 273.093
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "en-vi_c0",
+   "seconds": 341.5,
+   "turns": [
+    {
+     "turn": 0,
+     "lang": "en",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1662",
+       "file": "10614481583312370701.wav",
+       "start": 0.5,
+       "end": 8.84
+      },
+      {
+       "fleursId": "1904",
+       "file": "1003119935936341070.wav",
+       "start": 9.025,
+       "end": 19.585
+      }
+     ]
+    },
+    {
+     "turn": 1,
+     "lang": "vi",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1929",
+       "file": "10934091967051776880.wav",
+       "start": 20.47,
+       "end": 34.09
+      },
+      {
+       "fleursId": "1978",
+       "file": "10072308967409148015.wav",
+       "start": 34.397,
+       "end": 41.587
+      }
+     ]
+    },
+    {
+     "turn": 2,
+     "lang": "en",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1798",
+       "file": "1218355507714944126.wav",
+       "start": 42.835,
+       "end": 55.975
+      },
+      {
+       "fleursId": "1789",
+       "file": "10768814098664478369.wav",
+       "start": 56.15,
+       "end": 69.42
+      }
+     ]
+    },
+    {
+     "turn": 3,
+     "lang": "vi",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1938",
+       "file": "10315066330134186872.wav",
+       "start": 70.057,
+       "end": 83.917
+      },
+      {
+       "fleursId": "1818",
+       "file": "11839499744584457445.wav",
+       "start": 84.829,
+       "end": 93.769
+      },
+      {
+       "fleursId": "1675",
+       "file": "1015563747297542961.wav",
+       "start": 94.08,
+       "end": 104.1
+      }
+     ]
+    },
+    {
+     "turn": 4,
+     "lang": "en",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1864",
+       "file": "11318597463051480163.wav",
+       "start": 105.1,
+       "end": 123.87
+      }
+     ]
+    },
+    {
+     "turn": 5,
+     "lang": "vi",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1991",
+       "file": "11761453195300776652.wav",
+       "start": 124.87,
+       "end": 137.71
+      }
+     ]
+    },
+    {
+     "turn": 6,
+     "lang": "en",
+     "monologue": true,
+     "sentences": [
+      {
+       "fleursId": "1807",
+       "file": "1273817225649957097.wav",
+       "start": 139.095,
+       "end": 151.315
+      },
+      {
+       "fleursId": "1723",
+       "file": "11426556553252626005.wav",
+       "start": 152.071,
+       "end": 164.811
+      },
+      {
+       "fleursId": "1969",
+       "file": "12517884865939916901.wav",
+       "start": 165.088,
+       "end": 177.388
+      },
+      {
+       "fleursId": "1779",
+       "file": "12725120105000747485.wav",
+       "start": 177.635,
+       "end": 188.435
+      }
+     ]
+    },
+    {
+     "turn": 7,
+     "lang": "vi",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1828",
+       "file": "10259532564282505455.wav",
+       "start": 189.349,
+       "end": 200.089
+      },
+      {
+       "fleursId": "1768",
+       "file": "11595830277981788585.wav",
+       "start": 200.964,
+       "end": 212.244
+      }
+     ]
+    },
+    {
+     "turn": 8,
+     "lang": "en",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1740",
+       "file": "10903101168349732260.wav",
+       "start": 212.929,
+       "end": 221.189
+      }
+     ]
+    },
+    {
+     "turn": 9,
+     "lang": "vi",
+     "monologue": true,
+     "sentences": [
+      {
+       "fleursId": "1842",
+       "file": "11073115628039396251.wav",
+       "start": 222.196,
+       "end": 244.336
+      },
+      {
+       "fleursId": "1699",
+       "file": "11713929120899460425.wav",
+       "start": 244.62,
+       "end": 258.9
+      },
+      {
+       "fleursId": "1848",
+       "file": "11163757285628566794.wav",
+       "start": 259.171,
+       "end": 274.711
+      },
+      {
+       "fleursId": "1788",
+       "file": "11253569361880612464.wav",
+       "start": 274.999,
+       "end": 292.519
+      }
+     ]
+    },
+    {
+     "turn": 10,
+     "lang": "en",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1831",
+       "file": "11781376959217630586.wav",
+       "start": 293.474,
+       "end": 308.834
+      },
+      {
+       "fleursId": "1938",
+       "file": "10235738076911595987.wav",
+       "start": 309.814,
+       "end": 321.184
+      },
+      {
+       "fleursId": "1698",
+       "file": "11966709226632417907.wav",
+       "start": 321.854,
+       "end": 328.274
+      }
+     ]
+    },
+    {
+     "turn": 11,
+     "lang": "vi",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1787",
+       "file": "10205789067921017036.wav",
+       "start": 329.229,
+       "end": 338.529
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "en-vi_c1",
+   "seconds": 312.3,
+   "turns": [
+    {
+     "turn": 0,
+     "lang": "vi",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1930",
+       "file": "1216952660621922687.wav",
+       "start": 0.5,
+       "end": 8.24
+      }
+     ]
+    },
+    {
+     "turn": 1,
+     "lang": "en",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1797",
+       "file": "12356293452530186109.wav",
+       "start": 9.619,
+       "end": 21.259
+      },
+      {
+       "fleursId": "1705",
+       "file": "10550734868852131138.wav",
+       "start": 21.603,
+       "end": 31.643
+      },
+      {
+       "fleursId": "1897",
+       "file": "10861831846737909528.wav",
+       "start": 32.416,
+       "end": 40.426
+      }
+     ]
+    },
+    {
+     "turn": 2,
+     "lang": "vi",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1883",
+       "file": "10751579734990864351.wav",
+       "start": 41.702,
+       "end": 55.132
+      },
+      {
+       "fleursId": "1864",
+       "file": "11865440625930247388.wav",
+       "start": 55.634,
+       "end": 72.844
+      }
+     ]
+    },
+    {
+     "turn": 3,
+     "lang": "en",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1846",
+       "file": "10344335557154974057.wav",
+       "start": 73.474,
+       "end": 84.424
+      }
+     ]
+    },
+    {
+     "turn": 4,
+     "lang": "vi",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1796",
+       "file": "10810237292880731030.wav",
+       "start": 85.035,
+       "end": 96.615
+      },
+      {
+       "fleursId": "1665",
+       "file": "10188670312101823236.wav",
+       "start": 97.102,
+       "end": 110.842
+      }
+     ]
+    },
+    {
+     "turn": 5,
+     "lang": "en",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "2005",
+       "file": "10471564175308895403.wav",
+       "start": 111.688,
+       "end": 116.958
+      },
+      {
+       "fleursId": "1982",
+       "file": "10481451226514948764.wav",
+       "start": 117.596,
+       "end": 127.736
+      }
+     ]
+    },
+    {
+     "turn": 6,
+     "lang": "vi",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1673",
+       "file": "11421402177781552960.wav",
+       "start": 128.827,
+       "end": 142.987
+      },
+      {
+       "fleursId": "1884",
+       "file": "10241630228065064831.wav",
+       "start": 143.222,
+       "end": 153.242
+      },
+      {
+       "fleursId": "1720",
+       "file": "12173157523480581032.wav",
+       "start": 153.581,
+       "end": 159.821
+      }
+     ]
+    },
+    {
+     "turn": 7,
+     "lang": "en",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1980",
+       "file": "12741024238657315067.wav",
+       "start": 160.468,
+       "end": 173.058
+      }
+     ]
+    },
+    {
+     "turn": 8,
+     "lang": "vi",
+     "monologue": true,
+     "sentences": [
+      {
+       "fleursId": "1870",
+       "file": "11041422100213829777.wav",
+       "start": 174.332,
+       "end": 182.972
+      },
+      {
+       "fleursId": "1732",
+       "file": "11192011819506936629.wav",
+       "start": 183.926,
+       "end": 199.096
+      },
+      {
+       "fleursId": "1830",
+       "file": "11294540912606279849.wav",
+       "start": 199.944,
+       "end": 210.384
+      },
+      {
+       "fleursId": "1689",
+       "file": "1015279164912843543.wav",
+       "start": 211.004,
+       "end": 225.884
+      }
+     ]
+    },
+    {
+     "turn": 9,
+     "lang": "en",
+     "monologue": true,
+     "sentences": [
+      {
+       "fleursId": "1895",
+       "file": "11200231708585274851.wav",
+       "start": 226.944,
+       "end": 237.074
+      },
+      {
+       "fleursId": "1675",
+       "file": "10052240106321793346.wav",
+       "start": 237.989,
+       "end": 246.679
+      },
+      {
+       "fleursId": "1824",
+       "file": "12190760535244332971.wav",
+       "start": 247.282,
+       "end": 262.252
+      },
+      {
+       "fleursId": "1752",
+       "file": "10536763405165824117.wav",
+       "start": 263.193,
+       "end": 273.393
+      }
+     ]
+    },
+    {
+     "turn": 10,
+     "lang": "vi",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1951",
+       "file": "10531614475822620460.wav",
+       "start": 274.212,
+       "end": 290.172
+      }
+     ]
+    },
+    {
+     "turn": 11,
+     "lang": "en",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1991",
+       "file": "1116401173651214130.wav",
+       "start": 291.517,
+       "end": 301.557
+      },
+      {
+       "fleursId": "1987",
+       "file": "10937407360976471523.wav",
+       "start": 302.322,
+       "end": 309.332
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "en-ar_c0",
+   "seconds": 326.9,
+   "turns": [
+    {
+     "turn": 0,
+     "lang": "en",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1723",
+       "file": "11426556553252626005.wav",
+       "start": 0.5,
+       "end": 13.24
+      }
+     ]
+    },
+    {
+     "turn": 1,
+     "lang": "ar",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1674",
+       "file": "13499623983940412623.wav",
+       "start": 14.03,
+       "end": 24.57
+      },
+      {
+       "fleursId": "1798",
+       "file": "1444538238502347888.wav",
+       "start": 25.441,
+       "end": 41.101
+      },
+      {
+       "fleursId": "1748",
+       "file": "1260918510710584407.wav",
+       "start": 41.738,
+       "end": 50.178
+      }
+     ]
+    },
+    {
+     "turn": 2,
+     "lang": "en",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1711",
+       "file": "1043394666292127188.wav",
+       "start": 51.477,
+       "end": 66.807
+      },
+      {
+       "fleursId": "1698",
+       "file": "11966709226632417907.wav",
+       "start": 67.259,
+       "end": 73.679
+      }
+     ]
+    },
+    {
+     "turn": 3,
+     "lang": "ar",
+     "monologue": true,
+     "sentences": [
+      {
+       "fleursId": "1945",
+       "file": "11462550791476817532.wav",
+       "start": 74.586,
+       "end": 80.906
+      },
+      {
+       "fleursId": "1771",
+       "file": "10223562251993082117.wav",
+       "start": 81.666,
+       "end": 96.426
+      },
+      {
+       "fleursId": "1825",
+       "file": "11186992850652335587.wav",
+       "start": 96.752,
+       "end": 104.302
+      },
+      {
+       "fleursId": "1940",
+       "file": "12943222207631713208.wav",
+       "start": 104.855,
+       "end": 130.565
+      }
+     ]
+    },
+    {
+     "turn": 4,
+     "lang": "en",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1802",
+       "file": "1042003289011443756.wav",
+       "start": 131.565,
+       "end": 137.165
+      },
+      {
+       "fleursId": "1938",
+       "file": "10235738076911595987.wav",
+       "start": 137.432,
+       "end": 148.802
+      }
+     ]
+    },
+    {
+     "turn": 5,
+     "lang": "ar",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "2008",
+       "file": "1420759361061420323.wav",
+       "start": 150.056,
+       "end": 164.916
+      },
+      {
+       "fleursId": "1889",
+       "file": "14056245330983138797.wav",
+       "start": 165.416,
+       "end": 170.236
+      }
+     ]
+    },
+    {
+     "turn": 6,
+     "lang": "en",
+     "monologue": true,
+     "sentences": [
+      {
+       "fleursId": "1895",
+       "file": "11200231708585274851.wav",
+       "start": 171.429,
+       "end": 181.559
+      },
+      {
+       "fleursId": "1675",
+       "file": "10052240106321793346.wav",
+       "start": 181.99,
+       "end": 190.68
+      },
+      {
+       "fleursId": "1864",
+       "file": "11318597463051480163.wav",
+       "start": 191.365,
+       "end": 210.135
+      },
+      {
+       "fleursId": "2005",
+       "file": "10471564175308895403.wav",
+       "start": 210.816,
+       "end": 216.086
+      }
+     ]
+    },
+    {
+     "turn": 7,
+     "lang": "ar",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1730",
+       "file": "10035416633083120372.wav",
+       "start": 217.46,
+       "end": 231.1
+      },
+      {
+       "fleursId": "1954",
+       "file": "12097559784550017261.wav",
+       "start": 231.928,
+       "end": 244.728
+      }
+     ]
+    },
+    {
+     "turn": 8,
+     "lang": "en",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1712",
+       "file": "11766033532714442721.wav",
+       "start": 245.723,
+       "end": 263.143
+      }
+     ]
+    },
+    {
+     "turn": 9,
+     "lang": "ar",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1816",
+       "file": "12705782385984839673.wav",
+       "start": 264.106,
+       "end": 274.556
+      }
+     ]
+    },
+    {
+     "turn": 10,
+     "lang": "en",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1982",
+       "file": "10481451226514948764.wav",
+       "start": 275.308,
+       "end": 285.448
+      },
+      {
+       "fleursId": "1797",
+       "file": "12356293452530186109.wav",
+       "start": 285.924,
+       "end": 297.564
+      },
+      {
+       "fleursId": "1824",
+       "file": "12190760535244332971.wav",
+       "start": 297.745,
+       "end": 312.715
+      }
+     ]
+    },
+    {
+     "turn": 11,
+     "lang": "ar",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1714",
+       "file": "10394942145902478734.wav",
+       "start": 313.874,
+       "end": 323.864
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "en-ar_c1",
+   "seconds": 306.8,
+   "turns": [
+    {
+     "turn": 0,
+     "lang": "ar",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1976",
+       "file": "10340788584398631536.wav",
+       "start": 0.5,
+       "end": 12.34
+      }
+     ]
+    },
+    {
+     "turn": 1,
+     "lang": "en",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1701",
+       "file": "11147918080606585533.wav",
+       "start": 13.586,
+       "end": 24.206
+      },
+      {
+       "fleursId": "1904",
+       "file": "1003119935936341070.wav",
+       "start": 24.542,
+       "end": 35.102
+      }
+     ]
+    },
+    {
+     "turn": 2,
+     "lang": "ar",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1787",
+       "file": "1145014263517642240.wav",
+       "start": 36.075,
+       "end": 44.835
+      },
+      {
+       "fleursId": "1757",
+       "file": "11635121783716683505.wav",
+       "start": 45.015,
+       "end": 57.495
+      }
+     ]
+    },
+    {
+     "turn": 3,
+     "lang": "en",
+     "monologue": true,
+     "sentences": [
+      {
+       "fleursId": "1980",
+       "file": "12741024238657315067.wav",
+       "start": 58.575,
+       "end": 71.165
+      },
+      {
+       "fleursId": "1987",
+       "file": "10937407360976471523.wav",
+       "start": 71.748,
+       "end": 78.758
+      },
+      {
+       "fleursId": "1930",
+       "file": "1261572251451962704.wav",
+       "start": 78.938,
+       "end": 88.018
+      },
+      {
+       "fleursId": "1897",
+       "file": "10861831846737909528.wav",
+       "start": 88.324,
+       "end": 96.334
+      }
+     ]
+    },
+    {
+     "turn": 4,
+     "lang": "ar",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1742",
+       "file": "13697395296517873707.wav",
+       "start": 97.231,
+       "end": 106.211
+      },
+      {
+       "fleursId": "1995",
+       "file": "10080665469720750912.wav",
+       "start": 106.72,
+       "end": 121.2
+      }
+     ]
+    },
+    {
+     "turn": 5,
+     "lang": "en",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1991",
+       "file": "1116401173651214130.wav",
+       "start": 122.58,
+       "end": 132.62
+      },
+      {
+       "fleursId": "1789",
+       "file": "10768814098664478369.wav",
+       "start": 133.577,
+       "end": 146.847
+      },
+      {
+       "fleursId": "1798",
+       "file": "1218355507714944126.wav",
+       "start": 147.275,
+       "end": 160.415
+      }
+     ]
+    },
+    {
+     "turn": 6,
+     "lang": "ar",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1795",
+       "file": "1035166469684084794.wav",
+       "start": 161.537,
+       "end": 185.027
+      },
+      {
+       "fleursId": "1723",
+       "file": "12909268459710168790.wav",
+       "start": 185.613,
+       "end": 196.613
+      },
+      {
+       "fleursId": "1703",
+       "file": "10634940561331464457.wav",
+       "start": 197.557,
+       "end": 203.697
+      }
+     ]
+    },
+    {
+     "turn": 7,
+     "lang": "en",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1825",
+       "file": "12782801286775256949.wav",
+       "start": 204.538,
+       "end": 213.778
+      }
+     ]
+    },
+    {
+     "turn": 8,
+     "lang": "ar",
+     "monologue": true,
+     "sentences": [
+      {
+       "fleursId": "1938",
+       "file": "11649331699647926628.wav",
+       "start": 215.161,
+       "end": 223.321
+      },
+      {
+       "fleursId": "1676",
+       "file": "11965576615136843543.wav",
+       "start": 223.79,
+       "end": 232.88
+      },
+      {
+       "fleursId": "1680",
+       "file": "10366294495925707527.wav",
+       "start": 233.616,
+       "end": 244.156
+      },
+      {
+       "fleursId": "1961",
+       "file": "14191884865856198701.wav",
+       "start": 244.75,
+       "end": 260.07
+      }
+     ]
+    },
+    {
+     "turn": 9,
+     "lang": "en",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1779",
+       "file": "12725120105000747485.wav",
+       "start": 260.823,
+       "end": 271.623
+      },
+      {
+       "fleursId": "1807",
+       "file": "1273817225649957097.wav",
+       "start": 272.421,
+       "end": 284.641
+      }
+     ]
+    },
+    {
+     "turn": 10,
+     "lang": "ar",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1705",
+       "file": "12508957343522803710.wav",
+       "start": 285.435,
+       "end": 291.645
+      }
+     ]
+    },
+    {
+     "turn": 11,
+     "lang": "en",
+     "monologue": false,
+     "sentences": [
+      {
+       "fleursId": "1846",
+       "file": "10344335557154974057.wav",
+       "start": 292.88,
+       "end": 303.83
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
