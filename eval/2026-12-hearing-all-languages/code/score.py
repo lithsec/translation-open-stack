@@ -18,7 +18,9 @@ for d in runs:
     system = d["_system"]; l = langs[d["code"]]
     ref = {s["file"]: s["raw"] for s in json.load(open(os.path.join(DATA, l["fleurs"], "set.json")))}
     rows = d["rows"]; ok = [r for r in rows if not r.get("error") and r["file"] in common[d["code"]]]
-    res.setdefault(d["code"], {})[system] = {
+    own = [r for r in rows if not r.get("error")]  # every sentence this recogniser answered, when that's more
+    res.setdefault(d["code"], {})[system] = ({"cer_own": round(cer([(ref[r["file"]], r["hyp"]) for r in own]), 1),
+                                              "sentences_own": len(own)} if len(own) > len(ok) else {}) | {
         "cer": round(cer([(ref[r["file"]], r["hyp"]) for r in ok]), 1), "sentences": len(ok), "errors": sum(1 for r in rows if r.get("error")),
         "empty": sum(1 for r in ok if not r["hyp"].strip()), "locale": d.get("locale")}
 json.dump(res, open(OUT, "w"), ensure_ascii=False, indent=1, sort_keys=True)

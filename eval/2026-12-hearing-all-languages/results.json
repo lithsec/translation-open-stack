@@ -254,10 +254,12 @@
  "ha": {
   "gemini": {
    "cer": 6.6,
+   "cer_own": 7.6,
    "empty": 0,
    "errors": 0,
    "locale": null,
-   "sentences": 95
+   "sentences": 95,
+   "sentences_own": 100
   },
   "omni300m": {
    "cer": 8.2,
@@ -275,10 +277,12 @@
   },
   "scribe": {
    "cer": 6.3,
+   "cer_own": 7.1,
    "empty": 0,
    "errors": 0,
    "locale": null,
-   "sentences": 95
+   "sentences": 95,
+   "sentences_own": 100
   }
  },
  "he": {
@@ -294,6 +298,13 @@
    "empty": 0,
    "errors": 0,
    "locale": "he-IL",
+   "sentences": 100
+  },
+  "chirp3": {
+   "cer": 8.7,
+   "empty": 0,
+   "errors": 0,
+   "locale": "iw-IL",
    "sentences": 100
   },
   "gemini": {
@@ -453,6 +464,13 @@
    "locale": "km-KH",
    "sentences": 100
   },
+  "chirp3": {
+   "cer": 13.2,
+   "empty": 0,
+   "errors": 0,
+   "locale": "km-KH",
+   "sentences": 100
+  },
   "gemini": {
    "cer": 15.3,
    "empty": 0,
@@ -524,24 +542,37 @@
  "lo": {
   "azure": {
    "cer": 19.0,
+   "cer_own": 19.4,
    "empty": 0,
    "errors": 0,
+   "locale": "lo-LA",
+   "sentences": 99,
+   "sentences_own": 100
+  },
+  "chirp3": {
+   "cer": 8.4,
+   "empty": 0,
+   "errors": 1,
    "locale": "lo-LA",
    "sentences": 99
   },
   "gemini": {
    "cer": 10.4,
+   "cer_own": 11.4,
    "empty": 0,
    "errors": 0,
    "locale": null,
-   "sentences": 99
+   "sentences": 99,
+   "sentences_own": 100
   },
   "live7b": {
    "cer": 14.4,
+   "cer_own": 15.2,
    "empty": 0,
    "errors": 0,
    "locale": null,
-   "sentences": 99
+   "sentences": 99,
+   "sentences_own": 100
   },
   "omni300m": {
    "cer": 17.4,
@@ -559,10 +590,12 @@
   },
   "scribe": {
    "cer": 10.8,
+   "cer_own": 13.4,
    "empty": 0,
    "errors": 0,
    "locale": null,
-   "sentences": 99
+   "sentences": 99,
+   "sentences_own": 100
   }
  },
  "lt": {
@@ -608,6 +641,13 @@
    "errors": 0,
    "locale": "mn-MN",
    "sentences": 100
+  },
+  "chirp3": {
+   "cer": 5.9,
+   "empty": 0,
+   "errors": 0,
+   "locale": "mn-MN",
+   "sentences": 100
   }
  },
  "mr": {
@@ -638,6 +678,13 @@
   },
   "azurert": {
    "cer": 10.0,
+   "empty": 0,
+   "errors": 0,
+   "locale": "my-MM",
+   "sentences": 100
+  },
+  "chirp3": {
+   "cer": 41.3,
    "empty": 0,
    "errors": 0,
    "locale": "my-MM",
@@ -906,24 +953,30 @@
  "ta": {
   "azure": {
    "cer": 6.4,
+   "cer_own": 11.1,
    "empty": 0,
    "errors": 0,
    "locale": "ta-IN",
-   "sentences": 98
+   "sentences": 98,
+   "sentences_own": 100
   },
   "azurert": {
    "cer": 9.7,
+   "cer_own": 15.6,
    "empty": 0,
    "errors": 0,
    "locale": "ta-IN",
-   "sentences": 98
+   "sentences": 98,
+   "sentences_own": 100
   },
   "gemini": {
    "cer": 6.5,
+   "cer_own": 12.3,
    "empty": 0,
    "errors": 0,
    "locale": null,
-   "sentences": 98
+   "sentences": 98,
+   "sentences_own": 100
   },
   "omni300m": {
    "cer": 9.7,
@@ -941,17 +994,21 @@
   },
   "scribe": {
    "cer": 8.7,
+   "cer_own": 14.5,
    "empty": 0,
    "errors": 0,
    "locale": null,
-   "sentences": 98
+   "sentences": 98,
+   "sentences_own": 100
   },
   "transcribe": {
    "cer": 7.7,
+   "cer_own": 13.7,
    "empty": 0,
    "errors": 0,
    "locale": "ta-IN",
-   "sentences": 98
+   "sentences": 98,
+   "sentences_own": 100
   }
  },
  "te": {
@@ -1037,6 +1094,13 @@
    "empty": 0,
    "errors": 0,
    "locale": "zh-HK",
+   "sentences": 100
+  },
+  "chirp3": {
+   "cer": 11.2,
+   "empty": 0,
+   "errors": 0,
+   "locale": "yue-Hant-HK",
    "sentences": 100
   }
  },

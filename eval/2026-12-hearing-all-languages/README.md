@@ -27,6 +27,11 @@ best of the recognisers measured, but it beats Azure in Nepali and Hebrew.
 
 MAI, where the plan uses it, hears better than Azure in every one of its 14 languages (Swahili 3.7% against 11.4%).
 
+Google Chirp 3, one sentence per request, hears Lao (8.4%), Hebrew (8.7%) and Mongolian (5.9%) better than anything
+else measured, ties Omnilingual 7B for Khmer (13.2%), and is worse for Cantonese (11.2% against Azure's 8.1%) and
+Burmese (41.3%, from one sentence it looped on; 8.4% without it). It has no Sindhi. Standard only, and turn by turn
+only ([below](#chirp-3-one-sentence-per-request)).
+
 ## Method
 
 - **Sentences:** the first 100 recordings of distinct sentences in each language's FLEURS test tarball (CC BY 4.0;
@@ -46,10 +51,11 @@ MAI, where the plan uses it, hears better than Azure in every one of its 14 lang
     language ID (`code/omni_job.py`).
   - Scribe v2 through OpenRouter (zero retention, ElevenLabs only, as Talk sends it) and Gemini 3.5 Transcribe
     (Standard only) (`code/hear_cloud.py`).
+  - Google Chirp 3, one sync request per sentence, `us` (`code/hear_chirp.py`; see the Chirp 3 section).
   - Amazon Transcribe streaming, us-east-2, each sentence one stream sent in 200 ms chunks as fast as the socket
     takes them, as Talk sends a turn (`code/hear_transcribe.py`).
-- **Cost:** about $20. Azure 23 h at $0.36, MAI 5 h at $0.54, Azure live 1.4 h at $1, Scribe $0.77, Gemini about $1,
-  Transcribe about $3, Omnilingual about 2 GPU-hours.
+- **Cost:** about $22. Azure 23 h at $0.36, MAI 5 h at $0.54, Azure live 1.4 h at $1, Scribe $0.77, Gemini about $1,
+  Transcribe about $3, Chirp 3 about $2.10, Omnilingual about 2 GPU-hours.
 
 Not covered: FLEURS has no recordings for Haitian Creole, Akan, Albanian, Basque, Kinyarwanda, Sundanese, Sinhala,
 Traditional Chinese (Mandarin) or European Portuguese. Bengali (Bangladesh) and Norwegian use the Bengali (India) and
@@ -61,17 +67,47 @@ Bokmål recordings. Soniox, which hears some languages when both people's langua
 
 Characters wrong (%), best per language in bold.
 
-| Language | Azure | Azure live | MAI | Transcribe | Omnilingual 7B | Omnilingual 7B, live service | Omnilingual 300M | Scribe v2 | Gemini Transcribe |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Belarusian |  |  |  | 2.9 | **2.0** |  | 4.0 | 2.7 | 2.1 |
-| Hausa |  |  |  |  | **6.3** |  | 8.2 | **6.3** | 6.6 |
-| Sindhi |  |  |  |  | 10.4 |  | 10.6 | 10.2 | **8.4** |
-| Nepali | 27.9 | 11.1 |  | 9.3 | 5.9 | 8.8 | 8.5 | 7.9 | **4.8** |
-| Khmer | 30.4 |  |  | 15.3 | **13.2** | 17.0 | 17.2 | 14.6 | 15.3 |
-| Burmese | 12.3 | 10.0 |  | 11.0 | **6.5** | 8.9 | 10.4 | 9.6 | 9.3 |
-| Lao | 19.0 |  |  |  | 11.8 | 14.4 | 17.4 | 10.8 | **10.4** |
-| Hebrew | 11.6 | 11.3 |  | 9.4 | **9.3** |  | 13.2 | **9.3** | **9.3** |
-| Tamil | **6.4** | 9.7 |  | 7.7 | 7.5 |  | 9.7 | 8.7 | 6.5 |
+| Language | Azure | Azure live | MAI | Transcribe | Omnilingual 7B | Omnilingual 7B, live service | Omnilingual 300M | Scribe v2 | Gemini Transcribe | Chirp 3 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Belarusian |  |  |  | 2.9 | **2.0** |  | 4.0 | 2.7 | 2.1 |  |
+| Hausa |  |  |  |  | **6.3** |  | 8.2 | **6.3** | 6.6 |  |
+| Sindhi |  |  |  |  | 10.4 |  | 10.6 | 10.2 | **8.4** |  |
+| Nepali | 27.9 | 11.1 |  | 9.3 | 5.9 | 8.8 | 8.5 | 7.9 | **4.8** |  |
+| Khmer | 30.4 |  |  | 15.3 | **13.2** | 17.0 | 17.2 | 14.6 | 15.3 | **13.2** |
+| Burmese | 12.3 | 10.0 |  | 11.0 | **6.5** | 8.9 | 10.4 | 9.6 | 9.3 | 41.3 |
+| Lao | 19.0 |  |  |  | 11.8 | 14.4 | 17.4 | 10.8 | 10.4 | **8.4** |
+| Hebrew | 11.6 | 11.3 |  | 9.4 | 9.3 |  | 13.2 | 9.3 | 9.3 | **8.7** |
+| Tamil | **6.4** | 9.7 |  | 7.7 | 7.5 |  | 9.7 | 8.7 | 6.5 |  |
+
+## Chirp 3, one sentence per request
+
+Google's Chirp 3 (Speech-to-Text v2, model `chirp_3`) heard each sentence as one sync `Recognize` request, the
+language given, three at a time: a finished turn, as a turn-by-turn hearer sends it (`code/hear_chirp.py`). Setup: a
+Google Cloud project with the Speech-to-Text API enabled, the `us` endpoint (`us-speech.googleapis.com`, the implicit
+recognizer `_`), and a token from `gcloud auth print-access-token` in `GCP_TOKEN`; Speech data logging was left off.
+Chirp 3's locales (the v2 supported-languages list): Khmer `km-KH`, Lao `lo-LA`, Burmese `my-MM`, Hebrew `iw-IL`,
+Mongolian `mn-MN`, Cantonese `yue-Hant-HK`, in `us` and `eu`. It has no Sindhi (chirp and chirp_2 only), so Sindhi
+wasn't run. Sync `Recognize` takes at most 60 s of audio: it refused the one long Lao recording Omnilingual also refused.
+
+| Language | Chirp 3 | Best other measured | Chirp 3, all its sentences |
+|---|---:|---|---:|
+| Cantonese | 11.2 | Azure 8.1 | same set (n=100) |
+| Khmer | 13.2 | Omnilingual 7B 13.2 | same set (n=100) |
+| Burmese | 41.3 | Omnilingual 7B 6.5 | same set (n=100) |
+| Lao | 8.4 | Gemini Transcribe 10.4 | same set (n=99) |
+| Hebrew | 8.7 | Gemini Transcribe 9.3 | same set (n=100) |
+| Mongolian | 5.9 | Azure 8.7 | same set (n=100) |
+
+- Burmese's 41.3% is one sentence: Chirp 3 looped, repeating a phrase for hundreds of characters, which is 80% of its
+  Burmese errors. Without that sentence it is 8.4%. A loop like that on a turn is a garbled turn, so it counts.
+- Cantonese: Chirp 3 writes spoken Cantonese where the FLEURS transcripts use written Chinese, and swaps some words
+  outright; Azure stays ahead.
+- **Response time** (request sent to response received, whole sentences of about 12 s): median 1.6 s, 90th
+  percentile 2.2 s across the 599 requests (Hebrew and Cantonese fastest, median 1.4 s; Khmer slowest, 1.8 s).
+- **Standard only.** Chirp 3 is a Google AI service, so it never serves Private.
+- **Turn by turn only.** Streaming Chirp 3 sends its text in blocks about 5.5 s apart (the 2026-11 Lao and Khmer
+  eval, `../2026-11-chirp3-lao-khmer`), so it fits hearing a finished turn, not live captions.
+- Cost: 131 billed minutes (per second, rounded up per request) at $0.016, about $2.10.
 
 ## Omnilingual as a call hears it
 
