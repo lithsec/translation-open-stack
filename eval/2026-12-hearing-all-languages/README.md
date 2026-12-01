@@ -372,6 +372,88 @@ recordings carried. Speech at real-world SNRs of 20 dB and less triggers it on i
   Pair guest, and AudioIO's make-up gain (up to 12x) raises noise and speech together. No phone audio was used
   here.
 
+### A guard for the gate held open
+
+Rule (c) leaves the second trap: its floor never moves while the gate is open, so noise over the bar from the first
+chunk, or a noise that steps up over it, holds the gate open (RouteHearHub cuts a piece every 15 s; the streaming
+hubs never shut). Guards on top of (c), simulated in `code/gate_guard.py` (numbers `gate/guards.json`; the same clips
+and noises, every hub's timings) plus two new cases: **(i)** pink or babble at 0.04 or 0.06 RMS from the very first
+chunk, speech at 0.12 or 0.2 RMS; **(ii)** fast continuous speech, 2 clips a language of sentences with their inner
+pauses cut to 60 ms and no gap between them, 20-22 s each, to see whether a guard shuts the gate inside speech.
+
+- **g1** (open 2 s / 3 s: floor = max(floor, the quietest chunk of that window), speech level reset),
+  **g3** (open 5 s, no chunk of the last 3 s under 2 x floor: floor = their median) and **g4** (open 3 s / 2 s and
+  the window's 90th percentile under twice its 10th: floor = the median) all fire inside speech too: 2-9% of the
+  speech lost even at 40 dB (g1-2s, g4-2s), and 31-52% at 6 dB (all of them).
+- **g2** (an always-on minimum tracker n, rising 0.002 / 0.005 a chunk; bar from max(floor, n)) loses less speech but
+  clears slowly (first shut on loud pink noise alone after 7.6-14.9 s) and opens on babble alone 46-80% of the time.
+- **g5** (added here): open for 5 s and even the quietest chunk of those 5 s is over 40% of their median, so nothing
+  in them dips the way speech does between syllables. Then floor = max(floor, 0.7 x that quietest chunk) and the
+  speech level is reset. Variants: 3 s, 8 s, 50% / 35%, x1.0 / x0.85.
+
+**route** (recall / share of the noise alone sent; (i): speech at 0.12 RMS, noise at 0.06 RMS from the first chunk)
+
+| Guard | 0.05 pink 15 dB | 0.05 pink 10 dB | 0.05 pink 6 dB | 0.05 babble 10 dB | 0.12 pink 10 dB | 0.12 pink 6 dB | 0.12 babble 10 dB | 0.05 step 8 dB | (i) pink 0.06 | (i) babble 0.06 | (i) first shut on noise alone, p50 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| current | 74.3% / 0% | 38.0% / 0% | 19.7% / 0% | 40.7% / 1% | 88.0% / 87% | 96.7% / 100% | 90.7% / 44% | 96.8% / 21% | 96.7% / 100% | 97.3% / 90% | 14.9 s |
+| c | 99.5% / 0% | 99.3% / 0% | 99.3% / 17% | 99.3% / 16% | 100.0% / 100% | 100.0% / 100% | 100.0% / 100% | 99.9% / 21% | 100.0% / 100% | 100.0% / 100% | 14.9 s |
+| g1-2s | 95.7% / 0% | 83.9% / 0% | 54.4% / 1% | 87.8% / 6% | 84.4% / 5% | 52.7% / 5% | 87.2% / 11% | 92.7% / 6% | 50.7% / 5% | 60.1% / 9% | 2.5 s |
+| g1-3s | 99.0% / 0% | 97.1% / 0% | 67.1% / 1% | 96.5% / 7% | 96.9% / 7% | 65.7% / 7% | 98.2% / 14% | 98.7% / 8% | 65.4% / 7% | 83.6% / 14% | 3.5 s |
+| g2-002 | 99.4% / 0% | 97.9% / 0% | 85.3% / 1% | 99.0% / 10% | 98.9% / 28% | 89.4% / 39% | 99.6% / 76% | 99.9% / 21% | 89.8% / 40% | 98.2% / 80% | 14.9 s |
+| g2-005 | 99.2% / 0% | 95.2% / 0% | 70.0% / 1% | 97.6% / 7% | 96.2% / 11% | 72.5% / 16% | 98.4% / 46% | 99.5% / 20% | 72.8% / 16% | 90.4% / 46% | 7.6 s |
+| g3 | 98.6% / 0% | 91.8% / 0% | 64.7% / 2% | 89.3% / 10% | 82.0% / 11% | 56.7% / 11% | 83.4% / 28% | 88.8% / 11% | 57.0% / 11% | 61.9% / 17% | 5.5 s |
+| g4 | 98.2% / 0% | 93.0% / 0% | 68.9% / 1% | 95.4% / 6% | 93.8% / 7% | 65.7% / 7% | 94.4% / 12% | 95.8% / 8% | 68.6% / 7% | 69.9% / 12% | 3.5 s |
+| g4-2s | 88.0% / 0% | 81.0% / 0% | 47.6% / 1% | 77.7% / 5% | 75.6% / 5% | 47.0% / 5% | 80.9% / 9% | 84.3% / 6% | 48.2% / 5% | 51.6% / 9% | 2.5 s |
+| g5-3s-50 | 99.3% / 0% | 98.4% / 0% | 67.2% / 1% | 97.4% / 7% | 97.9% / 7% | 65.3% / 7% | 99.3% / 16% | 98.4% / 8% | 64.5% / 7% | 84.3% / 15% | 3.5 s |
+| g5-3s-40 | 99.2% / 0% | 96.9% / 0% | 67.2% / 1% | 96.5% / 7% | 96.4% / 7% | 65.7% / 7% | 98.8% / 14% | 98.6% / 8% | 65.4% / 7% | 84.6% / 14% | 3.5 s |
+| g5-5s-40 | 99.5% / 0% | 99.2% / 0% | 84.5% / 2% | 99.3% / 13% | 99.7% / 11% | 82.5% / 11% | 99.8% / 37% | 99.3% / 11% | 82.2% / 11% | 98.1% / 25% | 5.5 s |
+| g5-5s-40-x07 | 99.5% / 0% | 99.3% / 0% | 96.1% / 2% | 99.3% / 14% | 99.9% / 11% | 99.8% / 11% | 100.0% / 82% | 99.8% / 11% | 99.8% / 11% | 100.0% / 71% | 5.5 s |
+| g5-5s-40-x085 | 99.5% / 0% | 99.3% / 0% | 93.2% / 2% | 99.3% / 12% | 99.9% / 11% | 97.6% / 11% | 99.9% / 44% | 99.8% / 11% | 94.1% / 11% | 99.7% / 43% | 5.5 s |
+| g5-5s-35-x085 | 99.5% / 0% | 99.3% / 0% | 93.2% / 2% | 99.3% / 12% | 99.9% / 11% | 97.6% / 11% | 99.9% / 44% | 99.8% / 11% | 94.1% / 11% | 99.7% / 43% | 5.5 s |
+| g5-8s-40 | 99.5% / 0% | 99.2% / 0% | 90.1% / 3% | 99.3% / 12% | 99.7% / 17% | 86.7% / 17% | 100.0% / 55% | 99.8% / 17% | 87.8% / 17% | 99.9% / 47% | 8.5 s |
+
+In fast continuous speech (ii), times the gate shut while the speech went on:
+
+**(ii) fast continuous speech** (12 clips of 20-22 s; recall / times the gate shut while the speech went on, quiet closes; RouteHearHub)
+
+| Guard | 0.05 pink 30 dB | 0.05 pink 20 dB | 0.05 pink 10 dB | 0.05 babble 30 dB | 0.05 babble 20 dB | 0.05 babble 10 dB | 0.12 pink 30 dB | 0.12 pink 20 dB | 0.12 pink 10 dB | 0.12 babble 30 dB | 0.12 babble 20 dB | 0.12 babble 10 dB |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| current | 98.8% / 7 | 98.4% / 12 | 77.8% / 34 | 98.8% / 7 | 98.3% / 12 | 82.3% / 29 | 100.0% / 3 | 100.0% / 3 | 100.0% / 0 | 100.0% / 3 | 100.0% / 3 | 100.0% / 0 |
+| c | 100.0% / 3 | 100.0% / 4 | 100.0% / 11 | 100.0% / 3 | 100.0% / 4 | 99.8% / 9 | 100.0% / 2 | 100.0% / 2 | 100.0% / 0 | 100.0% / 2 | 100.0% / 2 | 100.0% / 0 |
+| g1-2s | 98.2% / 21 | 98.2% / 23 | 86.5% / 63 | 98.2% / 22 | 93.5% / 25 | 80.8% / 55 | 98.2% / 21 | 98.2% / 27 | 71.1% / 46 | 98.2% / 20 | 93.8% / 23 | 71.1% / 53 |
+| g1-3s | 98.9% / 7 | 98.9% / 9 | 97.9% / 46 | 98.9% / 6 | 98.9% / 9 | 98.4% / 34 | 98.9% / 7 | 98.9% / 9 | 89.2% / 43 | 98.9% / 6 | 98.9% / 10 | 98.6% / 36 |
+| g2-002 | 100.0% / 3 | 99.8% / 7 | 98.3% / 38 | 100.0% / 3 | 99.8% / 5 | 98.9% / 31 | 100.0% / 3 | 100.0% / 7 | 99.0% / 16 | 100.0% / 3 | 100.0% / 7 | 99.5% / 12 |
+| g2-005 | 99.2% / 12 | 99.1% / 17 | 94.2% / 87 | 99.3% / 11 | 99.0% / 18 | 96.9% / 71 | 99.2% / 11 | 99.1% / 16 | 95.1% / 65 | 99.3% / 11 | 99.1% / 17 | 96.9% / 53 |
+| g3 | 99.3% / 4 | 99.3% / 5 | 99.4% / 12 | 99.3% / 4 | 99.3% / 5 | 99.1% / 10 | 93.3% / 26 | 98.5% / 8 | 43.5% / 40 | 93.8% / 26 | 92.9% / 10 | 50.7% / 46 |
+| g4 | 98.8% / 4 | 98.8% / 5 | 86.4% / 23 | 98.8% / 4 | 98.8% / 5 | 79.0% / 22 | 98.8% / 3 | 98.8% / 3 | 83.4% / 8 | 98.8% / 3 | 98.8% / 3 | 84.0% / 13 |
+| g4-2s | 83.9% / 22 | 82.5% / 22 | 59.0% / 31 | 83.9% / 22 | 83.9% / 23 | 53.1% / 36 | 83.9% / 21 | 75.9% / 21 | 55.1% / 23 | 83.9% / 21 | 75.9% / 21 | 59.3% / 24 |
+| g5-3s-50 | 98.9% / 4 | 98.9% / 5 | 98.9% / 17 | 98.9% / 4 | 98.9% / 5 | 98.1% / 17 | 100.0% / 2 | 100.0% / 2 | 98.5% / 20 | 98.9% / 3 | 98.9% / 3 | 98.6% / 11 |
+| g5-3s-40 | 98.9% / 5 | 98.9% / 6 | 93.7% / 42 | 98.9% / 4 | 98.9% / 6 | 98.4% / 32 | 98.9% / 4 | 98.9% / 4 | 96.3% / 41 | 98.9% / 3 | 98.9% / 4 | 94.1% / 27 |
+| g5-5s-40 | 100.0% / 3 | 100.0% / 4 | 99.6% / 23 | 100.0% / 3 | 100.0% / 4 | 99.6% / 14 | 100.0% / 2 | 100.0% / 2 | 99.8% / 19 | 100.0% / 2 | 100.0% / 2 | 100.0% / 8 |
+| g5-5s-40-x07 | 100.0% / 3 | 100.0% / 4 | 100.0% / 12 | 100.0% / 3 | 100.0% / 4 | 99.8% / 10 | 100.0% / 2 | 100.0% / 2 | 100.0% / 4 | 100.0% / 2 | 100.0% / 2 | 100.0% / 1 |
+| g5-5s-40-x085 | 100.0% / 3 | 100.0% / 4 | 100.0% / 15 | 100.0% / 3 | 100.0% / 4 | 99.6% / 13 | 100.0% / 2 | 100.0% / 2 | 100.0% / 10 | 100.0% / 2 | 100.0% / 2 | 100.0% / 5 |
+| g5-5s-35-x085 | 100.0% / 3 | 100.0% / 4 | 100.0% / 16 | 100.0% / 3 | 100.0% / 4 | 99.8% / 11 | 100.0% / 2 | 100.0% / 2 | 100.0% / 12 | 100.0% / 2 | 100.0% / 2 | 100.0% / 5 |
+| g5-8s-40 | 100.0% / 3 | 100.0% / 4 | 99.6% / 16 | 100.0% / 3 | 100.0% / 4 | 99.8% / 9 | 100.0% / 2 | 100.0% / 2 | 100.0% / 7 | 100.0% / 2 | 100.0% / 2 | 99.8% / 3 |
+| c (azure) | 100.0% / 0 | 100.0% / 0 | 100.0% / 4 | 100.0% / 0 | 100.0% / 0 | 100.0% / 4 | 100.0% / 0 | 100.0% / 0 | 100.0% / 0 | 100.0% / 0 | 100.0% / 0 | 100.0% / 0 |
+| g5-5s-40-x07 (azure) | 100.0% / 0 | 100.0% / 0 | 100.0% / 4 | 100.0% / 0 | 100.0% / 0 | 100.0% / 4 | 100.0% / 0 | 100.0% / 0 | 100.0% / 0 | 100.0% / 0 | 100.0% / 0 | 100.0% / 0 |
+| c (standard) | 100.0% / 15 | 100.0% / 17 | 100.0% / 21 | 100.0% / 15 | 100.0% / 17 | 100.0% / 23 | 100.0% / 5 | 100.0% / 6 | 100.0% / 0 | 100.0% / 5 | 100.0% / 6 | 100.0% / 0 |
+| g5-5s-40-x07 (standard) | 100.0% / 15 | 100.0% / 17 | 99.9% / 23 | 100.0% / 15 | 100.0% / 17 | 100.0% / 25 | 100.0% / 5 | 100.0% / 6 | 100.0% / 15 | 100.0% / 5 | 100.0% / 6 | 100.0% / 7 |
+
+(At 0.12 RMS and 10 dB, (c) alone is held open by the noise from the first chunk, so it never shuts at all; the
+guarded gate shuts there like the others.)
+
+**Pick: g5 at 5 s, 40%, x0.7.** It loses the least speech of the guards: within half a point of (c) alone in every
+case down to 8 dB, on all three hubs; the most it costs is 3.2 points, at 6 dB (RouteHearHub, 0.05 RMS pink: 96.1%
+against 99.3%; StandardHub, 0.12 RMS babble: 96.9% against 100%, where (c) alone is held open). In fast continuous
+speech it shuts the gate inside speech about as often as (c) alone (12 against 11 at 10 dB). Lockouts over 1 s,
+summed over every level, noise and SNR: RouteHearHub 13 (74 s of speech) against (c)'s 8 (27 s) and today's 1,168
+(6,569 s); g1-3s 303, g4 528, g2 at 0.005 421. It ends the hold on
+steady noise after 5.5 s (11-12% of the noise alone sent, against 100%) on all three hubs alike (AzureStreamHub:
+99.5-100% recall, 12% sent; StandardHub: 98.9-100%, 10%). Its limit is babble: talk-like noise dips like speech, so
+the guard rarely fires on it (66-87% of babble alone at 0.06 RMS or 10 dB sent; (c) alone 100%). In Talk at the table
+and in Pair, NearVoiceGate in front already turns distant voices into quiet noise. With x0.85 instead of x0.7, babble
+drops to 38-52% sent, at a cost of 2-6 points of recall at 6 dB.
+
 ## Every language, on its recogniser today
 
 | Language | Heard by (Pair, Standard) | Characters wrong | Sentences |
