@@ -9,15 +9,20 @@ recogniser that could hear it.
 
 | Language | Today | Best measured | Notes |
 |---|---:|---|---|
-| Nepali | 27.9% (Azure, one utterance at a time) | Gemini Transcribe 4.8%, Omnilingual 7B 5.9%, Scribe v2 7.9% | Azure's file API drops vowel signs (ा ि ी ो) in every sentence; Azure's live stream doesn't (11.1%) |
-| Khmer | 13.2% (Omnilingual 7B) | Omnilingual 7B 13.2%, Scribe v2 14.6% | Talk hears Khmer with Scribe v2 at Standard and Pair streams it to Amazon Transcribe (not measured here; 18.2% on PR #106's 24 sentences) |
-| Burmese | 12.3% (Azure) | Omnilingual 7B 6.5% | Azure's live stream 10.0% |
+| Nepali | 27.9% (Azure, one utterance at a time) | Gemini Transcribe 4.8%, Omnilingual 7B 5.9%, Scribe v2 7.9%, Transcribe 9.3% | Azure's file API drops vowel signs (ा ि ी ो) in every sentence; Azure's live stream doesn't (11.1%) |
+| Khmer | 13.2% (Omnilingual 7B) | Omnilingual 7B 13.2%, Scribe v2 14.6%, Transcribe 15.3% | Talk hears Khmer with Scribe v2 at Standard and Pair streams it to Amazon Transcribe |
+| Burmese | 12.3% (Azure) | Omnilingual 7B 6.5% | Azure's live stream 10.0%, Transcribe 11.0% |
 | Lao | 11.8% (Omnilingual 7B) | Gemini Transcribe 10.4%, Scribe v2 10.8% | within about a point of each other: no clear better choice |
 | Hebrew | 11.6% (Azure) | 9.3% (Omnilingual 7B, Scribe v2, Gemini Transcribe) | about 2 points; most of Azure's gap is one garbled sentence |
 
 Three more languages have no Azure language at all, so the routes that can't use Google (Private, and under-18
 accounts) can't hear them today; at Standard an adult gets Gemini Live, not measured here. Omnilingual 7B hears them:
 Belarusian 2.0%, Hausa 6.3%, Sindhi 10.4% (Gemini Transcribe 8.4%).
+
+Amazon Transcribe, the one cloud recogniser Private may use (with the AWS account's verified AI opt-out), streams
+Nepali (9.3%), Burmese (11.0%), Hebrew (9.4%), Tamil (7.7%), Belarusian (2.9%) and Khmer (15.3%), but not Lao,
+Hausa or Sindhi (its streaming language list has none of them; Hausa is batch only). Where it streams it is never the
+best of the recognisers measured, but it beats Azure in Nepali and Hebrew.
 
 MAI, where the plan uses it, hears better than Azure in every one of its 14 languages (Swahili 3.7% against 11.4%).
 
@@ -40,8 +45,10 @@ MAI, where the plan uses it, hears better than Azure in every one of its 14 lang
     language ID (`code/omni_job.py`).
   - Scribe v2 through OpenRouter (zero retention, ElevenLabs only, as Talk sends it) and Gemini 3.5 Transcribe
     (Standard only) (`code/hear_cloud.py`).
-- **Cost:** about $16. Azure 23 h at $0.36, MAI 5 h at $0.54, Azure live 1.4 h at $1, Scribe $0.77, Gemini about $1,
-  Omnilingual about 1.5 GPU-hours.
+  - Amazon Transcribe streaming, us-east-2, each sentence one stream sent in 200 ms chunks as fast as the socket
+    takes them, as Talk sends a turn (`code/hear_transcribe.py`).
+- **Cost:** about $19. Azure 23 h at $0.36, MAI 5 h at $0.54, Azure live 1.4 h at $1, Scribe $0.77, Gemini about $1,
+  Transcribe about $3, Omnilingual about 1.5 GPU-hours.
 
 Not covered: FLEURS has no recordings for Haitian Creole, Akan, Albanian, Basque, Kinyarwanda, Sundanese, Sinhala,
 Traditional Chinese (Mandarin) or European Portuguese. Bengali (Bangladesh) and Norwegian use the Bengali (India) and
@@ -53,17 +60,17 @@ Bokmål recordings. Soniox, which hears some languages when both people's langua
 
 Characters wrong (%), best per language in bold.
 
-| Language | Azure | Azure live | MAI | Omnilingual 7B | Omnilingual 300M | Scribe v2 | Gemini Transcribe |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| Belarusian |  |  |  | **2.0** | 4.0 | 2.7 | 2.1 |
-| Hausa |  |  |  | **6.3** | 8.2 | **6.3** | 6.6 |
-| Sindhi |  |  |  | 10.4 | 10.6 | 10.2 | **8.4** |
-| Nepali | 27.9 | 11.1 |  | 5.9 | 8.5 | 7.9 | **4.8** |
-| Khmer | 30.4 |  |  | **13.2** | 17.2 | 14.6 | 15.3 |
-| Burmese | 12.3 | 10.0 |  | **6.5** | 10.4 | 9.6 | 9.3 |
-| Lao | 19.0 |  |  | 11.8 | 17.4 | 10.8 | **10.4** |
-| Hebrew | 11.6 | 11.3 |  | **9.3** | 13.2 | **9.3** | **9.3** |
-| Tamil | **6.4** | 9.7 |  | 7.5 | 9.7 | 8.7 | 6.5 |
+| Language | Azure | Azure live | MAI | Transcribe | Omnilingual 7B | Omnilingual 300M | Scribe v2 | Gemini Transcribe |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Belarusian |  |  |  | 2.9 | **2.0** | 4.0 | 2.7 | 2.1 |
+| Hausa |  |  |  |  | **6.3** | 8.2 | **6.3** | 6.6 |
+| Sindhi |  |  |  |  | 10.4 | 10.6 | 10.2 | **8.4** |
+| Nepali | 27.9 | 11.1 |  | 9.3 | 5.9 | 8.5 | 7.9 | **4.8** |
+| Khmer | 30.4 |  |  | 15.3 | **13.2** | 17.2 | 14.6 | 15.3 |
+| Burmese | 12.3 | 10.0 |  | 11.0 | **6.5** | 10.4 | 9.6 | 9.3 |
+| Lao | 19.0 |  |  |  | 11.8 | 17.4 | 10.8 | **10.4** |
+| Hebrew | 11.6 | 11.3 |  | 9.4 | **9.3** | 13.2 | **9.3** | **9.3** |
+| Tamil | **6.4** | 9.7 |  | 7.7 | 7.5 | 9.7 | 8.7 | 6.5 |
 
 ## Every language, on its recogniser today
 

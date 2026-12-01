@@ -70,6 +70,13 @@
    "errors": 0,
    "locale": null,
    "sentences": 100
+  },
+  "transcribe": {
+   "cer": 2.9,
+   "empty": 0,
+   "errors": 0,
+   "locale": "be-BY",
+   "sentences": 100
   }
  },
  "bg": {
@@ -316,6 +323,13 @@
    "errors": 0,
    "locale": null,
    "sentences": 100
+  },
+  "transcribe": {
+   "cer": 9.4,
+   "empty": 0,
+   "errors": 0,
+   "locale": "he-IL",
+   "sentences": 100
   }
  },
  "hi": {
@@ -465,6 +479,13 @@
    "empty": 0,
    "errors": 0,
    "locale": null,
+   "sentences": 100
+  },
+  "transcribe": {
+   "cer": 15.3,
+   "empty": 0,
+   "errors": 0,
+   "locale": "km-KH",
    "sentences": 100
   }
  },
@@ -635,6 +656,13 @@
    "errors": 0,
    "locale": null,
    "sentences": 100
+  },
+  "transcribe": {
+   "cer": 11.0,
+   "empty": 0,
+   "errors": 0,
+   "locale": "my-MM",
+   "sentences": 100
   }
  },
  "nb": {
@@ -687,6 +715,13 @@
    "empty": 0,
    "errors": 0,
    "locale": null,
+   "sentences": 100
+  },
+  "transcribe": {
+   "cer": 9.3,
+   "empty": 0,
+   "errors": 0,
+   "locale": "ne-NP",
    "sentences": 100
   }
  },
@@ -881,6 +916,13 @@
    "empty": 0,
    "errors": 0,
    "locale": null,
+   "sentences": 98
+  },
+  "transcribe": {
+   "cer": 7.7,
+   "empty": 0,
+   "errors": 0,
+   "locale": "ta-IN",
    "sentences": 98
   }
  },
