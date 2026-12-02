@@ -8,11 +8,12 @@
 #   optional best-pause window: once the turn is w_end long, cut at the best pause in its last w_len chunks
 #   (pick: the longest run of dips, or the deepest), a dip being a chunk not loud or under dip x the turn's median
 #   loud level; no dip: cut at the window's end. The rest starts the next turn.
-# Objectives: lag p90 (sentence speech end -> close of the piece holding it, s; lower) and the share of cuts that
-# fall in a pause between two sentences (higher). Also: lag p50, mid-sentence cuts per sentence, sentence ends per
+# Objectives: lag p90 (sentence speech end -> close of the piece holding it, s; lower) and mid-sentence cuts per
+# sentence (lower; OBJ=share: the share of cuts that fall in a pause between two sentences, higher). Also: lag p50, mid-sentence cuts per sentence, sentence ends per
 # piece, pieces per minute.
 #   python3 -I gate_search.py CLIPS_DIR LANG TRIALS OUT.json
 #   python3 -I gate_search.py --score CLIPS_DIR LANG 'PARAMS_JSON'     (one rule on every split)
+#   python3 -I gate_search.py --export CLIPS_DIR LANG NAME 'PARAMS_JSON' GATE_DIR   (its pieces, for hearing)
 import json, os, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -123,21 +124,33 @@ def params(trial):
 
 
 if __name__ == "__main__":
+    if sys.argv[1] == "--export":   # --export CLIPS_DIR LANG NAME PARAMS_JSON OUT_DIR: pieces in gate_sim.py's format
+        clips_dir, lang, name, P, odir = sys.argv[2], sys.argv[3], sys.argv[4], json.loads(sys.argv[5]), sys.argv[6]
+        _, _, data = load(clips_dir, lang); res = []
+        for lv, m in data:
+            res.append({"clip": m["clip"], "pieces": [{"a": a * 3200, "b": b * 3200, "start": a / 10, "close": c / 10,
+                        "speech_start": a / 10, "speech_end": b / 10, "why": "rule"} for a, b, c in simulate(lv, P)]})
+        json.dump({"rules": name, "params": P, "clips": res}, open(os.path.join(odir, f"{lang}_{name}.json"), "w"))
+        print(lang, name, sum(len(c["pieces"]) for c in res), "pieces"); sys.exit()
     if sys.argv[1] == "--score":
         tune, unseen, data = load(sys.argv[2], sys.argv[3]); P = json.loads(sys.argv[4])
         print(json.dumps({"tune": score(tune, P), "unseen": score(unseen, P), "all": score(data, P)})); sys.exit()
     import optuna
     optuna.logging.set_verbosity(optuna.logging.WARNING)
     clips_dir, lang, trials, out = sys.argv[1], sys.argv[2], int(sys.argv[3]), sys.argv[4]
+    OBJ = os.environ.get("OBJ", "mid")   # the second objective: mid-sentence cuts per sentence (mid) or the end share
     tune, unseen, _ = load(clips_dir, lang)
     rows = []
     def objective(trial):
         P = params(trial); s = score(tune, P); trial.set_user_attr("P", P); trial.set_user_attr("s", s)
-        return s["lag_p90"], s["end_share"]
-    st = optuna.create_study(directions=["minimize", "maximize"], sampler=optuna.samplers.TPESampler(seed=2026, multivariate=True))
+        return (s["lag_p90"], s["end_share"]) if OBJ == "share" else (s["lag_p90"], s["mid_cuts_per_sentence"])
+    st = optuna.create_study(directions=["minimize", "maximize" if OBJ == "share" else "minimize"],
+                             sampler=optuna.samplers.TPESampler(seed=2026, multivariate=True))
     st.optimize(objective, n_trials=trials)
-    front = []
-    for t in st.best_trials:
+    front, seen = [], set()
+    for t in sorted(st.best_trials, key=lambda t: t.number):
+        if tuple(t.values) in seen: continue   # one rule per point (ties are the same cutting)
+        seen.add(tuple(t.values))
         P = t.user_attrs["P"]; front.append({"trial": t.number, "P": P, "tune": t.user_attrs["s"], "unseen": score(unseen, P)})
     front.sort(key=lambda r: r["tune"]["lag_p90"])
     ref = {"tune": score(tune, A), "unseen": score(unseen, A)}

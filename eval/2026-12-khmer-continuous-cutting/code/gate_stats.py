@@ -19,7 +19,7 @@ for v in sys.argv[4:]:
             if any(s["speech_start_ms"] / 1000 + 0.05 < cut < s["speech_end_ms"] / 1000 - 0.05 for s in m["sentences"]): mid += 1
         for s in m["sentences"]:
             E = s["speech_end_ms"] / 1000
-            k = next((p for p in reversed(ps) if p["a"] / 32000 < E), None)   # the piece holding its last audio
+            k = next((p for p in ps if p["b"] / 32000 > E - 0.05), ps[-1] if ps else None)   # the piece holding its last audio (as lag.py)
             if k is None: unsent += 1
             else: waits.append(k["close"] - E)
     out[v] = {"pieces": n, "per_min": round(60 * n / secs, 1), "piece_s_p50": pct(lens, 50), "piece_s_p90": pct(lens, 90),

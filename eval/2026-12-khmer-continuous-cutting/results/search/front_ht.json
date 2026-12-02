@@ -1,0 +1,1300 @@
+{
+ "lang": "ht",
+ "trials": 4000,
+ "A": {
+  "tune": {
+   "lag_p50": 6.27,
+   "lag_p90": 12.16,
+   "end_share": 0.136,
+   "mid_cuts_per_sentence": 0.98,
+   "sentence_ends_per_piece": 1.0,
+   "pieces_per_min": 7.3
+  },
+  "unseen": {
+   "lag_p50": 5.06,
+   "lag_p90": 11.26,
+   "end_share": 0.115,
+   "mid_cuts_per_sentence": 0.96,
+   "sentence_ends_per_piece": 1.1,
+   "pieces_per_min": 6.7
+  }
+ },
+ "front": [
+  {
+   "trial": 48,
+   "P": {
+    "q0": 9,
+    "steps": [],
+    "min_speech": 32,
+    "short_hold": 20,
+    "max_len": 74,
+    "window": {
+     "end": 30,
+     "len": 10,
+     "pick": "longest",
+     "dip": 0.2546880034383916
+    }
+   },
+   "tune": {
+    "lag_p50": 1.58,
+    "lag_p90": 3.52,
+    "end_share": 0.115,
+    "mid_cuts_per_sentence": 2.81,
+    "sentence_ends_per_piece": 1.0,
+    "pieces_per_min": 19.2
+   },
+   "unseen": {
+    "lag_p50": 1.47,
+    "lag_p90": 3.53,
+    "end_share": 0.105,
+    "mid_cuts_per_sentence": 3.02,
+    "sentence_ends_per_piece": 1.0,
+    "pieces_per_min": 19.4
+   }
+  },
+  {
+   "trial": 301,
+   "P": {
+    "q0": 9,
+    "steps": [],
+    "min_speech": 31,
+    "short_hold": 20,
+    "max_len": 83,
+    "window": {
+     "end": 33,
+     "len": 11,
+     "pick": "longest",
+     "dip": 0.3040765187687028
+    }
+   },
+   "tune": {
+    "lag_p50": 1.69,
+    "lag_p90": 3.82,
+    "end_share": 0.128,
+    "mid_cuts_per_sentence": 2.5,
+    "sentence_ends_per_piece": 1.0,
+    "pieces_per_min": 17.4
+   },
+   "unseen": {
+    "lag_p50": 1.51,
+    "lag_p90": 3.83,
+    "end_share": 0.107,
+    "mid_cuts_per_sentence": 2.77,
+    "sentence_ends_per_piece": 1.0,
+    "pieces_per_min": 17.9
+   }
+  },
+  {
+   "trial": 455,
+   "P": {
+    "q0": 9,
+    "steps": [],
+    "min_speech": 29,
+    "short_hold": 20,
+    "max_len": 64,
+    "window": {
+     "end": 37,
+     "len": 11,
+     "pick": "longest",
+     "dip": 0.5460437989931641
+    }
+   },
+   "tune": {
+    "lag_p50": 1.4,
+    "lag_p90": 3.9,
+    "end_share": 0.129,
+    "mid_cuts_per_sentence": 2.33,
+    "sentence_ends_per_piece": 1.0,
+    "pieces_per_min": 16.3
+   },
+   "unseen": {
+    "lag_p50": 1.21,
+    "lag_p90": 2.86,
+    "end_share": 0.149,
+    "mid_cuts_per_sentence": 2.38,
+    "sentence_ends_per_piece": 1.0,
+    "pieces_per_min": 16.2
+   }
+  },
+  {
+   "trial": 178,
+   "P": {
+    "q0": 4,
+    "steps": [],
+    "min_speech": 37,
+    "short_hold": 16,
+    "max_len": 65,
+    "window": {
+     "end": 35,
+     "len": 11,
+     "pick": "longest",
+     "dip": 0.6445687414437361
+    }
+   },
+   "tune": {
+    "lag_p50": 1.4,
+    "lag_p90": 4.02,
+    "end_share": 0.155,
+    "mid_cuts_per_sentence": 2.31,
+    "sentence_ends_per_piece": 1.0,
+    "pieces_per_min": 16.6
+   },
+   "unseen": {
+    "lag_p50": 1.72,
+    "lag_p90": 4.15,
+    "end_share": 0.096,
+    "mid_cuts_per_sentence": 2.54,
+    "sentence_ends_per_piece": 1.0,
+    "pieces_per_min": 16.3
+   }
+  },
+  {
+   "trial": 306,
+   "P": {
+    "q0": 11,
+    "steps": [
+     [
+      23,
+      11
+     ]
+    ],
+    "min_speech": 40,
+    "short_hold": 20,
+    "max_len": 52,
+    "window": {
+     "end": 37,
+     "len": 11,
+     "pick": "longest",
+     "dip": 0.30344452662927673
+    }
+   },
+   "tune": {
+    "lag_p50": 1.4,
+    "lag_p90": 4.05,
+    "end_share": 0.131,
+    "mid_cuts_per_sentence": 2.29,
+    "sentence_ends_per_piece": 1.0,
+    "pieces_per_min": 16.0
+   },
+   "unseen": {
+    "lag_p50": 1.48,
+    "lag_p90": 4.15,
+    "end_share": 0.134,
+    "mid_cuts_per_sentence": 2.42,
+    "sentence_ends_per_piece": 1.0,
+    "pieces_per_min": 16.2
+   }
+  },
+  {
+   "trial": 340,
+   "P": {
+    "q0": 12,
+    "steps": [],
+    "min_speech": 21,
+    "short_hold": 14,
+    "max_len": 82,
+    "window": {
+     "end": 36,
+     "len": 12,
+     "pick": "longest",
+     "dip": 0.2639413186252508
+    }
+   },
+   "tune": {
+    "lag_p50": 1.35,
+    "lag_p90": 4.12,
+    "end_share": 0.157,
+    "mid_cuts_per_sentence": 2.27,
+    "sentence_ends_per_piece": 1.0,
+    "pieces_per_min": 16.4
+   },
+   "unseen": {
+    "lag_p50": 2.05,
+    "lag_p90": 4.15,
+    "end_share": 0.094,
+    "mid_cuts_per_sentence": 2.6,
+    "sentence_ends_per_piece": 1.0,
+    "pieces_per_min": 16.7
+   }
+  },
+  {
+   "trial": 628,
+   "P": {
+    "q0": 4,
+    "steps": [],
+    "min_speech": 26,
+    "short_hold": 16,
+    "max_len": 110,
+    "window": {
+     "end": 38,
+     "len": 16,
+     "pick": "longest",
+     "dip": 0.23666614375072403
+    }
+   },
+   "tune": {
+    "lag_p50": 1.61,
+    "lag_p90": 4.19,
+    "end_share": 0.181,
+    "mid_cuts_per_sentence": 2.17,
+    "sentence_ends_per_piece": 1.0,
+    "pieces_per_min": 16.1
+   },
+   "unseen": {
+    "lag_p50": 0.49,
+    "lag_p90": 3.45,
+    "end_share": 0.176,
+    "mid_cuts_per_sentence": 2.33,
+    "sentence_ends_per_piece": 1.0,
+    "pieces_per_min": 16.4
+   }
+  },
+  {
+   "trial": 414,
+   "P": {
+    "q0": 8,
+    "steps": [],
+    "min_speech": 32,
+    "short_hold": 14,
+    "max_len": 66,
+    "window": {
+     "end": 38,
+     "len": 17,
+     "pick": "longest",
+     "dip": 0.29773334881139174
+    }
+   },
+   "tune": {
+    "lag_p50": 1.28,
+    "lag_p90": 4.31,
+    "end_share": 0.2,
+    "mid_cuts_per_sentence": 2.15,
+    "sentence_ends_per_piece": 1.0,
+    "pieces_per_min": 16.4
+   },
+   "unseen": {
+    "lag_p50": 1.39,
+    "lag_p90": 4.37,
+    "end_share": 0.156,
+    "mid_cuts_per_sentence": 2.48,
+    "sentence_ends_per_piece": 1.0,
+    "pieces_per_min": 17.0
+   }
+  },
+  {
+   "trial": 2136,
+   "P": {
+    "q0": 12,
+    "steps": [],
+    "min_speech": 38,
+    "short_hold": 15,
+    "max_len": 104,
+    "window": {
+     "end": 40,
+     "len": 18,
+     "pick": "longest",
+     "dip": 0.47366758723688684
+    }
+   },
+   "tune": {
+    "lag_p50": 1.49,
+    "lag_p90": 4.52,
+    "end_share": 0.172,
+    "mid_cuts_per_sentence": 2.13,
+    "sentence_ends_per_piece": 1.0,
+    "pieces_per_min": 15.7
+   },
+   "unseen": {
+    "lag_p50": 1.48,
+    "lag_p90": 3.93,
+    "end_share": 0.197,
+    "mid_cuts_per_sentence": 2.21,
+    "sentence_ends_per_piece": 1.0,
+    "pieces_per_min": 16.0
+   }
+  },
+  {
+   "trial": 712,
+   "P": {
+    "q0": 4,
+    "steps": [],
+    "min_speech": 29,
+    "short_hold": 16,
+    "max_len": 107,
+    "window": {
+     "end": 41,
+     "len": 17,
+     "pick": "longest",
+     "dip": 0.27901902189593447
+    }
+   },
+   "tune": {
+    "lag_p50": 1.69,
+    "lag_p90": 4.57,
+    "end_share": 0.155,
+    "mid_cuts_per_sentence": 2.1,
+    "sentence_ends_per_piece": 1.0,
+    "pieces_per_min": 15.1
+   },
+   "unseen": {
+    "lag_p50": 1.62,
+    "lag_p90": 4.0,
+    "end_share": 0.171,
+    "mid_cuts_per_sentence": 2.23,
+    "sentence_ends_per_piece": 1.0,
+    "pieces_per_min": 15.6
+   }
+  },
+  {
+   "trial": 2159,
+   "P": {
+    "q0": 11,
+    "steps": [],
+    "min_speech": 40,
+    "short_hold": 15,
+    "max_len": 112,
+    "window": {
+     "end": 41,
+     "len": 19,
+     "pick": "longest",
+     "dip": 0.5462934301442313
+    }
+   },
+   "tune": {
+    "lag_p50": 1.64,
+    "lag_p90": 4.65,
+    "end_share": 0.178,
+    "mid_cuts_per_sentence": 2.04,
+    "sentence_ends_per_piece": 1.0,
+    "pieces_per_min": 15.1
+   },
+   "unseen": {
+    "lag_p50": 1.65,
+    "lag_p90": 4.55,
+    "end_share": 0.188,
+    "mid_cuts_per_sentence": 2.17,
+    "sentence_ends_per_piece": 1.0,
+    "pieces_per_min": 15.5
+   }
+  },
+  {
+   "trial": 1110,
+   "P": {
+    "q0": 5,
+    "steps": [
+     [
+      11,
+      5
+     ],
+     [
+      36,
+      2
+     ]
+    ],
+    "min_speech": 37,
+    "short_hold": 16,
+    "max_len": 58,
+    "window": {
+     "end": 42,
+     "len": 11,
+     "pick": "longest",
+     "dip": 0.32843699299800677
+    }
+   },
+   "tune": {
+    "lag_p50": 1.55,
+    "lag_p90": 4.71,
+    "end_share": 0.174,
+    "mid_cuts_per_sentence": 1.92,
+    "sentence_ends_per_piece": 1.0,
+    "pieces_per_min": 14.2
+   },
+   "unseen": {
+    "lag_p50": 2.05,
+    "lag_p90": 3.53,
+    "end_share": 0.12,
+    "mid_cuts_per_sentence": 2.15,
+    "sentence_ends_per_piece": 1.0,
+    "pieces_per_min": 14.2
+   }
+  },
+  {
+   "trial": 163,
+   "P": {
+    "q0": 5,
+    "steps": [],
+    "min_speech": 37,
+    "short_hold": 15,
+    "max_len": 58,
+    "window": {
+     "end": 44,
+     "len": 22,
+     "pick": "longest",
+     "dip": 0.5430265719144399
+    }
+   },
+   "tune": {
+    "lag_p50": 1.98,
+    "lag_p90": 4.97,
+    "end_share": 0.183,
+    "mid_cuts_per_sentence": 1.88,
+    "sentence_ends_per_piece": 1.0,
+    "pieces_per_min": 14.1
+   },
+   "unseen": {
+    "lag_p50": 1.69,
+    "lag_p90": 4.35,
+    "end_share": 0.183,
+    "mid_cuts_per_sentence": 2.04,
+    "sentence_ends_per_piece": 1.0,
+    "pieces_per_min": 14.6
+   }
+  },
+  {
+   "trial": 1842,
+   "P": {
+    "q0": 11,
+    "steps": [],
+    "min_speech": 40,
+    "short_hold": 19,
+    "max_len": 115,
+    "window": {
+     "end": 45,
+     "len": 23,
+     "pick": "longest",
+     "dip": 0.3027980868510124
+    }
+   },
+   "tune": {
+    "lag_p50": 2.52,
+    "lag_p90": 5.05,
+    "end_share": 0.171,
+    "mid_cuts_per_sentence": 1.87,
+    "sentence_ends_per_piece": 1.03,
+    "pieces_per_min": 13.8
+   },
+   "unseen": {
+    "lag_p50": 2.15,
+    "lag_p90": 4.59,
+    "end_share": 0.151,
+    "mid_cuts_per_sentence": 2.1,
+    "sentence_ends_per_piece": 1.0,
+    "pieces_per_min": 14.5
+   }
+  },
+  {
+   "trial": 581,
+   "P": {
+    "q0": 4,
+    "steps": [],
+    "min_speech": 36,
+    "short_hold": 16,
+    "max_len": 50,
+    "window": null
+   },
+   "tune": {
+    "lag_p50": 2.62,
+    "lag_p90": 5.2,
+    "end_share": 0.133,
+    "mid_cuts_per_sentence": 1.63,
+    "sentence_ends_per_piece": 1.02,
+    "pieces_per_min": 11.7
+   },
+   "unseen": {
+    "lag_p50": 2.46,
+    "lag_p90": 4.92,
+    "end_share": 0.112,
+    "mid_cuts_per_sentence": 1.81,
+    "sentence_ends_per_piece": 1.0,
+    "pieces_per_min": 12.0
+   }
+  },
+  {
+   "trial": 160,
+   "P": {
+    "q0": 5,
+    "steps": [],
+    "min_speech": 40,
+    "short_hold": 16,
+    "max_len": 50,
+    "window": {
+     "end": 75,
+     "len": 10,
+     "pick": "longest",
+     "dip": 0.5676151866975844
+    }
+   },
+   "tune": {
+    "lag_p50": 2.72,
+    "lag_p90": 5.22,
+    "end_share": 0.125,
+    "mid_cuts_per_sentence": 1.62,
+    "sentence_ends_per_piece": 1.02,
+    "pieces_per_min": 11.4
+   },
+   "unseen": {
+    "lag_p50": 2.52,
+    "lag_p90": 5.15,
+    "end_share": 0.103,
+    "mid_cuts_per_sentence": 1.81,
+    "sentence_ends_per_piece": 1.0,
+    "pieces_per_min": 11.9
+   }
+  },
+  {
+   "trial": 1436,
+   "P": {
+    "q0": 7,
+    "steps": [
+     [
+      43,
+      7
+     ],
+     [
+      76,
+      2
+     ]
+    ],
+    "min_speech": 38,
+    "short_hold": 15,
+    "max_len": 51,
+    "window": {
+     "end": 49,
+     "len": 28,
+     "pick": "longest",
+     "dip": 0.3057417673242309
+    }
+   },
+   "tune": {
+    "lag_p50": 1.48,
+    "lag_p90": 5.46,
+    "end_share": 0.25,
+    "mid_cuts_per_sentence": 1.5,
+    "sentence_ends_per_piece": 1.02,
+    "pieces_per_min": 12.3
+   },
+   "unseen": {
+    "lag_p50": 1.88,
+    "lag_p90": 5.25,
+    "end_share": 0.213,
+    "mid_cuts_per_sentence": 1.77,
+    "sentence_ends_per_piece": 1.0,
+    "pieces_per_min": 13.2
+   }
+  },
+  {
+   "trial": 1413,
+   "P": {
+    "q0": 6,
+    "steps": [
+     [
+      48,
+      6
+     ]
+    ],
+    "min_speech": 40,
+    "short_hold": 17,
+    "max_len": 52,
+    "window": {
+     "end": 62,
+     "len": 12,
+     "pick": "longest",
+     "dip": 0.29826137249096996
+    }
+   },
+   "tune": {
+    "lag_p50": 0.79,
+    "lag_p90": 5.58,
+    "end_share": 0.167,
+    "mid_cuts_per_sentence": 1.35,
+    "sentence_ends_per_piece": 1.0,
+    "pieces_per_min": 10.1
+   },
+   "unseen": {
+    "lag_p50": 2.56,
+    "lag_p90": 5.78,
+    "end_share": 0.108,
+    "mid_cuts_per_sentence": 1.54,
+    "sentence_ends_per_piece": 1.0,
+    "pieces_per_min": 10.3
+   }
+  },
+  {
+   "trial": 1230,
+   "P": {
+    "q0": 6,
+    "steps": [],
+    "min_speech": 40,
+    "short_hold": 16,
+    "max_len": 51,
+    "window": null
+   },
+   "tune": {
+    "lag_p50": 2.62,
+    "lag_p90": 5.64,
+    "end_share": 0.19,
+    "mid_cuts_per_sentence": 1.31,
+    "sentence_ends_per_piece": 1.0,
+    "pieces_per_min": 10.1
+   },
+   "unseen": {
+    "lag_p50": 1.03,
+    "lag_p90": 5.71,
+    "end_share": 0.143,
+    "mid_cuts_per_sentence": 1.5,
+    "sentence_ends_per_piece": 1.0,
+    "pieces_per_min": 10.4
+   }
+  },
+  {
+   "trial": 3579,
+   "P": {
+    "q0": 8,
+    "steps": [
+     [
+      25,
+      8
+     ],
+     [
+      55,
+      3
+     ]
+    ],
+    "min_speech": 36,
+    "short_hold": 19,
+    "max_len": 57,
+    "window": null
+   },
+   "tune": {
+    "lag_p50": 1.7,
+    "lag_p90": 6.08,
+    "end_share": 0.173,
+    "mid_cuts_per_sentence": 1.29,
+    "sentence_ends_per_piece": 1.0,
+    "pieces_per_min": 9.8
+   },
+   "unseen": {
+    "lag_p50": 2.78,
+    "lag_p90": 8.48,
+    "end_share": 0.088,
+    "mid_cuts_per_sentence": 1.29,
+    "sentence_ends_per_piece": 1.0,
+    "pieces_per_min": 8.6
+   }
+  },
+  {
+   "trial": 1255,
+   "P": {
+    "q0": 5,
+    "steps": [
+     [
+      31,
+      5
+     ]
+    ],
+    "min_speech": 36,
+    "short_hold": 16,
+    "max_len": 58,
+    "window": null
+   },
+   "tune": {
+    "lag_p50": 1.43,
+    "lag_p90": 6.2,
+    "end_share": 0.207,
+    "mid_cuts_per_sentence": 1.25,
+    "sentence_ends_per_piece": 1.0,
+    "pieces_per_min": 9.9
+   },
+   "unseen": {
+    "lag_p50": 0.45,
+    "lag_p90": 6.63,
+    "end_share": 0.176,
+    "mid_cuts_per_sentence": 1.27,
+    "sentence_ends_per_piece": 1.0,
+    "pieces_per_min": 9.3
+   }
+  },
+  {
+   "trial": 2026,
+   "P": {
+    "q0": 8,
+    "steps": [
+     [
+      46,
+      8
+     ],
+     [
+      60,
+      2
+     ],
+     [
+      93,
+      2
+     ]
+    ],
+    "min_speech": 36,
+    "short_hold": 16,
+    "max_len": 58,
+    "window": null
+   },
+   "tune": {
+    "lag_p50": 2.09,
+    "lag_p90": 6.37,
+    "end_share": 0.179,
+    "mid_cuts_per_sentence": 1.23,
+    "sentence_ends_per_piece": 1.0,
+    "pieces_per_min": 9.4
+   },
+   "unseen": {
+    "lag_p50": 0.79,
+    "lag_p90": 6.63,
+    "end_share": 0.162,
+    "mid_cuts_per_sentence": 1.29,
+    "sentence_ends_per_piece": 1.0,
+    "pieces_per_min": 9.3
+   }
+  },
+  {
+   "trial": 975,
+   "P": {
+    "q0": 4,
+    "steps": [],
+    "min_speech": 39,
+    "short_hold": 16,
+    "max_len": 59,
+    "window": {
+     "end": 117,
+     "len": 10,
+     "pick": "longest",
+     "dip": 0.31685882022814543
+    }
+   },
+   "tune": {
+    "lag_p50": 2.85,
+    "lag_p90": 6.47,
+    "end_share": 0.192,
+    "mid_cuts_per_sentence": 1.21,
+    "sentence_ends_per_piece": 1.0,
+    "pieces_per_min": 9.4
+   },
+   "unseen": {
+    "lag_p50": 1.2,
+    "lag_p90": 8.33,
+    "end_share": 0.178,
+    "mid_cuts_per_sentence": 1.25,
+    "sentence_ends_per_piece": 1.0,
+    "pieces_per_min": 9.1
+   }
+  },
+  {
+   "trial": 580,
+   "P": {
+    "q0": 4,
+    "steps": [],
+    "min_speech": 29,
+    "short_hold": 16,
+    "max_len": 116,
+    "window": {
+     "end": 116,
+     "len": 15,
+     "pick": "longest",
+     "dip": 0.2628532383118343
+    }
+   },
+   "tune": {
+    "lag_p50": 2.71,
+    "lag_p90": 6.5,
+    "end_share": 0.205,
+    "mid_cuts_per_sentence": 1.19,
+    "sentence_ends_per_piece": 1.0,
+    "pieces_per_min": 9.4
+   },
+   "unseen": {
+    "lag_p50": 0.37,
+    "lag_p90": 8.12,
+    "end_share": 0.225,
+    "mid_cuts_per_sentence": 1.15,
+    "sentence_ends_per_piece": 1.05,
+    "pieces_per_min": 8.9
+   }
+  },
+  {
+   "trial": 2725,
+   "P": {
+    "q0": 4,
+    "steps": [
+     [
+      17,
+      4
+     ],
+     [
+      55,
+      3
+     ]
+    ],
+    "min_speech": 31,
+    "short_hold": 16,
+    "max_len": 114,
+    "window": null
+   },
+   "tune": {
+    "lag_p50": 2.55,
+    "lag_p90": 6.68,
+    "end_share": 0.211,
+    "mid_cuts_per_sentence": 1.15,
+    "sentence_ends_per_piece": 1.0,
+    "pieces_per_min": 9.2
+   },
+   "unseen": {
+    "lag_p50": 0.32,
+    "lag_p90": 8.09,
+    "end_share": 0.232,
+    "mid_cuts_per_sentence": 1.1,
+    "sentence_ends_per_piece": 1.05,
+    "pieces_per_min": 8.7
+   }
+  },
+  {
+   "trial": 537,
+   "P": {
+    "q0": 4,
+    "steps": [],
+    "min_speech": 32,
+    "short_hold": 16,
+    "max_len": 117,
+    "window": {
+     "end": 116,
+     "len": 12,
+     "pick": "longest",
+     "dip": 0.5468104212505238
+    }
+   },
+   "tune": {
+    "lag_p50": 2.71,
+    "lag_p90": 6.69,
+    "end_share": 0.213,
+    "mid_cuts_per_sentence": 1.13,
+    "sentence_ends_per_piece": 1.0,
+    "pieces_per_min": 9.1
+   },
+   "unseen": {
+    "lag_p50": 0.4,
+    "lag_p90": 8.12,
+    "end_share": 0.227,
+    "mid_cuts_per_sentence": 1.06,
+    "sentence_ends_per_piece": 1.05,
+    "pieces_per_min": 8.3
+   }
+  },
+  {
+   "trial": 2119,
+   "P": {
+    "q0": 4,
+    "steps": [
+     [
+      24,
+      4
+     ],
+     [
+      48,
+      3
+     ],
+     [
+      65,
+      2
+     ]
+    ],
+    "min_speech": 31,
+    "short_hold": 16,
+    "max_len": 106,
+    "window": null
+   },
+   "tune": {
+    "lag_p50": 3.99,
+    "lag_p90": 7.69,
+    "end_share": 0.171,
+    "mid_cuts_per_sentence": 1.12,
+    "sentence_ends_per_piece": 1.0,
+    "pieces_per_min": 8.5
+   },
+   "unseen": {
+    "lag_p50": 0.31,
+    "lag_p90": 8.04,
+    "end_share": 0.229,
+    "mid_cuts_per_sentence": 1.12,
+    "sentence_ends_per_piece": 1.05,
+    "pieces_per_min": 8.8
+   }
+  },
+  {
+   "trial": 2129,
+   "P": {
+    "q0": 4,
+    "steps": [
+     [
+      25,
+      4
+     ],
+     [
+      51,
+      3
+     ],
+     [
+      72,
+      2
+     ]
+    ],
+    "min_speech": 31,
+    "short_hold": 16,
+    "max_len": 114,
+    "window": null
+   },
+   "tune": {
+    "lag_p50": 3.99,
+    "lag_p90": 7.7,
+    "end_share": 0.176,
+    "mid_cuts_per_sentence": 1.08,
+    "sentence_ends_per_piece": 1.0,
+    "pieces_per_min": 8.3
+   },
+   "unseen": {
+    "lag_p50": 0.31,
+    "lag_p90": 7.83,
+    "end_share": 0.225,
+    "mid_cuts_per_sentence": 1.15,
+    "sentence_ends_per_piece": 1.05,
+    "pieces_per_min": 8.9
+   }
+  },
+  {
+   "trial": 1355,
+   "P": {
+    "q0": 6,
+    "steps": [
+     [
+      20,
+      6
+     ],
+     [
+      48,
+      3
+     ],
+     [
+      88,
+      3
+     ]
+    ],
+    "min_speech": 34,
+    "short_hold": 16,
+    "max_len": 120,
+    "window": null
+   },
+   "tune": {
+    "lag_p50": 4.5,
+    "lag_p90": 7.95,
+    "end_share": 0.154,
+    "mid_cuts_per_sentence": 1.06,
+    "sentence_ends_per_piece": 1.0,
+    "pieces_per_min": 8.0
+   },
+   "unseen": {
+    "lag_p50": 0.65,
+    "lag_p90": 8.5,
+    "end_share": 0.191,
+    "mid_cuts_per_sentence": 1.15,
+    "sentence_ends_per_piece": 1.0,
+    "pieces_per_min": 8.6
+   }
+  },
+  {
+   "trial": 3702,
+   "P": {
+    "q0": 11,
+    "steps": [
+     [
+      21,
+      11
+     ],
+     [
+      72,
+      2
+     ]
+    ],
+    "min_speech": 32,
+    "short_hold": 19,
+    "max_len": 103,
+    "window": null
+   },
+   "tune": {
+    "lag_p50": 5.56,
+    "lag_p90": 8.46,
+    "end_share": 0.143,
+    "mid_cuts_per_sentence": 1.04,
+    "sentence_ends_per_piece": 1.0,
+    "pieces_per_min": 7.7
+   },
+   "unseen": {
+    "lag_p50": 3.66,
+    "lag_p90": 9.94,
+    "end_share": 0.17,
+    "mid_cuts_per_sentence": 0.92,
+    "sentence_ends_per_piece": 1.04,
+    "pieces_per_min": 6.8
+   }
+  },
+  {
+   "trial": 496,
+   "P": {
+    "q0": 12,
+    "steps": [],
+    "min_speech": 34,
+    "short_hold": 15,
+    "max_len": 86,
+    "window": {
+     "end": 78,
+     "len": 12,
+     "pick": "longest",
+     "dip": 0.3233746062316126
+    }
+   },
+   "tune": {
+    "lag_p50": 5.4,
+    "lag_p90": 8.64,
+    "end_share": 0.159,
+    "mid_cuts_per_sentence": 1.02,
+    "sentence_ends_per_piece": 1.0,
+    "pieces_per_min": 7.7
+   },
+   "unseen": {
+    "lag_p50": 2.77,
+    "lag_p90": 8.6,
+    "end_share": 0.148,
+    "mid_cuts_per_sentence": 1.08,
+    "sentence_ends_per_piece": 1.0,
+    "pieces_per_min": 7.8
+   }
+  },
+  {
+   "trial": 595,
+   "P": {
+    "q0": 12,
+    "steps": [],
+    "min_speech": 31,
+    "short_hold": 15,
+    "max_len": 83,
+    "window": {
+     "end": 118,
+     "len": 15,
+     "pick": "longest",
+     "dip": 0.2630418398600188
+    }
+   },
+   "tune": {
+    "lag_p50": 5.64,
+    "lag_p90": 8.84,
+    "end_share": 0.133,
+    "mid_cuts_per_sentence": 1.0,
+    "sentence_ends_per_piece": 1.0,
+    "pieces_per_min": 7.4
+   },
+   "unseen": {
+    "lag_p50": 2.52,
+    "lag_p90": 9.13,
+    "end_share": 0.161,
+    "mid_cuts_per_sentence": 0.98,
+    "sentence_ends_per_piece": 1.0,
+    "pieces_per_min": 7.2
+   }
+  },
+  {
+   "trial": 2340,
+   "P": {
+    "q0": 12,
+    "steps": [],
+    "min_speech": 36,
+    "short_hold": 15,
+    "max_len": 85,
+    "window": null
+   },
+   "tune": {
+    "lag_p50": 6.53,
+    "lag_p90": 9.27,
+    "end_share": 0.136,
+    "mid_cuts_per_sentence": 0.98,
+    "sentence_ends_per_piece": 1.0,
+    "pieces_per_min": 7.3
+   },
+   "unseen": {
+    "lag_p50": 2.38,
+    "lag_p90": 8.96,
+    "end_share": 0.158,
+    "mid_cuts_per_sentence": 1.0,
+    "sentence_ends_per_piece": 1.0,
+    "pieces_per_min": 7.3
+   }
+  },
+  {
+   "trial": 570,
+   "P": {
+    "q0": 12,
+    "steps": [],
+    "min_speech": 36,
+    "short_hold": 15,
+    "max_len": 91,
+    "window": {
+     "end": 117,
+     "len": 15,
+     "pick": "longest",
+     "dip": 0.2600456754222873
+    }
+   },
+   "tune": {
+    "lag_p50": 6.71,
+    "lag_p90": 9.87,
+    "end_share": 0.107,
+    "mid_cuts_per_sentence": 0.96,
+    "sentence_ends_per_piece": 1.0,
+    "pieces_per_min": 7.0
+   },
+   "unseen": {
+    "lag_p50": 2.58,
+    "lag_p90": 9.84,
+    "end_share": 0.113,
+    "mid_cuts_per_sentence": 0.98,
+    "sentence_ends_per_piece": 1.0,
+    "pieces_per_min": 6.8
+   }
+  },
+  {
+   "trial": 568,
+   "P": {
+    "q0": 12,
+    "steps": [],
+    "min_speech": 36,
+    "short_hold": 15,
+    "max_len": 93,
+    "window": {
+     "end": 116,
+     "len": 15,
+     "pick": "longest",
+     "dip": 0.2576468666793961
+    }
+   },
+   "tune": {
+    "lag_p50": 6.69,
+    "lag_p90": 10.07,
+    "end_share": 0.125,
+    "mid_cuts_per_sentence": 0.94,
+    "sentence_ends_per_piece": 1.0,
+    "pieces_per_min": 7.0
+   },
+   "unseen": {
+    "lag_p50": 2.38,
+    "lag_p90": 9.65,
+    "end_share": 0.113,
+    "mid_cuts_per_sentence": 0.98,
+    "sentence_ends_per_piece": 1.0,
+    "pieces_per_min": 6.8
+   }
+  },
+  {
+   "trial": 3204,
+   "P": {
+    "q0": 11,
+    "steps": [
+     [
+      58,
+      11
+     ],
+     [
+      83,
+      2
+     ],
+     [
+      105,
+      2
+     ]
+    ],
+    "min_speech": 35,
+    "short_hold": 19,
+    "max_len": 103,
+    "window": null
+   },
+   "tune": {
+    "lag_p50": 6.38,
+    "lag_p90": 10.46,
+    "end_share": 0.148,
+    "mid_cuts_per_sentence": 0.88,
+    "sentence_ends_per_piece": 1.06,
+    "pieces_per_min": 6.7
+   },
+   "unseen": {
+    "lag_p50": 4.73,
+    "lag_p90": 10.63,
+    "end_share": 0.104,
+    "mid_cuts_per_sentence": 0.9,
+    "sentence_ends_per_piece": 1.0,
+    "pieces_per_min": 6.2
+   }
+  },
+  {
+   "trial": 1092,
+   "P": {
+    "q0": 12,
+    "steps": [],
+    "min_speech": 40,
+    "short_hold": 19,
+    "max_len": 108,
+    "window": null
+   },
+   "tune": {
+    "lag_p50": 6.61,
+    "lag_p90": 11.18,
+    "end_share": 0.157,
+    "mid_cuts_per_sentence": 0.83,
+    "sentence_ends_per_piece": 1.0,
+    "pieces_per_min": 6.4
+   },
+   "unseen": {
+    "lag_p50": 2.78,
+    "lag_p90": 11.03,
+    "end_share": 0.114,
+    "mid_cuts_per_sentence": 0.81,
+    "sentence_ends_per_piece": 1.06,
+    "pieces_per_min": 5.8
+   }
+  },
+  {
+   "trial": 856,
+   "P": {
+    "q0": 12,
+    "steps": [],
+    "min_speech": 40,
+    "short_hold": 19,
+    "max_len": 115,
+    "window": {
+     "end": 143,
+     "len": 10,
+     "pick": "longest",
+     "dip": 0.6546479857310022
+    }
+   },
+   "tune": {
+    "lag_p50": 6.6,
+    "lag_p90": 11.88,
+    "end_share": 0.128,
+    "mid_cuts_per_sentence": 0.79,
+    "sentence_ends_per_piece": 1.0,
+    "pieces_per_min": 5.9
+   },
+   "unseen": {
+    "lag_p50": 3.18,
+    "lag_p90": 11.51,
+    "end_share": 0.116,
+    "mid_cuts_per_sentence": 0.79,
+    "sentence_ends_per_piece": 1.06,
+    "pieces_per_min": 5.7
+   }
+  }
+ ]
+}

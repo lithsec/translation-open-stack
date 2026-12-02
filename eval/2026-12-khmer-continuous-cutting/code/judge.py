@@ -1,6 +1,7 @@
 # Blind grading of every variant's translation of each clip (gemini-flash-latest, temperature 0), the rubric of PR
 # #161's replay (translation-open-stack 2026-10-es-pt-live-compare/grade.py), all variants in one prompt under
-# letters shuffled per clip and round. Each variant's output is its units' translations joined as one passage (units
+# letters shuffled per clip and round. Haitian Creole's sentences (CMU, not FLEURS) have no English reference: the
+# judge reads the Haitian Creole transcript as the authority instead. Each variant's output is its units' translations joined as one passage (units
 # don't align with sentences): the judge finds each source sentence's meaning in it.
 #   GEMINI_API_KEY=... python3 -I judge.py WORK LANG ROUNDS VARIANT...   (WORK/translated.json -> WORK/grades_<lang>.json)
 import concurrent.futures as cf, json, os, random, sys, time, urllib.error, urllib.request
@@ -32,16 +33,17 @@ def grade(job):
     labels = list(job["systems"]); random.Random(job["id"]).shuffle(labels); names = {chr(65 + i): m for i, m in enumerate(labels)}
     n = len(job["source"])
     blocks = [f"### System {L}\n" + job["systems"][m] for L, m in names.items()]
+    ref_rule = ("The intended meaning of every sentence is given by its English reference, which is authoritative." if job["reference"]
+                else f"There is no English reference: the {NAMES[job['src']]} transcript of each sentence is authoritative for its meaning.")
+    ref_block = ("Reference meaning (English):\n" + json.dumps(job["reference"], ensure_ascii=False) + "\n") if job["reference"] else ""
     p = f"""You are an expert {NAMES[job['src']]}->English translation evaluator. Each system translated live speech of the {n} source sentences below, heard and translated piece by piece as the speaker paused; its output is one passage (the pieces joined in order). For each source sentence, find where its meaning is conveyed in the system's passage and grade it.
-The intended meaning of every sentence is given by its English reference, which is authoritative. Recognition errors are part of the system: grade what the listener would understand.
+{ref_rule} Recognition errors are part of the system: grade what the listener would understand.
 Score each sentence per system:
 3 = meaning fully correct and natural; 2 = meaning correct but awkward or unidiomatic; 1 = partly wrong, or something important omitted or added; 0 = wrong meaning, wrong language, garbled, or missing.
 Also set critical=true when a number, time, date, dose, amount, negation, or who-did-what is wrong (even if the rest is fine).
 Source sentences ({NAMES[job['src']]}):
 {json.dumps(job['source'], ensure_ascii=False)}
-Reference meaning (English):
-{json.dumps(job['reference'], ensure_ascii=False)}
-Translations into English:
+{ref_block}Translations into English:
 {chr(10).join(blocks)}
 Return JSON with one key per system ({", ".join(names)}), each a list of {n} items: {{"A": [{{"i": 0, "score": 3, "critical": false}}, ...], "B": [...], ...}}"""
     for _ in range(4):
@@ -61,8 +63,10 @@ for m in meta:
     sys_ = {v: " ".join(p.get("out", "") for p in arms[v][m["clip"]]["pieces"] if p.get("out")) for v in VS}
     for r in range(rounds):
         jobs.append({"id": f"{lang}/{m['clip']}/r{r}", "src": lang, "source": [st[s["file"]]["raw"] for s in m["sentences"]],
-                     "reference": [en[st[s["file"]]["id"]] for s in m["sentences"]], "systems": sys_})
-out = os.path.join(work, f"grades_{lang}.json")
+                     "reference": [en[st[s["file"]]["id"]] for s in m["sentences"]] if all(st[s["file"]]["id"] in en for s in m["sentences"]) else [],
+                     "systems": sys_})
+TAG = os.environ.get("TAG", "")   # a separate grading (its own prompts, A graded again beside the new variants)
+out = os.path.join(work, f"grades_{lang}{TAG}.json")
 G = json.load(open(out)) if os.path.exists(out) else {}
 tok = [0, 0]
 with cf.ThreadPoolExecutor(3) as ex:
@@ -92,4 +96,4 @@ for v in VS:
               "ci95": [round(100 * np.percentile(bs, 2.5) / 3, 1), round(100 * np.percentile(bs, 97.5) / 3, 1)],
               "critical": c, "rounds_pct": [round(x, 1) for x in rr]}
     print(f"{lang} {v:4} {res[v]['score_pct']:5.1f}  vs A {res[v]['vs_A']:+5.1f} (95% CI {res[v]['ci95'][0]:+.1f} to {res[v]['ci95'][1]:+.1f})  critical {c}  rounds {res[v]['rounds_pct']}")
-json.dump(res, open(os.path.join(work, f"quality_{lang}.json"), "w"), indent=1)
+json.dump(res, open(os.path.join(work, f"quality_{lang}{TAG}.json"), "w"), indent=1)

@@ -5,8 +5,8 @@
   "piece_s_p50": 9.8,
   "piece_s_p90": 15.0,
   "cuts_inside_sentence": 0.755,
-  "gate_wait_p50": 0.93,
-  "gate_wait_p90": 9.0,
+  "gate_wait_p50": 1.51,
+  "gate_wait_p90": 11.45,
   "unsent": 0,
   "why": {
    "quiet": 105,
@@ -19,8 +19,8 @@
   "piece_s_p50": 7.1,
   "piece_s_p90": 14.02,
   "cuts_inside_sentence": 0.811,
-  "gate_wait_p50": 0.65,
-  "gate_wait_p90": 8.57,
+  "gate_wait_p50": 1.42,
+  "gate_wait_p90": 9.79,
   "unsent": 0,
   "why": {
    "quiet": 145,
@@ -33,25 +33,12 @@
   "piece_s_p50": 8.35,
   "piece_s_p90": 11.39,
   "cuts_inside_sentence": 0.797,
-  "gate_wait_p50": 0.69,
-  "gate_wait_p90": 7.69,
+  "gate_wait_p50": 1.51,
+  "gate_wait_p90": 9.53,
   "unsent": 0,
   "why": {
    "quiet": 148,
    "max": 4
-  }
- },
- "C2": {
-  "pieces": 199,
-  "per_min": 9.2,
-  "piece_s_p50": 6.2,
-  "piece_s_p90": 9.42,
-  "cuts_inside_sentence": 0.816,
-  "gate_wait_p50": 0.52,
-  "gate_wait_p90": 7.33,
-  "unsent": 0,
-  "why": {
-   "quiet": 199
   }
  },
  "C3": {
@@ -60,25 +47,11 @@
   "piece_s_p50": 6.8,
   "piece_s_p90": 10.36,
   "cuts_inside_sentence": 0.807,
-  "gate_wait_p50": 0.54,
-  "gate_wait_p90": 7.38,
+  "gate_wait_p50": 0.79,
+  "gate_wait_p90": 8.03,
   "unsent": 0,
   "why": {
    "quiet": 175
-  }
- },
- "D6": {
-  "pieces": 249,
-  "per_min": 11.6,
-  "piece_s_p50": 5.0,
-  "piece_s_p90": 6.0,
-  "cuts_inside_sentence": 0.902,
-  "gate_wait_p50": 1.59,
-  "gate_wait_p90": 5.2,
-  "unsent": 0,
-  "why": {
-   "pause": 140,
-   "quiet": 109
   }
  },
  "D8": {
@@ -87,8 +60,8 @@
   "piece_s_p50": 6.5,
   "piece_s_p90": 7.9,
   "cuts_inside_sentence": 0.856,
-  "gate_wait_p50": 0.82,
-  "gate_wait_p90": 6.46,
+  "gate_wait_p50": 1.49,
+  "gate_wait_p90": 7.28,
   "unsent": 0,
   "why": {
    "pause": 74,
@@ -101,25 +74,12 @@
   "piece_s_p50": 3.3,
   "piece_s_p90": 7.7,
   "cuts_inside_sentence": 0.806,
-  "gate_wait_p50": 0.37,
-  "gate_wait_p90": 4.48,
+  "gate_wait_p50": 0.39,
+  "gate_wait_p90": 6.32,
   "unsent": 0,
   "why": {
    "quiet": 300,
    "max": 2
-  }
- },
- "E3": {
-  "pieces": 425,
-  "per_min": 19.7,
-  "piece_s_p50": 2.5,
-  "piece_s_p90": 5.4,
-  "cuts_inside_sentence": 0.847,
-  "gate_wait_p50": 0.27,
-  "gate_wait_p90": 0.39,
-  "unsent": 0,
-  "why": {
-   "quiet": 425
   }
  }
 }

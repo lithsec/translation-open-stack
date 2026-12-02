@@ -1,0 +1,57 @@
+{
+ "A": {
+  "q0": 9,
+  "steps": [
+   [
+    80,
+    5
+   ]
+  ],
+  "min_speech": 25,
+  "short_hold": 15,
+  "max_len": 150,
+  "window": null
+ },
+ "B": {
+  "q0": 9,
+  "steps": [
+   [
+    40,
+    5
+   ]
+  ],
+  "min_speech": 25,
+  "short_hold": 15,
+  "max_len": 150,
+  "window": null
+ },
+ "U": {
+  "q0": 4,
+  "steps": [],
+  "min_speech": 30,
+  "short_hold": 12,
+  "max_len": 115,
+  "window": null
+ },
+ "F": {
+  "q0": 4,
+  "steps": [],
+  "min_speech": 30,
+  "short_hold": 12,
+  "max_len": 52,
+  "window": null
+ },
+ "W (Lao trial 2172)": {
+  "q0": 11,
+  "steps": [],
+  "min_speech": 6,
+  "short_hold": 6,
+  "max_len": 149,
+  "window": {
+   "end": 92,
+   "len": 27,
+   "pick": "deepest",
+   "dip": 0.7516263792558808
+  }
+ }
+}

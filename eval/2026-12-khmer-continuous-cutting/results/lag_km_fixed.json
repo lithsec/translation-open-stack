@@ -131,5 +131,43 @@
    14.71
   ],
   "sol_s_p50": 2.97
+ },
+ "U": {
+  "sentence_end_to_text": [
+   4.97,
+   11.77
+  ],
+  "sentence_end_to_audio": [
+   6.69,
+   12.29
+  ],
+  "speech_age_at_text": [
+   7.43,
+   11.85
+  ],
+  "speech_age_at_audio": [
+   8.43,
+   12.44
+  ],
+  "sol_s_p50": 3.15
+ },
+ "F": {
+  "sentence_end_to_text": [
+   6.57,
+   8.92
+  ],
+  "sentence_end_to_audio": [
+   7.01,
+   9.48
+  ],
+  "speech_age_at_text": [
+   6.55,
+   8.73
+  ],
+  "speech_age_at_audio": [
+   7.13,
+   9.26
+  ],
+  "sol_s_p50": 3.54
  }
 }

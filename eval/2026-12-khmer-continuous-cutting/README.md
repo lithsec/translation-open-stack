@@ -11,7 +11,9 @@ accuracy?
 (+1.5, 95% CI −5.0 to +8.0), fewer critical errors (13 against 20) and fewer characters wrong (18.3% against 20.5%).
 It took the median age of the speech when its translation was ready from 9.9 s to 8.5 s (p90 16.2 → 14.4 s).
 Variants that cut faster (C3, D8, E) saved more (p90 down to 11-12 s) but every one of them scored lower than A by
-1.8-5.2 points. With 100 sentences none of the differences is significant: the CIs are about ±7 points.
+1.8-5.2 points. With 100 sentences none of the differences is significant: the CIs are about ±7 points. A follow-up
+search of the gate's parameters ([below](#follow-up-searching-the-turn-rule-khmer-lao-haitian-creole)) found nothing
+better for Khmer. Faster shared rules lost significantly in Lao and Haitian Creole, so those keep today's rule.
 
 | Variant | Sentence end → translation p50 / p90 | Speech age at translation p50 / p90 | → first English audio p50 / p90 | Quality (% of 3) | vs A (95% CI) | Critical | Characters wrong | Pieces / min |
 |---|---|---|---|---:|---|---:|---:|---:|
@@ -34,16 +36,71 @@ sentences; 129 of E's 277 pieces with text end in one, and only 50 of those (39%
 with a little joining; it heard nearly as well (18.0%) but translated worst (33 critical errors). Re-hearing each
 group whole (E2) recovers most of that but doubles the hearing and gives back most of the lag saving.
 
-**What to ship (owner's rule: no accuracy loss against A).** B for Khmer: a one-constant change to
-`TurnRules.longTurns` (`longAfterChunks: 80` → `40`). It is the only variant here that doesn't trade accuracy for
-speed; its lag saving is modest (about 1.4 s at p50, 1.8 s at p90 of speech age). C3 is the next choice if a small
-loss is acceptable (−1.8 points, CI −8.7 to +5.0) for 2 s more at p90 (12.2 s). The bigger lag in the session also
-came from translation and voice queueing (2-3 s per turn for hearing plus translation, and a voice slower than real
-time), which no cutting rule removes.
+**What to ship (owner's rule: no accuracy loss against A).** B for Khmer. It is the only rule tested that didn't
+score below A, in two separate gradings (+1.5 here; +0.8 in the follow-up's grading below). Its lag saving is modest:
+about 1.4 s at p50 and 1.8 s at p90 of speech age. `longTurns` is shared with Lao, Haitian Creole and Japanese, so B
+would be a Khmer-only rule set (below). If the owner accepts a small loss, U (below) saves more: speech age p90
+16.2 → 11.9 s, at −2.3 points (CI −9.0 to +4.3). Part of the lag in the session also came from queueing for hearing,
+translation and voice (2-3 s per turn for hearing plus translation, and a voice slower than real time). No cutting
+rule removes that.
 
-**Lao and Haitian Creole** (gate only, no hearing or translation): B behaves the same way there (Lao: pieces 7.3 →
-10.1 a minute, sentence end → piece closed p90 7.9 → 6.0 s; Haitian Creole: 7.0 → 8.6 a minute, p90 6.0 → 3.2 s).
-Whether it keeps their accuracy is not measured here.
+## Follow-up: searching the turn rule (Khmer, Lao, Haitian Creole)
+
+**Free search.** A general gate (`code/gate_search.py`) covers A-D. It has an end-pause schedule by turn length (up
+to three steps), the minimum speech before a pause counts (with its hold), a maximum length, and an optional
+best-pause window (its length, and whether it picks the longest or the deepest dip). The level rules are the app's,
+unchanged. The search ran 4,000 Optuna TPE trials (multi-objective) per language on the tuning clips (the
+even-numbered half). The objectives were lag p90 (sentence end → the close of the piece that holds it) and
+mid-sentence cuts per sentence. Every distinct front point was then scored again on the unseen clips (the odd half).
+The fronts are in `results/fronts.md` (and `results/search/`); this search made no API calls. The unseen clips are
+noticeably harder than the tuning ones (A's p90: Khmer 9.3 s tuning, 12.1 s unseen). A first search that maximised
+the share of cuts at sentence ends found almost nothing to trade: on news-style speech few cuts land between sentences
+whatever the rule (10-30%).
+
+**What the fronts show.** Two settings do most of the work: the cap (`maxChunks`), and a short end pause (0.4 s) once
+the turn is long enough. The best-pause window helps Lao most (its front is mostly window rules). The fastest points
+cut every 4-5 s.
+
+**Accuracy along the fronts.** Each point went through the same Chirp 3 → sol → Flash path, 2 rounds, graded in one
+prompt with A. Haitian Creole has no Chirp 3 locale, so Amazon Transcribe heard it (ht-HT, a stand-in for Omnilingual
+7B). Its CMU sentences have no English reference, so the judge graded against the Haitian Creole transcript.
+
+| Language | Rule | Speech age at translation p50 / p90 | Quality (% of 3) | vs A (95% CI) | Critical | Characters wrong | Pieces / min |
+|---|---|---|---:|---|---:|---:|---:|
+| Khmer | A | 9.9 / 16.2 s | 76.8 | | 18 | 20.5% | 5.8 |
+| Khmer | B: 0.5 s from 4 s | 8.5 / 14.4 s | 77.7 | +0.8 (−6.0 to +7.5) | 15 | 18.3% | 7.3 |
+| Khmer | U: 0.4 s once 3 s long, 11.5 s cap | 7.4 / 11.9 s | 74.5 | −2.3 (−9.0 to +4.3) | 28 | 17.5% | 9.3 |
+| Khmer | F: U with a 5.2 s cap | 6.6 / 8.7 s | 58.3 | **−18.5 (−25.7 to −11.2)** | 47 | 18.5% | 12.0 |
+| Lao | A | 8.4 / 13.1 s | 71.2 | | 11 | 13.7% | 7.3 |
+| Lao | U | 6.7 / 9.7 s | 62.1 | **−9.1 (−16.5 to −1.3)** | 25 | 13.6% | 11.7 |
+| Lao | W: trial 2172 (1.1 s; at 9.2 s cut at the deepest dip of the last 2.7 s) | 8.8 / 12.5 s | 68.5 | −2.7 (−8.9 to +3.7) | 28 | 11.3% | 8.1 |
+| Haitian Creole | A | 6.7 / 13.4 s | 62.2 | | 43 | 22.5% | 7.0 |
+| Haitian Creole | U | 5.7 / 10.8 s | 53.7 | **−8.5 (−14.8 to −2.5)** | 58 | 24.7% | 9.3 |
+
+(Lag uses the same clock as above, with a fixed 2.9 s translation. U and F come from the Khmer front (U also sits
+near the Haitian Creole front); W is a Lao front point.)
+
+**Recommendation.** Use a rule per language, not one for all three:
+- Khmer: B. Today's rule with `longAfterChunks` 40 instead of 80, as its own rule set:
+  `TurnRules(endQuietChunks: 9, longAfterChunks: 40, longEndQuietChunks: 5, maxChunks: 150, minSpeechChunks: 25, shortHoldChunks: 15)`.
+  If a small loss is acceptable, U:
+  `TurnRules(endQuietChunks: 4, longAfterChunks: nil, longEndQuietChunks: 4, maxChunks: 115, minSpeechChunks: 30, shortHoldChunks: 12)`.
+  Under U a 0.4 s pause ends a turn once the turn, less its closing quiet, is 3 s long; a shorter turn waits 1.2 s;
+  the cap is 11.5 s.
+- Lao and Haitian Creole: keep `longTurns`. The one shared fast rule (U) lost significantly in both. Lao's best
+  alternative (W) lost 2.7 points and its median lag went up. B wasn't graded in either language; on the gate alone
+  it adds a third more pieces (Lao 7.3 → 10.1 a minute, Haitian Creole 7.0 → 8.6), and in all three languages more
+  pieces have meant lower scores.
+- On these clips lag and accuracy traded through one quantity, pieces a minute. No window or schedule found a
+  faster rule that kept accuracy, except B in Khmer.
+
+**Live Translation's Chirp relay** (`live-translation` `src/main/providers/chirp-relay.ts`: 700 ms of quiet ends a
+piece, 15 s cap, pieces with under 400 ms of speech dropped) uses its own level detector (`vad.ts`), so it was only
+approximated here with the app's gate (0.7 s, 15 s cap). Gate-only, sentence end → piece closed p90: Khmer 14.3 s
+(A 11.5 s), Lao 7.8 s at 9.6 pieces a minute (A 8.9 s at 7.3), Haitian Creole 10.5 s (A 12.3 s). Don't replace it
+on this evidence. For Lao, the language it serves, it already cuts more often than A, and here more pieces lowered
+Lao's score. If anything, Lao points toward A-like longer pieces there. Test that on the relay's own detector before
+changing it.
 
 ## Method
 
@@ -79,7 +136,9 @@ Whether it keeps their accuracy is not measured here.
 
 `results/`: `gate_{km,lo,ht}.json` (each variant's gate alone), `pieces_km.json` (each variant's pieces: chunk range,
 close, why), `cer_km.json`, `lag_km_fixed.json` (the table) and `lag_km.json` (measured translation times),
-`quality_km.json`, `grades_km.json` (the judge's scores per clip and round), `khan_km.json`. No recognised or
+`quality_km.json`, `grades_km.json` (the judge's scores per clip and round), `khan_km.json`; the follow-up's
+`fronts.md`, `search/front_*.json`, `tested_rules.json`, `quality_{km_follow,lo,ht}.json`, `grades_{km_follow,lo,ht}.json`,
+`cer_{km_follow,lo,ht}.json`, `lag_{km,lo,ht}_fixed.json`. No recognised or
 translated text is kept here.
 
-Cost: about $5 (Chirp 3 for 111 minutes of audio about $1.80; sol, about 1,230 calls, about $3; Flash about $0.35).
+Cost: the variants about $5 (Chirp 3 for 111 minutes of audio about $1.80; sol, about 1,230 calls, about $3; Flash about $0.35). The follow-up about $6.5 (Chirp 3 89 minutes about $1.40; Transcribe 286 streams, 71.5 billed minutes with its 15 s minimum, about $1.70; sol about 1,340 calls, about $3.2; Flash about $0.25).
