@@ -1,0 +1,3416 @@
+{
+ "af|x-en": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 79 vs sol 90 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 79 vs sol 90 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "af|en-x": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 94 vs sol 97 (talk-translators-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 94 vs sol 97 (talk-translators-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "am|x-en": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 71 vs sol 90 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 71 vs sol 90 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "am|en-x": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 86 vs sol 94 (talk-translators-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 86 vs sol 94 (talk-translators-text): sol (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "ar|x-en": {
+  "terraFirst": true,
+  "standard": {
+   "route": "mai-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 86 vs sol 90 (talk-translators-speech): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "mai-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 86 vs sol 90 (talk-translators-speech): gemma (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "ar|en-x": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 93 vs sol 97 (talk-translators-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 93 vs sol 97 (talk-translators-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "hy|x-en": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 71 vs sol 91 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 71 vs sol 91 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "hy|en-x": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 81 vs sol 96 (talk-translators-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 81 vs sol 96 (talk-translators-text): sol (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "az|x-en": {
+  "terraFirst": false,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "sol",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 78 vs sol 87 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "sol",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 78 vs sol 87 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "az|en-x": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 85 vs sol 98 (talk-translators-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 85 vs sol 98 (talk-translators-text): sol (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "be|x-en": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "only eligible candidate"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "only eligible candidate"
+  }
+ },
+ "be|en-x": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 78 vs sol 99 (talk-translators-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 78 vs sol 99 (talk-translators-text): sol (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "bn-IN|x-en": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 83 vs sol 90 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 83 vs sol 90 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "bn-IN|en-x": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 94 vs sol 95 (talk-translators-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 94 vs sol 95 (talk-translators-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "bg|x-en": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 77 vs sol 91 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 77 vs sol 91 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "bg|en-x": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 90 vs sol 95 (talk-translators-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 90 vs sol 95 (talk-translators-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "my|x-en": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 56 vs sol 67 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 56 vs sol 67 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "my|en-x": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 95 vs sol 94 (talk-translators-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 95 vs sol 94 (talk-translators-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "ca|x-en": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 80 vs sol 95 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 80 vs sol 95 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "ca|en-x": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 89 vs sol 100 (talk-translators-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 89 vs sol 100 (talk-translators-text): sol (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "zh-Hans|x-en": {
+  "terraFirst": true,
+  "standard": {
+   "route": "mai-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 90 vs sol 94 (talk-translators-speech): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "mai-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 90 vs sol 94 (talk-translators-speech): gemma (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "zh-Hans|en-x": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 94 vs sol 98 (talk-translators-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 94 vs sol 98 (talk-translators-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "hr|x-en": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 82 vs sol 97 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 82 vs sol 97 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "hr|en-x": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 85 vs sol 98 (talk-translators-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 85 vs sol 98 (talk-translators-text): sol (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "cs|x-en": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 90 vs sol 92 (talk-translators-speech): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 90 vs sol 92 (talk-translators-speech): gemma (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "cs|en-x": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 94 vs sol 98 (talk-translators-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 94 vs sol 98 (talk-translators-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "da|x-en": {
+  "terraFirst": false,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "sol",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 71 vs sol 83 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "sol",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 71 vs sol 83 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "da|en-x": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 90 vs sol 95 (talk-translators-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 90 vs sol 95 (talk-translators-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "nl|x-en": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 83 vs sol 90 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 83 vs sol 90 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "nl|en-x": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 90 vs sol 94 (talk-translators-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 90 vs sol 94 (talk-translators-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "et|x-en": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 89 vs sol 94 (talk-translators-speech): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 89 vs sol 94 (talk-translators-speech): gemma (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "et|en-x": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 58 vs sol 100 (talk-translators-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 58 vs sol 100 (talk-translators-text): sol (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "fil|x-en": {
+  "terraFirst": true,
+  "standard": {
+   "route": "mai-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 82 vs sol 93 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "mai-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 82 vs sol 93 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "fil|en-x": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 97 vs sol 97 (talk-translators-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 97 vs sol 97 (talk-translators-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "fi|x-en": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 89 vs sol 97 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 89 vs sol 97 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "fi|en-x": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 90 vs sol 98 (talk-translators-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 90 vs sol 98 (talk-translators-text): sol (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "fr|x-en": {
+  "terraFirst": true,
+  "standard": {
+   "route": "mai-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 91 vs sol 95 (talk-translators-speech): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "mai-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 91 vs sol 95 (talk-translators-speech): gemma (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "fr|en-x": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 94 vs sol 94 (talk-translators-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 94 vs sol 94 (talk-translators-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "gl|x-en": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 73 vs sol 81 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 73 vs sol 81 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "gl|en-x": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 89 vs sol 99 (talk-translators-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 89 vs sol 99 (talk-translators-text): sol (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "ka|x-en": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 67 vs sol 91 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 67 vs sol 91 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "ka|en-x": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 67 vs sol 96 (talk-translators-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 67 vs sol 96 (talk-translators-text): sol (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "de|x-en": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 92 vs sol 94 (talk-translators-speech): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 92 vs sol 94 (talk-translators-speech): gemma (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "de|en-x": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 94 vs sol 97 (talk-translators-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 94 vs sol 97 (talk-translators-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "el|x-en": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 89 vs sol 94 (talk-translators-speech): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 89 vs sol 94 (talk-translators-speech): gemma (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "el|en-x": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 79 vs sol 99 (talk-translators-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 79 vs sol 99 (talk-translators-text): sol (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "gu|x-en": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 76 vs sol 88 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 76 vs sol 88 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "gu|en-x": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 97 vs sol 95 (talk-translators-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 97 vs sol 95 (talk-translators-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "ha|x-en": {
+  "terraFirst": false,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "sol",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "only eligible candidate"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "sol",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "only eligible candidate"
+  }
+ },
+ "ha|en-x": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 80 vs sol 96 (talk-translators-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 80 vs sol 96 (talk-translators-text): sol (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "he|x-en": {
+  "terraFirst": false,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "sol",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 72 vs sol 80 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "sol",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 72 vs sol 80 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "he|en-x": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 93 vs sol 97 (talk-translators-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 93 vs sol 97 (talk-translators-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "hi|x-en": {
+  "terraFirst": true,
+  "standard": {
+   "route": "mai-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 85 vs sol 94 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "mai-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 85 vs sol 94 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "hi|en-x": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 97 vs sol 98 (talk-translators-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 97 vs sol 98 (talk-translators-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "hu|x-en": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 83 vs sol 92 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 83 vs sol 92 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "hu|en-x": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 71 vs sol 97 (talk-translators-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 71 vs sol 97 (talk-translators-text): sol (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "is|x-en": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 78 vs sol 91 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 78 vs sol 91 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "is|en-x": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 53 vs sol 98 (talk-translators-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 53 vs sol 98 (talk-translators-text): sol (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "id|x-en": {
+  "terraFirst": false,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "sol",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 90 vs sol 97 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "sol",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 90 vs sol 97 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "id|en-x": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 100 vs sol 100 (talk-translators-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 100 vs sol 100 (talk-translators-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "it|x-en": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 99 vs sol 97 (talk-translators-speech): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 99 vs sol 97 (talk-translators-speech): gemma (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "it|en-x": {
+  "terraFirst": false,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "sol",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 90 vs sol 99 (talk-translators-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "sol",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 90 vs sol 99 (talk-translators-text): sol (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "ja|x-en": {
+  "terraFirst": true,
+  "standard": {
+   "route": "mai-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 93 vs sol 94 (talk-translators-speech): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "mai-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 93 vs sol 94 (talk-translators-speech): gemma (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "ja|en-x": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 98 vs sol 98 (talk-translators-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 98 vs sol 98 (talk-translators-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "jv|x-en": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 55 vs sol 70 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 55 vs sol 70 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "jv|en-x": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 93 vs sol 97 (talk-translators-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 93 vs sol 97 (talk-translators-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "kn|x-en": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 76 vs sol 85 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 76 vs sol 85 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "kn|en-x": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 88 vs sol 99 (talk-translators-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 88 vs sol 99 (talk-translators-text): sol (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "kk|x-en": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 68 vs sol 89 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 68 vs sol 89 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "kk|en-x": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 89 vs sol 97 (talk-translators-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 89 vs sol 97 (talk-translators-text): sol (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "km|x-en": {
+  "terraFirst": false,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "sol",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "pinned: Owner decision 2026-10-24 (docs/auto-route-phase2.md appendix: Khmer heard by Omnilingual 7B). Evidence: 7B CER 12.6% vs Azure 13.3% (translation-open-stack docs/dev/route-findings-2026-10.md "
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "sol",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "pinned: Owner decision 2026-10-24 (docs/auto-route-phase2.md appendix: Khmer heard by Omnilingual 7B). Evidence: 7B CER 12.6% vs Azure 13.3% (translation-open-stack docs/dev/route-findings-2026-10.md "
+  }
+ },
+ "km|en-x": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 88 vs sol 96 (talk-translators-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 88 vs sol 96 (talk-translators-text): sol (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "ko|x-en": {
+  "terraFirst": true,
+  "standard": {
+   "route": "mai-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 90 vs sol 90 (talk-translators-speech): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "mai-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 90 vs sol 90 (talk-translators-speech): gemma (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "ko|en-x": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 98 vs sol 97 (talk-translators-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 98 vs sol 97 (talk-translators-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "lo|x-en": {
+  "terraFirst": false,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "sol",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "pinned: Hearing decides Lao: Omnilingual 7B CER 8.4% vs Azure 17.9% (translation-open-stack docs/dev/route-findings-2026-10.md §8, §10); sol on the 7B transcript 84 vs 69 on the 300M (open-stack e2e A"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "sol",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "pinned: Hearing decides Lao: Omnilingual 7B CER 8.4% vs Azure 17.9% (translation-open-stack docs/dev/route-findings-2026-10.md §8, §10); sol on the 7B transcript 84 vs 69 on the 300M (open-stack e2e A"
+  }
+ },
+ "lo|en-x": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 91 vs sol 99 (talk-translators-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 91 vs sol 99 (talk-translators-text): sol (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "lv|x-en": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 77 vs sol 93 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 77 vs sol 93 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "lv|en-x": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 58 vs sol 99 (talk-translators-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 58 vs sol 99 (talk-translators-text): sol (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "lt|x-en": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 79 vs sol 91 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 79 vs sol 91 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "lt|en-x": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 72 vs sol 99 (talk-translators-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 72 vs sol 99 (talk-translators-text): sol (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "mk|x-en": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 69 vs sol 90 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 69 vs sol 90 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "mk|en-x": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 86 vs sol 99 (talk-translators-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 86 vs sol 99 (talk-translators-text): sol (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "ms|x-en": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 77 vs sol 87 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 77 vs sol 87 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "ms|en-x": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 93 vs sol 98 (talk-translators-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 93 vs sol 98 (talk-translators-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "ml|x-en": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 78 vs sol 90 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 78 vs sol 90 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "ml|en-x": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 92 vs sol 98 (talk-translators-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 92 vs sol 98 (talk-translators-text): sol (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "mr|x-en": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 71 vs sol 90 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 71 vs sol 90 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "mr|en-x": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 92 vs sol 96 (talk-translators-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 92 vs sol 96 (talk-translators-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "mn|x-en": {
+  "terraFirst": false,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "sol",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 62 vs sol 74 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "sol",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 62 vs sol 74 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "mn|en-x": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 72 vs sol 96 (talk-translators-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 72 vs sol 96 (talk-translators-text): sol (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "ne|x-en": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 72 vs sol 83 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 72 vs sol 83 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "ne|en-x": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 94 vs sol 98 (talk-translators-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 94 vs sol 98 (talk-translators-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "nb|x-en": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 78 vs sol 92 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 78 vs sol 92 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "nb|en-x": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 99 vs sol 100 (talk-translators-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 99 vs sol 100 (talk-translators-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "fa|x-en": {
+  "terraFirst": true,
+  "standard": {
+   "route": "mai-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 84 vs sol 90 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "mai-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 84 vs sol 90 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "fa|en-x": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 92 vs sol 97 (talk-translators-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 92 vs sol 97 (talk-translators-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "pl|x-en": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 90 vs sol 95 (talk-translators-speech): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 90 vs sol 95 (talk-translators-speech): gemma (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "pl|en-x": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 99 vs sol 99 (talk-translators-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 99 vs sol 99 (talk-translators-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "pt-BR|x-en": {
+  "terraFirst": true,
+  "standard": {
+   "route": "mai-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 94 vs sol 98 (talk-translators-speech): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "mai-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 94 vs sol 98 (talk-translators-speech): gemma (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "pt-BR|en-x": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 95 vs sol 99 (talk-translators-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 95 vs sol 99 (talk-translators-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "pa|x-en": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 77 vs sol 88 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 77 vs sol 88 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "pa|en-x": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 90 vs sol 94 (talk-translators-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 90 vs sol 94 (talk-translators-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "ro|x-en": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 85 vs sol 90 (talk-translators-speech): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 85 vs sol 90 (talk-translators-speech): gemma (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "ro|en-x": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 93 vs sol 99 (talk-translators-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 93 vs sol 99 (talk-translators-text): sol (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "ru|x-en": {
+  "terraFirst": true,
+  "standard": {
+   "route": "mai-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 95 vs sol 97 (talk-translators-speech): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "mai-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 95 vs sol 97 (talk-translators-speech): gemma (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "ru|en-x": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 96 vs sol 99 (talk-translators-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 96 vs sol 99 (talk-translators-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "sr|x-en": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 86 vs sol 92 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 86 vs sol 92 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "sr|en-x": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 87 vs sol 98 (talk-translators-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 87 vs sol 98 (talk-translators-text): sol (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "sd|x-en": {
+  "terraFirst": false,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "sol",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "only eligible candidate"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "sol",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "only eligible candidate"
+  }
+ },
+ "sd|en-x": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 77 vs sol 96 (talk-translators-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 77 vs sol 96 (talk-translators-text): sol (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "sk|x-en": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 81 vs sol 91 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 81 vs sol 91 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "sk|en-x": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 77 vs sol 98 (talk-translators-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 77 vs sol 98 (talk-translators-text): sol (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "sl|x-en": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 75 vs sol 97 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 75 vs sol 97 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "sl|en-x": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 76 vs sol 99 (talk-translators-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 76 vs sol 99 (talk-translators-text): sol (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "es|x-en": {
+  "terraFirst": true,
+  "standard": {
+   "route": "mai-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 96 vs sol 95 (talk-translators-speech): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "mai-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 96 vs sol 95 (talk-translators-speech): gemma (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "es|en-x": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 96 vs sol 99 (talk-translators-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 96 vs sol 99 (talk-translators-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "sw|x-en": {
+  "terraFirst": true,
+  "standard": {
+   "route": "mai-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 73 vs sol 81 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "mai-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 73 vs sol 81 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "sw|en-x": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 86 vs sol 92 (talk-translators-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 86 vs sol 92 (talk-translators-text): sol (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "sv|x-en": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 86 vs sol 86 (talk-translators-speech): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 86 vs sol 86 (talk-translators-speech): gemma (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "sv|en-x": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 96 vs sol 97 (talk-translators-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 96 vs sol 97 (talk-translators-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "ta|x-en": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 80 vs sol 88 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 80 vs sol 88 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "ta|en-x": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 92 vs sol 98 (talk-translators-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 92 vs sol 98 (talk-translators-text): sol (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "te|x-en": {
+  "terraFirst": false,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "sol",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 79 vs sol 87 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "sol",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 79 vs sol 87 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "te|en-x": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 93 vs sol 95 (talk-translators-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 93 vs sol 95 (talk-translators-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "th|x-en": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 82 vs sol 90 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 82 vs sol 90 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "th|en-x": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 96 vs sol 99 (talk-translators-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 96 vs sol 99 (talk-translators-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "tr|x-en": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 91 vs sol 92 (talk-translators-speech): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 91 vs sol 92 (talk-translators-speech): gemma (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "tr|en-x": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 97 vs sol 96 (talk-translators-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 97 vs sol 96 (talk-translators-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "uk|x-en": {
+  "terraFirst": true,
+  "standard": {
+   "route": "mai-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 92 vs sol 97 (talk-translators-speech): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "mai-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 92 vs sol 97 (talk-translators-speech): gemma (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "uk|en-x": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 93 vs sol 97 (talk-translators-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 93 vs sol 97 (talk-translators-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "ur|x-en": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 69 vs sol 83 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 69 vs sol 83 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "ur|en-x": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 93 vs sol 100 (talk-translators-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 93 vs sol 100 (talk-translators-text): sol (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "uz|x-en": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 62 vs sol 88 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 62 vs sol 88 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "uz|en-x": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 84 vs sol 97 (talk-translators-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 84 vs sol 97 (talk-translators-text): sol (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "vi|x-en": {
+  "terraFirst": true,
+  "standard": {
+   "route": "mai-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 75 vs sol 88 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "mai-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 75 vs sol 88 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "vi|en-x": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 96 vs sol 98 (talk-translators-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 96 vs sol 98 (talk-translators-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "zu|x-en": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 38 vs sol 76 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 38 vs sol 76 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "zu|en-x": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 55 vs sol 95 (talk-translators-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 55 vs sol 95 (talk-translators-text): sol (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "yue|x-en": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 75 vs sol 93 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 75 vs sol 93 (talk-translators-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  }
+ },
+ "yue|en-x": {
+  "terraFirst": true,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 97 vs sol 96 (talk-translators-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 97 vs sol 96 (talk-translators-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  }
+ }
+}
