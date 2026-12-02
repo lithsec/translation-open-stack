@@ -1,0 +1,2466 @@
+{
+ "af|x-en": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 74.7 vs sol 92.9 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 74.7 vs sol 92.9 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "af|en-x": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 93.4 vs sol 98 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 93.4 vs sol 98 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "am|x-en": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 71 vs sol 86.5 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 71 vs sol 86.5 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol); Soniox: doesn't hear am"
+  }
+ },
+ "am|en-x": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 86 vs sol 94 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 86 vs sol 94 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol); Soniox: doesn't hear am"
+  }
+ },
+ "ar|x-en": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "mai-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 90 vs sol 92.8 (talk-translators-100-speech): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "mai-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 90 vs sol 92.8 (talk-translators-100-speech): gemma (Gemma within 5 points and at least 80, else sol); Soniox hearing 90.8 vs mai-gemma's 92.5 (talk-hearing-2026-11): within 3 p"
+  }
+ },
+ "ar|en-x": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 95.2 vs sol 97.2 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 95.2 vs sol 97.2 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol); Soniox hearing 87.9 vs hybrid-gemma's 88.8 (talk-hearing-2026-11): within "
+  }
+ },
+ "hy|x-en": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 74 vs sol 87.5 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 74 vs sol 87.5 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol); Soniox: doesn't hear hy"
+  }
+ },
+ "hy|en-x": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 78 vs sol 96.5 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 78 vs sol 96.5 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol); Soniox: doesn't hear hy"
+  }
+ },
+ "az|x-en": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 67 vs sol 85 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 67 vs sol 85 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "az|en-x": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 86.2 vs sol 94 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 86.2 vs sol 94 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "be|x-en": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "only eligible candidate"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "only eligible candidate; Soniox: not measured"
+  }
+ },
+ "be|en-x": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 82 vs sol 97.5 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 82 vs sol 97.5 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "bn-IN|x-en": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 82.5 vs sol 91.5 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 82.5 vs sol 91.5 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "bn-IN|en-x": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 95.8 vs sol 97.5 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 95.8 vs sol 97.5 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "bg|x-en": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 79 vs sol 91.5 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 79 vs sol 91.5 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "bg|en-x": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 90.2 vs sol 97.2 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 90.2 vs sol 97.2 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "my|x-en": {
+  "set": "113",
+  "front": null,
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "sol",
+   "reason": "translator rule: Gemma 51 vs sol 65.4 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "sol",
+   "reason": "translator rule: Gemma 51 vs sol 65.4 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol); Soniox: doesn't hear my"
+  }
+ },
+ "my|en-x": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 93.7 vs sol 96 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 93.7 vs sol 96 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol); Soniox: doesn't hear my"
+  }
+ },
+ "ca|x-en": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 77 vs sol 94.2 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 77 vs sol 94.2 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "ca|en-x": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 88 vs sol 99.2 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 88 vs sol 99.2 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "zh-Hans|x-en": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "mai-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 93.2 vs sol 96.5 (talk-translators-100-speech): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "mai-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 93.2 vs sol 96.5 (talk-translators-100-speech): gemma (Gemma within 5 points and at least 80, else sol); Soniox hearing 87.5 vs mai-gemma's 91.7 (talk-hearing-2026-11): more tha"
+  }
+ },
+ "zh-Hans|en-x": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 96.5 vs sol 98.2 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 96.5 vs sol 98.2 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol); the other person's direction: Soniox hearing 87.5 vs mai-gemma's 91.7 (tal"
+  }
+ },
+ "hr|x-en": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 82 vs sol 92.2 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 82 vs sol 92.2 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "hr|en-x": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 86 vs sol 98.8 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 86 vs sol 98.8 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "cs|x-en": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 91.2 vs sol 95.8 (talk-translators-100-speech): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 91.2 vs sol 95.8 (talk-translators-100-speech): gemma (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "cs|en-x": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 87 vs sol 99.2 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 87 vs sol 99.2 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "da|x-en": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 67 vs sol 85 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 67 vs sol 85 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "da|en-x": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 94.2 vs sol 96.5 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 94.2 vs sol 96.5 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "nl|x-en": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 87.8 vs sol 94.8 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 87.8 vs sol 94.8 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "nl|en-x": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 92.8 vs sol 96.8 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 92.8 vs sol 96.8 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "et|x-en": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 81.5 vs sol 94.5 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 81.5 vs sol 94.5 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "et|en-x": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 50 vs sol 97.8 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 50 vs sol 97.8 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "fil|x-en": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "mai-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 83.2 vs sol 93 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "mai-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 83.2 vs sol 93 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol); the other person's direction: Soniox hearing 80.8 vs hybrid-gemma's 84.2 (ta"
+  }
+ },
+ "fil|en-x": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 92.2 vs sol 97 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 92.2 vs sol 97 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol); Soniox hearing 80.8 vs hybrid-gemma's 84.2 (talk-hearing-2026-11): more than"
+  }
+ },
+ "fi|x-en": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 89.5 vs sol 95 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 89.5 vs sol 95 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "fi|en-x": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 87.5 vs sol 95.5 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 87.5 vs sol 95.5 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "fr|x-en": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "mai-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 93.2 vs sol 96.2 (talk-translators-100-speech): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "mai-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 93.2 vs sol 96.2 (talk-translators-100-speech): gemma (Gemma within 5 points and at least 80, else sol); Soniox hearing 91.7 vs mai-gemma's 92.9 (talk-hearing-2026-11): within 3"
+  }
+ },
+ "fr|en-x": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 95.5 vs sol 97 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 95.5 vs sol 97 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol); Soniox hearing 84.6 vs hybrid-gemma's 85.8 (talk-hearing-2026-11): within 3 "
+  }
+ },
+ "gl|x-en": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 73.2 vs sol 88.2 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 73.2 vs sol 88.2 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "gl|en-x": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 89.2 vs sol 97.8 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 89.2 vs sol 97.8 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "ka|x-en": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 68 vs sol 85 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 68 vs sol 85 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol); Soniox: doesn't hear ka"
+  }
+ },
+ "ka|en-x": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 68 vs sol 97 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 68 vs sol 97 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol); Soniox: doesn't hear ka"
+  }
+ },
+ "de|x-en": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 93 vs sol 95.8 (talk-translators-100-speech): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 93 vs sol 95.8 (talk-translators-100-speech): gemma (Gemma within 5 points and at least 80, else sol); Soniox hearing 90.8 vs hybrid-gemma's 94.2 (talk-hearing-2026-11): more th"
+  }
+ },
+ "de|en-x": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 96 vs sol 96.8 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 96 vs sol 96.8 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol); the other person's direction: Soniox hearing 90.8 vs hybrid-gemma's 94.2 (ta"
+  }
+ },
+ "el|x-en": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 81.8 vs sol 94.5 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 81.8 vs sol 94.5 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "el|en-x": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 80 vs sol 97.8 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 80 vs sol 97.8 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "gu|x-en": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 76 vs sol 86.5 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 76 vs sol 86.5 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "gu|en-x": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 93.5 vs sol 96.8 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 93.5 vs sol 96.8 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "ha|x-en": {
+  "set": "113",
+  "front": "sol62",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "sol62",
+   "reason": "only eligible candidate"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "sol62",
+   "reason": "only eligible candidate; Soniox: doesn't hear ha"
+  }
+ },
+ "ha|en-x": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 79 vs sol 97.6 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 79 vs sol 97.6 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol); Soniox: doesn't hear ha"
+  }
+ },
+ "he|x-en": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 79 vs sol 88 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 79 vs sol 88 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "he|en-x": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 91 vs sol 98 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 91 vs sol 98 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "hi|x-en": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "mai-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 82.2 vs sol 90 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "mai-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 82.2 vs sol 90 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol); Soniox hearing 85 vs mai-gemma's 86.2 (talk-hearing-2026-11): within 3 point"
+  }
+ },
+ "hi|en-x": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 96.8 vs sol 97.5 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 96.8 vs sol 97.5 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol); Soniox hearing 85.4 vs hybrid-gemma's 87.9 (talk-hearing-2026-11): within "
+  }
+ },
+ "hu|x-en": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 79.5 vs sol 93 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 79.5 vs sol 93 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "hu|en-x": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 67 vs sol 96.8 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 67 vs sol 96.8 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "is|x-en": {
+  "set": "113",
+  "front": "sol62",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "sol62",
+   "reason": "translator rule: Gemma 77.2 vs sol 90 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "sol62",
+   "reason": "translator rule: Gemma 77.2 vs sol 90 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol); Soniox: doesn't hear is"
+  }
+ },
+ "is|en-x": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 54 vs sol 96.1 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 54 vs sol 96.1 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol); Soniox: doesn't hear is"
+  }
+ },
+ "id|x-en": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 87.2 vs sol 93.8 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 87.2 vs sol 93.8 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "id|en-x": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 97 vs sol 97.2 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 97 vs sol 97.2 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "it|x-en": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 93.8 vs sol 97.2 (talk-translators-100-speech): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 93.8 vs sol 97.2 (talk-translators-100-speech): gemma (Gemma within 5 points and at least 80, else sol); Soniox hearing 94.2 vs hybrid-gemma's 100 (talk-hearing-2026-11): more t"
+  }
+ },
+ "it|en-x": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 94 vs sol 98 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 94 vs sol 98 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol); the other person's direction: Soniox hearing 94.2 vs hybrid-gemma's 100 (talk-"
+  }
+ },
+ "ja|x-en": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "mai-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 90.8 vs sol 95 (talk-translators-100-speech): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "mai-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 90.8 vs sol 95 (talk-translators-100-speech): gemma (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "ja|en-x": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 97 vs sol 97.8 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 97 vs sol 97.8 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "jv|x-en": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 61 vs sol 77.8 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 61 vs sol 77.8 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol); Soniox: doesn't hear jv"
+  }
+ },
+ "jv|en-x": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 92.2 vs sol 95.8 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 92.2 vs sol 95.8 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol); Soniox: doesn't hear jv"
+  }
+ },
+ "kn|x-en": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 77.5 vs sol 88.8 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 77.5 vs sol 88.8 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "kn|en-x": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 84 vs sol 98.2 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 84 vs sol 98.2 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "kk|x-en": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 68 vs sol 85 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 68 vs sol 85 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "kk|en-x": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 83 vs sol 97.8 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 83 vs sol 97.8 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "km|x-en": {
+  "set": "113",
+  "front": "sol62",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "sol62",
+   "reason": "pinned: Owner decision 2026-10-24 (docs/auto-route-phase2.md appendix: Khmer heard by Omnilingual 7B). Evidence: 7B CER 12.6% vs Azure 13.3% (translation-open-stack docs/dev/route-findings-2026-10.md "
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "sol62",
+   "reason": "pinned: Owner decision 2026-10-24 (docs/auto-route-phase2.md appendix: Khmer heard by Omnilingual 7B). Evidence: 7B CER 12.6% vs Azure 13.3% (translation-open-stack docs/dev/route-findings-2026-10.md "
+  }
+ },
+ "km|en-x": {
+  "set": "113",
+  "front": "sol62",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "sol62",
+   "reason": "translator rule: Gemma 86.2 vs sol 97.5 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "sol62",
+   "reason": "translator rule: Gemma 86.2 vs sol 97.5 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol); Soniox: doesn't hear km"
+  }
+ },
+ "ko|x-en": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "mai-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 87.6 vs sol 93 (answer-key-check-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "mai-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 87.6 vs sol 93 (answer-key-check-speech): sol (Gemma within 5 points and at least 80, else sol); Soniox hearing 95 vs mai-gemma's 98.3 (talk-hearing-2026-11): more than 3 points"
+  }
+ },
+ "ko|en-x": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 97.8 vs sol 96.8 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 97.8 vs sol 96.8 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol); the other person's direction: Soniox hearing 95 vs mai-gemma's 98.3 (talk-"
+  }
+ },
+ "lo|x-en": {
+  "set": "113",
+  "front": "sol62",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "sol62",
+   "reason": "pinned: Hearing decides Lao: Omnilingual 7B CER 8.4% vs Azure 17.9% (translation-open-stack docs/dev/route-findings-2026-10.md §8, §10); sol on the 7B transcript 84 vs 69 on the 300M (open-stack e2e A"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "sol62",
+   "reason": "pinned: Hearing decides Lao: Omnilingual 7B CER 8.4% vs Azure 17.9% (translation-open-stack docs/dev/route-findings-2026-10.md §8, §10); sol on the 7B transcript 84 vs 69 on the 300M (open-stack e2e A"
+  }
+ },
+ "lo|en-x": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 88.9 vs sol 97.7 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 88.9 vs sol 97.7 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol); Soniox: doesn't hear lo"
+  }
+ },
+ "lv|x-en": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 76 vs sol 93.8 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 76 vs sol 93.8 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "lv|en-x": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 51 vs sol 97.2 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 51 vs sol 97.2 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "lt|x-en": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 78 vs sol 89.5 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 78 vs sol 89.5 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "lt|en-x": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 67 vs sol 98 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 67 vs sol 98 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "mk|x-en": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 72 vs sol 93.8 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 72 vs sol 93.8 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "mk|en-x": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 85 vs sol 97.2 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 85 vs sol 97.2 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "ms|x-en": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 77 vs sol 88.2 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 77 vs sol 88.2 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "ms|en-x": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 95.5 vs sol 97.8 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 95.5 vs sol 97.8 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "ml|x-en": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 76 vs sol 87.8 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 76 vs sol 87.8 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "ml|en-x": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 90.8 vs sol 98.5 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 90.8 vs sol 98.5 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "mr|x-en": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 74 vs sol 88.8 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 74 vs sol 88.8 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "mr|en-x": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 93.8 vs sol 97 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 93.8 vs sol 97 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "mn|x-en": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 62 vs sol 81 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 62 vs sol 81 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol); Soniox: doesn't hear mn"
+  }
+ },
+ "mn|en-x": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 73 vs sol 95.8 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 73 vs sol 95.8 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol); Soniox: doesn't hear mn"
+  }
+ },
+ "ne|x-en": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 73 vs sol 83 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 73 vs sol 83 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol); Soniox: doesn't hear ne"
+  }
+ },
+ "ne|en-x": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 92.2 vs sol 96 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 92.2 vs sol 96 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol); Soniox: doesn't hear ne"
+  }
+ },
+ "nb|x-en": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 80.5 vs sol 94.8 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 80.5 vs sol 94.8 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "nb|en-x": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 96.5 vs sol 98.8 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 96.5 vs sol 98.8 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "fa|x-en": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "mai-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 82.2 vs sol 88 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "mai-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 82.2 vs sol 88 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol); Soniox hearing 85.8 vs mai-gemma's 77.5 (talk-hearing-2026-11): within 3 poi"
+  }
+ },
+ "fa|en-x": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 96.2 vs sol 97.5 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 96.2 vs sol 97.5 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol); Soniox hearing 87.9 vs hybrid-gemma's 87.1 (talk-hearing-2026-11): within "
+  }
+ },
+ "pl|x-en": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 91 vs sol 96.2 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 91 vs sol 96.2 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "pl|en-x": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 94.5 vs sol 98.8 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 94.5 vs sol 98.8 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "pt-BR|x-en": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "mai-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 89.8 vs sol 93.2 (talk-translators-100-speech): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "mai-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 89.8 vs sol 93.2 (talk-translators-100-speech): gemma (Gemma within 5 points and at least 80, else sol); Soniox hearing 87.1 vs mai-gemma's 94.2 (talk-hearing-2026-11): more tha"
+  }
+ },
+ "pt-BR|en-x": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 98.2 vs sol 98 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 98.2 vs sol 98 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol); Soniox hearing 83.8 vs hybrid-gemma's 87.1 (talk-hearing-2026-11): more than"
+  }
+ },
+ "pa|x-en": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 71.5 vs sol 89.2 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 71.5 vs sol 89.2 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "pa|en-x": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 94 vs sol 96 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 94 vs sol 96 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "ro|x-en": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 86.5 vs sol 94.5 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 86.5 vs sol 94.5 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "ro|en-x": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 89 vs sol 98 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 89 vs sol 98 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "ru|x-en": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "mai-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 94 vs sol 97 (talk-translators-100-speech): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "mai-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 94 vs sol 97 (talk-translators-100-speech): gemma (Gemma within 5 points and at least 80, else sol); the other person's direction: Soniox hearing 83.3 vs hybrid-gemma's 89.2 (ta"
+  }
+ },
+ "ru|en-x": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 92.5 vs sol 98.2 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 92.5 vs sol 98.2 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol); Soniox hearing 83.3 vs hybrid-gemma's 89.2 (talk-hearing-2026-11): more than"
+  }
+ },
+ "sr|x-en": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 82.8 vs sol 95.8 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 82.8 vs sol 95.8 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "sr|en-x": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 90 vs sol 97 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 90 vs sol 97 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "sd|x-en": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "only eligible candidate"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "only eligible candidate; Soniox: doesn't hear sd"
+  }
+ },
+ "sd|en-x": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 78 vs sol 98.5 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 78 vs sol 98.5 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol); Soniox: doesn't hear sd"
+  }
+ },
+ "sk|x-en": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 79.8 vs sol 92.8 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 79.8 vs sol 92.8 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "sk|en-x": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 80 vs sol 98.2 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 80 vs sol 98.2 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "sl|x-en": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 77 vs sol 90.8 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 77 vs sol 90.8 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "sl|en-x": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 76 vs sol 97.8 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 76 vs sol 97.8 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "es|x-en": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "mai-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 94 vs sol 97 (talk-translators-100-speech): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "mai-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 94 vs sol 97 (talk-translators-100-speech): gemma (Gemma within 5 points and at least 80, else sol); Soniox hearing 95 vs mai-gemma's 95.8 (talk-hearing-2026-11): within 3 point"
+  }
+ },
+ "es|en-x": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 95.2 vs sol 98.2 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 95.2 vs sol 98.2 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol); Soniox hearing 85 vs hybrid-gemma's 87.5 (talk-hearing-2026-11): within 3 "
+  }
+ },
+ "sw|x-en": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "mai-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 67.6 vs sol 78.5 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "mai-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 67.6 vs sol 78.5 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "sw|en-x": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 88.8 vs sol 96.5 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 88.8 vs sol 96.5 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "sv|x-en": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 88.2 vs sol 94.5 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 88.2 vs sol 94.5 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "sv|en-x": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 92.5 vs sol 98.2 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 92.5 vs sol 98.2 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "ta|x-en": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 71.2 vs sol 87 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 71.2 vs sol 87 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "ta|en-x": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 91.8 vs sol 97.7 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 91.8 vs sol 97.7 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "te|x-en": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 75.5 vs sol 90 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 75.5 vs sol 90 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "te|en-x": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 91.2 vs sol 96.8 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 91.2 vs sol 96.8 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "th|x-en": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 82 vs sol 88.2 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 82 vs sol 88.2 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "th|en-x": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 95.8 vs sol 97.2 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 95.8 vs sol 97.2 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "tr|x-en": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 85 vs sol 93.5 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 85 vs sol 93.5 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "tr|en-x": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 96.2 vs sol 96.5 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 96.2 vs sol 96.5 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "uk|x-en": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "mai-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 95 vs sol 95.8 (talk-translators-100-speech): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "mai-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 95 vs sol 95.8 (talk-translators-100-speech): gemma (Gemma within 5 points and at least 80, else sol); Soniox hearing 93.8 vs mai-gemma's 91.2 (talk-hearing-2026-11): within 3 p"
+  }
+ },
+ "uk|en-x": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 91 vs sol 97.2 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 91 vs sol 97.2 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol); Soniox hearing 85 vs hybrid-gemma's 84.2 (talk-hearing-2026-11): within 3 poin"
+  }
+ },
+ "ur|x-en": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 67 vs sol 83.8 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 67 vs sol 83.8 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "ur|en-x": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 93.5 vs sol 97.5 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 93.5 vs sol 97.5 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "uz|x-en": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 58 vs sol 86.2 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 58 vs sol 86.2 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol); Soniox: doesn't hear uz"
+  }
+ },
+ "uz|en-x": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 83 vs sol 96 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 83 vs sol 96 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol); Soniox: doesn't hear uz"
+  }
+ },
+ "vi|x-en": {
+  "set": "113",
+  "front": "sol62",
+  "sonioxOff": {
+   "route": "mai-gemma",
+   "translator": "sol",
+   "first": "sol62",
+   "reason": "translator rule: Gemma 75 vs sol 87.2 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "mai-gemma",
+   "translator": "sol",
+   "first": "sol62",
+   "reason": "translator rule: Gemma 75 vs sol 87.2 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol); Soniox hearing 80.8 vs mai-gemma's 83.3 (talk-hearing-2026-11): within 3 poi"
+  }
+ },
+ "vi|en-x": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 96.5 vs sol 97.2 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 96.5 vs sol 97.2 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol); Soniox hearing 88 vs hybrid-gemma's 89.2 (talk-hearing-2026-11): within 3 "
+  }
+ },
+ "zu|x-en": {
+  "set": "113",
+  "front": "sol62",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "sol62",
+   "reason": "translator rule: Gemma 35 vs sol 70.5 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "sol62",
+   "reason": "translator rule: Gemma 35 vs sol 70.5 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol); Soniox: doesn't hear zu"
+  }
+ },
+ "zu|en-x": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 54 vs sol 94.8 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 54 vs sol 94.8 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol); Soniox: doesn't hear zu"
+  }
+ },
+ "yue|x-en": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 74 vs sol 89.2 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 74 vs sol 89.2 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol); Soniox: doesn't hear yue"
+  }
+ },
+ "yue|en-x": {
+  "set": "113",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 92.8 vs sol 97.2 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 92.8 vs sol 97.2 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol); Soniox: doesn't hear yue"
+  }
+ },
+ "ht|x-en": {
+  "set": "110",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "best measured (93.3, shootout-gemma4-real)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "best measured (93.3, shootout-gemma4-real); Soniox: doesn't hear ht"
+  }
+ },
+ "ht|en-x": {
+  "set": "110",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 68.9 vs sol 80 (shootout-gemma4-real): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 68.9 vs sol 80 (shootout-gemma4-real): sol (Gemma within 5 points and at least 80, else sol); Soniox: doesn't hear ht"
+  }
+ },
+ "ak|x-en": {
+  "set": "110",
+  "front": null,
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "sol",
+   "reason": "best measured (76.2, talk-translators-extra-text)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "sol",
+   "reason": "best measured (76.2, talk-translators-extra-text); Soniox: doesn't hear ak"
+  }
+ },
+ "ak|en-x": {
+  "set": "110",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 30 vs sol 92 (talk-translators-extra-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 30 vs sol 92 (talk-translators-extra-text): sol (Gemma within 5 points and at least 80, else sol); Soniox: doesn't hear ak"
+  }
+ },
+ "eu|x-en": {
+  "set": "110",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 78.5 vs sol 95 (talk-translators-extra-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 78.5 vs sol 95 (talk-translators-extra-text): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "eu|en-x": {
+  "set": "110",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 40.5 vs sol 97.5 (talk-translators-extra-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 40.5 vs sol 97.5 (talk-translators-extra-text): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "rw|x-en": {
+  "set": "110",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "best measured (81.8, talk-translators-extra-text)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "best measured (81.8, talk-translators-extra-text); Soniox: doesn't hear rw"
+  }
+ },
+ "rw|en-x": {
+  "set": "110",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 40.2 vs sol 92.5 (talk-translators-extra-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 40.2 vs sol 92.5 (talk-translators-extra-text): sol (Gemma within 5 points and at least 80, else sol); Soniox: doesn't hear rw"
+  }
+ },
+ "su|x-en": {
+  "set": "110",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "best measured (87.8, talk-translators-extra-text)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "best measured (87.8, talk-translators-extra-text); Soniox: doesn't hear su"
+  }
+ },
+ "su|en-x": {
+  "set": "110",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 92.5 vs sol 96 (talk-translators-extra-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 92.5 vs sol 96 (talk-translators-extra-text): gemma (Gemma within 5 points and at least 80, else sol); Soniox: doesn't hear su"
+  }
+ },
+ "si|x-en": {
+  "set": "110",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 82.5 vs sol 94.5 (talk-translators-extra-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 82.5 vs sol 94.5 (talk-translators-extra-text): sol (Gemma within 5 points and at least 80, else sol); Soniox: doesn't hear si"
+  }
+ },
+ "si|en-x": {
+  "set": "110",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 92.5 vs sol 97.8 (talk-translators-extra-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "reason": "translator rule: Gemma 92.5 vs sol 97.8 (talk-translators-extra-text): sol (Gemma within 5 points and at least 80, else sol); Soniox: doesn't hear si"
+  }
+ },
+ "pt-PT|x-en": {
+  "set": "110",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "mai-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 92.2 vs sol 94.8 (talk-translators-extra-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "mai-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 92.2 vs sol 94.8 (talk-translators-extra-text): gemma (Gemma within 5 points and at least 80, else sol); Soniox hearing 87.1 vs mai-gemma's 94.2 (talk-hearing-2026-11): more tha"
+  }
+ },
+ "pt-PT|en-x": {
+  "set": "110",
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 96.2 vs sol 99.2 (talk-translators-extra-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "reason": "translator rule: Gemma 96.2 vs sol 99.2 (talk-translators-extra-text): gemma (Gemma within 5 points and at least 80, else sol); Soniox hearing 83.8 vs hybrid-gemma's 87.1 (talk-hearing-2026-11): more "
+  }
+ }
+}

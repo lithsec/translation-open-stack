@@ -1,0 +1,405 @@
+{
+"sample": "40 of the Gemini 'meaning' verdicts, random.Random('major-error-split-audit').sample of the sorted uids",
+"items": {
+"heard:heard|be|en-x|1724|heard": {
+"gemini": {
+"class": "meaning",
+"reason": "garbled_or_untranslated"
+},
+"fable": {
+"class": "meaning",
+"reason": "other_meaning_change"
+}
+},
+"heard:heard|de|en-x|1817|heard": {
+"gemini": {
+"class": "meaning",
+"reason": "wrong_fact_or_claim"
+},
+"fable": {
+"class": "meaning",
+"reason": "name_plus_other_error"
+}
+},
+"heard:heard|gu|en-x|1937|heard": {
+"gemini": {
+"class": "meaning",
+"reason": "wrong_number_or_date"
+},
+"fable": {
+"class": "meaning",
+"reason": "wrong_number_or_date"
+}
+},
+"heard:heard|ha|en-x|1937|heard": {
+"gemini": {
+"class": "meaning",
+"reason": "wrong_number_or_date"
+},
+"fable": {
+"class": "meaning",
+"reason": "wrong_number_or_date"
+}
+},
+"heard:heard|hi|en-x|1981|heard": {
+"gemini": {
+"class": "meaning",
+"reason": "wrong_fact_or_claim"
+},
+"fable": {
+"class": "meaning",
+"reason": "wrong_fact_or_claim"
+}
+},
+"heard:heard|ja|en-x|1692|heard": {
+"gemini": {
+"class": "meaning",
+"reason": "wrong_fact_or_claim"
+},
+"fable": {
+"class": "meaning",
+"reason": "wrong_fact_or_claim"
+}
+},
+"heard:heard|ja|en-x|1735|heard": {
+"gemini": {
+"class": "meaning",
+"reason": "wrong_fact_or_claim"
+},
+"fable": {
+"class": "meaning",
+"reason": "wrong_fact_or_claim"
+}
+},
+"heard:heard|kk|en-x|1999|heard": {
+"gemini": {
+"class": "meaning",
+"reason": "wrong_fact_or_claim"
+},
+"fable": {
+"class": "meaning",
+"reason": "wrong_fact_or_claim"
+}
+},
+"heard:heard|ko|en-x|1980|heard": {
+"gemini": {
+"class": "meaning",
+"reason": "wrong_event_or_action"
+},
+"fable": {
+"class": "meaning",
+"reason": "wrong_event_or_action"
+}
+},
+"heard:heard|lv|en-x|1910|heard": {
+"gemini": {
+"class": "meaning",
+"reason": "no_translation"
+},
+"fable": {
+"class": "meaning",
+"reason": "no_translation"
+}
+},
+"heard:heard|mr|en-x|1861|heard": {
+"gemini": {
+"class": "meaning",
+"reason": "wrong_event_or_action"
+},
+"fable": {
+"class": "meaning",
+"reason": "wrong_event_or_action"
+}
+},
+"heard:heard|my|en-x|1993|heard": {
+"gemini": {
+"class": "meaning",
+"reason": "wrong_fact_or_claim"
+},
+"fable": {
+"class": "meaning",
+"reason": "wrong_fact_or_claim"
+}
+},
+"heard:heard|ro|en-x|1999|heard": {
+"gemini": {
+"class": "meaning",
+"reason": "wrong_fact_or_claim"
+},
+"fable": {
+"class": "meaning",
+"reason": "wrong_fact_or_claim"
+}
+},
+"heard:heard|ru|en-x|1926|heard": {
+"gemini": {
+"class": "meaning",
+"reason": "wrong_fact_or_claim"
+},
+"fable": {
+"class": "meaning",
+"reason": "wrong_fact_or_claim"
+}
+},
+"heard:heard|sr|en-x|1975|heard": {
+"gemini": {
+"class": "meaning",
+"reason": "omission"
+},
+"fable": {
+"class": "meaning",
+"reason": "omission"
+}
+},
+"into|am|x-en|1687|clean": {
+"gemini": {
+"class": "meaning",
+"reason": "wrong_event_or_action"
+},
+"fable": {
+"class": "meaning",
+"reason": "other_meaning_change"
+}
+},
+"into|az|x-en|1800|clean": {
+"gemini": {
+"class": "meaning",
+"reason": "wrong_number_or_date"
+},
+"fable": {
+"class": "meaning",
+"reason": "wrong_number_or_date"
+}
+},
+"into|az|x-en|1953|clean": {
+"gemini": {
+"class": "meaning",
+"reason": "wrong_fact_or_claim"
+},
+"fable": {
+"class": "meaning",
+"reason": "wrong_event_or_action"
+}
+},
+"into|gu|x-en|1859|clean": {
+"gemini": {
+"class": "meaning",
+"reason": "wrong_fact_or_claim"
+},
+"fable": {
+"class": "name_only",
+"reason": "name_translated_or_replaced"
+}
+},
+"into|ha|x-en|1937|clean": {
+"gemini": {
+"class": "meaning",
+"reason": "wrong_number_or_date"
+},
+"fable": {
+"class": "meaning",
+"reason": "wrong_number_or_date"
+}
+},
+"into|ha|x-en|1991|clean": {
+"gemini": {
+"class": "meaning",
+"reason": "wrong_fact_or_claim"
+},
+"fable": {
+"class": "meaning",
+"reason": "wrong_fact_or_claim"
+}
+},
+"into|he|x-en|1994|clean": {
+"gemini": {
+"class": "meaning",
+"reason": "wrong_fact_or_claim"
+},
+"fable": {
+"class": "meaning",
+"reason": "wrong_fact_or_claim"
+}
+},
+"into|hy|x-en|1700|clean": {
+"gemini": {
+"class": "meaning",
+"reason": "wrong_fact_or_claim"
+},
+"fable": {
+"class": "meaning",
+"reason": "wrong_fact_or_claim"
+}
+},
+"into|jv|x-en|1762|clean": {
+"gemini": {
+"class": "meaning",
+"reason": "omission"
+},
+"fable": {
+"class": "meaning",
+"reason": "garbled_or_untranslated"
+}
+},
+"into|jv|x-en|1929|clean": {
+"gemini": {
+"class": "meaning",
+"reason": "wrong_fact_or_claim"
+},
+"fable": {
+"class": "meaning",
+"reason": "wrong_event_or_action"
+}
+},
+"into|lt|x-en|1694|clean": {
+"gemini": {
+"class": "meaning",
+"reason": "wrong_fact_or_claim"
+},
+"fable": {
+"class": "meaning",
+"reason": "wrong_fact_or_claim"
+}
+},
+"into|lt|x-en|1732|clean": {
+"gemini": {
+"class": "meaning",
+"reason": "wrong_number_or_date"
+},
+"fable": {
+"class": "meaning",
+"reason": "wrong_number_or_date"
+}
+},
+"into|mk|x-en|1724|clean": {
+"gemini": {
+"class": "meaning",
+"reason": "wrong_number_or_date"
+},
+"fable": {
+"class": "meaning",
+"reason": "wrong_number_or_date"
+}
+},
+"into|ms|x-en|1725|clean": {
+"gemini": {
+"class": "meaning",
+"reason": "wrong_fact_or_claim"
+},
+"fable": {
+"class": "meaning",
+"reason": "name_plus_other_error"
+}
+},
+"into|my|x-en|1683|clean": {
+"gemini": {
+"class": "meaning",
+"reason": "omission"
+},
+"fable": {
+"class": "meaning",
+"reason": "omission"
+}
+},
+"into|my|x-en|1751|clean": {
+"gemini": {
+"class": "meaning",
+"reason": "wrong_fact_or_claim"
+},
+"fable": {
+"class": "meaning",
+"reason": "wrong_fact_or_claim"
+}
+},
+"into|my|x-en|1963|clean": {
+"gemini": {
+"class": "meaning",
+"reason": "wrong_fact_or_claim"
+},
+"fable": {
+"class": "meaning",
+"reason": "wrong_fact_or_claim"
+}
+},
+"into|pt-PT|x-en|87|clean": {
+"gemini": {
+"class": "meaning",
+"reason": "wrong_fact_or_claim"
+},
+"fable": {
+"class": "meaning",
+"reason": "wrong_fact_or_claim"
+}
+},
+"into|rw|x-en|27|clean": {
+"gemini": {
+"class": "meaning",
+"reason": "wrong_event_or_action"
+},
+"fable": {
+"class": "meaning",
+"reason": "wrong_event_or_action"
+}
+},
+"into|sl|x-en|1839|clean": {
+"gemini": {
+"class": "meaning",
+"reason": "wrong_event_or_action"
+},
+"fable": {
+"class": "meaning",
+"reason": "other_meaning_change"
+}
+},
+"into|su|x-en|50|clean": {
+"gemini": {
+"class": "meaning",
+"reason": "other_meaning_change"
+},
+"fable": {
+"class": "meaning",
+"reason": "wrong_entity_role"
+}
+},
+"into|sw|x-en|1727|clean": {
+"gemini": {
+"class": "meaning",
+"reason": "wrong_fact_or_claim"
+},
+"fable": {
+"class": "meaning",
+"reason": "garbled_or_untranslated"
+}
+},
+"into|ta|x-en|1868|clean": {
+"gemini": {
+"class": "meaning",
+"reason": "wrong_event_or_action"
+},
+"fable": {
+"class": "meaning",
+"reason": "wrong_fact_or_claim"
+}
+},
+"out|pl|en-x|1800|clean": {
+"gemini": {
+"class": "meaning",
+"reason": "garbled_or_untranslated"
+},
+"fable": {
+"class": "meaning",
+"reason": "garbled_or_untranslated"
+}
+},
+"out|ur|en-x|1705|clean": {
+"gemini": {
+"class": "meaning",
+"reason": "wrong_number_or_date"
+},
+"fable": {
+"class": "meaning",
+"reason": "wrong_number_or_date"
+}
+}
+}
+}

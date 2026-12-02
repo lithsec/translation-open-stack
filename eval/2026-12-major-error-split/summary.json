@@ -1,0 +1,190 @@
+{
+ "judges": {
+  "gemini": {
+   "models": {
+    "gemini-3.8-flash": 424
+   },
+   "usd": 0.6436
+  },
+  "fable": "Claude Fable subagents"
+ },
+ "into_english": {
+  "directions": 77,
+  "sentences": 7350,
+  "flagged": 604,
+  "name_only": 36,
+  "meaning": 568,
+  "gemini_name_only": 50,
+  "fable_agreed": 36,
+  "fable_said_meaning": 14,
+  "pooled": {
+   "major_rate": 0.0822,
+   "meaning_rate": 0.0773,
+   "name_only_share_of_majors": 0.06
+  },
+  "mean_of_directions": {
+   "major_rate": 0.083,
+   "meaning_rate": 0.0782
+  },
+  "tiers": {
+   "tier_major": {
+    "excellent": 3,
+    "great": 26,
+    "good": 26,
+    "fair": 18,
+    "basic": 4
+   },
+   "tier_meaning": {
+    "excellent": 8,
+    "great": 21,
+    "good": 27,
+    "fair": 17,
+    "basic": 4
+   }
+  },
+  "tier_changes": {
+   "es|x-en": "great -> excellent",
+   "fi|x-en": "great -> excellent",
+   "gl|x-en": "fair -> good",
+   "ru|x-en": "great -> excellent",
+   "sk|x-en": "great -> excellent",
+   "uk|x-en": "great -> excellent"
+  },
+  "reasons": {
+   "wrong_fact_or_claim": 327,
+   "wrong_number_or_date": 57,
+   "name_plus_other_error": 50,
+   "wrong_event_or_action": 34,
+   "wrong_entity_role": 26,
+   "omission": 21,
+   "other_meaning_change": 18,
+   "garbled_or_untranslated": 15,
+   "negation_or_polarity": 14,
+   "name_dropped_or_garbled": 14,
+   "name_translated_or_replaced": 13,
+   "name_misheard": 8,
+   "no_translation": 3,
+   "addition": 3,
+   "name_transliterated_differently": 1
+  }
+ },
+ "out_of_english": {
+  "directions": 77,
+  "sentences": 7350,
+  "flagged": 56,
+  "name_only": 4,
+  "meaning": 52,
+  "gemini_name_only": 4,
+  "fable_agreed": 4,
+  "fable_said_meaning": 0,
+  "pooled": {
+   "major_rate": 0.0076,
+   "meaning_rate": 0.0071,
+   "name_only_share_of_majors": 0.071
+  },
+  "mean_of_directions": {
+   "major_rate": 0.0076,
+   "meaning_rate": 0.007
+  },
+  "tiers": {
+   "tier_major": {
+    "excellent": 64,
+    "great": 13,
+    "good": 0,
+    "fair": 0,
+    "basic": 0
+   },
+   "tier_meaning": {
+    "excellent": 66,
+    "great": 11,
+    "good": 0,
+    "fair": 0,
+    "basic": 0
+   }
+  },
+  "tier_changes": {
+   "pt-PT|en-x": "great -> excellent",
+   "yue|en-x": "great -> excellent"
+  },
+  "reasons": {
+   "wrong_fact_or_claim": 13,
+   "no_translation": 12,
+   "garbled_or_untranslated": 9,
+   "other_meaning_change": 6,
+   "wrong_entity_role": 4,
+   "wrong_event_or_action": 4,
+   "wrong_number_or_date": 3,
+   "name_misspelled": 1,
+   "name_translated_or_replaced": 1,
+   "omission": 1,
+   "name_dropped_or_garbled": 1,
+   "name_misheard": 1
+  }
+ },
+ "out_of_english_heard": {
+  "directions": 70,
+  "sentences": 6686,
+  "flagged": 442,
+  "name_only": 85,
+  "meaning": 357,
+  "gemini_name_only": 95,
+  "fable_agreed": 85,
+  "fable_said_meaning": 10,
+  "pooled": {
+   "major_rate": 0.0661,
+   "meaning_rate": 0.0534,
+   "name_only_share_of_majors": 0.192
+  },
+  "mean_of_directions": {
+   "major_rate": 0.0657,
+   "meaning_rate": 0.053
+  },
+  "tiers": {
+   "tier_major": {
+    "excellent": 1,
+    "great": 22,
+    "good": 40,
+    "fair": 7,
+    "basic": 0
+   },
+   "tier_meaning": {
+    "excellent": 2,
+    "great": 26,
+    "good": 40,
+    "fair": 2,
+    "basic": 0
+   }
+  },
+  "tier_changes": {
+   "ar|en-x": "good -> great",
+   "de|en-x": "fair -> good",
+   "es|en-x": "good -> great",
+   "et|en-x": "good -> great",
+   "fa|en-x": "fair -> good",
+   "fil|en-x": "fair -> good",
+   "fr|en-x": "fair -> good",
+   "is|en-x": "great -> excellent",
+   "ta|en-x": "good -> great",
+   "tr|en-x": "fair -> good",
+   "zu|en-x": "good -> great"
+  },
+  "reasons": {
+   "wrong_fact_or_claim": 202,
+   "name_misheard": 61,
+   "omission": 29,
+   "other_meaning_change": 27,
+   "name_plus_other_error": 19,
+   "wrong_event_or_action": 19,
+   "name_translated_or_replaced": 19,
+   "garbled_or_untranslated": 18,
+   "wrong_number_or_date": 16,
+   "no_translation": 12,
+   "negation_or_polarity": 10,
+   "name_dropped_or_garbled": 3,
+   "name_misspelled": 2,
+   "wrong_entity_role": 2,
+   "wrong_language": 2,
+   "addition": 1
+  }
+ }
+}
