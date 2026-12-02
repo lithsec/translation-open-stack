@@ -1,0 +1,565 @@
+{
+ "_about": "English into each language (FLEURS, 70 languages), as Talk does it at Standard: English heard by Azure fast transcription (en-US) off the FLEURS recordings, translated by the translator Talk answers with first (routing-now.json). heard_* = that; clean_* = the same translator given the FLEURS English text, graded in the same judge request. Rates: share of sentences with a major error; tiers: gen-languages-page.py's (2/5/10/20%); heard_adequacy: judge adequacy 0-100.",
+ "languages": {
+  "af": {
+   "heard_major_rate": 0.172,
+   "heard_tier": "fair",
+   "heard_adequacy": 86.9,
+   "clean_major_rate": 0.0,
+   "clean_tier": "excellent",
+   "n": 99
+  },
+  "am": {
+   "heard_major_rate": 0.03,
+   "heard_tier": "great",
+   "heard_adequacy": 92.2,
+   "clean_major_rate": 0.0,
+   "clean_tier": "excellent",
+   "n": 100
+  },
+  "ar": {
+   "heard_major_rate": 0.07,
+   "heard_tier": "good",
+   "heard_adequacy": 91.5,
+   "clean_major_rate": 0.0,
+   "clean_tier": "excellent",
+   "n": 100
+  },
+  "az": {
+   "heard_major_rate": 0.04,
+   "heard_tier": "great",
+   "heard_adequacy": 92.5,
+   "clean_major_rate": 0.01,
+   "clean_tier": "excellent",
+   "n": 100
+  },
+  "be": {
+   "heard_major_rate": 0.06,
+   "heard_tier": "good",
+   "heard_adequacy": 93.2,
+   "clean_major_rate": 0.0,
+   "clean_tier": "excellent",
+   "n": 100
+  },
+  "bg": {
+   "heard_major_rate": 0.05,
+   "heard_tier": "great",
+   "heard_adequacy": 95.0,
+   "clean_major_rate": 0.01,
+   "clean_tier": "excellent",
+   "n": 100
+  },
+  "bn-IN": {
+   "heard_major_rate": 0.08,
+   "heard_tier": "good",
+   "heard_adequacy": 92.0,
+   "clean_major_rate": 0.0,
+   "clean_tier": "excellent",
+   "n": 100
+  },
+  "ca": {
+   "heard_major_rate": 0.08,
+   "heard_tier": "good",
+   "heard_adequacy": 91.5,
+   "clean_major_rate": 0.01,
+   "clean_tier": "excellent",
+   "n": 100
+  },
+  "cs": {
+   "heard_major_rate": 0.02,
+   "heard_tier": "excellent",
+   "heard_adequacy": 96.5,
+   "clean_major_rate": 0.01,
+   "clean_tier": "excellent",
+   "n": 100
+  },
+  "da": {
+   "heard_major_rate": 0.09,
+   "heard_tier": "good",
+   "heard_adequacy": 89.2,
+   "clean_major_rate": 0.01,
+   "clean_tier": "excellent",
+   "n": 100
+  },
+  "de": {
+   "heard_major_rate": 0.11,
+   "heard_tier": "fair",
+   "heard_adequacy": 89.5,
+   "clean_major_rate": 0.02,
+   "clean_tier": "excellent",
+   "n": 100
+  },
+  "el": {
+   "heard_major_rate": 0.07,
+   "heard_tier": "good",
+   "heard_adequacy": 92.5,
+   "clean_major_rate": 0.01,
+   "clean_tier": "excellent",
+   "n": 100
+  },
+  "es": {
+   "heard_major_rate": 0.07,
+   "heard_tier": "good",
+   "heard_adequacy": 91.8,
+   "clean_major_rate": 0.0,
+   "clean_tier": "excellent",
+   "n": 100
+  },
+  "et": {
+   "heard_major_rate": 0.05,
+   "heard_tier": "great",
+   "heard_adequacy": 92.2,
+   "clean_major_rate": 0.01,
+   "clean_tier": "excellent",
+   "n": 100
+  },
+  "fa": {
+   "heard_major_rate": 0.1,
+   "heard_tier": "good",
+   "heard_adequacy": 91.2,
+   "clean_major_rate": 0.01,
+   "clean_tier": "excellent",
+   "n": 100
+  },
+  "fi": {
+   "heard_major_rate": 0.1,
+   "heard_tier": "good",
+   "heard_adequacy": 89.8,
+   "clean_major_rate": 0.01,
+   "clean_tier": "excellent",
+   "n": 100
+  },
+  "fil": {
+   "heard_major_rate": 0.11,
+   "heard_tier": "fair",
+   "heard_adequacy": 88.5,
+   "clean_major_rate": 0.01,
+   "clean_tier": "excellent",
+   "n": 100
+  },
+  "fr": {
+   "heard_major_rate": 0.12,
+   "heard_tier": "fair",
+   "heard_adequacy": 87.8,
+   "clean_major_rate": 0.0,
+   "clean_tier": "excellent",
+   "n": 100
+  },
+  "gl": {
+   "heard_major_rate": 0.05,
+   "heard_tier": "great",
+   "heard_adequacy": 91.8,
+   "clean_major_rate": 0.01,
+   "clean_tier": "excellent",
+   "n": 100
+  },
+  "gu": {
+   "heard_major_rate": 0.09,
+   "heard_tier": "good",
+   "heard_adequacy": 88.8,
+   "clean_major_rate": 0.01,
+   "clean_tier": "excellent",
+   "n": 100
+  },
+  "ha": {
+   "heard_major_rate": 0.042,
+   "heard_tier": "great",
+   "heard_adequacy": 95.0,
+   "clean_major_rate": 0.011,
+   "clean_tier": "excellent",
+   "n": 95
+  },
+  "he": {
+   "heard_major_rate": 0.03,
+   "heard_tier": "great",
+   "heard_adequacy": 94.8,
+   "clean_major_rate": 0.01,
+   "clean_tier": "excellent",
+   "n": 100
+  },
+  "hi": {
+   "heard_major_rate": 0.07,
+   "heard_tier": "good",
+   "heard_adequacy": 91.5,
+   "clean_major_rate": 0.0,
+   "clean_tier": "excellent",
+   "n": 100
+  },
+  "hr": {
+   "heard_major_rate": 0.05,
+   "heard_tier": "great",
+   "heard_adequacy": 94.2,
+   "clean_major_rate": 0.0,
+   "clean_tier": "excellent",
+   "n": 100
+  },
+  "hu": {
+   "heard_major_rate": 0.03,
+   "heard_tier": "great",
+   "heard_adequacy": 95.2,
+   "clean_major_rate": 0.01,
+   "clean_tier": "excellent",
+   "n": 100
+  },
+  "hy": {
+   "heard_major_rate": 0.05,
+   "heard_tier": "great",
+   "heard_adequacy": 94.2,
+   "clean_major_rate": 0.01,
+   "clean_tier": "excellent",
+   "n": 100
+  },
+  "id": {
+   "heard_major_rate": 0.12,
+   "heard_tier": "fair",
+   "heard_adequacy": 90.0,
+   "clean_major_rate": 0.0,
+   "clean_tier": "excellent",
+   "n": 100
+  },
+  "is": {
+   "heard_major_rate": 0.022,
+   "heard_tier": "great",
+   "heard_adequacy": 95.0,
+   "clean_major_rate": 0.0,
+   "clean_tier": "excellent",
+   "n": 45
+  },
+  "it": {
+   "heard_major_rate": 0.08,
+   "heard_tier": "good",
+   "heard_adequacy": 91.2,
+   "clean_major_rate": 0.01,
+   "clean_tier": "excellent",
+   "n": 100
+  },
+  "ja": {
+   "heard_major_rate": 0.08,
+   "heard_tier": "good",
+   "heard_adequacy": 91.2,
+   "clean_major_rate": 0.01,
+   "clean_tier": "excellent",
+   "n": 100
+  },
+  "jv": {
+   "heard_major_rate": 0.08,
+   "heard_tier": "good",
+   "heard_adequacy": 88.2,
+   "clean_major_rate": 0.0,
+   "clean_tier": "excellent",
+   "n": 100
+  },
+  "ka": {
+   "heard_major_rate": 0.04,
+   "heard_tier": "great",
+   "heard_adequacy": 93.0,
+   "clean_major_rate": 0.01,
+   "clean_tier": "excellent",
+   "n": 100
+  },
+  "kk": {
+   "heard_major_rate": 0.06,
+   "heard_tier": "good",
+   "heard_adequacy": 95.0,
+   "clean_major_rate": 0.0,
+   "clean_tier": "excellent",
+   "n": 100
+  },
+  "km": {
+   "heard_major_rate": 0.03,
+   "heard_tier": "great",
+   "heard_adequacy": 95.0,
+   "clean_major_rate": 0.01,
+   "clean_tier": "excellent",
+   "n": 100
+  },
+  "kn": {
+   "heard_major_rate": 0.04,
+   "heard_tier": "great",
+   "heard_adequacy": 96.0,
+   "clean_major_rate": 0.01,
+   "clean_tier": "excellent",
+   "n": 100
+  },
+  "ko": {
+   "heard_major_rate": 0.09,
+   "heard_tier": "good",
+   "heard_adequacy": 93.5,
+   "clean_major_rate": 0.0,
+   "clean_tier": "excellent",
+   "n": 100
+  },
+  "lo": {
+   "heard_major_rate": 0.061,
+   "heard_tier": "good",
+   "heard_adequacy": 95.5,
+   "clean_major_rate": 0.0,
+   "clean_tier": "excellent",
+   "n": 99
+  },
+  "lt": {
+   "heard_major_rate": 0.08,
+   "heard_tier": "good",
+   "heard_adequacy": 90.8,
+   "clean_major_rate": 0.01,
+   "clean_tier": "excellent",
+   "n": 100
+  },
+  "lv": {
+   "heard_major_rate": 0.09,
+   "heard_tier": "good",
+   "heard_adequacy": 89.8,
+   "clean_major_rate": 0.01,
+   "clean_tier": "excellent",
+   "n": 100
+  },
+  "mk": {
+   "heard_major_rate": 0.07,
+   "heard_tier": "good",
+   "heard_adequacy": 92.2,
+   "clean_major_rate": 0.01,
+   "clean_tier": "excellent",
+   "n": 100
+  },
+  "ml": {
+   "heard_major_rate": 0.05,
+   "heard_tier": "great",
+   "heard_adequacy": 94.5,
+   "clean_major_rate": 0.01,
+   "clean_tier": "excellent",
+   "n": 100
+  },
+  "mn": {
+   "heard_major_rate": 0.06,
+   "heard_tier": "good",
+   "heard_adequacy": 91.5,
+   "clean_major_rate": 0.02,
+   "clean_tier": "excellent",
+   "n": 100
+  },
+  "mr": {
+   "heard_major_rate": 0.08,
+   "heard_tier": "good",
+   "heard_adequacy": 90.5,
+   "clean_major_rate": 0.0,
+   "clean_tier": "excellent",
+   "n": 100
+  },
+  "ms": {
+   "heard_major_rate": 0.09,
+   "heard_tier": "good",
+   "heard_adequacy": 89.5,
+   "clean_major_rate": 0.0,
+   "clean_tier": "excellent",
+   "n": 100
+  },
+  "my": {
+   "heard_major_rate": 0.051,
+   "heard_tier": "good",
+   "heard_adequacy": 92.4,
+   "clean_major_rate": 0.0,
+   "clean_tier": "excellent",
+   "n": 99
+  },
+  "nb": {
+   "heard_major_rate": 0.08,
+   "heard_tier": "good",
+   "heard_adequacy": 91.2,
+   "clean_major_rate": 0.01,
+   "clean_tier": "excellent",
+   "n": 100
+  },
+  "ne": {
+   "heard_major_rate": 0.1,
+   "heard_tier": "good",
+   "heard_adequacy": 90.0,
+   "clean_major_rate": 0.04,
+   "clean_tier": "great",
+   "n": 100
+  },
+  "nl": {
+   "heard_major_rate": 0.1,
+   "heard_tier": "good",
+   "heard_adequacy": 90.0,
+   "clean_major_rate": 0.01,
+   "clean_tier": "excellent",
+   "n": 100
+  },
+  "pa": {
+   "heard_major_rate": 0.11,
+   "heard_tier": "fair",
+   "heard_adequacy": 89.8,
+   "clean_major_rate": 0.0,
+   "clean_tier": "excellent",
+   "n": 100
+  },
+  "pl": {
+   "heard_major_rate": 0.08,
+   "heard_tier": "good",
+   "heard_adequacy": 89.0,
+   "clean_major_rate": 0.01,
+   "clean_tier": "excellent",
+   "n": 100
+  },
+  "pt-BR": {
+   "heard_major_rate": 0.09,
+   "heard_tier": "good",
+   "heard_adequacy": 90.0,
+   "clean_major_rate": 0.0,
+   "clean_tier": "excellent",
+   "n": 100
+  },
+  "ro": {
+   "heard_major_rate": 0.07,
+   "heard_tier": "good",
+   "heard_adequacy": 94.2,
+   "clean_major_rate": 0.0,
+   "clean_tier": "excellent",
+   "n": 100
+  },
+  "ru": {
+   "heard_major_rate": 0.05,
+   "heard_tier": "great",
+   "heard_adequacy": 96.0,
+   "clean_major_rate": 0.0,
+   "clean_tier": "excellent",
+   "n": 100
+  },
+  "sd": {
+   "heard_major_rate": 0.02,
+   "heard_tier": "excellent",
+   "heard_adequacy": 95.8,
+   "clean_major_rate": 0.0,
+   "clean_tier": "excellent",
+   "n": 100
+  },
+  "sk": {
+   "heard_major_rate": 0.09,
+   "heard_tier": "good",
+   "heard_adequacy": 91.2,
+   "clean_major_rate": 0.01,
+   "clean_tier": "excellent",
+   "n": 100
+  },
+  "sl": {
+   "heard_major_rate": 0.03,
+   "heard_tier": "great",
+   "heard_adequacy": 95.8,
+   "clean_major_rate": 0.01,
+   "clean_tier": "excellent",
+   "n": 100
+  },
+  "sr": {
+   "heard_major_rate": 0.06,
+   "heard_tier": "good",
+   "heard_adequacy": 94.0,
+   "clean_major_rate": 0.01,
+   "clean_tier": "excellent",
+   "n": 100
+  },
+  "sv": {
+   "heard_major_rate": 0.05,
+   "heard_tier": "great",
+   "heard_adequacy": 92.8,
+   "clean_major_rate": 0.0,
+   "clean_tier": "excellent",
+   "n": 100
+  },
+  "sw": {
+   "heard_major_rate": 0.053,
+   "heard_tier": "good",
+   "heard_adequacy": 93.6,
+   "clean_major_rate": 0.0,
+   "clean_tier": "excellent",
+   "n": 94
+  },
+  "ta": {
+   "heard_major_rate": 0.051,
+   "heard_tier": "good",
+   "heard_adequacy": 94.9,
+   "clean_major_rate": 0.01,
+   "clean_tier": "excellent",
+   "n": 98
+  },
+  "te": {
+   "heard_major_rate": 0.03,
+   "heard_tier": "great",
+   "heard_adequacy": 93.5,
+   "clean_major_rate": 0.0,
+   "clean_tier": "excellent",
+   "n": 100
+  },
+  "th": {
+   "heard_major_rate": 0.04,
+   "heard_tier": "great",
+   "heard_adequacy": 92.8,
+   "clean_major_rate": 0.0,
+   "clean_tier": "excellent",
+   "n": 100
+  },
+  "tr": {
+   "heard_major_rate": 0.11,
+   "heard_tier": "fair",
+   "heard_adequacy": 91.0,
+   "clean_major_rate": 0.0,
+   "clean_tier": "excellent",
+   "n": 100
+  },
+  "uk": {
+   "heard_major_rate": 0.02,
+   "heard_tier": "excellent",
+   "heard_adequacy": 94.8,
+   "clean_major_rate": 0.01,
+   "clean_tier": "excellent",
+   "n": 100
+  },
+  "ur": {
+   "heard_major_rate": 0.1,
+   "heard_tier": "good",
+   "heard_adequacy": 90.8,
+   "clean_major_rate": 0.02,
+   "clean_tier": "excellent",
+   "n": 100
+  },
+  "uz": {
+   "heard_major_rate": 0.04,
+   "heard_tier": "great",
+   "heard_adequacy": 93.8,
+   "clean_major_rate": 0.0,
+   "clean_tier": "excellent",
+   "n": 100
+  },
+  "vi": {
+   "heard_major_rate": 0.09,
+   "heard_tier": "good",
+   "heard_adequacy": 90.8,
+   "clean_major_rate": 0.01,
+   "clean_tier": "excellent",
+   "n": 100
+  },
+  "yue": {
+   "heard_major_rate": 0.08,
+   "heard_tier": "good",
+   "heard_adequacy": 90.8,
+   "clean_major_rate": 0.0,
+   "clean_tier": "excellent",
+   "n": 100
+  },
+  "zh-Hans": {
+   "heard_major_rate": 0.08,
+   "heard_tier": "good",
+   "heard_adequacy": 89.5,
+   "clean_major_rate": 0.0,
+   "clean_tier": "excellent",
+   "n": 100
+  },
+  "zu": {
+   "heard_major_rate": 0.05,
+   "heard_tier": "great",
+   "heard_adequacy": 93.2,
+   "clean_major_rate": 0.01,
+   "clean_tier": "excellent",
+   "n": 100
+  }
+ }
+}

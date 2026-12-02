@@ -1,0 +1,3958 @@
+{
+ "summary": {
+  "directions": 70,
+  "direction_sentences": 6929,
+  "missing_grades": 0,
+  "dropped": {
+   "file": null,
+   "sentences": 0
+  },
+  "english_hearing": {
+   "recogniser": "azure fast transcription, en-US",
+   "unique": {
+    "sentences": 449,
+    "cer": 2.37,
+    "wer": 4.99,
+    "exact": 204
+   },
+   "direction_sentences": {
+    "sentences": 6929,
+    "cer": 2.08,
+    "wer": 4.57,
+    "exact": 3153
+   },
+   "errors": 0,
+   "empty": 0,
+   "audio_seconds": 4572.7
+  },
+  "pooled": {
+   "clean": {
+    "adequacy": 97.8,
+    "major_rate": 0.0065
+   },
+   "heard": {
+    "adequacy": 92.2,
+    "major_rate": 0.0687
+   },
+   "diff_adequacy": {
+    "sentences": 6929,
+    "mean": -5.64,
+    "ci95": [
+     -6.02,
+     -5.24
+    ]
+   },
+   "diff_major_rate": {
+    "sentences": 6929,
+    "mean": 0.0622,
+    "ci95": [
+     0.0564,
+     0.068
+    ]
+   }
+  },
+  "mean_of_directions": {
+   "clean": {
+    "adequacy": 97.8,
+    "major_rate": 0.0064
+   },
+   "heard": {
+    "adequacy": 92.2,
+    "major_rate": 0.0683
+   }
+  },
+  "by_english_heard": {
+   "exact": {
+    "adequacy": {
+     "sentences": 3153,
+     "mean": -0.56,
+     "ci95": [
+      -0.83,
+      -0.29
+     ]
+    },
+    "major_rate": {
+     "sentences": 3153,
+     "mean": 0.0019,
+     "ci95": [
+      0.0,
+      0.0041
+     ]
+    }
+   },
+   "with_errors": {
+    "adequacy": {
+     "sentences": 3776,
+     "mean": -9.87,
+     "ci95": [
+      -10.5,
+      -9.21
+     ]
+    },
+    "major_rate": {
+     "sentences": 3776,
+     "mean": 0.1126,
+     "ci95": [
+      0.1025,
+      0.1229
+     ]
+    }
+   },
+   "translations_differ": {
+    "adequacy": {
+     "sentences": 5482,
+     "mean": -7.12,
+     "ci95": [
+      -7.6,
+      -6.66
+     ]
+    },
+    "major_rate": {
+     "sentences": 5482,
+     "mean": 0.0786,
+     "ci95": [
+      0.0717,
+      0.0863
+     ]
+    }
+   }
+  },
+  "by_sentence_wer": {
+   "0": {
+    "sentences": 3153,
+    "clean_adequacy": 97.6,
+    "heard_adequacy": 97.1,
+    "clean_major_rate": 0.007,
+    "heard_major_rate": 0.009
+   },
+   "0-10": {
+    "sentences": 2759,
+    "clean_adequacy": 97.9,
+    "heard_adequacy": 89.9,
+    "clean_major_rate": 0.005,
+    "heard_major_rate": 0.099
+   },
+   "10-20": {
+    "sentences": 863,
+    "clean_adequacy": 97.9,
+    "heard_adequacy": 84.7,
+    "clean_major_rate": 0.008,
+    "heard_major_rate": 0.145
+   },
+   "20+": {
+    "sentences": 154,
+    "clean_adequacy": 98.1,
+    "heard_adequacy": 74.0,
+    "clean_major_rate": 0.0,
+    "heard_major_rate": 0.325
+   }
+  },
+  "clean_paired_vs_113_alone": {
+   "sentences": 6929,
+   "paired": {
+    "adequacy": 97.8,
+    "major_rate": 0.0065
+   },
+   "alone_113": {
+    "adequacy": 96.3,
+    "major_rate": 0.0089
+   }
+  },
+  "adequacy_significantly_lower": [
+   "af",
+   "am",
+   "ar",
+   "az",
+   "be",
+   "bg",
+   "bn-IN",
+   "ca",
+   "da",
+   "de",
+   "el",
+   "es",
+   "et",
+   "fa",
+   "fi",
+   "fil",
+   "fr",
+   "gl",
+   "gu",
+   "he",
+   "hi",
+   "hr",
+   "hu",
+   "hy",
+   "id",
+   "it",
+   "ja",
+   "jv",
+   "ka",
+   "kk",
+   "km",
+   "ko",
+   "lo",
+   "lt",
+   "lv",
+   "mk",
+   "ml",
+   "mn",
+   "mr",
+   "ms",
+   "my",
+   "nb",
+   "ne",
+   "nl",
+   "pa",
+   "pl",
+   "pt-BR",
+   "ro",
+   "ru",
+   "sd",
+   "sk",
+   "sr",
+   "sv",
+   "sw",
+   "ta",
+   "te",
+   "th",
+   "tr",
+   "uk",
+   "ur",
+   "uz",
+   "vi",
+   "yue",
+   "zh-Hans",
+   "zu"
+  ],
+  "adequacy_significantly_higher": [],
+  "major_rate_significantly_higher": [
+   "af",
+   "ar",
+   "be",
+   "bg",
+   "bn-IN",
+   "ca",
+   "da",
+   "de",
+   "el",
+   "es",
+   "et",
+   "fa",
+   "fi",
+   "fil",
+   "fr",
+   "gl",
+   "gu",
+   "hi",
+   "hr",
+   "hy",
+   "id",
+   "it",
+   "ja",
+   "jv",
+   "kk",
+   "ko",
+   "lo",
+   "lt",
+   "lv",
+   "mk",
+   "ml",
+   "mr",
+   "ms",
+   "my",
+   "nb",
+   "ne",
+   "nl",
+   "pa",
+   "pl",
+   "pt-BR",
+   "ro",
+   "ru",
+   "sk",
+   "sv",
+   "sw",
+   "ta",
+   "th",
+   "tr",
+   "ur",
+   "uz",
+   "vi",
+   "yue",
+   "zh-Hans"
+  ],
+  "major_rate_significantly_lower": [],
+  "tiers": {
+   "clean": {
+    "excellent": 69,
+    "great": 1,
+    "good": 0,
+    "fair": 0,
+    "basic": 0
+   },
+   "heard": {
+    "excellent": 3,
+    "great": 22,
+    "good": 38,
+    "fair": 7,
+    "basic": 0
+   }
+  },
+  "tier_changes": {
+   "af": "excellent -> fair",
+   "am": "excellent -> great",
+   "ar": "excellent -> good",
+   "az": "excellent -> great",
+   "be": "excellent -> good",
+   "bg": "excellent -> great",
+   "bn-IN": "excellent -> good",
+   "ca": "excellent -> good",
+   "da": "excellent -> good",
+   "de": "excellent -> fair",
+   "el": "excellent -> good",
+   "es": "excellent -> good",
+   "et": "excellent -> great",
+   "fa": "excellent -> good",
+   "fi": "excellent -> good",
+   "fil": "excellent -> fair",
+   "fr": "excellent -> fair",
+   "gl": "excellent -> great",
+   "gu": "excellent -> good",
+   "ha": "excellent -> great",
+   "he": "excellent -> great",
+   "hi": "excellent -> good",
+   "hr": "excellent -> great",
+   "hu": "excellent -> great",
+   "hy": "excellent -> great",
+   "id": "excellent -> fair",
+   "is": "excellent -> great",
+   "it": "excellent -> good",
+   "ja": "excellent -> good",
+   "jv": "excellent -> good",
+   "ka": "excellent -> great",
+   "kk": "excellent -> good",
+   "km": "excellent -> great",
+   "kn": "excellent -> great",
+   "ko": "excellent -> good",
+   "lo": "excellent -> good",
+   "lt": "excellent -> good",
+   "lv": "excellent -> good",
+   "mk": "excellent -> good",
+   "ml": "excellent -> great",
+   "mn": "excellent -> good",
+   "mr": "excellent -> good",
+   "ms": "excellent -> good",
+   "my": "excellent -> good",
+   "nb": "excellent -> good",
+   "ne": "great -> good",
+   "nl": "excellent -> good",
+   "pa": "excellent -> fair",
+   "pl": "excellent -> good",
+   "pt-BR": "excellent -> good",
+   "ro": "excellent -> good",
+   "ru": "excellent -> great",
+   "sk": "excellent -> good",
+   "sl": "excellent -> great",
+   "sr": "excellent -> good",
+   "sv": "excellent -> great",
+   "sw": "excellent -> good",
+   "ta": "excellent -> good",
+   "te": "excellent -> great",
+   "th": "excellent -> great",
+   "tr": "excellent -> fair",
+   "ur": "excellent -> good",
+   "uz": "excellent -> great",
+   "vi": "excellent -> good",
+   "yue": "excellent -> good",
+   "zh-Hans": "excellent -> good",
+   "zu": "excellent -> great"
+  },
+  "tier_down": 67,
+  "tier_up": 0,
+  "adequacy_tiers": {
+   "clean": {
+    "Excellent": 70
+   },
+   "heard": {
+    "Good": 13,
+    "Great": 45,
+    "Excellent": 12
+   }
+  },
+  "adequacy_tier_changes": {
+   "af": "Excellent -> Good",
+   "am": "Excellent -> Great",
+   "ar": "Excellent -> Great",
+   "az": "Excellent -> Great",
+   "be": "Excellent -> Great",
+   "bn-IN": "Excellent -> Great",
+   "ca": "Excellent -> Great",
+   "da": "Excellent -> Good",
+   "de": "Excellent -> Good",
+   "el": "Excellent -> Great",
+   "es": "Excellent -> Great",
+   "et": "Excellent -> Great",
+   "fa": "Excellent -> Great",
+   "fi": "Excellent -> Good",
+   "fil": "Excellent -> Good",
+   "fr": "Excellent -> Good",
+   "gl": "Excellent -> Great",
+   "gu": "Excellent -> Good",
+   "he": "Excellent -> Great",
+   "hi": "Excellent -> Great",
+   "hr": "Excellent -> Great",
+   "hy": "Excellent -> Great",
+   "id": "Excellent -> Great",
+   "it": "Excellent -> Great",
+   "ja": "Excellent -> Great",
+   "jv": "Excellent -> Good",
+   "ka": "Excellent -> Great",
+   "ko": "Excellent -> Great",
+   "lt": "Excellent -> Great",
+   "lv": "Excellent -> Good",
+   "mk": "Excellent -> Great",
+   "ml": "Excellent -> Great",
+   "mn": "Excellent -> Great",
+   "mr": "Excellent -> Great",
+   "ms": "Excellent -> Good",
+   "my": "Excellent -> Great",
+   "nb": "Excellent -> Great",
+   "ne": "Excellent -> Great",
+   "nl": "Excellent -> Great",
+   "pa": "Excellent -> Good",
+   "pl": "Excellent -> Good",
+   "pt-BR": "Excellent -> Great",
+   "ro": "Excellent -> Great",
+   "sk": "Excellent -> Great",
+   "sr": "Excellent -> Great",
+   "sv": "Excellent -> Great",
+   "sw": "Excellent -> Great",
+   "ta": "Excellent -> Great",
+   "te": "Excellent -> Great",
+   "th": "Excellent -> Great",
+   "tr": "Excellent -> Great",
+   "uk": "Excellent -> Great",
+   "ur": "Excellent -> Great",
+   "uz": "Excellent -> Great",
+   "vi": "Excellent -> Great",
+   "yue": "Excellent -> Great",
+   "zh-Hans": "Excellent -> Good",
+   "zu": "Excellent -> Great"
+  },
+  "same_translation": 1447,
+  "translators": {
+   "gemma": 31,
+   "terra": 38,
+   "sol62": 1
+  },
+  "judge": {
+   "usd": 2.83,
+   "requests": 1387,
+   "models": {
+    "gemini-3.8-flash": 1387
+   }
+  }
+ },
+ "directions": {
+  "af": {
+   "lang": "af",
+   "name": "Afrikaans",
+   "translator": "gemma",
+   "n": 99,
+   "dropped": 0,
+   "same_translation": 29,
+   "english_heard": {
+    "sentences": 99,
+    "cer": 3.15,
+    "wer": 6.04,
+    "exact": 49
+   },
+   "clean": {
+    "adequacy": 97.5,
+    "fluency": 4.9,
+    "major_rate": 0.0,
+    "tier": "excellent",
+    "adequacy_tier": "Excellent"
+   },
+   "heard": {
+    "adequacy": 86.9,
+    "fluency": 4.62,
+    "major_rate": 0.172,
+    "tier": "fair",
+    "adequacy_tier": "Good"
+   },
+   "diff": {
+    "adequacy": -10.6,
+    "adequacy_ci95": [
+     -14.6,
+     -6.8
+    ],
+    "major_rate": 0.172,
+    "major_rate_ci95": [
+     0.101,
+     0.242
+    ],
+    "sentences_lower": 26,
+    "sentences_higher": 0
+   },
+   "tier_change": true,
+   "adequacy_tier_change": true,
+   "clean_113_alone": {
+    "adequacy": 93.4,
+    "major_rate": 0.01,
+    "n": 99
+   },
+   "chosen_113": "gemma"
+  },
+  "am": {
+   "lang": "am",
+   "name": "Amharic",
+   "translator": "terra",
+   "n": 100,
+   "dropped": 0,
+   "same_translation": 2,
+   "english_heard": {
+    "sentences": 100,
+    "cer": 2.1,
+    "wer": 4.04,
+    "exact": 50
+   },
+   "clean": {
+    "adequacy": 98.2,
+    "fluency": 4.89,
+    "major_rate": 0.0,
+    "tier": "excellent",
+    "adequacy_tier": "Excellent"
+   },
+   "heard": {
+    "adequacy": 92.2,
+    "fluency": 4.73,
+    "major_rate": 0.03,
+    "tier": "great",
+    "adequacy_tier": "Great"
+   },
+   "diff": {
+    "adequacy": -6.0,
+    "adequacy_ci95": [
+     -9.8,
+     -2.8
+    ],
+    "major_rate": 0.03,
+    "major_rate_ci95": [
+     0.0,
+     0.07
+    ],
+    "sentences_lower": 23,
+    "sentences_higher": 5
+   },
+   "tier_change": true,
+   "adequacy_tier_change": true,
+   "clean_113_alone": {
+    "adequacy": 95.8,
+    "major_rate": 0.02,
+    "n": 100
+   },
+   "chosen_113": "terra"
+  },
+  "ar": {
+   "lang": "ar",
+   "name": "Arabic",
+   "translator": "gemma",
+   "n": 100,
+   "dropped": 0,
+   "same_translation": 40,
+   "english_heard": {
+    "sentences": 100,
+    "cer": 2.02,
+    "wer": 4.99,
+    "exact": 46
+   },
+   "clean": {
+    "adequacy": 98.2,
+    "fluency": 4.89,
+    "major_rate": 0.0,
+    "tier": "excellent",
+    "adequacy_tier": "Excellent"
+   },
+   "heard": {
+    "adequacy": 91.5,
+    "fluency": 4.82,
+    "major_rate": 0.07,
+    "tier": "good",
+    "adequacy_tier": "Great"
+   },
+   "diff": {
+    "adequacy": -6.8,
+    "adequacy_ci95": [
+     -10.5,
+     -3.5
+    ],
+    "major_rate": 0.07,
+    "major_rate_ci95": [
+     0.03,
+     0.12
+    ],
+    "sentences_lower": 19,
+    "sentences_higher": 2
+   },
+   "tier_change": true,
+   "adequacy_tier_change": true,
+   "clean_113_alone": {
+    "adequacy": 95.2,
+    "major_rate": 0.01,
+    "n": 100
+   },
+   "chosen_113": "gemma"
+  },
+  "az": {
+   "lang": "az",
+   "name": "Azerbaijani",
+   "translator": "terra",
+   "n": 100,
+   "dropped": 0,
+   "same_translation": 10,
+   "english_heard": {
+    "sentences": 100,
+    "cer": 2.21,
+    "wer": 4.7,
+    "exact": 42
+   },
+   "clean": {
+    "adequacy": 97.2,
+    "fluency": 4.88,
+    "major_rate": 0.01,
+    "tier": "excellent",
+    "adequacy_tier": "Excellent"
+   },
+   "heard": {
+    "adequacy": 92.5,
+    "fluency": 4.78,
+    "major_rate": 0.04,
+    "tier": "great",
+    "adequacy_tier": "Great"
+   },
+   "diff": {
+    "adequacy": -4.8,
+    "adequacy_ci95": [
+     -8.0,
+     -2.0
+    ],
+    "major_rate": 0.03,
+    "major_rate_ci95": [
+     0.0,
+     0.07
+    ],
+    "sentences_lower": 16,
+    "sentences_higher": 2
+   },
+   "tier_change": true,
+   "adequacy_tier_change": true,
+   "clean_113_alone": {
+    "adequacy": 96.2,
+    "major_rate": 0.01,
+    "n": 100
+   },
+   "chosen_113": "terra"
+  },
+  "be": {
+   "lang": "be",
+   "name": "Belarusian",
+   "translator": "terra",
+   "n": 100,
+   "dropped": 0,
+   "same_translation": 14,
+   "english_heard": {
+    "sentences": 100,
+    "cer": 2.31,
+    "wer": 5.76,
+    "exact": 42
+   },
+   "clean": {
+    "adequacy": 98.8,
+    "fluency": 4.89,
+    "major_rate": 0.0,
+    "tier": "excellent",
+    "adequacy_tier": "Excellent"
+   },
+   "heard": {
+    "adequacy": 93.2,
+    "fluency": 4.78,
+    "major_rate": 0.06,
+    "tier": "good",
+    "adequacy_tier": "Great"
+   },
+   "diff": {
+    "adequacy": -5.5,
+    "adequacy_ci95": [
+     -9.5,
+     -2.2
+    ],
+    "major_rate": 0.06,
+    "major_rate_ci95": [
+     0.02,
+     0.11
+    ],
+    "sentences_lower": 15,
+    "sentences_higher": 3
+   },
+   "tier_change": true,
+   "adequacy_tier_change": true,
+   "clean_113_alone": {
+    "adequacy": 97.5,
+    "major_rate": 0.0,
+    "n": 100
+   },
+   "chosen_113": "terra"
+  },
+  "bg": {
+   "lang": "bg",
+   "name": "Bulgarian",
+   "translator": "terra",
+   "n": 100,
+   "dropped": 0,
+   "same_translation": 11,
+   "english_heard": {
+    "sentences": 100,
+    "cer": 1.98,
+    "wer": 4.05,
+    "exact": 51
+   },
+   "clean": {
+    "adequacy": 98.8,
+    "fluency": 4.9,
+    "major_rate": 0.01,
+    "tier": "excellent",
+    "adequacy_tier": "Excellent"
+   },
+   "heard": {
+    "adequacy": 95.0,
+    "fluency": 4.93,
+    "major_rate": 0.05,
+    "tier": "great",
+    "adequacy_tier": "Excellent"
+   },
+   "diff": {
+    "adequacy": -3.8,
+    "adequacy_ci95": [
+     -6.5,
+     -1.5
+    ],
+    "major_rate": 0.04,
+    "major_rate_ci95": [
+     0.01,
+     0.08
+    ],
+    "sentences_lower": 11,
+    "sentences_higher": 1
+   },
+   "tier_change": true,
+   "adequacy_tier_change": false,
+   "clean_113_alone": {
+    "adequacy": 97.0,
+    "major_rate": 0.01,
+    "n": 100
+   },
+   "chosen_113": "terra"
+  },
+  "bn-IN": {
+   "lang": "bn-IN",
+   "name": "Bengali (India)",
+   "translator": "gemma",
+   "n": 100,
+   "dropped": 0,
+   "same_translation": 39,
+   "english_heard": {
+    "sentences": 100,
+    "cer": 1.77,
+    "wer": 4.5,
+    "exact": 46
+   },
+   "clean": {
+    "adequacy": 96.5,
+    "fluency": 4.85,
+    "major_rate": 0.0,
+    "tier": "excellent",
+    "adequacy_tier": "Excellent"
+   },
+   "heard": {
+    "adequacy": 92.0,
+    "fluency": 4.8,
+    "major_rate": 0.08,
+    "tier": "good",
+    "adequacy_tier": "Great"
+   },
+   "diff": {
+    "adequacy": -4.5,
+    "adequacy_ci95": [
+     -8.5,
+     -1.0
+    ],
+    "major_rate": 0.08,
+    "major_rate_ci95": [
+     0.03,
+     0.14
+    ],
+    "sentences_lower": 15,
+    "sentences_higher": 6
+   },
+   "tier_change": true,
+   "adequacy_tier_change": true,
+   "clean_113_alone": {
+    "adequacy": 95.8,
+    "major_rate": 0.01,
+    "n": 100
+   },
+   "chosen_113": "gemma"
+  },
+  "ca": {
+   "lang": "ca",
+   "name": "Catalan",
+   "translator": "terra",
+   "n": 100,
+   "dropped": 0,
+   "same_translation": 12,
+   "english_heard": {
+    "sentences": 100,
+    "cer": 2.26,
+    "wer": 4.69,
+    "exact": 41
+   },
+   "clean": {
+    "adequacy": 97.8,
+    "fluency": 4.92,
+    "major_rate": 0.01,
+    "tier": "excellent",
+    "adequacy_tier": "Excellent"
+   },
+   "heard": {
+    "adequacy": 91.5,
+    "fluency": 4.83,
+    "major_rate": 0.08,
+    "tier": "good",
+    "adequacy_tier": "Great"
+   },
+   "diff": {
+    "adequacy": -6.2,
+    "adequacy_ci95": [
+     -9.5,
+     -3.5
+    ],
+    "major_rate": 0.07,
+    "major_rate_ci95": [
+     0.02,
+     0.12
+    ],
+    "sentences_lower": 20,
+    "sentences_higher": 2
+   },
+   "tier_change": true,
+   "adequacy_tier_change": true,
+   "clean_113_alone": {
+    "adequacy": 98.8,
+    "major_rate": 0.01,
+    "n": 100
+   },
+   "chosen_113": "terra"
+  },
+  "cs": {
+   "lang": "cs",
+   "name": "Czech",
+   "translator": "terra",
+   "n": 100,
+   "dropped": 0,
+   "same_translation": 15,
+   "english_heard": {
+    "sentences": 100,
+    "cer": 1.96,
+    "wer": 4.11,
+    "exact": 47
+   },
+   "clean": {
+    "adequacy": 98.0,
+    "fluency": 4.89,
+    "major_rate": 0.01,
+    "tier": "excellent",
+    "adequacy_tier": "Excellent"
+   },
+   "heard": {
+    "adequacy": 96.5,
+    "fluency": 4.88,
+    "major_rate": 0.02,
+    "tier": "excellent",
+    "adequacy_tier": "Excellent"
+   },
+   "diff": {
+    "adequacy": -1.5,
+    "adequacy_ci95": [
+     -3.5,
+     0.2
+    ],
+    "major_rate": 0.01,
+    "major_rate_ci95": [
+     0.0,
+     0.03
+    ],
+    "sentences_lower": 8,
+    "sentences_higher": 3
+   },
+   "tier_change": false,
+   "adequacy_tier_change": false,
+   "clean_113_alone": {
+    "adequacy": 97.8,
+    "major_rate": 0.01,
+    "n": 100
+   },
+   "chosen_113": "terra"
+  },
+  "da": {
+   "lang": "da",
+   "name": "Danish",
+   "translator": "gemma",
+   "n": 100,
+   "dropped": 0,
+   "same_translation": 43,
+   "english_heard": {
+    "sentences": 100,
+    "cer": 1.98,
+    "wer": 4.44,
+    "exact": 46
+   },
+   "clean": {
+    "adequacy": 95.2,
+    "fluency": 4.79,
+    "major_rate": 0.01,
+    "tier": "excellent",
+    "adequacy_tier": "Excellent"
+   },
+   "heard": {
+    "adequacy": 89.2,
+    "fluency": 4.64,
+    "major_rate": 0.09,
+    "tier": "good",
+    "adequacy_tier": "Good"
+   },
+   "diff": {
+    "adequacy": -6.0,
+    "adequacy_ci95": [
+     -9.5,
+     -2.8
+    ],
+    "major_rate": 0.08,
+    "major_rate_ci95": [
+     0.03,
+     0.14
+    ],
+    "sentences_lower": 20,
+    "sentences_higher": 5
+   },
+   "tier_change": true,
+   "adequacy_tier_change": true,
+   "clean_113_alone": {
+    "adequacy": 94.2,
+    "major_rate": 0.02,
+    "n": 100
+   },
+   "chosen_113": "gemma"
+  },
+  "de": {
+   "lang": "de",
+   "name": "German",
+   "translator": "gemma",
+   "n": 100,
+   "dropped": 0,
+   "same_translation": 44,
+   "english_heard": {
+    "sentences": 100,
+    "cer": 2.12,
+    "wer": 4.43,
+    "exact": 49
+   },
+   "clean": {
+    "adequacy": 97.8,
+    "fluency": 4.86,
+    "major_rate": 0.02,
+    "tier": "excellent",
+    "adequacy_tier": "Excellent"
+   },
+   "heard": {
+    "adequacy": 89.5,
+    "fluency": 4.78,
+    "major_rate": 0.11,
+    "tier": "fair",
+    "adequacy_tier": "Good"
+   },
+   "diff": {
+    "adequacy": -8.2,
+    "adequacy_ci95": [
+     -11.2,
+     -5.2
+    ],
+    "major_rate": 0.09,
+    "major_rate_ci95": [
+     0.04,
+     0.15
+    ],
+    "sentences_lower": 25,
+    "sentences_higher": 0
+   },
+   "tier_change": true,
+   "adequacy_tier_change": true,
+   "clean_113_alone": {
+    "adequacy": 96.0,
+    "major_rate": 0.02,
+    "n": 100
+   },
+   "chosen_113": "gemma"
+  },
+  "el": {
+   "lang": "el",
+   "name": "Greek",
+   "translator": "terra",
+   "n": 100,
+   "dropped": 0,
+   "same_translation": 17,
+   "english_heard": {
+    "sentences": 100,
+    "cer": 1.97,
+    "wer": 4.83,
+    "exact": 34
+   },
+   "clean": {
+    "adequacy": 97.5,
+    "fluency": 4.89,
+    "major_rate": 0.01,
+    "tier": "excellent",
+    "adequacy_tier": "Excellent"
+   },
+   "heard": {
+    "adequacy": 92.5,
+    "fluency": 4.86,
+    "major_rate": 0.07,
+    "tier": "good",
+    "adequacy_tier": "Great"
+   },
+   "diff": {
+    "adequacy": -5.0,
+    "adequacy_ci95": [
+     -8.5,
+     -2.0
+    ],
+    "major_rate": 0.06,
+    "major_rate_ci95": [
+     0.02,
+     0.11
+    ],
+    "sentences_lower": 16,
+    "sentences_higher": 4
+   },
+   "tier_change": true,
+   "adequacy_tier_change": true,
+   "clean_113_alone": {
+    "adequacy": 97.2,
+    "major_rate": 0.02,
+    "n": 100
+   },
+   "chosen_113": "terra"
+  },
+  "es": {
+   "lang": "es",
+   "name": "Spanish",
+   "translator": "gemma",
+   "n": 100,
+   "dropped": 0,
+   "same_translation": 41,
+   "english_heard": {
+    "sentences": 100,
+    "cer": 2.2,
+    "wer": 4.93,
+    "exact": 44
+   },
+   "clean": {
+    "adequacy": 98.5,
+    "fluency": 4.85,
+    "major_rate": 0.0,
+    "tier": "excellent",
+    "adequacy_tier": "Excellent"
+   },
+   "heard": {
+    "adequacy": 91.8,
+    "fluency": 4.8,
+    "major_rate": 0.07,
+    "tier": "good",
+    "adequacy_tier": "Great"
+   },
+   "diff": {
+    "adequacy": -6.8,
+    "adequacy_ci95": [
+     -9.5,
+     -4.0
+    ],
+    "major_rate": 0.07,
+    "major_rate_ci95": [
+     0.02,
+     0.12
+    ],
+    "sentences_lower": 21,
+    "sentences_higher": 0
+   },
+   "tier_change": true,
+   "adequacy_tier_change": true,
+   "clean_113_alone": {
+    "adequacy": 95.2,
+    "major_rate": 0.0,
+    "n": 100
+   },
+   "chosen_113": "gemma"
+  },
+  "et": {
+   "lang": "et",
+   "name": "Estonian",
+   "translator": "terra",
+   "n": 100,
+   "dropped": 0,
+   "same_translation": 6,
+   "english_heard": {
+    "sentences": 100,
+    "cer": 2.24,
+    "wer": 4.64,
+    "exact": 47
+   },
+   "clean": {
+    "adequacy": 97.5,
+    "fluency": 4.88,
+    "major_rate": 0.01,
+    "tier": "excellent",
+    "adequacy_tier": "Excellent"
+   },
+   "heard": {
+    "adequacy": 92.2,
+    "fluency": 4.8,
+    "major_rate": 0.05,
+    "tier": "great",
+    "adequacy_tier": "Great"
+   },
+   "diff": {
+    "adequacy": -5.2,
+    "adequacy_ci95": [
+     -8.2,
+     -2.2
+    ],
+    "major_rate": 0.04,
+    "major_rate_ci95": [
+     0.01,
+     0.08
+    ],
+    "sentences_lower": 21,
+    "sentences_higher": 4
+   },
+   "tier_change": true,
+   "adequacy_tier_change": true,
+   "clean_113_alone": {
+    "adequacy": 96.5,
+    "major_rate": 0.02,
+    "n": 100
+   },
+   "chosen_113": "terra"
+  },
+  "fa": {
+   "lang": "fa",
+   "name": "Persian",
+   "translator": "gemma",
+   "n": 100,
+   "dropped": 0,
+   "same_translation": 34,
+   "english_heard": {
+    "sentences": 100,
+    "cer": 1.85,
+    "wer": 4.0,
+    "exact": 44
+   },
+   "clean": {
+    "adequacy": 97.5,
+    "fluency": 4.88,
+    "major_rate": 0.01,
+    "tier": "excellent",
+    "adequacy_tier": "Excellent"
+   },
+   "heard": {
+    "adequacy": 91.2,
+    "fluency": 4.78,
+    "major_rate": 0.1,
+    "tier": "good",
+    "adequacy_tier": "Great"
+   },
+   "diff": {
+    "adequacy": -6.2,
+    "adequacy_ci95": [
+     -9.5,
+     -3.5
+    ],
+    "major_rate": 0.09,
+    "major_rate_ci95": [
+     0.04,
+     0.15
+    ],
+    "sentences_lower": 17,
+    "sentences_higher": 0
+   },
+   "tier_change": true,
+   "adequacy_tier_change": true,
+   "clean_113_alone": {
+    "adequacy": 96.2,
+    "major_rate": 0.01,
+    "n": 100
+   },
+   "chosen_113": "gemma"
+  },
+  "fi": {
+   "lang": "fi",
+   "name": "Finnish",
+   "translator": "terra",
+   "n": 100,
+   "dropped": 0,
+   "same_translation": 14,
+   "english_heard": {
+    "sentences": 100,
+    "cer": 2.35,
+    "wer": 4.93,
+    "exact": 42
+   },
+   "clean": {
+    "adequacy": 97.2,
+    "fluency": 4.93,
+    "major_rate": 0.01,
+    "tier": "excellent",
+    "adequacy_tier": "Excellent"
+   },
+   "heard": {
+    "adequacy": 89.8,
+    "fluency": 4.71,
+    "major_rate": 0.1,
+    "tier": "good",
+    "adequacy_tier": "Good"
+   },
+   "diff": {
+    "adequacy": -7.5,
+    "adequacy_ci95": [
+     -11.5,
+     -4.0
+    ],
+    "major_rate": 0.09,
+    "major_rate_ci95": [
+     0.04,
+     0.15
+    ],
+    "sentences_lower": 22,
+    "sentences_higher": 4
+   },
+   "tier_change": true,
+   "adequacy_tier_change": true,
+   "clean_113_alone": {
+    "adequacy": 95.8,
+    "major_rate": 0.01,
+    "n": 100
+   },
+   "chosen_113": "terra"
+  },
+  "fil": {
+   "lang": "fil",
+   "name": "Filipino",
+   "translator": "gemma",
+   "n": 100,
+   "dropped": 0,
+   "same_translation": 27,
+   "english_heard": {
+    "sentences": 100,
+    "cer": 2.52,
+    "wer": 5.64,
+    "exact": 32
+   },
+   "clean": {
+    "adequacy": 96.2,
+    "fluency": 4.81,
+    "major_rate": 0.01,
+    "tier": "excellent",
+    "adequacy_tier": "Excellent"
+   },
+   "heard": {
+    "adequacy": 88.5,
+    "fluency": 4.61,
+    "major_rate": 0.11,
+    "tier": "fair",
+    "adequacy_tier": "Good"
+   },
+   "diff": {
+    "adequacy": -7.8,
+    "adequacy_ci95": [
+     -11.8,
+     -4.2
+    ],
+    "major_rate": 0.1,
+    "major_rate_ci95": [
+     0.05,
+     0.16
+    ],
+    "sentences_lower": 23,
+    "sentences_higher": 4
+   },
+   "tier_change": true,
+   "adequacy_tier_change": true,
+   "clean_113_alone": {
+    "adequacy": 92.2,
+    "major_rate": 0.02,
+    "n": 100
+   },
+   "chosen_113": "gemma"
+  },
+  "fr": {
+   "lang": "fr",
+   "name": "French",
+   "translator": "gemma",
+   "n": 100,
+   "dropped": 0,
+   "same_translation": 33,
+   "english_heard": {
+    "sentences": 100,
+    "cer": 2.57,
+    "wer": 5.06,
+    "exact": 40
+   },
+   "clean": {
+    "adequacy": 98.0,
+    "fluency": 4.92,
+    "major_rate": 0.0,
+    "tier": "excellent",
+    "adequacy_tier": "Excellent"
+   },
+   "heard": {
+    "adequacy": 87.8,
+    "fluency": 4.85,
+    "major_rate": 0.12,
+    "tier": "fair",
+    "adequacy_tier": "Good"
+   },
+   "diff": {
+    "adequacy": -10.2,
+    "adequacy_ci95": [
+     -14.2,
+     -6.5
+    ],
+    "major_rate": 0.12,
+    "major_rate_ci95": [
+     0.06,
+     0.19
+    ],
+    "sentences_lower": 30,
+    "sentences_higher": 3
+   },
+   "tier_change": true,
+   "adequacy_tier_change": true,
+   "clean_113_alone": {
+    "adequacy": 95.5,
+    "major_rate": 0.0,
+    "n": 100
+   },
+   "chosen_113": "gemma"
+  },
+  "gl": {
+   "lang": "gl",
+   "name": "Galician",
+   "translator": "terra",
+   "n": 100,
+   "dropped": 0,
+   "same_translation": 13,
+   "english_heard": {
+    "sentences": 100,
+    "cer": 1.72,
+    "wer": 3.81,
+    "exact": 52
+   },
+   "clean": {
+    "adequacy": 98.5,
+    "fluency": 4.99,
+    "major_rate": 0.01,
+    "tier": "excellent",
+    "adequacy_tier": "Excellent"
+   },
+   "heard": {
+    "adequacy": 91.8,
+    "fluency": 4.85,
+    "major_rate": 0.05,
+    "tier": "great",
+    "adequacy_tier": "Great"
+   },
+   "diff": {
+    "adequacy": -6.8,
+    "adequacy_ci95": [
+     -9.8,
+     -4.0
+    ],
+    "major_rate": 0.04,
+    "major_rate_ci95": [
+     0.01,
+     0.08
+    ],
+    "sentences_lower": 22,
+    "sentences_higher": 1
+   },
+   "tier_change": true,
+   "adequacy_tier_change": true,
+   "clean_113_alone": {
+    "adequacy": 98.2,
+    "major_rate": 0.01,
+    "n": 100
+   },
+   "chosen_113": "terra"
+  },
+  "gu": {
+   "lang": "gu",
+   "name": "Gujarati",
+   "translator": "gemma",
+   "n": 100,
+   "dropped": 0,
+   "same_translation": 31,
+   "english_heard": {
+    "sentences": 100,
+    "cer": 2.36,
+    "wer": 5.4,
+    "exact": 38
+   },
+   "clean": {
+    "adequacy": 98.2,
+    "fluency": 4.85,
+    "major_rate": 0.01,
+    "tier": "excellent",
+    "adequacy_tier": "Excellent"
+   },
+   "heard": {
+    "adequacy": 88.8,
+    "fluency": 4.62,
+    "major_rate": 0.09,
+    "tier": "good",
+    "adequacy_tier": "Good"
+   },
+   "diff": {
+    "adequacy": -9.5,
+    "adequacy_ci95": [
+     -12.8,
+     -6.5
+    ],
+    "major_rate": 0.08,
+    "major_rate_ci95": [
+     0.02,
+     0.14
+    ],
+    "sentences_lower": 30,
+    "sentences_higher": 1
+   },
+   "tier_change": true,
+   "adequacy_tier_change": true,
+   "clean_113_alone": {
+    "adequacy": 93.5,
+    "major_rate": 0.02,
+    "n": 100
+   },
+   "chosen_113": "gemma"
+  },
+  "ha": {
+   "lang": "ha",
+   "name": "Hausa",
+   "translator": "terra",
+   "n": 95,
+   "dropped": 0,
+   "same_translation": 1,
+   "english_heard": {
+    "sentences": 95,
+    "cer": 1.88,
+    "wer": 4.26,
+    "exact": 46
+   },
+   "clean": {
+    "adequacy": 96.1,
+    "fluency": 4.84,
+    "major_rate": 0.011,
+    "tier": "excellent",
+    "adequacy_tier": "Excellent"
+   },
+   "heard": {
+    "adequacy": 95.0,
+    "fluency": 4.84,
+    "major_rate": 0.042,
+    "tier": "great",
+    "adequacy_tier": "Excellent"
+   },
+   "diff": {
+    "adequacy": -1.1,
+    "adequacy_ci95": [
+     -3.9,
+     1.8
+    ],
+    "major_rate": 0.032,
+    "major_rate_ci95": [
+     -0.011,
+     0.084
+    ],
+    "sentences_lower": 13,
+    "sentences_higher": 11
+   },
+   "tier_change": true,
+   "adequacy_tier_change": false,
+   "clean_113_alone": {
+    "adequacy": 94.2,
+    "major_rate": 0.021,
+    "n": 95
+   },
+   "chosen_113": "terra"
+  },
+  "he": {
+   "lang": "he",
+   "name": "Hebrew",
+   "translator": "terra",
+   "n": 100,
+   "dropped": 0,
+   "same_translation": 8,
+   "english_heard": {
+    "sentences": 100,
+    "cer": 2.44,
+    "wer": 5.21,
+    "exact": 43
+   },
+   "clean": {
+    "adequacy": 98.2,
+    "fluency": 4.96,
+    "major_rate": 0.01,
+    "tier": "excellent",
+    "adequacy_tier": "Excellent"
+   },
+   "heard": {
+    "adequacy": 94.8,
+    "fluency": 4.93,
+    "major_rate": 0.03,
+    "tier": "great",
+    "adequacy_tier": "Great"
+   },
+   "diff": {
+    "adequacy": -3.5,
+    "adequacy_ci95": [
+     -6.2,
+     -0.8
+    ],
+    "major_rate": 0.02,
+    "major_rate_ci95": [
+     -0.02,
+     0.06
+    ],
+    "sentences_lower": 15,
+    "sentences_higher": 4
+   },
+   "tier_change": true,
+   "adequacy_tier_change": true,
+   "clean_113_alone": {
+    "adequacy": 99.0,
+    "major_rate": 0.0,
+    "n": 100
+   },
+   "chosen_113": "terra"
+  },
+  "hi": {
+   "lang": "hi",
+   "name": "Hindi",
+   "translator": "gemma",
+   "n": 100,
+   "dropped": 0,
+   "same_translation": 32,
+   "english_heard": {
+    "sentences": 100,
+    "cer": 1.93,
+    "wer": 4.23,
+    "exact": 52
+   },
+   "clean": {
+    "adequacy": 98.0,
+    "fluency": 4.9,
+    "major_rate": 0.0,
+    "tier": "excellent",
+    "adequacy_tier": "Excellent"
+   },
+   "heard": {
+    "adequacy": 91.5,
+    "fluency": 4.84,
+    "major_rate": 0.07,
+    "tier": "good",
+    "adequacy_tier": "Great"
+   },
+   "diff": {
+    "adequacy": -6.5,
+    "adequacy_ci95": [
+     -10.8,
+     -3.0
+    ],
+    "major_rate": 0.07,
+    "major_rate_ci95": [
+     0.02,
+     0.12
+    ],
+    "sentences_lower": 20,
+    "sentences_higher": 5
+   },
+   "tier_change": true,
+   "adequacy_tier_change": true,
+   "clean_113_alone": {
+    "adequacy": 96.8,
+    "major_rate": 0.0,
+    "n": 100
+   },
+   "chosen_113": "gemma"
+  },
+  "hr": {
+   "lang": "hr",
+   "name": "Croatian",
+   "translator": "terra",
+   "n": 100,
+   "dropped": 0,
+   "same_translation": 12,
+   "english_heard": {
+    "sentences": 100,
+    "cer": 2.13,
+    "wer": 4.63,
+    "exact": 42
+   },
+   "clean": {
+    "adequacy": 99.0,
+    "fluency": 4.95,
+    "major_rate": 0.0,
+    "tier": "excellent",
+    "adequacy_tier": "Excellent"
+   },
+   "heard": {
+    "adequacy": 94.2,
+    "fluency": 4.87,
+    "major_rate": 0.05,
+    "tier": "great",
+    "adequacy_tier": "Great"
+   },
+   "diff": {
+    "adequacy": -4.8,
+    "adequacy_ci95": [
+     -7.8,
+     -2.0
+    ],
+    "major_rate": 0.05,
+    "major_rate_ci95": [
+     0.01,
+     0.1
+    ],
+    "sentences_lower": 14,
+    "sentences_higher": 2
+   },
+   "tier_change": true,
+   "adequacy_tier_change": true,
+   "clean_113_alone": {
+    "adequacy": 98.2,
+    "major_rate": 0.0,
+    "n": 100
+   },
+   "chosen_113": "terra"
+  },
+  "hu": {
+   "lang": "hu",
+   "name": "Hungarian",
+   "translator": "terra",
+   "n": 100,
+   "dropped": 0,
+   "same_translation": 10,
+   "english_heard": {
+    "sentences": 100,
+    "cer": 2.29,
+    "wer": 4.93,
+    "exact": 45
+   },
+   "clean": {
+    "adequacy": 97.8,
+    "fluency": 4.94,
+    "major_rate": 0.01,
+    "tier": "excellent",
+    "adequacy_tier": "Excellent"
+   },
+   "heard": {
+    "adequacy": 95.2,
+    "fluency": 4.86,
+    "major_rate": 0.03,
+    "tier": "great",
+    "adequacy_tier": "Excellent"
+   },
+   "diff": {
+    "adequacy": -2.5,
+    "adequacy_ci95": [
+     -4.5,
+     -0.8
+    ],
+    "major_rate": 0.02,
+    "major_rate_ci95": [
+     0.0,
+     0.05
+    ],
+    "sentences_lower": 11,
+    "sentences_higher": 2
+   },
+   "tier_change": true,
+   "adequacy_tier_change": false,
+   "clean_113_alone": {
+    "adequacy": 96.5,
+    "major_rate": 0.02,
+    "n": 100
+   },
+   "chosen_113": "terra"
+  },
+  "hy": {
+   "lang": "hy",
+   "name": "Armenian",
+   "translator": "terra",
+   "n": 100,
+   "dropped": 0,
+   "same_translation": 6,
+   "english_heard": {
+    "sentences": 100,
+    "cer": 1.88,
+    "wer": 3.88,
+    "exact": 54
+   },
+   "clean": {
+    "adequacy": 98.2,
+    "fluency": 4.96,
+    "major_rate": 0.01,
+    "tier": "excellent",
+    "adequacy_tier": "Excellent"
+   },
+   "heard": {
+    "adequacy": 94.2,
+    "fluency": 4.91,
+    "major_rate": 0.05,
+    "tier": "great",
+    "adequacy_tier": "Great"
+   },
+   "diff": {
+    "adequacy": -4.0,
+    "adequacy_ci95": [
+     -6.5,
+     -2.0
+    ],
+    "major_rate": 0.04,
+    "major_rate_ci95": [
+     0.01,
+     0.08
+    ],
+    "sentences_lower": 14,
+    "sentences_higher": 1
+   },
+   "tier_change": true,
+   "adequacy_tier_change": true,
+   "clean_113_alone": {
+    "adequacy": 98.2,
+    "major_rate": 0.0,
+    "n": 100
+   },
+   "chosen_113": "terra"
+  },
+  "id": {
+   "lang": "id",
+   "name": "Indonesian",
+   "translator": "gemma",
+   "n": 100,
+   "dropped": 0,
+   "same_translation": 39,
+   "english_heard": {
+    "sentences": 100,
+    "cer": 1.83,
+    "wer": 4.41,
+    "exact": 47
+   },
+   "clean": {
+    "adequacy": 98.5,
+    "fluency": 4.96,
+    "major_rate": 0.0,
+    "tier": "excellent",
+    "adequacy_tier": "Excellent"
+   },
+   "heard": {
+    "adequacy": 90.0,
+    "fluency": 4.83,
+    "major_rate": 0.12,
+    "tier": "fair",
+    "adequacy_tier": "Great"
+   },
+   "diff": {
+    "adequacy": -8.5,
+    "adequacy_ci95": [
+     -12.5,
+     -5.0
+    ],
+    "major_rate": 0.12,
+    "major_rate_ci95": [
+     0.06,
+     0.19
+    ],
+    "sentences_lower": 22,
+    "sentences_higher": 2
+   },
+   "tier_change": true,
+   "adequacy_tier_change": true,
+   "clean_113_alone": {
+    "adequacy": 97.0,
+    "major_rate": 0.0,
+    "n": 100
+   },
+   "chosen_113": "gemma"
+  },
+  "is": {
+   "lang": "is",
+   "name": "Icelandic",
+   "translator": "terra",
+   "n": 45,
+   "dropped": 0,
+   "same_translation": 2,
+   "english_heard": {
+    "sentences": 45,
+    "cer": 2.18,
+    "wer": 4.45,
+    "exact": 20
+   },
+   "clean": {
+    "adequacy": 96.7,
+    "fluency": 4.82,
+    "major_rate": 0.0,
+    "tier": "excellent",
+    "adequacy_tier": "Excellent"
+   },
+   "heard": {
+    "adequacy": 95.0,
+    "fluency": 4.76,
+    "major_rate": 0.022,
+    "tier": "great",
+    "adequacy_tier": "Excellent"
+   },
+   "diff": {
+    "adequacy": -1.7,
+    "adequacy_ci95": [
+     -5.0,
+     1.7
+    ],
+    "major_rate": 0.022,
+    "major_rate_ci95": [
+     0.0,
+     0.067
+    ],
+    "sentences_lower": 6,
+    "sentences_higher": 3
+   },
+   "tier_change": true,
+   "adequacy_tier_change": false,
+   "clean_113_alone": {
+    "adequacy": 96.1,
+    "major_rate": 0.0,
+    "n": 45
+   },
+   "chosen_113": "terra"
+  },
+  "it": {
+   "lang": "it",
+   "name": "Italian",
+   "translator": "gemma",
+   "n": 100,
+   "dropped": 0,
+   "same_translation": 42,
+   "english_heard": {
+    "sentences": 100,
+    "cer": 2.13,
+    "wer": 4.74,
+    "exact": 46
+   },
+   "clean": {
+    "adequacy": 97.2,
+    "fluency": 4.84,
+    "major_rate": 0.01,
+    "tier": "excellent",
+    "adequacy_tier": "Excellent"
+   },
+   "heard": {
+    "adequacy": 91.2,
+    "fluency": 4.7,
+    "major_rate": 0.08,
+    "tier": "good",
+    "adequacy_tier": "Great"
+   },
+   "diff": {
+    "adequacy": -6.0,
+    "adequacy_ci95": [
+     -9.8,
+     -2.8
+    ],
+    "major_rate": 0.07,
+    "major_rate_ci95": [
+     0.03,
+     0.12
+    ],
+    "sentences_lower": 19,
+    "sentences_higher": 2
+   },
+   "tier_change": true,
+   "adequacy_tier_change": true,
+   "clean_113_alone": {
+    "adequacy": 94.0,
+    "major_rate": 0.03,
+    "n": 100
+   },
+   "chosen_113": "gemma"
+  },
+  "ja": {
+   "lang": "ja",
+   "name": "Japanese",
+   "translator": "gemma",
+   "n": 100,
+   "dropped": 0,
+   "same_translation": 38,
+   "english_heard": {
+    "sentences": 100,
+    "cer": 2.24,
+    "wer": 4.47,
+    "exact": 46
+   },
+   "clean": {
+    "adequacy": 98.0,
+    "fluency": 4.94,
+    "major_rate": 0.01,
+    "tier": "excellent",
+    "adequacy_tier": "Excellent"
+   },
+   "heard": {
+    "adequacy": 91.2,
+    "fluency": 4.83,
+    "major_rate": 0.08,
+    "tier": "good",
+    "adequacy_tier": "Great"
+   },
+   "diff": {
+    "adequacy": -6.8,
+    "adequacy_ci95": [
+     -10.5,
+     -3.5
+    ],
+    "major_rate": 0.07,
+    "major_rate_ci95": [
+     0.03,
+     0.12
+    ],
+    "sentences_lower": 21,
+    "sentences_higher": 3
+   },
+   "tier_change": true,
+   "adequacy_tier_change": true,
+   "clean_113_alone": {
+    "adequacy": 97.0,
+    "major_rate": 0.0,
+    "n": 100
+   },
+   "chosen_113": "gemma"
+  },
+  "jv": {
+   "lang": "jv",
+   "name": "Javanese",
+   "translator": "gemma",
+   "n": 100,
+   "dropped": 0,
+   "same_translation": 29,
+   "english_heard": {
+    "sentences": 100,
+    "cer": 1.53,
+    "wer": 4.71,
+    "exact": 42
+   },
+   "clean": {
+    "adequacy": 95.8,
+    "fluency": 4.83,
+    "major_rate": 0.0,
+    "tier": "excellent",
+    "adequacy_tier": "Excellent"
+   },
+   "heard": {
+    "adequacy": 88.2,
+    "fluency": 4.67,
+    "major_rate": 0.08,
+    "tier": "good",
+    "adequacy_tier": "Good"
+   },
+   "diff": {
+    "adequacy": -7.5,
+    "adequacy_ci95": [
+     -11.0,
+     -4.0
+    ],
+    "major_rate": 0.08,
+    "major_rate_ci95": [
+     0.03,
+     0.14
+    ],
+    "sentences_lower": 27,
+    "sentences_higher": 5
+   },
+   "tier_change": true,
+   "adequacy_tier_change": true,
+   "clean_113_alone": {
+    "adequacy": 92.2,
+    "major_rate": 0.0,
+    "n": 100
+   },
+   "chosen_113": "gemma"
+  },
+  "ka": {
+   "lang": "ka",
+   "name": "Georgian",
+   "translator": "terra",
+   "n": 100,
+   "dropped": 0,
+   "same_translation": 6,
+   "english_heard": {
+    "sentences": 100,
+    "cer": 2.49,
+    "wer": 5.04,
+    "exact": 41
+   },
+   "clean": {
+    "adequacy": 97.2,
+    "fluency": 4.91,
+    "major_rate": 0.01,
+    "tier": "excellent",
+    "adequacy_tier": "Excellent"
+   },
+   "heard": {
+    "adequacy": 93.0,
+    "fluency": 4.82,
+    "major_rate": 0.04,
+    "tier": "great",
+    "adequacy_tier": "Great"
+   },
+   "diff": {
+    "adequacy": -4.2,
+    "adequacy_ci95": [
+     -7.2,
+     -1.5
+    ],
+    "major_rate": 0.03,
+    "major_rate_ci95": [
+     0.0,
+     0.07
+    ],
+    "sentences_lower": 17,
+    "sentences_higher": 4
+   },
+   "tier_change": true,
+   "adequacy_tier_change": true,
+   "clean_113_alone": {
+    "adequacy": 96.0,
+    "major_rate": 0.0,
+    "n": 100
+   },
+   "chosen_113": "terra"
+  },
+  "kk": {
+   "lang": "kk",
+   "name": "Kazakh",
+   "translator": "terra",
+   "n": 100,
+   "dropped": 0,
+   "same_translation": 9,
+   "english_heard": {
+    "sentences": 100,
+    "cer": 1.95,
+    "wer": 4.08,
+    "exact": 46
+   },
+   "clean": {
+    "adequacy": 99.5,
+    "fluency": 4.96,
+    "major_rate": 0.0,
+    "tier": "excellent",
+    "adequacy_tier": "Excellent"
+   },
+   "heard": {
+    "adequacy": 95.0,
+    "fluency": 4.85,
+    "major_rate": 0.06,
+    "tier": "good",
+    "adequacy_tier": "Excellent"
+   },
+   "diff": {
+    "adequacy": -4.5,
+    "adequacy_ci95": [
+     -7.5,
+     -2.0
+    ],
+    "major_rate": 0.06,
+    "major_rate_ci95": [
+     0.02,
+     0.11
+    ],
+    "sentences_lower": 13,
+    "sentences_higher": 2
+   },
+   "tier_change": true,
+   "adequacy_tier_change": false,
+   "clean_113_alone": {
+    "adequacy": 98.2,
+    "major_rate": 0.0,
+    "n": 100
+   },
+   "chosen_113": "terra"
+  },
+  "km": {
+   "lang": "km",
+   "name": "Khmer",
+   "translator": "sol62",
+   "n": 100,
+   "dropped": 0,
+   "same_translation": 4,
+   "english_heard": {
+    "sentences": 100,
+    "cer": 2.06,
+    "wer": 4.44,
+    "exact": 44
+   },
+   "clean": {
+    "adequacy": 98.5,
+    "fluency": 4.94,
+    "major_rate": 0.01,
+    "tier": "excellent",
+    "adequacy_tier": "Excellent"
+   },
+   "heard": {
+    "adequacy": 95.0,
+    "fluency": 4.86,
+    "major_rate": 0.03,
+    "tier": "great",
+    "adequacy_tier": "Excellent"
+   },
+   "diff": {
+    "adequacy": -3.5,
+    "adequacy_ci95": [
+     -6.2,
+     -1.2
+    ],
+    "major_rate": 0.02,
+    "major_rate_ci95": [
+     0.0,
+     0.05
+    ],
+    "sentences_lower": 11,
+    "sentences_higher": 1
+   },
+   "tier_change": true,
+   "adequacy_tier_change": false,
+   "clean_113_alone": {
+    "adequacy": 97.8,
+    "major_rate": 0.01,
+    "n": 100
+   },
+   "chosen_113": "terra"
+  },
+  "kn": {
+   "lang": "kn",
+   "name": "Kannada",
+   "translator": "terra",
+   "n": 100,
+   "dropped": 0,
+   "same_translation": 6,
+   "english_heard": {
+    "sentences": 100,
+    "cer": 1.64,
+    "wer": 4.43,
+    "exact": 47
+   },
+   "clean": {
+    "adequacy": 97.2,
+    "fluency": 4.88,
+    "major_rate": 0.01,
+    "tier": "excellent",
+    "adequacy_tier": "Excellent"
+   },
+   "heard": {
+    "adequacy": 96.0,
+    "fluency": 4.92,
+    "major_rate": 0.04,
+    "tier": "great",
+    "adequacy_tier": "Excellent"
+   },
+   "diff": {
+    "adequacy": -1.2,
+    "adequacy_ci95": [
+     -3.8,
+     1.0
+    ],
+    "major_rate": 0.03,
+    "major_rate_ci95": [
+     0.0,
+     0.07
+    ],
+    "sentences_lower": 8,
+    "sentences_higher": 6
+   },
+   "tier_change": true,
+   "adequacy_tier_change": false,
+   "clean_113_alone": {
+    "adequacy": 97.5,
+    "major_rate": 0.01,
+    "n": 100
+   },
+   "chosen_113": "terra"
+  },
+  "ko": {
+   "lang": "ko",
+   "name": "Korean",
+   "translator": "gemma",
+   "n": 100,
+   "dropped": 0,
+   "same_translation": 39,
+   "english_heard": {
+    "sentences": 100,
+    "cer": 2.46,
+    "wer": 5.61,
+    "exact": 39
+   },
+   "clean": {
+    "adequacy": 98.2,
+    "fluency": 4.95,
+    "major_rate": 0.0,
+    "tier": "excellent",
+    "adequacy_tier": "Excellent"
+   },
+   "heard": {
+    "adequacy": 93.5,
+    "fluency": 4.86,
+    "major_rate": 0.09,
+    "tier": "good",
+    "adequacy_tier": "Great"
+   },
+   "diff": {
+    "adequacy": -4.8,
+    "adequacy_ci95": [
+     -8.0,
+     -1.8
+    ],
+    "major_rate": 0.09,
+    "major_rate_ci95": [
+     0.04,
+     0.15
+    ],
+    "sentences_lower": 16,
+    "sentences_higher": 4
+   },
+   "tier_change": true,
+   "adequacy_tier_change": true,
+   "clean_113_alone": {
+    "adequacy": 97.8,
+    "major_rate": 0.0,
+    "n": 100
+   },
+   "chosen_113": "gemma"
+  },
+  "lo": {
+   "lang": "lo",
+   "name": "Lao",
+   "translator": "terra",
+   "n": 99,
+   "dropped": 0,
+   "same_translation": 6,
+   "english_heard": {
+    "sentences": 99,
+    "cer": 1.85,
+    "wer": 4.11,
+    "exact": 49
+   },
+   "clean": {
+    "adequacy": 98.7,
+    "fluency": 4.95,
+    "major_rate": 0.0,
+    "tier": "excellent",
+    "adequacy_tier": "Excellent"
+   },
+   "heard": {
+    "adequacy": 95.5,
+    "fluency": 4.87,
+    "major_rate": 0.061,
+    "tier": "good",
+    "adequacy_tier": "Excellent"
+   },
+   "diff": {
+    "adequacy": -3.3,
+    "adequacy_ci95": [
+     -5.8,
+     -1.3
+    ],
+    "major_rate": 0.061,
+    "major_rate_ci95": [
+     0.02,
+     0.111
+    ],
+    "sentences_lower": 11,
+    "sentences_higher": 2
+   },
+   "tier_change": true,
+   "adequacy_tier_change": false,
+   "clean_113_alone": {
+    "adequacy": 98.7,
+    "major_rate": 0.0,
+    "n": 99
+   },
+   "chosen_113": "terra"
+  },
+  "lt": {
+   "lang": "lt",
+   "name": "Lithuanian",
+   "translator": "terra",
+   "n": 100,
+   "dropped": 0,
+   "same_translation": 4,
+   "english_heard": {
+    "sentences": 100,
+    "cer": 2.25,
+    "wer": 5.04,
+    "exact": 41
+   },
+   "clean": {
+    "adequacy": 96.5,
+    "fluency": 4.89,
+    "major_rate": 0.01,
+    "tier": "excellent",
+    "adequacy_tier": "Excellent"
+   },
+   "heard": {
+    "adequacy": 90.8,
+    "fluency": 4.76,
+    "major_rate": 0.08,
+    "tier": "good",
+    "adequacy_tier": "Great"
+   },
+   "diff": {
+    "adequacy": -5.8,
+    "adequacy_ci95": [
+     -9.5,
+     -2.0
+    ],
+    "major_rate": 0.07,
+    "major_rate_ci95": [
+     0.03,
+     0.12
+    ],
+    "sentences_lower": 18,
+    "sentences_higher": 5
+   },
+   "tier_change": true,
+   "adequacy_tier_change": true,
+   "clean_113_alone": {
+    "adequacy": 96.5,
+    "major_rate": 0.0,
+    "n": 100
+   },
+   "chosen_113": "terra"
+  },
+  "lv": {
+   "lang": "lv",
+   "name": "Latvian",
+   "translator": "terra",
+   "n": 100,
+   "dropped": 0,
+   "same_translation": 11,
+   "english_heard": {
+    "sentences": 100,
+    "cer": 1.92,
+    "wer": 4.05,
+    "exact": 53
+   },
+   "clean": {
+    "adequacy": 96.2,
+    "fluency": 4.85,
+    "major_rate": 0.01,
+    "tier": "excellent",
+    "adequacy_tier": "Excellent"
+   },
+   "heard": {
+    "adequacy": 89.8,
+    "fluency": 4.78,
+    "major_rate": 0.09,
+    "tier": "good",
+    "adequacy_tier": "Good"
+   },
+   "diff": {
+    "adequacy": -6.5,
+    "adequacy_ci95": [
+     -10.0,
+     -3.2
+    ],
+    "major_rate": 0.08,
+    "major_rate_ci95": [
+     0.03,
+     0.14
+    ],
+    "sentences_lower": 21,
+    "sentences_higher": 4
+   },
+   "tier_change": true,
+   "adequacy_tier_change": true,
+   "clean_113_alone": {
+    "adequacy": 96.0,
+    "major_rate": 0.02,
+    "n": 100
+   },
+   "chosen_113": "terra"
+  },
+  "mk": {
+   "lang": "mk",
+   "name": "Macedonian",
+   "translator": "terra",
+   "n": 100,
+   "dropped": 0,
+   "same_translation": 6,
+   "english_heard": {
+    "sentences": 100,
+    "cer": 2.31,
+    "wer": 5.07,
+    "exact": 37
+   },
+   "clean": {
+    "adequacy": 98.5,
+    "fluency": 4.95,
+    "major_rate": 0.01,
+    "tier": "excellent",
+    "adequacy_tier": "Excellent"
+   },
+   "heard": {
+    "adequacy": 92.2,
+    "fluency": 4.85,
+    "major_rate": 0.07,
+    "tier": "good",
+    "adequacy_tier": "Great"
+   },
+   "diff": {
+    "adequacy": -6.2,
+    "adequacy_ci95": [
+     -9.8,
+     -2.8
+    ],
+    "major_rate": 0.06,
+    "major_rate_ci95": [
+     0.01,
+     0.12
+    ],
+    "sentences_lower": 19,
+    "sentences_higher": 3
+   },
+   "tier_change": true,
+   "adequacy_tier_change": true,
+   "clean_113_alone": {
+    "adequacy": 98.2,
+    "major_rate": 0.0,
+    "n": 100
+   },
+   "chosen_113": "terra"
+  },
+  "ml": {
+   "lang": "ml",
+   "name": "Malayalam",
+   "translator": "terra",
+   "n": 100,
+   "dropped": 0,
+   "same_translation": 3,
+   "english_heard": {
+    "sentences": 100,
+    "cer": 2.43,
+    "wer": 5.44,
+    "exact": 45
+   },
+   "clean": {
+    "adequacy": 97.5,
+    "fluency": 4.96,
+    "major_rate": 0.01,
+    "tier": "excellent",
+    "adequacy_tier": "Excellent"
+   },
+   "heard": {
+    "adequacy": 94.5,
+    "fluency": 4.9,
+    "major_rate": 0.05,
+    "tier": "great",
+    "adequacy_tier": "Great"
+   },
+   "diff": {
+    "adequacy": -3.0,
+    "adequacy_ci95": [
+     -5.5,
+     -0.5
+    ],
+    "major_rate": 0.04,
+    "major_rate_ci95": [
+     0.01,
+     0.08
+    ],
+    "sentences_lower": 14,
+    "sentences_higher": 5
+   },
+   "tier_change": true,
+   "adequacy_tier_change": true,
+   "clean_113_alone": {
+    "adequacy": 98.0,
+    "major_rate": 0.0,
+    "n": 100
+   },
+   "chosen_113": "terra"
+  },
+  "mn": {
+   "lang": "mn",
+   "name": "Mongolian",
+   "translator": "terra",
+   "n": 100,
+   "dropped": 0,
+   "same_translation": 4,
+   "english_heard": {
+    "sentences": 100,
+    "cer": 2.32,
+    "wer": 4.74,
+    "exact": 49
+   },
+   "clean": {
+    "adequacy": 96.0,
+    "fluency": 4.83,
+    "major_rate": 0.02,
+    "tier": "excellent",
+    "adequacy_tier": "Excellent"
+   },
+   "heard": {
+    "adequacy": 91.5,
+    "fluency": 4.75,
+    "major_rate": 0.06,
+    "tier": "good",
+    "adequacy_tier": "Great"
+   },
+   "diff": {
+    "adequacy": -4.5,
+    "adequacy_ci95": [
+     -7.8,
+     -1.0
+    ],
+    "major_rate": 0.04,
+    "major_rate_ci95": [
+     0.0,
+     0.09
+    ],
+    "sentences_lower": 20,
+    "sentences_higher": 7
+   },
+   "tier_change": true,
+   "adequacy_tier_change": true,
+   "clean_113_alone": {
+    "adequacy": 95.2,
+    "major_rate": 0.02,
+    "n": 100
+   },
+   "chosen_113": "terra"
+  },
+  "mr": {
+   "lang": "mr",
+   "name": "Marathi",
+   "translator": "gemma",
+   "n": 100,
+   "dropped": 0,
+   "same_translation": 32,
+   "english_heard": {
+    "sentences": 100,
+    "cer": 2.32,
+    "wer": 5.15,
+    "exact": 45
+   },
+   "clean": {
+    "adequacy": 97.8,
+    "fluency": 4.83,
+    "major_rate": 0.0,
+    "tier": "excellent",
+    "adequacy_tier": "Excellent"
+   },
+   "heard": {
+    "adequacy": 90.5,
+    "fluency": 4.71,
+    "major_rate": 0.08,
+    "tier": "good",
+    "adequacy_tier": "Great"
+   },
+   "diff": {
+    "adequacy": -7.2,
+    "adequacy_ci95": [
+     -11.0,
+     -4.0
+    ],
+    "major_rate": 0.08,
+    "major_rate_ci95": [
+     0.03,
+     0.13
+    ],
+    "sentences_lower": 21,
+    "sentences_higher": 2
+   },
+   "tier_change": true,
+   "adequacy_tier_change": true,
+   "clean_113_alone": {
+    "adequacy": 93.8,
+    "major_rate": 0.02,
+    "n": 100
+   },
+   "chosen_113": "gemma"
+  },
+  "ms": {
+   "lang": "ms",
+   "name": "Malay",
+   "translator": "gemma",
+   "n": 100,
+   "dropped": 0,
+   "same_translation": 23,
+   "english_heard": {
+    "sentences": 100,
+    "cer": 2.04,
+    "wer": 4.79,
+    "exact": 42
+   },
+   "clean": {
+    "adequacy": 98.8,
+    "fluency": 4.86,
+    "major_rate": 0.0,
+    "tier": "excellent",
+    "adequacy_tier": "Excellent"
+   },
+   "heard": {
+    "adequacy": 89.5,
+    "fluency": 4.7,
+    "major_rate": 0.09,
+    "tier": "good",
+    "adequacy_tier": "Good"
+   },
+   "diff": {
+    "adequacy": -9.2,
+    "adequacy_ci95": [
+     -13.2,
+     -5.8
+    ],
+    "major_rate": 0.09,
+    "major_rate_ci95": [
+     0.04,
+     0.15
+    ],
+    "sentences_lower": 24,
+    "sentences_higher": 2
+   },
+   "tier_change": true,
+   "adequacy_tier_change": true,
+   "clean_113_alone": {
+    "adequacy": 95.5,
+    "major_rate": 0.0,
+    "n": 100
+   },
+   "chosen_113": "gemma"
+  },
+  "my": {
+   "lang": "my",
+   "name": "Burmese",
+   "translator": "gemma",
+   "n": 99,
+   "dropped": 0,
+   "same_translation": 35,
+   "english_heard": {
+    "sentences": 99,
+    "cer": 2.09,
+    "wer": 4.45,
+    "exact": 49
+   },
+   "clean": {
+    "adequacy": 98.5,
+    "fluency": 4.94,
+    "major_rate": 0.0,
+    "tier": "excellent",
+    "adequacy_tier": "Excellent"
+   },
+   "heard": {
+    "adequacy": 92.4,
+    "fluency": 4.82,
+    "major_rate": 0.051,
+    "tier": "good",
+    "adequacy_tier": "Great"
+   },
+   "diff": {
+    "adequacy": -6.1,
+    "adequacy_ci95": [
+     -9.1,
+     -3.3
+    ],
+    "major_rate": 0.051,
+    "major_rate_ci95": [
+     0.01,
+     0.101
+    ],
+    "sentences_lower": 17,
+    "sentences_higher": 0
+   },
+   "tier_change": true,
+   "adequacy_tier_change": true,
+   "clean_113_alone": {
+    "adequacy": 93.7,
+    "major_rate": 0.01,
+    "n": 99
+   },
+   "chosen_113": "gemma"
+  },
+  "nb": {
+   "lang": "nb",
+   "name": "Norwegian Bokm\u00e5l",
+   "translator": "gemma",
+   "n": 100,
+   "dropped": 0,
+   "same_translation": 46,
+   "english_heard": {
+    "sentences": 100,
+    "cer": 1.78,
+    "wer": 4.79,
+    "exact": 46
+   },
+   "clean": {
+    "adequacy": 98.2,
+    "fluency": 4.88,
+    "major_rate": 0.01,
+    "tier": "excellent",
+    "adequacy_tier": "Excellent"
+   },
+   "heard": {
+    "adequacy": 91.2,
+    "fluency": 4.72,
+    "major_rate": 0.08,
+    "tier": "good",
+    "adequacy_tier": "Great"
+   },
+   "diff": {
+    "adequacy": -7.0,
+    "adequacy_ci95": [
+     -10.5,
+     -4.0
+    ],
+    "major_rate": 0.07,
+    "major_rate_ci95": [
+     0.03,
+     0.12
+    ],
+    "sentences_lower": 21,
+    "sentences_higher": 1
+   },
+   "tier_change": true,
+   "adequacy_tier_change": true,
+   "clean_113_alone": {
+    "adequacy": 96.5,
+    "major_rate": 0.01,
+    "n": 100
+   },
+   "chosen_113": "gemma"
+  },
+  "ne": {
+   "lang": "ne",
+   "name": "Nepali",
+   "translator": "gemma",
+   "n": 100,
+   "dropped": 0,
+   "same_translation": 27,
+   "english_heard": {
+    "sentences": 100,
+    "cer": 1.65,
+    "wer": 3.85,
+    "exact": 51
+   },
+   "clean": {
+    "adequacy": 96.0,
+    "fluency": 4.81,
+    "major_rate": 0.04,
+    "tier": "great",
+    "adequacy_tier": "Excellent"
+   },
+   "heard": {
+    "adequacy": 90.0,
+    "fluency": 4.72,
+    "major_rate": 0.1,
+    "tier": "good",
+    "adequacy_tier": "Great"
+   },
+   "diff": {
+    "adequacy": -6.0,
+    "adequacy_ci95": [
+     -9.8,
+     -2.8
+    ],
+    "major_rate": 0.06,
+    "major_rate_ci95": [
+     0.02,
+     0.11
+    ],
+    "sentences_lower": 17,
+    "sentences_higher": 3
+   },
+   "tier_change": true,
+   "adequacy_tier_change": true,
+   "clean_113_alone": {
+    "adequacy": 92.2,
+    "major_rate": 0.05,
+    "n": 100
+   },
+   "chosen_113": "gemma"
+  },
+  "nl": {
+   "lang": "nl",
+   "name": "Dutch",
+   "translator": "gemma",
+   "n": 100,
+   "dropped": 0,
+   "same_translation": 37,
+   "english_heard": {
+    "sentences": 100,
+    "cer": 2.35,
+    "wer": 4.49,
+    "exact": 47
+   },
+   "clean": {
+    "adequacy": 97.5,
+    "fluency": 4.82,
+    "major_rate": 0.01,
+    "tier": "excellent",
+    "adequacy_tier": "Excellent"
+   },
+   "heard": {
+    "adequacy": 90.0,
+    "fluency": 4.69,
+    "major_rate": 0.1,
+    "tier": "good",
+    "adequacy_tier": "Great"
+   },
+   "diff": {
+    "adequacy": -7.5,
+    "adequacy_ci95": [
+     -11.2,
+     -4.5
+    ],
+    "major_rate": 0.09,
+    "major_rate_ci95": [
+     0.04,
+     0.15
+    ],
+    "sentences_lower": 20,
+    "sentences_higher": 0
+   },
+   "tier_change": true,
+   "adequacy_tier_change": true,
+   "clean_113_alone": {
+    "adequacy": 92.8,
+    "major_rate": 0.01,
+    "n": 100
+   },
+   "chosen_113": "gemma"
+  },
+  "pa": {
+   "lang": "pa",
+   "name": "Punjabi",
+   "translator": "gemma",
+   "n": 100,
+   "dropped": 0,
+   "same_translation": 27,
+   "english_heard": {
+    "sentences": 100,
+    "cer": 1.94,
+    "wer": 4.02,
+    "exact": 52
+   },
+   "clean": {
+    "adequacy": 97.2,
+    "fluency": 4.8,
+    "major_rate": 0.0,
+    "tier": "excellent",
+    "adequacy_tier": "Excellent"
+   },
+   "heard": {
+    "adequacy": 89.8,
+    "fluency": 4.6,
+    "major_rate": 0.11,
+    "tier": "fair",
+    "adequacy_tier": "Good"
+   },
+   "diff": {
+    "adequacy": -7.5,
+    "adequacy_ci95": [
+     -11.0,
+     -4.2
+    ],
+    "major_rate": 0.11,
+    "major_rate_ci95": [
+     0.05,
+     0.18
+    ],
+    "sentences_lower": 24,
+    "sentences_higher": 4
+   },
+   "tier_change": true,
+   "adequacy_tier_change": true,
+   "clean_113_alone": {
+    "adequacy": 94.0,
+    "major_rate": 0.01,
+    "n": 100
+   },
+   "chosen_113": "gemma"
+  },
+  "pl": {
+   "lang": "pl",
+   "name": "Polish",
+   "translator": "gemma",
+   "n": 100,
+   "dropped": 0,
+   "same_translation": 35,
+   "english_heard": {
+    "sentences": 100,
+    "cer": 2.64,
+    "wer": 5.09,
+    "exact": 39
+   },
+   "clean": {
+    "adequacy": 96.2,
+    "fluency": 4.72,
+    "major_rate": 0.01,
+    "tier": "excellent",
+    "adequacy_tier": "Excellent"
+   },
+   "heard": {
+    "adequacy": 89.0,
+    "fluency": 4.62,
+    "major_rate": 0.08,
+    "tier": "good",
+    "adequacy_tier": "Good"
+   },
+   "diff": {
+    "adequacy": -7.2,
+    "adequacy_ci95": [
+     -11.2,
+     -3.2
+    ],
+    "major_rate": 0.07,
+    "major_rate_ci95": [
+     0.02,
+     0.13
+    ],
+    "sentences_lower": 23,
+    "sentences_higher": 4
+   },
+   "tier_change": true,
+   "adequacy_tier_change": true,
+   "clean_113_alone": {
+    "adequacy": 94.5,
+    "major_rate": 0.01,
+    "n": 100
+   },
+   "chosen_113": "gemma"
+  },
+  "pt-BR": {
+   "lang": "pt-BR",
+   "name": "Portuguese (Brazil)",
+   "translator": "gemma",
+   "n": 100,
+   "dropped": 0,
+   "same_translation": 38,
+   "english_heard": {
+    "sentences": 100,
+    "cer": 1.78,
+    "wer": 4.33,
+    "exact": 41
+   },
+   "clean": {
+    "adequacy": 99.2,
+    "fluency": 4.96,
+    "major_rate": 0.0,
+    "tier": "excellent",
+    "adequacy_tier": "Excellent"
+   },
+   "heard": {
+    "adequacy": 90.0,
+    "fluency": 4.78,
+    "major_rate": 0.09,
+    "tier": "good",
+    "adequacy_tier": "Great"
+   },
+   "diff": {
+    "adequacy": -9.2,
+    "adequacy_ci95": [
+     -13.0,
+     -5.8
+    ],
+    "major_rate": 0.09,
+    "major_rate_ci95": [
+     0.04,
+     0.15
+    ],
+    "sentences_lower": 26,
+    "sentences_higher": 0
+   },
+   "tier_change": true,
+   "adequacy_tier_change": true,
+   "clean_113_alone": {
+    "adequacy": 98.2,
+    "major_rate": 0.0,
+    "n": 100
+   },
+   "chosen_113": "gemma"
+  },
+  "ro": {
+   "lang": "ro",
+   "name": "Romanian",
+   "translator": "terra",
+   "n": 100,
+   "dropped": 0,
+   "same_translation": 20,
+   "english_heard": {
+    "sentences": 100,
+    "cer": 2.09,
+    "wer": 4.07,
+    "exact": 47
+   },
+   "clean": {
+    "adequacy": 99.0,
+    "fluency": 5,
+    "major_rate": 0.0,
+    "tier": "excellent",
+    "adequacy_tier": "Excellent"
+   },
+   "heard": {
+    "adequacy": 94.2,
+    "fluency": 4.95,
+    "major_rate": 0.07,
+    "tier": "good",
+    "adequacy_tier": "Great"
+   },
+   "diff": {
+    "adequacy": -4.8,
+    "adequacy_ci95": [
+     -8.2,
+     -1.8
+    ],
+    "major_rate": 0.07,
+    "major_rate_ci95": [
+     0.03,
+     0.12
+    ],
+    "sentences_lower": 15,
+    "sentences_higher": 4
+   },
+   "tier_change": true,
+   "adequacy_tier_change": true,
+   "clean_113_alone": {
+    "adequacy": 98.2,
+    "major_rate": 0.0,
+    "n": 100
+   },
+   "chosen_113": "terra"
+  },
+  "ru": {
+   "lang": "ru",
+   "name": "Russian",
+   "translator": "terra",
+   "n": 100,
+   "dropped": 0,
+   "same_translation": 14,
+   "english_heard": {
+    "sentences": 100,
+    "cer": 1.62,
+    "wer": 4.04,
+    "exact": 49
+   },
+   "clean": {
+    "adequacy": 99.2,
+    "fluency": 4.99,
+    "major_rate": 0.0,
+    "tier": "excellent",
+    "adequacy_tier": "Excellent"
+   },
+   "heard": {
+    "adequacy": 96.0,
+    "fluency": 4.97,
+    "major_rate": 0.05,
+    "tier": "great",
+    "adequacy_tier": "Excellent"
+   },
+   "diff": {
+    "adequacy": -3.2,
+    "adequacy_ci95": [
+     -5.8,
+     -1.0
+    ],
+    "major_rate": 0.05,
+    "major_rate_ci95": [
+     0.01,
+     0.09
+    ],
+    "sentences_lower": 12,
+    "sentences_higher": 3
+   },
+   "tier_change": true,
+   "adequacy_tier_change": false,
+   "clean_113_alone": {
+    "adequacy": 98.8,
+    "major_rate": 0.0,
+    "n": 100
+   },
+   "chosen_113": "terra"
+  },
+  "sd": {
+   "lang": "sd",
+   "name": "Sindhi",
+   "translator": "terra",
+   "n": 100,
+   "dropped": 0,
+   "same_translation": 1,
+   "english_heard": {
+    "sentences": 100,
+    "cer": 1.79,
+    "wer": 4.59,
+    "exact": 44
+   },
+   "clean": {
+    "adequacy": 99.2,
+    "fluency": 4.97,
+    "major_rate": 0.0,
+    "tier": "excellent",
+    "adequacy_tier": "Excellent"
+   },
+   "heard": {
+    "adequacy": 95.8,
+    "fluency": 4.89,
+    "major_rate": 0.02,
+    "tier": "excellent",
+    "adequacy_tier": "Excellent"
+   },
+   "diff": {
+    "adequacy": -3.5,
+    "adequacy_ci95": [
+     -6.0,
+     -1.5
+    ],
+    "major_rate": 0.02,
+    "major_rate_ci95": [
+     0.0,
+     0.05
+    ],
+    "sentences_lower": 11,
+    "sentences_higher": 0
+   },
+   "tier_change": false,
+   "adequacy_tier_change": false,
+   "clean_113_alone": {
+    "adequacy": 97.5,
+    "major_rate": 0.0,
+    "n": 100
+   },
+   "chosen_113": "terra"
+  },
+  "sk": {
+   "lang": "sk",
+   "name": "Slovak",
+   "translator": "terra",
+   "n": 100,
+   "dropped": 0,
+   "same_translation": 12,
+   "english_heard": {
+    "sentences": 100,
+    "cer": 2.51,
+    "wer": 5.33,
+    "exact": 38
+   },
+   "clean": {
+    "adequacy": 98.5,
+    "fluency": 4.91,
+    "major_rate": 0.01,
+    "tier": "excellent",
+    "adequacy_tier": "Excellent"
+   },
+   "heard": {
+    "adequacy": 91.2,
+    "fluency": 4.82,
+    "major_rate": 0.09,
+    "tier": "good",
+    "adequacy_tier": "Great"
+   },
+   "diff": {
+    "adequacy": -7.2,
+    "adequacy_ci95": [
+     -11.0,
+     -4.0
+    ],
+    "major_rate": 0.08,
+    "major_rate_ci95": [
+     0.03,
+     0.14
+    ],
+    "sentences_lower": 21,
+    "sentences_higher": 2
+   },
+   "tier_change": true,
+   "adequacy_tier_change": true,
+   "clean_113_alone": {
+    "adequacy": 97.0,
+    "major_rate": 0.01,
+    "n": 100
+   },
+   "chosen_113": "terra"
+  },
+  "sl": {
+   "lang": "sl",
+   "name": "Slovenian",
+   "translator": "terra",
+   "n": 100,
+   "dropped": 0,
+   "same_translation": 18,
+   "english_heard": {
+    "sentences": 100,
+    "cer": 1.7,
+    "wer": 4.18,
+    "exact": 49
+   },
+   "clean": {
+    "adequacy": 97.2,
+    "fluency": 4.92,
+    "major_rate": 0.01,
+    "tier": "excellent",
+    "adequacy_tier": "Excellent"
+   },
+   "heard": {
+    "adequacy": 95.8,
+    "fluency": 4.86,
+    "major_rate": 0.03,
+    "tier": "great",
+    "adequacy_tier": "Excellent"
+   },
+   "diff": {
+    "adequacy": -1.5,
+    "adequacy_ci95": [
+     -4.0,
+     0.5
+    ],
+    "major_rate": 0.02,
+    "major_rate_ci95": [
+     0.0,
+     0.05
+    ],
+    "sentences_lower": 7,
+    "sentences_higher": 4
+   },
+   "tier_change": true,
+   "adequacy_tier_change": false,
+   "clean_113_alone": {
+    "adequacy": 97.5,
+    "major_rate": 0.01,
+    "n": 100
+   },
+   "chosen_113": "terra"
+  },
+  "sr": {
+   "lang": "sr",
+   "name": "Serbian",
+   "translator": "terra",
+   "n": 100,
+   "dropped": 0,
+   "same_translation": 13,
+   "english_heard": {
+    "sentences": 100,
+    "cer": 2.21,
+    "wer": 4.11,
+    "exact": 53
+   },
+   "clean": {
+    "adequacy": 98.2,
+    "fluency": 4.94,
+    "major_rate": 0.01,
+    "tier": "excellent",
+    "adequacy_tier": "Excellent"
+   },
+   "heard": {
+    "adequacy": 94.0,
+    "fluency": 4.88,
+    "major_rate": 0.06,
+    "tier": "good",
+    "adequacy_tier": "Great"
+   },
+   "diff": {
+    "adequacy": -4.2,
+    "adequacy_ci95": [
+     -7.8,
+     -1.2
+    ],
+    "major_rate": 0.05,
+    "major_rate_ci95": [
+     0.0,
+     0.1
+    ],
+    "sentences_lower": 13,
+    "sentences_higher": 4
+   },
+   "tier_change": true,
+   "adequacy_tier_change": true,
+   "clean_113_alone": {
+    "adequacy": 97.2,
+    "major_rate": 0.01,
+    "n": 100
+   },
+   "chosen_113": "terra"
+  },
+  "sv": {
+   "lang": "sv",
+   "name": "Swedish",
+   "translator": "terra",
+   "n": 100,
+   "dropped": 0,
+   "same_translation": 17,
+   "english_heard": {
+    "sentences": 100,
+    "cer": 2.13,
+    "wer": 4.01,
+    "exact": 46
+   },
+   "clean": {
+    "adequacy": 98.8,
+    "fluency": 4.98,
+    "major_rate": 0.0,
+    "tier": "excellent",
+    "adequacy_tier": "Excellent"
+   },
+   "heard": {
+    "adequacy": 92.8,
+    "fluency": 4.94,
+    "major_rate": 0.05,
+    "tier": "great",
+    "adequacy_tier": "Great"
+   },
+   "diff": {
+    "adequacy": -6.0,
+    "adequacy_ci95": [
+     -9.2,
+     -2.8
+    ],
+    "major_rate": 0.05,
+    "major_rate_ci95": [
+     0.01,
+     0.1
+    ],
+    "sentences_lower": 20,
+    "sentences_higher": 4
+   },
+   "tier_change": true,
+   "adequacy_tier_change": true,
+   "clean_113_alone": {
+    "adequacy": 98.0,
+    "major_rate": 0.0,
+    "n": 100
+   },
+   "chosen_113": "terra"
+  },
+  "sw": {
+   "lang": "sw",
+   "name": "Swahili",
+   "translator": "terra",
+   "n": 94,
+   "dropped": 0,
+   "same_translation": 5,
+   "english_heard": {
+    "sentences": 94,
+    "cer": 1.69,
+    "wer": 4.48,
+    "exact": 45
+   },
+   "clean": {
+    "adequacy": 97.6,
+    "fluency": 4.91,
+    "major_rate": 0.0,
+    "tier": "excellent",
+    "adequacy_tier": "Excellent"
+   },
+   "heard": {
+    "adequacy": 93.6,
+    "fluency": 4.88,
+    "major_rate": 0.053,
+    "tier": "good",
+    "adequacy_tier": "Great"
+   },
+   "diff": {
+    "adequacy": -4.0,
+    "adequacy_ci95": [
+     -7.4,
+     -1.1
+    ],
+    "major_rate": 0.053,
+    "major_rate_ci95": [
+     0.011,
+     0.106
+    ],
+    "sentences_lower": 14,
+    "sentences_higher": 5
+   },
+   "tier_change": true,
+   "adequacy_tier_change": true,
+   "clean_113_alone": {
+    "adequacy": 97.9,
+    "major_rate": 0.0,
+    "n": 94
+   },
+   "chosen_113": "terra"
+  },
+  "ta": {
+   "lang": "ta",
+   "name": "Tamil",
+   "translator": "terra",
+   "n": 98,
+   "dropped": 0,
+   "same_translation": 2,
+   "english_heard": {
+    "sentences": 98,
+    "cer": 2.19,
+    "wer": 4.4,
+    "exact": 46
+   },
+   "clean": {
+    "adequacy": 98.2,
+    "fluency": 4.95,
+    "major_rate": 0.01,
+    "tier": "excellent",
+    "adequacy_tier": "Excellent"
+   },
+   "heard": {
+    "adequacy": 94.9,
+    "fluency": 4.83,
+    "major_rate": 0.051,
+    "tier": "good",
+    "adequacy_tier": "Great"
+   },
+   "diff": {
+    "adequacy": -3.3,
+    "adequacy_ci95": [
+     -5.9,
+     -1.0
+    ],
+    "major_rate": 0.041,
+    "major_rate_ci95": [
+     0.01,
+     0.082
+    ],
+    "sentences_lower": 11,
+    "sentences_higher": 2
+   },
+   "tier_change": true,
+   "adequacy_tier_change": true,
+   "clean_113_alone": {
+    "adequacy": 97.2,
+    "major_rate": 0.01,
+    "n": 98
+   },
+   "chosen_113": "terra"
+  },
+  "te": {
+   "lang": "te",
+   "name": "Telugu",
+   "translator": "terra",
+   "n": 100,
+   "dropped": 0,
+   "same_translation": 8,
+   "english_heard": {
+    "sentences": 100,
+    "cer": 1.49,
+    "wer": 3.73,
+    "exact": 47
+   },
+   "clean": {
+    "adequacy": 99.8,
+    "fluency": 4.96,
+    "major_rate": 0.0,
+    "tier": "excellent",
+    "adequacy_tier": "Excellent"
+   },
+   "heard": {
+    "adequacy": 93.5,
+    "fluency": 4.86,
+    "major_rate": 0.03,
+    "tier": "great",
+    "adequacy_tier": "Great"
+   },
+   "diff": {
+    "adequacy": -6.2,
+    "adequacy_ci95": [
+     -8.8,
+     -4.0
+    ],
+    "major_rate": 0.03,
+    "major_rate_ci95": [
+     0.0,
+     0.07
+    ],
+    "sentences_lower": 22,
+    "sentences_higher": 0
+   },
+   "tier_change": true,
+   "adequacy_tier_change": true,
+   "clean_113_alone": {
+    "adequacy": 98.8,
+    "major_rate": 0.0,
+    "n": 100
+   },
+   "chosen_113": "terra"
+  },
+  "th": {
+   "lang": "th",
+   "name": "Thai",
+   "translator": "gemma",
+   "n": 100,
+   "dropped": 0,
+   "same_translation": 33,
+   "english_heard": {
+    "sentences": 100,
+    "cer": 2.04,
+    "wer": 4.79,
+    "exact": 46
+   },
+   "clean": {
+    "adequacy": 97.8,
+    "fluency": 4.94,
+    "major_rate": 0.0,
+    "tier": "excellent",
+    "adequacy_tier": "Excellent"
+   },
+   "heard": {
+    "adequacy": 92.8,
+    "fluency": 4.89,
+    "major_rate": 0.04,
+    "tier": "great",
+    "adequacy_tier": "Great"
+   },
+   "diff": {
+    "adequacy": -5.0,
+    "adequacy_ci95": [
+     -7.8,
+     -2.2
+    ],
+    "major_rate": 0.04,
+    "major_rate_ci95": [
+     0.01,
+     0.08
+    ],
+    "sentences_lower": 18,
+    "sentences_higher": 3
+   },
+   "tier_change": true,
+   "adequacy_tier_change": true,
+   "clean_113_alone": {
+    "adequacy": 95.8,
+    "major_rate": 0.0,
+    "n": 100
+   },
+   "chosen_113": "gemma"
+  },
+  "tr": {
+   "lang": "tr",
+   "name": "Turkish",
+   "translator": "gemma",
+   "n": 100,
+   "dropped": 0,
+   "same_translation": 40,
+   "english_heard": {
+    "sentences": 100,
+    "cer": 1.61,
+    "wer": 3.29,
+    "exact": 54
+   },
+   "clean": {
+    "adequacy": 98.2,
+    "fluency": 4.91,
+    "major_rate": 0.0,
+    "tier": "excellent",
+    "adequacy_tier": "Excellent"
+   },
+   "heard": {
+    "adequacy": 91.0,
+    "fluency": 4.78,
+    "major_rate": 0.11,
+    "tier": "fair",
+    "adequacy_tier": "Great"
+   },
+   "diff": {
+    "adequacy": -7.2,
+    "adequacy_ci95": [
+     -11.0,
+     -4.2
+    ],
+    "major_rate": 0.11,
+    "major_rate_ci95": [
+     0.05,
+     0.17
+    ],
+    "sentences_lower": 20,
+    "sentences_higher": 1
+   },
+   "tier_change": true,
+   "adequacy_tier_change": true,
+   "clean_113_alone": {
+    "adequacy": 96.2,
+    "major_rate": 0.02,
+    "n": 100
+   },
+   "chosen_113": "gemma"
+  },
+  "uk": {
+   "lang": "uk",
+   "name": "Ukrainian",
+   "translator": "terra",
+   "n": 100,
+   "dropped": 0,
+   "same_translation": 12,
+   "english_heard": {
+    "sentences": 100,
+    "cer": 2.02,
+    "wer": 4.35,
+    "exact": 44
+   },
+   "clean": {
+    "adequacy": 98.2,
+    "fluency": 4.93,
+    "major_rate": 0.01,
+    "tier": "excellent",
+    "adequacy_tier": "Excellent"
+   },
+   "heard": {
+    "adequacy": 94.8,
+    "fluency": 4.92,
+    "major_rate": 0.02,
+    "tier": "excellent",
+    "adequacy_tier": "Great"
+   },
+   "diff": {
+    "adequacy": -3.5,
+    "adequacy_ci95": [
+     -6.2,
+     -1.0
+    ],
+    "major_rate": 0.01,
+    "major_rate_ci95": [
+     -0.02,
+     0.05
+    ],
+    "sentences_lower": 16,
+    "sentences_higher": 5
+   },
+   "tier_change": false,
+   "adequacy_tier_change": true,
+   "clean_113_alone": {
+    "adequacy": 97.2,
+    "major_rate": 0.0,
+    "n": 100
+   },
+   "chosen_113": "terra"
+  },
+  "ur": {
+   "lang": "ur",
+   "name": "Urdu",
+   "translator": "gemma",
+   "n": 100,
+   "dropped": 0,
+   "same_translation": 40,
+   "english_heard": {
+    "sentences": 100,
+    "cer": 2.14,
+    "wer": 4.15,
+    "exact": 52
+   },
+   "clean": {
+    "adequacy": 97.2,
+    "fluency": 4.89,
+    "major_rate": 0.02,
+    "tier": "excellent",
+    "adequacy_tier": "Excellent"
+   },
+   "heard": {
+    "adequacy": 90.8,
+    "fluency": 4.75,
+    "major_rate": 0.1,
+    "tier": "good",
+    "adequacy_tier": "Great"
+   },
+   "diff": {
+    "adequacy": -6.5,
+    "adequacy_ci95": [
+     -10.2,
+     -3.0
+    ],
+    "major_rate": 0.08,
+    "major_rate_ci95": [
+     0.02,
+     0.14
+    ],
+    "sentences_lower": 19,
+    "sentences_higher": 3
+   },
+   "tier_change": true,
+   "adequacy_tier_change": true,
+   "clean_113_alone": {
+    "adequacy": 93.5,
+    "major_rate": 0.03,
+    "n": 100
+   },
+   "chosen_113": "gemma"
+  },
+  "uz": {
+   "lang": "uz",
+   "name": "Uzbek",
+   "translator": "terra",
+   "n": 100,
+   "dropped": 0,
+   "same_translation": 8,
+   "english_heard": {
+    "sentences": 100,
+    "cer": 2.23,
+    "wer": 5.24,
+    "exact": 39
+   },
+   "clean": {
+    "adequacy": 98.8,
+    "fluency": 4.97,
+    "major_rate": 0.0,
+    "tier": "excellent",
+    "adequacy_tier": "Excellent"
+   },
+   "heard": {
+    "adequacy": 93.8,
+    "fluency": 4.89,
+    "major_rate": 0.04,
+    "tier": "great",
+    "adequacy_tier": "Great"
+   },
+   "diff": {
+    "adequacy": -5.0,
+    "adequacy_ci95": [
+     -8.0,
+     -2.5
+    ],
+    "major_rate": 0.04,
+    "major_rate_ci95": [
+     0.01,
+     0.08
+    ],
+    "sentences_lower": 19,
+    "sentences_higher": 3
+   },
+   "tier_change": true,
+   "adequacy_tier_change": true,
+   "clean_113_alone": {
+    "adequacy": 99.0,
+    "major_rate": 0.0,
+    "n": 100
+   },
+   "chosen_113": "terra"
+  },
+  "vi": {
+   "lang": "vi",
+   "name": "Vietnamese",
+   "translator": "gemma",
+   "n": 100,
+   "dropped": 0,
+   "same_translation": 33,
+   "english_heard": {
+    "sentences": 100,
+    "cer": 1.66,
+    "wer": 4.31,
+    "exact": 50
+   },
+   "clean": {
+    "adequacy": 98.0,
+    "fluency": 4.85,
+    "major_rate": 0.01,
+    "tier": "excellent",
+    "adequacy_tier": "Excellent"
+   },
+   "heard": {
+    "adequacy": 90.8,
+    "fluency": 4.74,
+    "major_rate": 0.09,
+    "tier": "good",
+    "adequacy_tier": "Great"
+   },
+   "diff": {
+    "adequacy": -7.2,
+    "adequacy_ci95": [
+     -11.2,
+     -3.8
+    ],
+    "major_rate": 0.08,
+    "major_rate_ci95": [
+     0.03,
+     0.14
+    ],
+    "sentences_lower": 21,
+    "sentences_higher": 3
+   },
+   "tier_change": true,
+   "adequacy_tier_change": true,
+   "clean_113_alone": {
+    "adequacy": 96.5,
+    "major_rate": 0.0,
+    "n": 100
+   },
+   "chosen_113": "gemma"
+  },
+  "yue": {
+   "lang": "yue",
+   "name": "Cantonese",
+   "translator": "gemma",
+   "n": 100,
+   "dropped": 0,
+   "same_translation": 34,
+   "english_heard": {
+    "sentences": 100,
+    "cer": 2.14,
+    "wer": 4.43,
+    "exact": 45
+   },
+   "clean": {
+    "adequacy": 97.8,
+    "fluency": 4.81,
+    "major_rate": 0.0,
+    "tier": "excellent",
+    "adequacy_tier": "Excellent"
+   },
+   "heard": {
+    "adequacy": 90.8,
+    "fluency": 4.66,
+    "major_rate": 0.08,
+    "tier": "good",
+    "adequacy_tier": "Great"
+   },
+   "diff": {
+    "adequacy": -7.0,
+    "adequacy_ci95": [
+     -10.8,
+     -3.5
+    ],
+    "major_rate": 0.08,
+    "major_rate_ci95": [
+     0.03,
+     0.14
+    ],
+    "sentences_lower": 22,
+    "sentences_higher": 2
+   },
+   "tier_change": true,
+   "adequacy_tier_change": true,
+   "clean_113_alone": {
+    "adequacy": 92.8,
+    "major_rate": 0.02,
+    "n": 100
+   },
+   "chosen_113": "gemma"
+  },
+  "zh-Hans": {
+   "lang": "zh-Hans",
+   "name": "Chinese (Simplified)",
+   "translator": "gemma",
+   "n": 100,
+   "dropped": 0,
+   "same_translation": 42,
+   "english_heard": {
+    "sentences": 100,
+    "cer": 2.16,
+    "wer": 4.91,
+    "exact": 43
+   },
+   "clean": {
+    "adequacy": 96.0,
+    "fluency": 4.87,
+    "major_rate": 0.0,
+    "tier": "excellent",
+    "adequacy_tier": "Excellent"
+   },
+   "heard": {
+    "adequacy": 89.5,
+    "fluency": 4.82,
+    "major_rate": 0.08,
+    "tier": "good",
+    "adequacy_tier": "Good"
+   },
+   "diff": {
+    "adequacy": -6.5,
+    "adequacy_ci95": [
+     -10.2,
+     -3.2
+    ],
+    "major_rate": 0.08,
+    "major_rate_ci95": [
+     0.03,
+     0.13
+    ],
+    "sentences_lower": 20,
+    "sentences_higher": 3
+   },
+   "tier_change": true,
+   "adequacy_tier_change": true,
+   "clean_113_alone": {
+    "adequacy": 96.5,
+    "major_rate": 0.0,
+    "n": 100
+   },
+   "chosen_113": "gemma"
+  },
+  "zu": {
+   "lang": "zu",
+   "name": "Zulu",
+   "translator": "terra",
+   "n": 100,
+   "dropped": 0,
+   "same_translation": 3,
+   "english_heard": {
+    "sentences": 100,
+    "cer": 1.57,
+    "wer": 3.76,
+    "exact": 48
+   },
+   "clean": {
+    "adequacy": 97.0,
+    "fluency": 4.89,
+    "major_rate": 0.01,
+    "tier": "excellent",
+    "adequacy_tier": "Excellent"
+   },
+   "heard": {
+    "adequacy": 93.2,
+    "fluency": 4.77,
+    "major_rate": 0.05,
+    "tier": "great",
+    "adequacy_tier": "Great"
+   },
+   "diff": {
+    "adequacy": -3.8,
+    "adequacy_ci95": [
+     -6.5,
+     -1.0
+    ],
+    "major_rate": 0.04,
+    "major_rate_ci95": [
+     0.0,
+     0.09
+    ],
+    "sentences_lower": 18,
+    "sentences_higher": 5
+   },
+   "tier_change": true,
+   "adequacy_tier_change": true,
+   "clean_113_alone": {
+    "adequacy": 96.0,
+    "major_rate": 0.02,
+    "n": 100
+   },
+   "chosen_113": "terra"
+  }
+ }
+}

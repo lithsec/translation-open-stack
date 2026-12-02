@@ -1,0 +1,1892 @@
+{
+ "af": {
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "reason": "translator rule: Gemma 93.4 vs sol 98 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "reason": "translator rule: Gemma 93.4 vs sol 98 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "am": {
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "reason": "translator rule: Gemma 86 vs sol 94 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "reason": "translator rule: Gemma 86 vs sol 94 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol); Soniox: doesn't hear am"
+  }
+ },
+ "ar": {
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "mai",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "reason": "translator rule: Gemma 95.2 vs sol 97.2 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "soniox",
+   "hearOther": "soniox",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "reason": "translator rule: Gemma 95.2 vs sol 97.2 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol); Soniox hearing 87.9 vs hybrid-gemma's 88.8 (talk-hearing-2026-11): within 3 points and cheaper (instead of azure)"
+  }
+ },
+ "hy": {
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "reason": "translator rule: Gemma 78 vs sol 96.5 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "reason": "translator rule: Gemma 78 vs sol 96.5 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol); Soniox: doesn't hear hy"
+  }
+ },
+ "az": {
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "reason": "translator rule: Gemma 86.2 vs sol 94 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "reason": "translator rule: Gemma 86.2 vs sol 94 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "be": {
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "omni-7b",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "reason": "translator rule: Gemma 82 vs sol 97.5 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "omni-7b",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "reason": "translator rule: Gemma 82 vs sol 97.5 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "bn-IN": {
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "reason": "translator rule: Gemma 95.8 vs sol 97.5 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "reason": "translator rule: Gemma 95.8 vs sol 97.5 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "bg": {
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "reason": "translator rule: Gemma 90.2 vs sol 97.2 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "reason": "translator rule: Gemma 90.2 vs sol 97.2 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "my": {
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "reason": "translator rule: Gemma 93.7 vs sol 96 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "reason": "translator rule: Gemma 93.7 vs sol 96 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol); Soniox: doesn't hear my"
+  }
+ },
+ "ca": {
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "reason": "translator rule: Gemma 88 vs sol 99.2 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "reason": "translator rule: Gemma 88 vs sol 99.2 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "zh-Hans": {
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "mai",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "reason": "translator rule: Gemma 96.5 vs sol 98.2 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "mai",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "reason": "translator rule: Gemma 96.5 vs sol 98.2 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol); the other person's direction: Soniox hearing 87.5 vs mai-gemma's 91.7 (talk-hearing-2026-11): more than 3 points b"
+  }
+ },
+ "hr": {
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "reason": "translator rule: Gemma 86 vs sol 98.8 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "reason": "translator rule: Gemma 86 vs sol 98.8 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "cs": {
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "reason": "translator rule: Gemma 87 vs sol 99.2 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "reason": "translator rule: Gemma 87 vs sol 99.2 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "da": {
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "reason": "translator rule: Gemma 94.2 vs sol 96.5 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "reason": "translator rule: Gemma 94.2 vs sol 96.5 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "nl": {
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "reason": "translator rule: Gemma 92.8 vs sol 96.8 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "reason": "translator rule: Gemma 92.8 vs sol 96.8 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "et": {
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "reason": "translator rule: Gemma 50 vs sol 97.8 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "reason": "translator rule: Gemma 50 vs sol 97.8 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "fil": {
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "mai",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "reason": "translator rule: Gemma 92.2 vs sol 97 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "mai",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "reason": "translator rule: Gemma 92.2 vs sol 97 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol); Soniox hearing 80.8 vs hybrid-gemma's 84.2 (talk-hearing-2026-11): more than 3 points behind"
+  }
+ },
+ "fi": {
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "reason": "translator rule: Gemma 87.5 vs sol 95.5 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "reason": "translator rule: Gemma 87.5 vs sol 95.5 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "fr": {
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "mai",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "reason": "translator rule: Gemma 95.5 vs sol 97 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "soniox",
+   "hearOther": "soniox",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "reason": "translator rule: Gemma 95.5 vs sol 97 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol); Soniox hearing 84.6 vs hybrid-gemma's 85.8 (talk-hearing-2026-11): within 3 points and cheaper (instead of azure)"
+  }
+ },
+ "gl": {
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "reason": "translator rule: Gemma 89.2 vs sol 97.8 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "reason": "translator rule: Gemma 89.2 vs sol 97.8 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "ka": {
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "reason": "translator rule: Gemma 68 vs sol 97 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "reason": "translator rule: Gemma 68 vs sol 97 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol); Soniox: doesn't hear ka"
+  }
+ },
+ "de": {
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "reason": "translator rule: Gemma 96 vs sol 96.8 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "reason": "translator rule: Gemma 96 vs sol 96.8 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol); the other person's direction: Soniox hearing 90.8 vs hybrid-gemma's 94.2 (talk-hearing-2026-11): more than 3 points "
+  }
+ },
+ "el": {
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "reason": "translator rule: Gemma 80 vs sol 97.8 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "reason": "translator rule: Gemma 80 vs sol 97.8 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "gu": {
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "reason": "translator rule: Gemma 93.5 vs sol 96.8 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "reason": "translator rule: Gemma 93.5 vs sol 96.8 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "ha": {
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "omni-7b",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "reason": "translator rule: Gemma 79 vs sol 97.6 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "omni-7b",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "reason": "translator rule: Gemma 79 vs sol 97.6 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol); Soniox: doesn't hear ha"
+  }
+ },
+ "he": {
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "reason": "translator rule: Gemma 91 vs sol 98 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "reason": "translator rule: Gemma 91 vs sol 98 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "hi": {
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "mai",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "reason": "translator rule: Gemma 96.8 vs sol 97.5 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "soniox",
+   "hearOther": "soniox",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "reason": "translator rule: Gemma 96.8 vs sol 97.5 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol); Soniox hearing 85.4 vs hybrid-gemma's 87.9 (talk-hearing-2026-11): within 3 points and cheaper (instead of azure)"
+  }
+ },
+ "hu": {
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "reason": "translator rule: Gemma 67 vs sol 96.8 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "reason": "translator rule: Gemma 67 vs sol 96.8 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "is": {
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "reason": "translator rule: Gemma 54 vs sol 96.1 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "reason": "translator rule: Gemma 54 vs sol 96.1 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol); Soniox: doesn't hear is"
+  }
+ },
+ "id": {
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "reason": "translator rule: Gemma 97 vs sol 97.2 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "reason": "translator rule: Gemma 97 vs sol 97.2 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "it": {
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "reason": "translator rule: Gemma 94 vs sol 98 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "reason": "translator rule: Gemma 94 vs sol 98 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol); the other person's direction: Soniox hearing 94.2 vs hybrid-gemma's 100 (talk-hearing-2026-11): more than 3 points beh"
+  }
+ },
+ "ja": {
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "mai",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "reason": "translator rule: Gemma 97 vs sol 97.8 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "mai",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "reason": "translator rule: Gemma 97 vs sol 97.8 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "jv": {
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "reason": "translator rule: Gemma 92.2 vs sol 95.8 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "reason": "translator rule: Gemma 92.2 vs sol 95.8 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol); Soniox: doesn't hear jv"
+  }
+ },
+ "kn": {
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "reason": "translator rule: Gemma 84 vs sol 98.2 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "reason": "translator rule: Gemma 84 vs sol 98.2 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "kk": {
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "reason": "translator rule: Gemma 83 vs sol 97.8 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "reason": "translator rule: Gemma 83 vs sol 97.8 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "km": {
+  "front": "sol62",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "omni-7b",
+   "translator": "sol",
+   "first": "sol62",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "reason": "translator rule: Gemma 86.2 vs sol 97.5 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "omni-7b",
+   "translator": "sol",
+   "first": "sol62",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "reason": "translator rule: Gemma 86.2 vs sol 97.5 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol); Soniox: doesn't hear km"
+  }
+ },
+ "ko": {
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "mai",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "reason": "translator rule: Gemma 97.8 vs sol 96.8 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "mai",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "reason": "translator rule: Gemma 97.8 vs sol 96.8 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol); the other person's direction: Soniox hearing 95 vs mai-gemma's 98.3 (talk-hearing-2026-11): more than 3 points beh"
+  }
+ },
+ "lo": {
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "omni-7b",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "reason": "translator rule: Gemma 88.9 vs sol 97.7 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "omni-7b",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "reason": "translator rule: Gemma 88.9 vs sol 97.7 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol); Soniox: doesn't hear lo"
+  }
+ },
+ "lv": {
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "reason": "translator rule: Gemma 51 vs sol 97.2 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "reason": "translator rule: Gemma 51 vs sol 97.2 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "lt": {
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "reason": "translator rule: Gemma 67 vs sol 98 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "reason": "translator rule: Gemma 67 vs sol 98 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "mk": {
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "reason": "translator rule: Gemma 85 vs sol 97.2 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "reason": "translator rule: Gemma 85 vs sol 97.2 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "ms": {
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "reason": "translator rule: Gemma 95.5 vs sol 97.8 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "reason": "translator rule: Gemma 95.5 vs sol 97.8 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "ml": {
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "reason": "translator rule: Gemma 90.8 vs sol 98.5 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "reason": "translator rule: Gemma 90.8 vs sol 98.5 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "mr": {
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "reason": "translator rule: Gemma 93.8 vs sol 97 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "reason": "translator rule: Gemma 93.8 vs sol 97 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "mn": {
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "reason": "translator rule: Gemma 73 vs sol 95.8 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "reason": "translator rule: Gemma 73 vs sol 95.8 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol); Soniox: doesn't hear mn"
+  }
+ },
+ "ne": {
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "reason": "translator rule: Gemma 92.2 vs sol 96 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "reason": "translator rule: Gemma 92.2 vs sol 96 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol); Soniox: doesn't hear ne"
+  }
+ },
+ "nb": {
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "reason": "translator rule: Gemma 96.5 vs sol 98.8 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "reason": "translator rule: Gemma 96.5 vs sol 98.8 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "fa": {
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "mai",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "reason": "translator rule: Gemma 96.2 vs sol 97.5 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "soniox",
+   "hearOther": "soniox",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "reason": "translator rule: Gemma 96.2 vs sol 97.5 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol); Soniox hearing 87.9 vs hybrid-gemma's 87.1 (talk-hearing-2026-11): within 3 points and cheaper (instead of azure)"
+  }
+ },
+ "pl": {
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "reason": "translator rule: Gemma 94.5 vs sol 98.8 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "reason": "translator rule: Gemma 94.5 vs sol 98.8 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "pt-BR": {
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "mai",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "reason": "translator rule: Gemma 98.2 vs sol 98 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "mai",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "reason": "translator rule: Gemma 98.2 vs sol 98 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol); Soniox hearing 83.8 vs hybrid-gemma's 87.1 (talk-hearing-2026-11): more than 3 points behind"
+  }
+ },
+ "pa": {
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "reason": "translator rule: Gemma 94 vs sol 96 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "reason": "translator rule: Gemma 94 vs sol 96 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "ro": {
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "reason": "translator rule: Gemma 89 vs sol 98 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "reason": "translator rule: Gemma 89 vs sol 98 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "ru": {
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "mai",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "reason": "translator rule: Gemma 92.5 vs sol 98.2 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "mai",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "reason": "translator rule: Gemma 92.5 vs sol 98.2 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol); Soniox hearing 83.3 vs hybrid-gemma's 89.2 (talk-hearing-2026-11): more than 3 points behind"
+  }
+ },
+ "sr": {
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "reason": "translator rule: Gemma 90 vs sol 97 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "reason": "translator rule: Gemma 90 vs sol 97 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "sd": {
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "omni-7b",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "reason": "translator rule: Gemma 78 vs sol 98.5 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "omni-7b",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "reason": "translator rule: Gemma 78 vs sol 98.5 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol); Soniox: doesn't hear sd"
+  }
+ },
+ "sk": {
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "reason": "translator rule: Gemma 80 vs sol 98.2 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "reason": "translator rule: Gemma 80 vs sol 98.2 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "sl": {
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "reason": "translator rule: Gemma 76 vs sol 97.8 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "reason": "translator rule: Gemma 76 vs sol 97.8 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "es": {
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "mai",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "reason": "translator rule: Gemma 95.2 vs sol 98.2 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "soniox",
+   "hearOther": "soniox",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "reason": "translator rule: Gemma 95.2 vs sol 98.2 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol); Soniox hearing 85 vs hybrid-gemma's 87.5 (talk-hearing-2026-11): within 3 points and cheaper (instead of azure)"
+  }
+ },
+ "sw": {
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "mai",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "reason": "translator rule: Gemma 88.8 vs sol 96.5 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "mai",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "reason": "translator rule: Gemma 88.8 vs sol 96.5 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "sv": {
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "reason": "translator rule: Gemma 92.5 vs sol 98.2 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "reason": "translator rule: Gemma 92.5 vs sol 98.2 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "ta": {
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "reason": "translator rule: Gemma 91.8 vs sol 97.7 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "reason": "translator rule: Gemma 91.8 vs sol 97.7 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "te": {
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "reason": "translator rule: Gemma 91.2 vs sol 96.8 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "reason": "translator rule: Gemma 91.2 vs sol 96.8 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "th": {
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "reason": "translator rule: Gemma 95.8 vs sol 97.2 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "reason": "translator rule: Gemma 95.8 vs sol 97.2 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "tr": {
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "reason": "translator rule: Gemma 96.2 vs sol 96.5 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "reason": "translator rule: Gemma 96.2 vs sol 96.5 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "uk": {
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "mai",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "reason": "translator rule: Gemma 91 vs sol 97.2 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "soniox",
+   "hearOther": "soniox",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "reason": "translator rule: Gemma 91 vs sol 97.2 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol); Soniox hearing 85 vs hybrid-gemma's 84.2 (talk-hearing-2026-11): within 3 points and cheaper (instead of azure)"
+  }
+ },
+ "ur": {
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "reason": "translator rule: Gemma 93.5 vs sol 97.5 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "reason": "translator rule: Gemma 93.5 vs sol 97.5 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "uz": {
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "reason": "translator rule: Gemma 83 vs sol 96 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "reason": "translator rule: Gemma 83 vs sol 96 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol); Soniox: doesn't hear uz"
+  }
+ },
+ "vi": {
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "mai",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "reason": "translator rule: Gemma 96.5 vs sol 97.2 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "soniox",
+   "hearOther": "soniox",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "reason": "translator rule: Gemma 96.5 vs sol 97.2 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol); Soniox hearing 88 vs hybrid-gemma's 89.2 (talk-hearing-2026-11): within 3 points and cheaper (instead of azure)"
+  }
+ },
+ "zu": {
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "reason": "translator rule: Gemma 54 vs sol 94.8 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "reason": "translator rule: Gemma 54 vs sol 94.8 (talk-translators-100-text): sol (Gemma within 5 points and at least 80, else sol); Soniox: doesn't hear zu"
+  }
+ },
+ "yue": {
+  "front": "terra",
+  "sonioxOff": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "reason": "translator rule: Gemma 92.8 vs sol 97.2 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "sonioxOn": {
+   "route": "hybrid-gemma",
+   "hearEnglish": "azure",
+   "hearOther": "azure",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "reason": "translator rule: Gemma 92.8 vs sol 97.2 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol); Soniox: doesn't hear yue"
+  }
+ }
+}
