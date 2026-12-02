@@ -1,0 +1,100 @@
+{
+ "A": {
+  "n_sentences": 100,
+  "score_pct": 76.5,
+  "vs_A": 0.0,
+  "ci95": [
+   0.0,
+   0.0
+  ],
+  "critical": 20,
+  "rounds_pct": [
+   75.7,
+   77.3
+  ]
+ },
+ "B": {
+  "n_sentences": 100,
+  "score_pct": 78.0,
+  "vs_A": 1.5,
+  "ci95": [
+   -5.0,
+   8.0
+  ],
+  "critical": 13,
+  "rounds_pct": [
+   76.7,
+   79.3
+  ]
+ },
+ "C1": {
+  "n_sentences": 100,
+  "score_pct": 73.0,
+  "vs_A": -3.5,
+  "ci95": [
+   -9.7,
+   2.7
+  ],
+  "critical": 25,
+  "rounds_pct": [
+   72.3,
+   73.7
+  ]
+ },
+ "C3": {
+  "n_sentences": 100,
+  "score_pct": 74.7,
+  "vs_A": -1.8,
+  "ci95": [
+   -8.7,
+   5.0
+  ],
+  "critical": 21,
+  "rounds_pct": [
+   73.3,
+   76.0
+  ]
+ },
+ "D8": {
+  "n_sentences": 100,
+  "score_pct": 71.3,
+  "vs_A": -5.2,
+  "ci95": [
+   -12.5,
+   2.3
+  ],
+  "critical": 25,
+  "rounds_pct": [
+   70.3,
+   72.3
+  ]
+ },
+ "E": {
+  "n_sentences": 100,
+  "score_pct": 72.2,
+  "vs_A": -4.3,
+  "ci95": [
+   -11.2,
+   2.3
+  ],
+  "critical": 33,
+  "rounds_pct": [
+   71.0,
+   73.3
+  ]
+ },
+ "E2": {
+  "n_sentences": 100,
+  "score_pct": 75.8,
+  "vs_A": -0.7,
+  "ci95": [
+   -8.0,
+   6.5
+  ],
+  "critical": 22,
+  "rounds_pct": [
+   74.0,
+   77.7
+  ]
+ }
+}

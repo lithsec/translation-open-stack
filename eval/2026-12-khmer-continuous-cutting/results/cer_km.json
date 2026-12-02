@@ -1,0 +1,51 @@
+{
+ "A": {
+  "cer_pct": 20.5,
+  "units": 124,
+  "units_per_min": 5.8,
+  "unit_chars_p50": 100,
+  "unit_chars_p90": 169
+ },
+ "B": {
+  "cer_pct": 18.3,
+  "units": 157,
+  "units_per_min": 7.3,
+  "unit_chars_p50": 80,
+  "unit_chars_p90": 142
+ },
+ "C1": {
+  "cer_pct": 19.0,
+  "units": 152,
+  "units_per_min": 7.1,
+  "unit_chars_p50": 88,
+  "unit_chars_p90": 141
+ },
+ "C3": {
+  "cer_pct": 17.6,
+  "units": 175,
+  "units_per_min": 8.1,
+  "unit_chars_p50": 76,
+  "unit_chars_p90": 120
+ },
+ "D8": {
+  "cer_pct": 17.7,
+  "units": 202,
+  "units_per_min": 9.4,
+  "unit_chars_p50": 68,
+  "unit_chars_p90": 97
+ },
+ "E": {
+  "cer_pct": 18.0,
+  "units": 195,
+  "units_per_min": 9.1,
+  "unit_chars_p50": 63,
+  "unit_chars_p90": 120
+ },
+ "E2": {
+  "cer_pct": 18.4,
+  "units": 195,
+  "units_per_min": 9.1,
+  "unit_chars_p50": 63,
+  "unit_chars_p90": 118
+ }
+}
