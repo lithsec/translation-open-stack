@@ -1,0 +1,3867 @@
+{
+ "summary": {
+  "directions": 70,
+  "direction_sentences": 6929,
+  "missing_grades": 0,
+  "dropped": {
+   "file": null,
+   "sentences": 0
+  },
+  "candidates": [
+   "clean",
+   "azure",
+   "mai"
+  ],
+  "pooled": {
+   "clean": {
+    "adequacy": 97.7,
+    "major_rate": 0.0068,
+    "mean_of_directions_major_rate": 0.0067,
+    "vs_azure": {
+     "adequacy": 5.95,
+     "adequacy_ci95": [
+      5.55,
+      6.32
+     ],
+     "major_rate": -0.0648,
+     "major_rate_ci95": [
+      -0.071,
+      -0.0592
+     ],
+     "directions_major_lower_sig": [
+      "af",
+      "ar",
+      "be",
+      "bg",
+      "bn-IN",
+      "ca",
+      "da",
+      "de",
+      "el",
+      "es",
+      "et",
+      "fa",
+      "fi",
+      "fil",
+      "fr",
+      "gl",
+      "gu",
+      "ha",
+      "hi",
+      "hr",
+      "hu",
+      "hy",
+      "id",
+      "it",
+      "ja",
+      "jv",
+      "kk",
+      "ko",
+      "lo",
+      "lt",
+      "lv",
+      "mk",
+      "ml",
+      "mr",
+      "ms",
+      "my",
+      "nb",
+      "ne",
+      "nl",
+      "pa",
+      "pl",
+      "pt-BR",
+      "ro",
+      "ru",
+      "sk",
+      "sr",
+      "sv",
+      "sw",
+      "ta",
+      "te",
+      "th",
+      "tr",
+      "ur",
+      "uz",
+      "vi",
+      "yue",
+      "zh-Hans"
+     ],
+     "directions_major_higher_sig": [],
+     "directions_adequacy_higher_sig": [
+      "af",
+      "am",
+      "ar",
+      "az",
+      "be",
+      "bg",
+      "bn-IN",
+      "ca",
+      "cs",
+      "da",
+      "de",
+      "el",
+      "es",
+      "et",
+      "fa",
+      "fi",
+      "fil",
+      "fr",
+      "gl",
+      "gu",
+      "he",
+      "hi",
+      "hr",
+      "hu",
+      "hy",
+      "id",
+      "it",
+      "ja",
+      "jv",
+      "ka",
+      "kk",
+      "km",
+      "kn",
+      "ko",
+      "lo",
+      "lt",
+      "lv",
+      "mk",
+      "ml",
+      "mn",
+      "mr",
+      "ms",
+      "my",
+      "nb",
+      "ne",
+      "nl",
+      "pa",
+      "pl",
+      "pt-BR",
+      "ro",
+      "ru",
+      "sd",
+      "sk",
+      "sl",
+      "sr",
+      "sv",
+      "sw",
+      "ta",
+      "te",
+      "th",
+      "tr",
+      "uk",
+      "ur",
+      "uz",
+      "vi",
+      "yue",
+      "zh-Hans",
+      "zu"
+     ],
+     "directions_adequacy_lower_sig": [],
+     "tier_up": [
+      "af",
+      "am",
+      "ar",
+      "az",
+      "be",
+      "bg",
+      "bn-IN",
+      "ca",
+      "da",
+      "de",
+      "el",
+      "es",
+      "et",
+      "fa",
+      "fi",
+      "fil",
+      "fr",
+      "gl",
+      "gu",
+      "ha",
+      "he",
+      "hi",
+      "hr",
+      "hu",
+      "hy",
+      "id",
+      "is",
+      "it",
+      "ja",
+      "jv",
+      "ka",
+      "kk",
+      "km",
+      "kn",
+      "ko",
+      "lo",
+      "lt",
+      "lv",
+      "mk",
+      "ml",
+      "mn",
+      "mr",
+      "ms",
+      "my",
+      "nb",
+      "ne",
+      "nl",
+      "pa",
+      "pl",
+      "pt-BR",
+      "ro",
+      "ru",
+      "sk",
+      "sl",
+      "sr",
+      "sv",
+      "sw",
+      "ta",
+      "te",
+      "th",
+      "tr",
+      "uk",
+      "ur",
+      "uz",
+      "vi",
+      "yue",
+      "zh-Hans",
+      "zu"
+     ],
+     "tier_down": []
+    }
+   },
+   "azure": {
+    "adequacy": 91.7,
+    "major_rate": 0.0716,
+    "mean_of_directions_major_rate": 0.0714,
+    "english": {
+     "cer": 2.37,
+     "wer": 4.99,
+     "exact": 204
+    }
+   },
+   "mai": {
+    "adequacy": 93.4,
+    "major_rate": 0.0543,
+    "mean_of_directions_major_rate": 0.0545,
+    "english": {
+     "cer": 1.72,
+     "wer": 3.8,
+     "exact": 249
+    },
+    "vs_azure": {
+     "adequacy": 1.64,
+     "adequacy_ci95": [
+      1.31,
+      1.97
+     ],
+     "major_rate": -0.0173,
+     "major_rate_ci95": [
+      -0.0224,
+      -0.0124
+     ],
+     "directions_major_lower_sig": [
+      "bn-IN",
+      "id",
+      "ms",
+      "ne",
+      "sr"
+     ],
+     "directions_major_higher_sig": [],
+     "directions_adequacy_higher_sig": [
+      "af",
+      "bn-IN",
+      "da",
+      "de",
+      "el",
+      "fr",
+      "id",
+      "kk",
+      "lv",
+      "mk",
+      "ms",
+      "pt-BR",
+      "uk"
+     ],
+     "directions_adequacy_lower_sig": [],
+     "tier_up": [
+      "af",
+      "am",
+      "ar",
+      "bn-IN",
+      "ca",
+      "da",
+      "de",
+      "el",
+      "et",
+      "fa",
+      "fi",
+      "fr",
+      "gu",
+      "ha",
+      "hu",
+      "id",
+      "kk",
+      "km",
+      "lo",
+      "lt",
+      "lv",
+      "mk",
+      "ms",
+      "my",
+      "ne",
+      "pt-BR",
+      "ro",
+      "ru",
+      "sr",
+      "ta",
+      "te",
+      "tr",
+      "uz",
+      "zu"
+     ],
+     "tier_down": [
+      "az",
+      "be",
+      "is",
+      "ml"
+     ]
+    }
+   }
+  },
+  "tiers": {
+   "clean": {
+    "excellent": 69,
+    "great": 1,
+    "good": 0,
+    "fair": 0,
+    "basic": 0
+   },
+   "azure": {
+    "excellent": 2,
+    "great": 19,
+    "good": 39,
+    "fair": 10,
+    "basic": 0
+   },
+   "mai": {
+    "excellent": 6,
+    "great": 32,
+    "good": 31,
+    "fair": 1,
+    "basic": 0
+   }
+  },
+  "judge": {
+   "usd": 3.64,
+   "requests": 1387,
+   "models": {
+    "gemini-3.8-flash": 1387
+   }
+  }
+ },
+ "directions": {
+  "af": {
+   "lang": "af",
+   "name": "Afrikaans",
+   "translator": "gemma",
+   "n": 99,
+   "dropped": 0,
+   "by": {
+    "clean": {
+     "adequacy": 97.2,
+     "major_rate": 0.01,
+     "tier": "excellent",
+     "vs_azure": {
+      "adequacy": 10.9,
+      "adequacy_ci95": [
+       6.8,
+       14.9
+      ],
+      "major_rate": -0.131,
+      "major_rate_ci95": [
+       -0.202,
+       -0.071
+      ]
+     }
+    },
+    "azure": {
+     "adequacy": 86.4,
+     "major_rate": 0.141,
+     "tier": "fair",
+     "english_wer": 6.04
+    },
+    "mai": {
+     "adequacy": 90.7,
+     "major_rate": 0.091,
+     "tier": "good",
+     "vs_azure": {
+      "adequacy": 4.3,
+      "adequacy_ci95": [
+       1.0,
+       7.8
+      ],
+      "major_rate": -0.051,
+      "major_rate_ci95": [
+       -0.101,
+       0.0
+      ]
+     },
+     "english_wer": 4.16
+    }
+   }
+  },
+  "am": {
+   "lang": "am",
+   "name": "Amharic",
+   "translator": "terra",
+   "n": 100,
+   "dropped": 0,
+   "by": {
+    "clean": {
+     "adequacy": 96.8,
+     "major_rate": 0.0,
+     "tier": "excellent",
+     "vs_azure": {
+      "adequacy": 4.2,
+      "adequacy_ci95": [
+       0.8,
+       8.0
+      ],
+      "major_rate": -0.03,
+      "major_rate_ci95": [
+       -0.07,
+       0.0
+      ]
+     }
+    },
+    "azure": {
+     "adequacy": 92.5,
+     "major_rate": 0.03,
+     "tier": "great",
+     "english_wer": 4.04
+    },
+    "mai": {
+     "adequacy": 94.0,
+     "major_rate": 0.02,
+     "tier": "excellent",
+     "vs_azure": {
+      "adequacy": 1.5,
+      "adequacy_ci95": [
+       -1.2,
+       4.2
+      ],
+      "major_rate": -0.01,
+      "major_rate_ci95": [
+       -0.03,
+       0.0
+      ]
+     },
+     "english_wer": 2.79
+    }
+   }
+  },
+  "ar": {
+   "lang": "ar",
+   "name": "Arabic",
+   "translator": "gemma",
+   "n": 100,
+   "dropped": 0,
+   "by": {
+    "clean": {
+     "adequacy": 98.8,
+     "major_rate": 0.0,
+     "tier": "excellent",
+     "vs_azure": {
+      "adequacy": 5.8,
+      "adequacy_ci95": [
+       2.8,
+       9.0
+      ],
+      "major_rate": -0.07,
+      "major_rate_ci95": [
+       -0.12,
+       -0.02
+      ]
+     }
+    },
+    "azure": {
+     "adequacy": 93.0,
+     "major_rate": 0.07,
+     "tier": "good",
+     "english_wer": 4.99
+    },
+    "mai": {
+     "adequacy": 95.2,
+     "major_rate": 0.03,
+     "tier": "great",
+     "vs_azure": {
+      "adequacy": 2.2,
+      "adequacy_ci95": [
+       -0.8,
+       5.2
+      ],
+      "major_rate": -0.04,
+      "major_rate_ci95": [
+       -0.1,
+       0.01
+      ]
+     },
+     "english_wer": 3.92
+    }
+   }
+  },
+  "az": {
+   "lang": "az",
+   "name": "Azerbaijani",
+   "translator": "terra",
+   "n": 100,
+   "dropped": 0,
+   "by": {
+    "clean": {
+     "adequacy": 96.2,
+     "major_rate": 0.02,
+     "tier": "excellent",
+     "vs_azure": {
+      "adequacy": 4.5,
+      "adequacy_ci95": [
+       1.5,
+       8.0
+      ],
+      "major_rate": -0.03,
+      "major_rate_ci95": [
+       -0.07,
+       0.0
+      ]
+     }
+    },
+    "azure": {
+     "adequacy": 91.8,
+     "major_rate": 0.05,
+     "tier": "great",
+     "english_wer": 4.7
+    },
+    "mai": {
+     "adequacy": 93.0,
+     "major_rate": 0.06,
+     "tier": "good",
+     "vs_azure": {
+      "adequacy": 1.2,
+      "adequacy_ci95": [
+       -1.0,
+       3.8
+      ],
+      "major_rate": 0.01,
+      "major_rate_ci95": [
+       -0.02,
+       0.04
+      ]
+     },
+     "english_wer": 3.6
+    }
+   }
+  },
+  "be": {
+   "lang": "be",
+   "name": "Belarusian",
+   "translator": "terra",
+   "n": 100,
+   "dropped": 0,
+   "by": {
+    "clean": {
+     "adequacy": 98.0,
+     "major_rate": 0.0,
+     "tier": "excellent",
+     "vs_azure": {
+      "adequacy": 5.0,
+      "adequacy_ci95": [
+       2.0,
+       8.2
+      ],
+      "major_rate": -0.05,
+      "major_rate_ci95": [
+       -0.1,
+       -0.01
+      ]
+     }
+    },
+    "azure": {
+     "adequacy": 93.0,
+     "major_rate": 0.05,
+     "tier": "great",
+     "english_wer": 5.76
+    },
+    "mai": {
+     "adequacy": 95.8,
+     "major_rate": 0.06,
+     "tier": "good",
+     "vs_azure": {
+      "adequacy": 2.8,
+      "adequacy_ci95": [
+       -0.2,
+       6.0
+      ],
+      "major_rate": 0.01,
+      "major_rate_ci95": [
+       -0.04,
+       0.06
+      ]
+     },
+     "english_wer": 3.81
+    }
+   }
+  },
+  "bg": {
+   "lang": "bg",
+   "name": "Bulgarian",
+   "translator": "terra",
+   "n": 100,
+   "dropped": 0,
+   "by": {
+    "clean": {
+     "adequacy": 98.2,
+     "major_rate": 0.01,
+     "tier": "excellent",
+     "vs_azure": {
+      "adequacy": 3.5,
+      "adequacy_ci95": [
+       1.0,
+       6.2
+      ],
+      "major_rate": -0.04,
+      "major_rate_ci95": [
+       -0.08,
+       -0.01
+      ]
+     }
+    },
+    "azure": {
+     "adequacy": 94.8,
+     "major_rate": 0.05,
+     "tier": "great",
+     "english_wer": 4.05
+    },
+    "mai": {
+     "adequacy": 94.2,
+     "major_rate": 0.05,
+     "tier": "great",
+     "vs_azure": {
+      "adequacy": -0.5,
+      "adequacy_ci95": [
+       -2.8,
+       1.8
+      ],
+      "major_rate": 0.0,
+      "major_rate_ci95": [
+       -0.03,
+       0.03
+      ]
+     },
+     "english_wer": 3.08
+    }
+   }
+  },
+  "bn-IN": {
+   "lang": "bn-IN",
+   "name": "Bengali (India)",
+   "translator": "gemma",
+   "n": 100,
+   "dropped": 0,
+   "by": {
+    "clean": {
+     "adequacy": 98.0,
+     "major_rate": 0.0,
+     "tier": "excellent",
+     "vs_azure": {
+      "adequacy": 7.2,
+      "adequacy_ci95": [
+       3.8,
+       11.2
+      ],
+      "major_rate": -0.09,
+      "major_rate_ci95": [
+       -0.15,
+       -0.04
+      ]
+     }
+    },
+    "azure": {
+     "adequacy": 90.8,
+     "major_rate": 0.09,
+     "tier": "good",
+     "english_wer": 4.5
+    },
+    "mai": {
+     "adequacy": 94.5,
+     "major_rate": 0.04,
+     "tier": "great",
+     "vs_azure": {
+      "adequacy": 3.8,
+      "adequacy_ci95": [
+       1.5,
+       6.5
+      ],
+      "major_rate": -0.05,
+      "major_rate_ci95": [
+       -0.1,
+       -0.01
+      ]
+     },
+     "english_wer": 3.1
+    }
+   }
+  },
+  "ca": {
+   "lang": "ca",
+   "name": "Catalan",
+   "translator": "terra",
+   "n": 100,
+   "dropped": 0,
+   "by": {
+    "clean": {
+     "adequacy": 98.0,
+     "major_rate": 0.02,
+     "tier": "excellent",
+     "vs_azure": {
+      "adequacy": 7.0,
+      "adequacy_ci95": [
+       3.8,
+       10.5
+      ],
+      "major_rate": -0.09,
+      "major_rate_ci95": [
+       -0.15,
+       -0.04
+      ]
+     }
+    },
+    "azure": {
+     "adequacy": 91.0,
+     "major_rate": 0.11,
+     "tier": "fair",
+     "english_wer": 4.69
+    },
+    "mai": {
+     "adequacy": 92.0,
+     "major_rate": 0.07,
+     "tier": "good",
+     "vs_azure": {
+      "adequacy": 1.0,
+      "adequacy_ci95": [
+       -1.8,
+       4.0
+      ],
+      "major_rate": -0.04,
+      "major_rate_ci95": [
+       -0.1,
+       0.01
+      ]
+     },
+     "english_wer": 3.67
+    }
+   }
+  },
+  "cs": {
+   "lang": "cs",
+   "name": "Czech",
+   "translator": "terra",
+   "n": 100,
+   "dropped": 0,
+   "by": {
+    "clean": {
+     "adequacy": 98.0,
+     "major_rate": 0.01,
+     "tier": "excellent",
+     "vs_azure": {
+      "adequacy": 1.8,
+      "adequacy_ci95": [
+       0.2,
+       3.5
+      ],
+      "major_rate": -0.01,
+      "major_rate_ci95": [
+       -0.03,
+       0.0
+      ]
+     }
+    },
+    "azure": {
+     "adequacy": 96.2,
+     "major_rate": 0.02,
+     "tier": "excellent",
+     "english_wer": 4.11
+    },
+    "mai": {
+     "adequacy": 96.0,
+     "major_rate": 0.02,
+     "tier": "excellent",
+     "vs_azure": {
+      "adequacy": -0.2,
+      "adequacy_ci95": [
+       -1.8,
+       1.2
+      ],
+      "major_rate": 0.0,
+      "major_rate_ci95": [
+       0.0,
+       0.0
+      ]
+     },
+     "english_wer": 3.18
+    }
+   }
+  },
+  "da": {
+   "lang": "da",
+   "name": "Danish",
+   "translator": "gemma",
+   "n": 100,
+   "dropped": 0,
+   "by": {
+    "clean": {
+     "adequacy": 96.2,
+     "major_rate": 0.01,
+     "tier": "excellent",
+     "vs_azure": {
+      "adequacy": 6.0,
+      "adequacy_ci95": [
+       3.2,
+       9.2
+      ],
+      "major_rate": -0.07,
+      "major_rate_ci95": [
+       -0.12,
+       -0.02
+      ]
+     }
+    },
+    "azure": {
+     "adequacy": 90.2,
+     "major_rate": 0.08,
+     "tier": "good",
+     "english_wer": 4.44
+    },
+    "mai": {
+     "adequacy": 92.8,
+     "major_rate": 0.04,
+     "tier": "great",
+     "vs_azure": {
+      "adequacy": 2.5,
+      "adequacy_ci95": [
+       0.2,
+       5.0
+      ],
+      "major_rate": -0.04,
+      "major_rate_ci95": [
+       -0.09,
+       0.0
+      ]
+     },
+     "english_wer": 3.12
+    }
+   }
+  },
+  "de": {
+   "lang": "de",
+   "name": "German",
+   "translator": "gemma",
+   "n": 100,
+   "dropped": 0,
+   "by": {
+    "clean": {
+     "adequacy": 98.2,
+     "major_rate": 0.01,
+     "tier": "excellent",
+     "vs_azure": {
+      "adequacy": 9.2,
+      "adequacy_ci95": [
+       6.2,
+       12.5
+      ],
+      "major_rate": -0.13,
+      "major_rate_ci95": [
+       -0.2,
+       -0.07
+      ]
+     }
+    },
+    "azure": {
+     "adequacy": 89.0,
+     "major_rate": 0.14,
+     "tier": "fair",
+     "english_wer": 4.43
+    },
+    "mai": {
+     "adequacy": 92.5,
+     "major_rate": 0.1,
+     "tier": "good",
+     "vs_azure": {
+      "adequacy": 3.5,
+      "adequacy_ci95": [
+       0.5,
+       6.5
+      ],
+      "major_rate": -0.04,
+      "major_rate_ci95": [
+       -0.1,
+       0.02
+      ]
+     },
+     "english_wer": 2.95
+    }
+   }
+  },
+  "el": {
+   "lang": "el",
+   "name": "Greek",
+   "translator": "terra",
+   "n": 100,
+   "dropped": 0,
+   "by": {
+    "clean": {
+     "adequacy": 97.8,
+     "major_rate": 0.01,
+     "tier": "excellent",
+     "vs_azure": {
+      "adequacy": 5.2,
+      "adequacy_ci95": [
+       2.2,
+       8.5
+      ],
+      "major_rate": -0.06,
+      "major_rate_ci95": [
+       -0.11,
+       -0.02
+      ]
+     }
+    },
+    "azure": {
+     "adequacy": 92.5,
+     "major_rate": 0.07,
+     "tier": "good",
+     "english_wer": 4.83
+    },
+    "mai": {
+     "adequacy": 95.0,
+     "major_rate": 0.05,
+     "tier": "great",
+     "vs_azure": {
+      "adequacy": 2.5,
+      "adequacy_ci95": [
+       0.5,
+       4.5
+      ],
+      "major_rate": -0.02,
+      "major_rate_ci95": [
+       -0.05,
+       0.0
+      ]
+     },
+     "english_wer": 3.55
+    }
+   }
+  },
+  "es": {
+   "lang": "es",
+   "name": "Spanish",
+   "translator": "gemma",
+   "n": 100,
+   "dropped": 0,
+   "by": {
+    "clean": {
+     "adequacy": 98.5,
+     "major_rate": 0.01,
+     "tier": "excellent",
+     "vs_azure": {
+      "adequacy": 7.2,
+      "adequacy_ci95": [
+       4.5,
+       10.2
+      ],
+      "major_rate": -0.06,
+      "major_rate_ci95": [
+       -0.12,
+       -0.01
+      ]
+     }
+    },
+    "azure": {
+     "adequacy": 91.2,
+     "major_rate": 0.07,
+     "tier": "good",
+     "english_wer": 4.93
+    },
+    "mai": {
+     "adequacy": 91.8,
+     "major_rate": 0.09,
+     "tier": "good",
+     "vs_azure": {
+      "adequacy": 0.5,
+      "adequacy_ci95": [
+       -2.0,
+       3.0
+      ],
+      "major_rate": 0.02,
+      "major_rate_ci95": [
+       -0.02,
+       0.06
+      ]
+     },
+     "english_wer": 3.98
+    }
+   }
+  },
+  "et": {
+   "lang": "et",
+   "name": "Estonian",
+   "translator": "terra",
+   "n": 100,
+   "dropped": 0,
+   "by": {
+    "clean": {
+     "adequacy": 96.8,
+     "major_rate": 0.01,
+     "tier": "excellent",
+     "vs_azure": {
+      "adequacy": 3.8,
+      "adequacy_ci95": [
+       0.8,
+       6.8
+      ],
+      "major_rate": -0.06,
+      "major_rate_ci95": [
+       -0.11,
+       -0.02
+      ]
+     }
+    },
+    "azure": {
+     "adequacy": 93.0,
+     "major_rate": 0.07,
+     "tier": "good",
+     "english_wer": 4.64
+    },
+    "mai": {
+     "adequacy": 94.2,
+     "major_rate": 0.05,
+     "tier": "great",
+     "vs_azure": {
+      "adequacy": 1.2,
+      "adequacy_ci95": [
+       -0.8,
+       3.5
+      ],
+      "major_rate": -0.02,
+      "major_rate_ci95": [
+       -0.06,
+       0.02
+      ]
+     },
+     "english_wer": 3.31
+    }
+   }
+  },
+  "fa": {
+   "lang": "fa",
+   "name": "Persian",
+   "translator": "gemma",
+   "n": 100,
+   "dropped": 0,
+   "by": {
+    "clean": {
+     "adequacy": 97.5,
+     "major_rate": 0.02,
+     "tier": "excellent",
+     "vs_azure": {
+      "adequacy": 6.8,
+      "adequacy_ci95": [
+       4.0,
+       10.2
+      ],
+      "major_rate": -0.07,
+      "major_rate_ci95": [
+       -0.12,
+       -0.02
+      ]
+     }
+    },
+    "azure": {
+     "adequacy": 90.8,
+     "major_rate": 0.09,
+     "tier": "good",
+     "english_wer": 4.0
+    },
+    "mai": {
+     "adequacy": 93.2,
+     "major_rate": 0.05,
+     "tier": "great",
+     "vs_azure": {
+      "adequacy": 2.5,
+      "adequacy_ci95": [
+       -0.2,
+       5.2
+      ],
+      "major_rate": -0.04,
+      "major_rate_ci95": [
+       -0.09,
+       0.01
+      ]
+     },
+     "english_wer": 2.45
+    }
+   }
+  },
+  "fi": {
+   "lang": "fi",
+   "name": "Finnish",
+   "translator": "terra",
+   "n": 100,
+   "dropped": 0,
+   "by": {
+    "clean": {
+     "adequacy": 97.2,
+     "major_rate": 0.01,
+     "tier": "excellent",
+     "vs_azure": {
+      "adequacy": 8.0,
+      "adequacy_ci95": [
+       4.2,
+       12.0
+      ],
+      "major_rate": -0.08,
+      "major_rate_ci95": [
+       -0.13,
+       -0.03
+      ]
+     }
+    },
+    "azure": {
+     "adequacy": 89.2,
+     "major_rate": 0.09,
+     "tier": "good",
+     "english_wer": 4.93
+    },
+    "mai": {
+     "adequacy": 92.0,
+     "major_rate": 0.05,
+     "tier": "great",
+     "vs_azure": {
+      "adequacy": 2.8,
+      "adequacy_ci95": [
+       -0.2,
+       6.0
+      ],
+      "major_rate": -0.04,
+      "major_rate_ci95": [
+       -0.09,
+       0.0
+      ]
+     },
+     "english_wer": 3.77
+    }
+   }
+  },
+  "fil": {
+   "lang": "fil",
+   "name": "Filipino",
+   "translator": "gemma",
+   "n": 100,
+   "dropped": 0,
+   "by": {
+    "clean": {
+     "adequacy": 96.0,
+     "major_rate": 0.0,
+     "tier": "excellent",
+     "vs_azure": {
+      "adequacy": 8.0,
+      "adequacy_ci95": [
+       4.5,
+       11.8
+      ],
+      "major_rate": -0.12,
+      "major_rate_ci95": [
+       -0.19,
+       -0.06
+      ]
+     }
+    },
+    "azure": {
+     "adequacy": 88.0,
+     "major_rate": 0.12,
+     "tier": "fair",
+     "english_wer": 5.64
+    },
+    "mai": {
+     "adequacy": 88.8,
+     "major_rate": 0.11,
+     "tier": "fair",
+     "vs_azure": {
+      "adequacy": 0.8,
+      "adequacy_ci95": [
+       -2.0,
+       3.2
+      ],
+      "major_rate": -0.01,
+      "major_rate_ci95": [
+       -0.06,
+       0.04
+      ]
+     },
+     "english_wer": 3.93
+    }
+   }
+  },
+  "fr": {
+   "lang": "fr",
+   "name": "French",
+   "translator": "gemma",
+   "n": 100,
+   "dropped": 0,
+   "by": {
+    "clean": {
+     "adequacy": 97.8,
+     "major_rate": 0.0,
+     "tier": "excellent",
+     "vs_azure": {
+      "adequacy": 10.2,
+      "adequacy_ci95": [
+       6.8,
+       14.0
+      ],
+      "major_rate": -0.12,
+      "major_rate_ci95": [
+       -0.18,
+       -0.06
+      ]
+     }
+    },
+    "azure": {
+     "adequacy": 87.5,
+     "major_rate": 0.12,
+     "tier": "fair",
+     "english_wer": 5.06
+    },
+    "mai": {
+     "adequacy": 92.2,
+     "major_rate": 0.1,
+     "tier": "good",
+     "vs_azure": {
+      "adequacy": 4.8,
+      "adequacy_ci95": [
+       2.0,
+       7.8
+      ],
+      "major_rate": -0.02,
+      "major_rate_ci95": [
+       -0.08,
+       0.03
+      ]
+     },
+     "english_wer": 3.87
+    }
+   }
+  },
+  "gl": {
+   "lang": "gl",
+   "name": "Galician",
+   "translator": "terra",
+   "n": 100,
+   "dropped": 0,
+   "by": {
+    "clean": {
+     "adequacy": 98.0,
+     "major_rate": 0.01,
+     "tier": "excellent",
+     "vs_azure": {
+      "adequacy": 6.5,
+      "adequacy_ci95": [
+       4.0,
+       9.5
+      ],
+      "major_rate": -0.04,
+      "major_rate_ci95": [
+       -0.08,
+       -0.01
+      ]
+     }
+    },
+    "azure": {
+     "adequacy": 91.5,
+     "major_rate": 0.05,
+     "tier": "great",
+     "english_wer": 3.81
+    },
+    "mai": {
+     "adequacy": 94.2,
+     "major_rate": 0.05,
+     "tier": "great",
+     "vs_azure": {
+      "adequacy": 2.8,
+      "adequacy_ci95": [
+       0.0,
+       5.5
+      ],
+      "major_rate": 0.0,
+      "major_rate_ci95": [
+       -0.04,
+       0.04
+      ]
+     },
+     "english_wer": 3.31
+    }
+   }
+  },
+  "gu": {
+   "lang": "gu",
+   "name": "Gujarati",
+   "translator": "gemma",
+   "n": 100,
+   "dropped": 0,
+   "by": {
+    "clean": {
+     "adequacy": 98.0,
+     "major_rate": 0.02,
+     "tier": "excellent",
+     "vs_azure": {
+      "adequacy": 10.0,
+      "adequacy_ci95": [
+       6.8,
+       13.5
+      ],
+      "major_rate": -0.09,
+      "major_rate_ci95": [
+       -0.15,
+       -0.03
+      ]
+     }
+    },
+    "azure": {
+     "adequacy": 88.0,
+     "major_rate": 0.11,
+     "tier": "fair",
+     "english_wer": 5.4
+    },
+    "mai": {
+     "adequacy": 90.2,
+     "major_rate": 0.08,
+     "tier": "good",
+     "vs_azure": {
+      "adequacy": 2.2,
+      "adequacy_ci95": [
+       -0.2,
+       4.8
+      ],
+      "major_rate": -0.03,
+      "major_rate_ci95": [
+       -0.08,
+       0.01
+      ]
+     },
+     "english_wer": 4.33
+    }
+   }
+  },
+  "ha": {
+   "lang": "ha",
+   "name": "Hausa",
+   "translator": "terra",
+   "n": 95,
+   "dropped": 0,
+   "by": {
+    "clean": {
+     "adequacy": 95.0,
+     "major_rate": 0.011,
+     "tier": "excellent",
+     "vs_azure": {
+      "adequacy": 2.6,
+      "adequacy_ci95": [
+       -0.5,
+       6.1
+      ],
+      "major_rate": -0.042,
+      "major_rate_ci95": [
+       -0.084,
+       -0.011
+      ]
+     }
+    },
+    "azure": {
+     "adequacy": 92.4,
+     "major_rate": 0.053,
+     "tier": "good",
+     "english_wer": 4.26
+    },
+    "mai": {
+     "adequacy": 92.9,
+     "major_rate": 0.032,
+     "tier": "great",
+     "vs_azure": {
+      "adequacy": 0.5,
+      "adequacy_ci95": [
+       -2.4,
+       3.7
+      ],
+      "major_rate": -0.021,
+      "major_rate_ci95": [
+       -0.053,
+       0.0
+      ]
+     },
+     "english_wer": 3.94
+    }
+   }
+  },
+  "he": {
+   "lang": "he",
+   "name": "Hebrew",
+   "translator": "terra",
+   "n": 100,
+   "dropped": 0,
+   "by": {
+    "clean": {
+     "adequacy": 98.5,
+     "major_rate": 0.01,
+     "tier": "excellent",
+     "vs_azure": {
+      "adequacy": 4.0,
+      "adequacy_ci95": [
+       1.2,
+       7.2
+      ],
+      "major_rate": -0.02,
+      "major_rate_ci95": [
+       -0.06,
+       0.02
+      ]
+     }
+    },
+    "azure": {
+     "adequacy": 94.5,
+     "major_rate": 0.03,
+     "tier": "great",
+     "english_wer": 5.21
+    },
+    "mai": {
+     "adequacy": 96.2,
+     "major_rate": 0.04,
+     "tier": "great",
+     "vs_azure": {
+      "adequacy": 1.8,
+      "adequacy_ci95": [
+       -0.8,
+       4.2
+      ],
+      "major_rate": 0.01,
+      "major_rate_ci95": [
+       -0.02,
+       0.04
+      ]
+     },
+     "english_wer": 4.53
+    }
+   }
+  },
+  "hi": {
+   "lang": "hi",
+   "name": "Hindi",
+   "translator": "gemma",
+   "n": 100,
+   "dropped": 0,
+   "by": {
+    "clean": {
+     "adequacy": 98.8,
+     "major_rate": 0.0,
+     "tier": "excellent",
+     "vs_azure": {
+      "adequacy": 7.2,
+      "adequacy_ci95": [
+       3.8,
+       11.2
+      ],
+      "major_rate": -0.07,
+      "major_rate_ci95": [
+       -0.13,
+       -0.02
+      ]
+     }
+    },
+    "azure": {
+     "adequacy": 91.5,
+     "major_rate": 0.07,
+     "tier": "good",
+     "english_wer": 4.23
+    },
+    "mai": {
+     "adequacy": 92.8,
+     "major_rate": 0.06,
+     "tier": "good",
+     "vs_azure": {
+      "adequacy": 1.2,
+      "adequacy_ci95": [
+       -1.8,
+       4.2
+      ],
+      "major_rate": -0.01,
+      "major_rate_ci95": [
+       -0.05,
+       0.03
+      ]
+     },
+     "english_wer": 3.13
+    }
+   }
+  },
+  "hr": {
+   "lang": "hr",
+   "name": "Croatian",
+   "translator": "terra",
+   "n": 100,
+   "dropped": 0,
+   "by": {
+    "clean": {
+     "adequacy": 98.0,
+     "major_rate": 0.0,
+     "tier": "excellent",
+     "vs_azure": {
+      "adequacy": 4.2,
+      "adequacy_ci95": [
+       1.5,
+       7.2
+      ],
+      "major_rate": -0.07,
+      "major_rate_ci95": [
+       -0.12,
+       -0.03
+      ]
+     }
+    },
+    "azure": {
+     "adequacy": 93.8,
+     "major_rate": 0.07,
+     "tier": "good",
+     "english_wer": 4.63
+    },
+    "mai": {
+     "adequacy": 94.8,
+     "major_rate": 0.06,
+     "tier": "good",
+     "vs_azure": {
+      "adequacy": 1.0,
+      "adequacy_ci95": [
+       -2.0,
+       4.2
+      ],
+      "major_rate": -0.01,
+      "major_rate_ci95": [
+       -0.06,
+       0.04
+      ]
+     },
+     "english_wer": 3.8
+    }
+   }
+  },
+  "hu": {
+   "lang": "hu",
+   "name": "Hungarian",
+   "translator": "terra",
+   "n": 100,
+   "dropped": 0,
+   "by": {
+    "clean": {
+     "adequacy": 97.5,
+     "major_rate": 0.02,
+     "tier": "excellent",
+     "vs_azure": {
+      "adequacy": 2.8,
+      "adequacy_ci95": [
+       0.8,
+       5.0
+      ],
+      "major_rate": -0.04,
+      "major_rate_ci95": [
+       -0.08,
+       -0.01
+      ]
+     }
+    },
+    "azure": {
+     "adequacy": 94.8,
+     "major_rate": 0.06,
+     "tier": "good",
+     "english_wer": 4.93
+    },
+    "mai": {
+     "adequacy": 95.0,
+     "major_rate": 0.04,
+     "tier": "great",
+     "vs_azure": {
+      "adequacy": 0.2,
+      "adequacy_ci95": [
+       -1.8,
+       2.2
+      ],
+      "major_rate": -0.02,
+      "major_rate_ci95": [
+       -0.06,
+       0.02
+      ]
+     },
+     "english_wer": 4.76
+    }
+   }
+  },
+  "hy": {
+   "lang": "hy",
+   "name": "Armenian",
+   "translator": "terra",
+   "n": 100,
+   "dropped": 0,
+   "by": {
+    "clean": {
+     "adequacy": 98.2,
+     "major_rate": 0.0,
+     "tier": "excellent",
+     "vs_azure": {
+      "adequacy": 5.0,
+      "adequacy_ci95": [
+       2.5,
+       8.0
+      ],
+      "major_rate": -0.05,
+      "major_rate_ci95": [
+       -0.1,
+       -0.01
+      ]
+     }
+    },
+    "azure": {
+     "adequacy": 93.2,
+     "major_rate": 0.05,
+     "tier": "great",
+     "english_wer": 3.88
+    },
+    "mai": {
+     "adequacy": 93.8,
+     "major_rate": 0.03,
+     "tier": "great",
+     "vs_azure": {
+      "adequacy": 0.5,
+      "adequacy_ci95": [
+       -2.5,
+       3.5
+      ],
+      "major_rate": -0.02,
+      "major_rate_ci95": [
+       -0.06,
+       0.02
+      ]
+     },
+     "english_wer": 3.19
+    }
+   }
+  },
+  "id": {
+   "lang": "id",
+   "name": "Indonesian",
+   "translator": "gemma",
+   "n": 100,
+   "dropped": 0,
+   "by": {
+    "clean": {
+     "adequacy": 99.0,
+     "major_rate": 0.0,
+     "tier": "excellent",
+     "vs_azure": {
+      "adequacy": 9.5,
+      "adequacy_ci95": [
+       5.5,
+       14.0
+      ],
+      "major_rate": -0.12,
+      "major_rate_ci95": [
+       -0.19,
+       -0.06
+      ]
+     }
+    },
+    "azure": {
+     "adequacy": 89.5,
+     "major_rate": 0.12,
+     "tier": "fair",
+     "english_wer": 4.41
+    },
+    "mai": {
+     "adequacy": 93.2,
+     "major_rate": 0.08,
+     "tier": "good",
+     "vs_azure": {
+      "adequacy": 3.8,
+      "adequacy_ci95": [
+       1.8,
+       6.0
+      ],
+      "major_rate": -0.04,
+      "major_rate_ci95": [
+       -0.08,
+       -0.01
+      ]
+     },
+     "english_wer": 3.74
+    }
+   }
+  },
+  "is": {
+   "lang": "is",
+   "name": "Icelandic",
+   "translator": "terra",
+   "n": 45,
+   "dropped": 0,
+   "by": {
+    "clean": {
+     "adequacy": 97.2,
+     "major_rate": 0.0,
+     "tier": "excellent",
+     "vs_azure": {
+      "adequacy": 2.8,
+      "adequacy_ci95": [
+       -0.6,
+       6.1
+      ],
+      "major_rate": -0.044,
+      "major_rate_ci95": [
+       -0.111,
+       0.0
+      ]
+     }
+    },
+    "azure": {
+     "adequacy": 94.4,
+     "major_rate": 0.044,
+     "tier": "great",
+     "english_wer": 4.45
+    },
+    "mai": {
+     "adequacy": 92.2,
+     "major_rate": 0.089,
+     "tier": "good",
+     "vs_azure": {
+      "adequacy": -2.2,
+      "adequacy_ci95": [
+       -6.7,
+       2.2
+      ],
+      "major_rate": 0.044,
+      "major_rate_ci95": [
+       0.0,
+       0.111
+      ]
+     },
+     "english_wer": 3.45
+    }
+   }
+  },
+  "it": {
+   "lang": "it",
+   "name": "Italian",
+   "translator": "gemma",
+   "n": 100,
+   "dropped": 0,
+   "by": {
+    "clean": {
+     "adequacy": 98.0,
+     "major_rate": 0.01,
+     "tier": "excellent",
+     "vs_azure": {
+      "adequacy": 7.8,
+      "adequacy_ci95": [
+       4.0,
+       11.8
+      ],
+      "major_rate": -0.09,
+      "major_rate_ci95": [
+       -0.15,
+       -0.04
+      ]
+     }
+    },
+    "azure": {
+     "adequacy": 90.2,
+     "major_rate": 0.1,
+     "tier": "good",
+     "english_wer": 4.74
+    },
+    "mai": {
+     "adequacy": 91.5,
+     "major_rate": 0.08,
+     "tier": "good",
+     "vs_azure": {
+      "adequacy": 1.2,
+      "adequacy_ci95": [
+       -1.5,
+       4.2
+      ],
+      "major_rate": -0.02,
+      "major_rate_ci95": [
+       -0.07,
+       0.03
+      ]
+     },
+     "english_wer": 3.76
+    }
+   }
+  },
+  "ja": {
+   "lang": "ja",
+   "name": "Japanese",
+   "translator": "gemma",
+   "n": 100,
+   "dropped": 0,
+   "by": {
+    "clean": {
+     "adequacy": 98.2,
+     "major_rate": 0.01,
+     "tier": "excellent",
+     "vs_azure": {
+      "adequacy": 6.5,
+      "adequacy_ci95": [
+       3.2,
+       10.0
+      ],
+      "major_rate": -0.06,
+      "major_rate_ci95": [
+       -0.11,
+       -0.02
+      ]
+     }
+    },
+    "azure": {
+     "adequacy": 91.8,
+     "major_rate": 0.07,
+     "tier": "good",
+     "english_wer": 4.47
+    },
+    "mai": {
+     "adequacy": 92.8,
+     "major_rate": 0.08,
+     "tier": "good",
+     "vs_azure": {
+      "adequacy": 1.0,
+      "adequacy_ci95": [
+       -1.8,
+       3.5
+      ],
+      "major_rate": 0.01,
+      "major_rate_ci95": [
+       -0.02,
+       0.05
+      ]
+     },
+     "english_wer": 3.04
+    }
+   }
+  },
+  "jv": {
+   "lang": "jv",
+   "name": "Javanese",
+   "translator": "gemma",
+   "n": 100,
+   "dropped": 0,
+   "by": {
+    "clean": {
+     "adequacy": 95.8,
+     "major_rate": 0.01,
+     "tier": "excellent",
+     "vs_azure": {
+      "adequacy": 7.2,
+      "adequacy_ci95": [
+       4.0,
+       11.0
+      ],
+      "major_rate": -0.09,
+      "major_rate_ci95": [
+       -0.15,
+       -0.04
+      ]
+     }
+    },
+    "azure": {
+     "adequacy": 88.5,
+     "major_rate": 0.1,
+     "tier": "good",
+     "english_wer": 4.71
+    },
+    "mai": {
+     "adequacy": 89.2,
+     "major_rate": 0.09,
+     "tier": "good",
+     "vs_azure": {
+      "adequacy": 0.8,
+      "adequacy_ci95": [
+       -2.5,
+       4.0
+      ],
+      "major_rate": -0.01,
+      "major_rate_ci95": [
+       -0.06,
+       0.04
+      ]
+     },
+     "english_wer": 3.58
+    }
+   }
+  },
+  "ka": {
+   "lang": "ka",
+   "name": "Georgian",
+   "translator": "terra",
+   "n": 100,
+   "dropped": 0,
+   "by": {
+    "clean": {
+     "adequacy": 97.2,
+     "major_rate": 0.0,
+     "tier": "excellent",
+     "vs_azure": {
+      "adequacy": 5.2,
+      "adequacy_ci95": [
+       2.5,
+       8.2
+      ],
+      "major_rate": -0.03,
+      "major_rate_ci95": [
+       -0.07,
+       0.0
+      ]
+     }
+    },
+    "azure": {
+     "adequacy": 92.0,
+     "major_rate": 0.03,
+     "tier": "great",
+     "english_wer": 5.04
+    },
+    "mai": {
+     "adequacy": 91.8,
+     "major_rate": 0.04,
+     "tier": "great",
+     "vs_azure": {
+      "adequacy": -0.2,
+      "adequacy_ci95": [
+       -2.8,
+       2.2
+      ],
+      "major_rate": 0.01,
+      "major_rate_ci95": [
+       -0.02,
+       0.05
+      ]
+     },
+     "english_wer": 3.74
+    }
+   }
+  },
+  "kk": {
+   "lang": "kk",
+   "name": "Kazakh",
+   "translator": "terra",
+   "n": 100,
+   "dropped": 0,
+   "by": {
+    "clean": {
+     "adequacy": 98.5,
+     "major_rate": 0.0,
+     "tier": "excellent",
+     "vs_azure": {
+      "adequacy": 4.5,
+      "adequacy_ci95": [
+       1.8,
+       7.5
+      ],
+      "major_rate": -0.07,
+      "major_rate_ci95": [
+       -0.13,
+       -0.02
+      ]
+     }
+    },
+    "azure": {
+     "adequacy": 94.0,
+     "major_rate": 0.07,
+     "tier": "good",
+     "english_wer": 4.08
+    },
+    "mai": {
+     "adequacy": 96.8,
+     "major_rate": 0.03,
+     "tier": "great",
+     "vs_azure": {
+      "adequacy": 2.8,
+      "adequacy_ci95": [
+       0.2,
+       5.8
+      ],
+      "major_rate": -0.04,
+      "major_rate_ci95": [
+       -0.09,
+       0.01
+      ]
+     },
+     "english_wer": 3.48
+    }
+   }
+  },
+  "km": {
+   "lang": "km",
+   "name": "Khmer",
+   "translator": "sol62",
+   "n": 100,
+   "dropped": 0,
+   "by": {
+    "clean": {
+     "adequacy": 98.8,
+     "major_rate": 0.01,
+     "tier": "excellent",
+     "vs_azure": {
+      "adequacy": 5.0,
+      "adequacy_ci95": [
+       2.8,
+       7.5
+      ],
+      "major_rate": -0.03,
+      "major_rate_ci95": [
+       -0.06,
+       0.0
+      ]
+     }
+    },
+    "azure": {
+     "adequacy": 93.8,
+     "major_rate": 0.04,
+     "tier": "great",
+     "english_wer": 4.44
+    },
+    "mai": {
+     "adequacy": 95.8,
+     "major_rate": 0.02,
+     "tier": "excellent",
+     "vs_azure": {
+      "adequacy": 2.0,
+      "adequacy_ci95": [
+       0.0,
+       4.2
+      ],
+      "major_rate": -0.02,
+      "major_rate_ci95": [
+       -0.05,
+       0.0
+      ]
+     },
+     "english_wer": 3.58
+    }
+   }
+  },
+  "kn": {
+   "lang": "kn",
+   "name": "Kannada",
+   "translator": "terra",
+   "n": 100,
+   "dropped": 0,
+   "by": {
+    "clean": {
+     "adequacy": 97.5,
+     "major_rate": 0.01,
+     "tier": "excellent",
+     "vs_azure": {
+      "adequacy": 2.5,
+      "adequacy_ci95": [
+       0.2,
+       5.2
+      ],
+      "major_rate": -0.02,
+      "major_rate_ci95": [
+       -0.05,
+       0.0
+      ]
+     }
+    },
+    "azure": {
+     "adequacy": 95.0,
+     "major_rate": 0.03,
+     "tier": "great",
+     "english_wer": 4.43
+    },
+    "mai": {
+     "adequacy": 95.5,
+     "major_rate": 0.03,
+     "tier": "great",
+     "vs_azure": {
+      "adequacy": 0.5,
+      "adequacy_ci95": [
+       -1.0,
+       2.2
+      ],
+      "major_rate": 0.0,
+      "major_rate_ci95": [
+       0.0,
+       0.0
+      ]
+     },
+     "english_wer": 3.31
+    }
+   }
+  },
+  "ko": {
+   "lang": "ko",
+   "name": "Korean",
+   "translator": "gemma",
+   "n": 100,
+   "dropped": 0,
+   "by": {
+    "clean": {
+     "adequacy": 98.0,
+     "major_rate": 0.01,
+     "tier": "excellent",
+     "vs_azure": {
+      "adequacy": 4.8,
+      "adequacy_ci95": [
+       1.2,
+       8.5
+      ],
+      "major_rate": -0.07,
+      "major_rate_ci95": [
+       -0.12,
+       -0.02
+      ]
+     }
+    },
+    "azure": {
+     "adequacy": 93.2,
+     "major_rate": 0.08,
+     "tier": "good",
+     "english_wer": 5.61
+    },
+    "mai": {
+     "adequacy": 93.0,
+     "major_rate": 0.08,
+     "tier": "good",
+     "vs_azure": {
+      "adequacy": -0.2,
+      "adequacy_ci95": [
+       -2.8,
+       2.2
+      ],
+      "major_rate": 0.0,
+      "major_rate_ci95": [
+       -0.04,
+       0.04
+      ]
+     },
+     "english_wer": 4.5
+    }
+   }
+  },
+  "lo": {
+   "lang": "lo",
+   "name": "Lao",
+   "translator": "terra",
+   "n": 99,
+   "dropped": 0,
+   "by": {
+    "clean": {
+     "adequacy": 97.7,
+     "major_rate": 0.0,
+     "tier": "excellent",
+     "vs_azure": {
+      "adequacy": 3.8,
+      "adequacy_ci95": [
+       1.3,
+       6.6
+      ],
+      "major_rate": -0.051,
+      "major_rate_ci95": [
+       -0.101,
+       -0.01
+      ]
+     }
+    },
+    "azure": {
+     "adequacy": 93.9,
+     "major_rate": 0.051,
+     "tier": "good",
+     "english_wer": 4.11
+    },
+    "mai": {
+     "adequacy": 94.9,
+     "major_rate": 0.04,
+     "tier": "great",
+     "vs_azure": {
+      "adequacy": 1.0,
+      "adequacy_ci95": [
+       -0.5,
+       2.5
+      ],
+      "major_rate": -0.01,
+      "major_rate_ci95": [
+       -0.03,
+       0.0
+      ]
+     },
+     "english_wer": 3.55
+    }
+   }
+  },
+  "lt": {
+   "lang": "lt",
+   "name": "Lithuanian",
+   "translator": "terra",
+   "n": 100,
+   "dropped": 0,
+   "by": {
+    "clean": {
+     "adequacy": 96.8,
+     "major_rate": 0.0,
+     "tier": "excellent",
+     "vs_azure": {
+      "adequacy": 6.0,
+      "adequacy_ci95": [
+       2.8,
+       9.8
+      ],
+      "major_rate": -0.07,
+      "major_rate_ci95": [
+       -0.12,
+       -0.02
+      ]
+     }
+    },
+    "azure": {
+     "adequacy": 90.8,
+     "major_rate": 0.07,
+     "tier": "good",
+     "english_wer": 5.04
+    },
+    "mai": {
+     "adequacy": 93.5,
+     "major_rate": 0.05,
+     "tier": "great",
+     "vs_azure": {
+      "adequacy": 2.8,
+      "adequacy_ci95": [
+       0.0,
+       6.0
+      ],
+      "major_rate": -0.02,
+      "major_rate_ci95": [
+       -0.07,
+       0.03
+      ]
+     },
+     "english_wer": 3.75
+    }
+   }
+  },
+  "lv": {
+   "lang": "lv",
+   "name": "Latvian",
+   "translator": "terra",
+   "n": 100,
+   "dropped": 0,
+   "by": {
+    "clean": {
+     "adequacy": 97.0,
+     "major_rate": 0.02,
+     "tier": "excellent",
+     "vs_azure": {
+      "adequacy": 6.8,
+      "adequacy_ci95": [
+       3.5,
+       10.2
+      ],
+      "major_rate": -0.07,
+      "major_rate_ci95": [
+       -0.13,
+       -0.02
+      ]
+     }
+    },
+    "azure": {
+     "adequacy": 90.2,
+     "major_rate": 0.09,
+     "tier": "good",
+     "english_wer": 4.05
+    },
+    "mai": {
+     "adequacy": 94.2,
+     "major_rate": 0.05,
+     "tier": "great",
+     "vs_azure": {
+      "adequacy": 4.0,
+      "adequacy_ci95": [
+       1.5,
+       6.5
+      ],
+      "major_rate": -0.04,
+      "major_rate_ci95": [
+       -0.09,
+       0.0
+      ]
+     },
+     "english_wer": 3.43
+    }
+   }
+  },
+  "mk": {
+   "lang": "mk",
+   "name": "Macedonian",
+   "translator": "terra",
+   "n": 100,
+   "dropped": 0,
+   "by": {
+    "clean": {
+     "adequacy": 98.5,
+     "major_rate": 0.0,
+     "tier": "excellent",
+     "vs_azure": {
+      "adequacy": 6.5,
+      "adequacy_ci95": [
+       3.2,
+       10.2
+      ],
+      "major_rate": -0.06,
+      "major_rate_ci95": [
+       -0.11,
+       -0.02
+      ]
+     }
+    },
+    "azure": {
+     "adequacy": 92.0,
+     "major_rate": 0.06,
+     "tier": "good",
+     "english_wer": 5.07
+    },
+    "mai": {
+     "adequacy": 95.8,
+     "major_rate": 0.04,
+     "tier": "great",
+     "vs_azure": {
+      "adequacy": 3.8,
+      "adequacy_ci95": [
+       1.2,
+       6.2
+      ],
+      "major_rate": -0.02,
+      "major_rate_ci95": [
+       -0.06,
+       0.02
+      ]
+     },
+     "english_wer": 3.97
+    }
+   }
+  },
+  "ml": {
+   "lang": "ml",
+   "name": "Malayalam",
+   "translator": "terra",
+   "n": 100,
+   "dropped": 0,
+   "by": {
+    "clean": {
+     "adequacy": 97.8,
+     "major_rate": 0.01,
+     "tier": "excellent",
+     "vs_azure": {
+      "adequacy": 4.5,
+      "adequacy_ci95": [
+       1.8,
+       7.8
+      ],
+      "major_rate": -0.04,
+      "major_rate_ci95": [
+       -0.08,
+       -0.01
+      ]
+     }
+    },
+    "azure": {
+     "adequacy": 93.2,
+     "major_rate": 0.05,
+     "tier": "great",
+     "english_wer": 5.44
+    },
+    "mai": {
+     "adequacy": 92.5,
+     "major_rate": 0.06,
+     "tier": "good",
+     "vs_azure": {
+      "adequacy": -0.8,
+      "adequacy_ci95": [
+       -3.0,
+       1.2
+      ],
+      "major_rate": 0.01,
+      "major_rate_ci95": [
+       -0.02,
+       0.05
+      ]
+     },
+     "english_wer": 4.11
+    }
+   }
+  },
+  "mn": {
+   "lang": "mn",
+   "name": "Mongolian",
+   "translator": "terra",
+   "n": 100,
+   "dropped": 0,
+   "by": {
+    "clean": {
+     "adequacy": 96.8,
+     "major_rate": 0.02,
+     "tier": "excellent",
+     "vs_azure": {
+      "adequacy": 7.0,
+      "adequacy_ci95": [
+       4.0,
+       10.2
+      ],
+      "major_rate": -0.04,
+      "major_rate_ci95": [
+       -0.09,
+       0.0
+      ]
+     }
+    },
+    "azure": {
+     "adequacy": 89.8,
+     "major_rate": 0.06,
+     "tier": "good",
+     "english_wer": 4.74
+    },
+    "mai": {
+     "adequacy": 91.5,
+     "major_rate": 0.06,
+     "tier": "good",
+     "vs_azure": {
+      "adequacy": 1.8,
+      "adequacy_ci95": [
+       -0.8,
+       4.5
+      ],
+      "major_rate": 0.0,
+      "major_rate_ci95": [
+       -0.03,
+       0.03
+      ]
+     },
+     "english_wer": 3.16
+    }
+   }
+  },
+  "mr": {
+   "lang": "mr",
+   "name": "Marathi",
+   "translator": "gemma",
+   "n": 100,
+   "dropped": 0,
+   "by": {
+    "clean": {
+     "adequacy": 97.8,
+     "major_rate": 0.0,
+     "tier": "excellent",
+     "vs_azure": {
+      "adequacy": 7.0,
+      "adequacy_ci95": [
+       3.8,
+       11.0
+      ],
+      "major_rate": -0.08,
+      "major_rate_ci95": [
+       -0.14,
+       -0.03
+      ]
+     }
+    },
+    "azure": {
+     "adequacy": 90.8,
+     "major_rate": 0.08,
+     "tier": "good",
+     "english_wer": 5.15
+    },
+    "mai": {
+     "adequacy": 91.8,
+     "major_rate": 0.06,
+     "tier": "good",
+     "vs_azure": {
+      "adequacy": 1.0,
+      "adequacy_ci95": [
+       -1.5,
+       3.5
+      ],
+      "major_rate": -0.02,
+      "major_rate_ci95": [
+       -0.06,
+       0.02
+      ]
+     },
+     "english_wer": 4.07
+    }
+   }
+  },
+  "ms": {
+   "lang": "ms",
+   "name": "Malay",
+   "translator": "gemma",
+   "n": 100,
+   "dropped": 0,
+   "by": {
+    "clean": {
+     "adequacy": 98.5,
+     "major_rate": 0.0,
+     "tier": "excellent",
+     "vs_azure": {
+      "adequacy": 8.8,
+      "adequacy_ci95": [
+       5.2,
+       12.2
+      ],
+      "major_rate": -0.1,
+      "major_rate_ci95": [
+       -0.16,
+       -0.05
+      ]
+     }
+    },
+    "azure": {
+     "adequacy": 89.8,
+     "major_rate": 0.1,
+     "tier": "good",
+     "english_wer": 4.79
+    },
+    "mai": {
+     "adequacy": 94.8,
+     "major_rate": 0.04,
+     "tier": "great",
+     "vs_azure": {
+      "adequacy": 5.0,
+      "adequacy_ci95": [
+       2.0,
+       8.2
+      ],
+      "major_rate": -0.06,
+      "major_rate_ci95": [
+       -0.12,
+       -0.01
+      ]
+     },
+     "english_wer": 3.16
+    }
+   }
+  },
+  "my": {
+   "lang": "my",
+   "name": "Burmese",
+   "translator": "gemma",
+   "n": 99,
+   "dropped": 0,
+   "by": {
+    "clean": {
+     "adequacy": 98.2,
+     "major_rate": 0.0,
+     "tier": "excellent",
+     "vs_azure": {
+      "adequacy": 7.3,
+      "adequacy_ci95": [
+       4.3,
+       10.6
+      ],
+      "major_rate": -0.061,
+      "major_rate_ci95": [
+       -0.111,
+       -0.02
+      ]
+     }
+    },
+    "azure": {
+     "adequacy": 90.9,
+     "major_rate": 0.061,
+     "tier": "good",
+     "english_wer": 4.45
+    },
+    "mai": {
+     "adequacy": 92.9,
+     "major_rate": 0.04,
+     "tier": "great",
+     "vs_azure": {
+      "adequacy": 2.0,
+      "adequacy_ci95": [
+       -0.8,
+       5.1
+      ],
+      "major_rate": -0.02,
+      "major_rate_ci95": [
+       -0.071,
+       0.03
+      ]
+     },
+     "english_wer": 3.32
+    }
+   }
+  },
+  "nb": {
+   "lang": "nb",
+   "name": "Norwegian Bokm\u00e5l",
+   "translator": "gemma",
+   "n": 100,
+   "dropped": 0,
+   "by": {
+    "clean": {
+     "adequacy": 98.2,
+     "major_rate": 0.0,
+     "tier": "excellent",
+     "vs_azure": {
+      "adequacy": 6.8,
+      "adequacy_ci95": [
+       3.5,
+       10.0
+      ],
+      "major_rate": -0.06,
+      "major_rate_ci95": [
+       -0.11,
+       -0.02
+      ]
+     }
+    },
+    "azure": {
+     "adequacy": 91.5,
+     "major_rate": 0.06,
+     "tier": "good",
+     "english_wer": 4.79
+    },
+    "mai": {
+     "adequacy": 92.5,
+     "major_rate": 0.06,
+     "tier": "good",
+     "vs_azure": {
+      "adequacy": 1.0,
+      "adequacy_ci95": [
+       -0.8,
+       2.8
+      ],
+      "major_rate": 0.0,
+      "major_rate_ci95": [
+       -0.03,
+       0.03
+      ]
+     },
+     "english_wer": 3.39
+    }
+   }
+  },
+  "ne": {
+   "lang": "ne",
+   "name": "Nepali",
+   "translator": "gemma",
+   "n": 100,
+   "dropped": 0,
+   "by": {
+    "clean": {
+     "adequacy": 95.0,
+     "major_rate": 0.05,
+     "tier": "great",
+     "vs_azure": {
+      "adequacy": 5.8,
+      "adequacy_ci95": [
+       2.5,
+       9.5
+      ],
+      "major_rate": -0.06,
+      "major_rate_ci95": [
+       -0.12,
+       -0.01
+      ]
+     }
+    },
+    "azure": {
+     "adequacy": 89.2,
+     "major_rate": 0.11,
+     "tier": "fair",
+     "english_wer": 3.85
+    },
+    "mai": {
+     "adequacy": 90.8,
+     "major_rate": 0.07,
+     "tier": "good",
+     "vs_azure": {
+      "adequacy": 1.5,
+      "adequacy_ci95": [
+       -1.0,
+       4.5
+      ],
+      "major_rate": -0.04,
+      "major_rate_ci95": [
+       -0.09,
+       -0.01
+      ]
+     },
+     "english_wer": 2.84
+    }
+   }
+  },
+  "nl": {
+   "lang": "nl",
+   "name": "Dutch",
+   "translator": "gemma",
+   "n": 100,
+   "dropped": 0,
+   "by": {
+    "clean": {
+     "adequacy": 96.8,
+     "major_rate": 0.01,
+     "tier": "excellent",
+     "vs_azure": {
+      "adequacy": 8.0,
+      "adequacy_ci95": [
+       4.5,
+       11.8
+      ],
+      "major_rate": -0.09,
+      "major_rate_ci95": [
+       -0.15,
+       -0.04
+      ]
+     }
+    },
+    "azure": {
+     "adequacy": 88.8,
+     "major_rate": 0.1,
+     "tier": "good",
+     "english_wer": 4.49
+    },
+    "mai": {
+     "adequacy": 90.5,
+     "major_rate": 0.07,
+     "tier": "good",
+     "vs_azure": {
+      "adequacy": 1.8,
+      "adequacy_ci95": [
+       -1.8,
+       5.0
+      ],
+      "major_rate": -0.03,
+      "major_rate_ci95": [
+       -0.09,
+       0.02
+      ]
+     },
+     "english_wer": 2.83
+    }
+   }
+  },
+  "pa": {
+   "lang": "pa",
+   "name": "Punjabi",
+   "translator": "gemma",
+   "n": 100,
+   "dropped": 0,
+   "by": {
+    "clean": {
+     "adequacy": 97.8,
+     "major_rate": 0.0,
+     "tier": "excellent",
+     "vs_azure": {
+      "adequacy": 8.5,
+      "adequacy_ci95": [
+       5.0,
+       12.2
+      ],
+      "major_rate": -0.1,
+      "major_rate_ci95": [
+       -0.16,
+       -0.05
+      ]
+     }
+    },
+    "azure": {
+     "adequacy": 89.2,
+     "major_rate": 0.1,
+     "tier": "good",
+     "english_wer": 4.02
+    },
+    "mai": {
+     "adequacy": 91.5,
+     "major_rate": 0.07,
+     "tier": "good",
+     "vs_azure": {
+      "adequacy": 2.2,
+      "adequacy_ci95": [
+       -0.8,
+       5.2
+      ],
+      "major_rate": -0.03,
+      "major_rate_ci95": [
+       -0.09,
+       0.03
+      ]
+     },
+     "english_wer": 3.45
+    }
+   }
+  },
+  "pl": {
+   "lang": "pl",
+   "name": "Polish",
+   "translator": "gemma",
+   "n": 100,
+   "dropped": 0,
+   "by": {
+    "clean": {
+     "adequacy": 97.0,
+     "major_rate": 0.0,
+     "tier": "excellent",
+     "vs_azure": {
+      "adequacy": 8.0,
+      "adequacy_ci95": [
+       4.5,
+       12.0
+      ],
+      "major_rate": -0.08,
+      "major_rate_ci95": [
+       -0.14,
+       -0.03
+      ]
+     }
+    },
+    "azure": {
+     "adequacy": 89.0,
+     "major_rate": 0.08,
+     "tier": "good",
+     "english_wer": 5.09
+    },
+    "mai": {
+     "adequacy": 88.8,
+     "major_rate": 0.09,
+     "tier": "good",
+     "vs_azure": {
+      "adequacy": -0.2,
+      "adequacy_ci95": [
+       -3.0,
+       2.5
+      ],
+      "major_rate": 0.01,
+      "major_rate_ci95": [
+       -0.04,
+       0.06
+      ]
+     },
+     "english_wer": 3.76
+    }
+   }
+  },
+  "pt-BR": {
+   "lang": "pt-BR",
+   "name": "Portuguese (Brazil)",
+   "translator": "gemma",
+   "n": 100,
+   "dropped": 0,
+   "by": {
+    "clean": {
+     "adequacy": 99.2,
+     "major_rate": 0.0,
+     "tier": "excellent",
+     "vs_azure": {
+      "adequacy": 10.2,
+      "adequacy_ci95": [
+       6.8,
+       13.8
+      ],
+      "major_rate": -0.11,
+      "major_rate_ci95": [
+       -0.17,
+       -0.05
+      ]
+     }
+    },
+    "azure": {
+     "adequacy": 89.0,
+     "major_rate": 0.11,
+     "tier": "fair",
+     "english_wer": 4.33
+    },
+    "mai": {
+     "adequacy": 92.5,
+     "major_rate": 0.08,
+     "tier": "good",
+     "vs_azure": {
+      "adequacy": 3.5,
+      "adequacy_ci95": [
+       0.8,
+       6.0
+      ],
+      "major_rate": -0.03,
+      "major_rate_ci95": [
+       -0.08,
+       0.02
+      ]
+     },
+     "english_wer": 3.27
+    }
+   }
+  },
+  "ro": {
+   "lang": "ro",
+   "name": "Romanian",
+   "translator": "terra",
+   "n": 100,
+   "dropped": 0,
+   "by": {
+    "clean": {
+     "adequacy": 98.8,
+     "major_rate": 0.0,
+     "tier": "excellent",
+     "vs_azure": {
+      "adequacy": 4.8,
+      "adequacy_ci95": [
+       1.8,
+       8.0
+      ],
+      "major_rate": -0.07,
+      "major_rate_ci95": [
+       -0.12,
+       -0.02
+      ]
+     }
+    },
+    "azure": {
+     "adequacy": 94.0,
+     "major_rate": 0.07,
+     "tier": "good",
+     "english_wer": 4.07
+    },
+    "mai": {
+     "adequacy": 95.8,
+     "major_rate": 0.05,
+     "tier": "great",
+     "vs_azure": {
+      "adequacy": 1.8,
+      "adequacy_ci95": [
+       -0.8,
+       4.5
+      ],
+      "major_rate": -0.02,
+      "major_rate_ci95": [
+       -0.07,
+       0.03
+      ]
+     },
+     "english_wer": 3.0
+    }
+   }
+  },
+  "ru": {
+   "lang": "ru",
+   "name": "Russian",
+   "translator": "terra",
+   "n": 100,
+   "dropped": 0,
+   "by": {
+    "clean": {
+     "adequacy": 99.0,
+     "major_rate": 0.0,
+     "tier": "excellent",
+     "vs_azure": {
+      "adequacy": 3.5,
+      "adequacy_ci95": [
+       1.0,
+       6.2
+      ],
+      "major_rate": -0.06,
+      "major_rate_ci95": [
+       -0.11,
+       -0.02
+      ]
+     }
+    },
+    "azure": {
+     "adequacy": 95.5,
+     "major_rate": 0.06,
+     "tier": "good",
+     "english_wer": 4.04
+    },
+    "mai": {
+     "adequacy": 95.8,
+     "major_rate": 0.05,
+     "tier": "great",
+     "vs_azure": {
+      "adequacy": 0.2,
+      "adequacy_ci95": [
+       -2.2,
+       3.0
+      ],
+      "major_rate": -0.01,
+      "major_rate_ci95": [
+       -0.05,
+       0.04
+      ]
+     },
+     "english_wer": 2.84
+    }
+   }
+  },
+  "sd": {
+   "lang": "sd",
+   "name": "Sindhi",
+   "translator": "terra",
+   "n": 100,
+   "dropped": 0,
+   "by": {
+    "clean": {
+     "adequacy": 98.0,
+     "major_rate": 0.0,
+     "tier": "excellent",
+     "vs_azure": {
+      "adequacy": 3.0,
+      "adequacy_ci95": [
+       0.8,
+       5.5
+      ],
+      "major_rate": -0.02,
+      "major_rate_ci95": [
+       -0.05,
+       0.0
+      ]
+     }
+    },
+    "azure": {
+     "adequacy": 95.0,
+     "major_rate": 0.02,
+     "tier": "excellent",
+     "english_wer": 4.59
+    },
+    "mai": {
+     "adequacy": 97.0,
+     "major_rate": 0.01,
+     "tier": "excellent",
+     "vs_azure": {
+      "adequacy": 2.0,
+      "adequacy_ci95": [
+       0.0,
+       4.5
+      ],
+      "major_rate": -0.01,
+      "major_rate_ci95": [
+       -0.03,
+       0.0
+      ]
+     },
+     "english_wer": 4.07
+    }
+   }
+  },
+  "sk": {
+   "lang": "sk",
+   "name": "Slovak",
+   "translator": "terra",
+   "n": 100,
+   "dropped": 0,
+   "by": {
+    "clean": {
+     "adequacy": 97.8,
+     "major_rate": 0.01,
+     "tier": "excellent",
+     "vs_azure": {
+      "adequacy": 6.8,
+      "adequacy_ci95": [
+       3.5,
+       10.5
+      ],
+      "major_rate": -0.08,
+      "major_rate_ci95": [
+       -0.14,
+       -0.03
+      ]
+     }
+    },
+    "azure": {
+     "adequacy": 91.0,
+     "major_rate": 0.09,
+     "tier": "good",
+     "english_wer": 5.33
+    },
+    "mai": {
+     "adequacy": 91.8,
+     "major_rate": 0.07,
+     "tier": "good",
+     "vs_azure": {
+      "adequacy": 0.8,
+      "adequacy_ci95": [
+       -1.8,
+       3.2
+      ],
+      "major_rate": -0.02,
+      "major_rate_ci95": [
+       -0.07,
+       0.03
+      ]
+     },
+     "english_wer": 4.42
+    }
+   }
+  },
+  "sl": {
+   "lang": "sl",
+   "name": "Slovenian",
+   "translator": "terra",
+   "n": 100,
+   "dropped": 0,
+   "by": {
+    "clean": {
+     "adequacy": 97.0,
+     "major_rate": 0.01,
+     "tier": "excellent",
+     "vs_azure": {
+      "adequacy": 2.5,
+      "adequacy_ci95": [
+       0.5,
+       5.0
+      ],
+      "major_rate": -0.02,
+      "major_rate_ci95": [
+       -0.05,
+       0.0
+      ]
+     }
+    },
+    "azure": {
+     "adequacy": 94.5,
+     "major_rate": 0.03,
+     "tier": "great",
+     "english_wer": 4.18
+    },
+    "mai": {
+     "adequacy": 95.0,
+     "major_rate": 0.03,
+     "tier": "great",
+     "vs_azure": {
+      "adequacy": 0.5,
+      "adequacy_ci95": [
+       -1.2,
+       2.2
+      ],
+      "major_rate": 0.0,
+      "major_rate_ci95": [
+       0.0,
+       0.0
+      ]
+     },
+     "english_wer": 3.56
+    }
+   }
+  },
+  "sr": {
+   "lang": "sr",
+   "name": "Serbian",
+   "translator": "terra",
+   "n": 100,
+   "dropped": 0,
+   "by": {
+    "clean": {
+     "adequacy": 98.2,
+     "major_rate": 0.0,
+     "tier": "excellent",
+     "vs_azure": {
+      "adequacy": 5.0,
+      "adequacy_ci95": [
+       2.0,
+       8.8
+      ],
+      "major_rate": -0.09,
+      "major_rate_ci95": [
+       -0.15,
+       -0.04
+      ]
+     }
+    },
+    "azure": {
+     "adequacy": 93.2,
+     "major_rate": 0.09,
+     "tier": "good",
+     "english_wer": 4.11
+    },
+    "mai": {
+     "adequacy": 95.0,
+     "major_rate": 0.04,
+     "tier": "great",
+     "vs_azure": {
+      "adequacy": 1.8,
+      "adequacy_ci95": [
+       -1.0,
+       5.0
+      ],
+      "major_rate": -0.05,
+      "major_rate_ci95": [
+       -0.1,
+       -0.01
+      ]
+     },
+     "english_wer": 3.33
+    }
+   }
+  },
+  "sv": {
+   "lang": "sv",
+   "name": "Swedish",
+   "translator": "terra",
+   "n": 100,
+   "dropped": 0,
+   "by": {
+    "clean": {
+     "adequacy": 99.0,
+     "major_rate": 0.0,
+     "tier": "excellent",
+     "vs_azure": {
+      "adequacy": 6.0,
+      "adequacy_ci95": [
+       2.8,
+       10.0
+      ],
+      "major_rate": -0.05,
+      "major_rate_ci95": [
+       -0.09,
+       -0.01
+      ]
+     }
+    },
+    "azure": {
+     "adequacy": 93.0,
+     "major_rate": 0.05,
+     "tier": "great",
+     "english_wer": 4.01
+    },
+    "mai": {
+     "adequacy": 94.2,
+     "major_rate": 0.04,
+     "tier": "great",
+     "vs_azure": {
+      "adequacy": 1.2,
+      "adequacy_ci95": [
+       -1.2,
+       4.0
+      ],
+      "major_rate": -0.01,
+      "major_rate_ci95": [
+       -0.04,
+       0.02
+      ]
+     },
+     "english_wer": 3.75
+    }
+   }
+  },
+  "sw": {
+   "lang": "sw",
+   "name": "Swahili",
+   "translator": "terra",
+   "n": 94,
+   "dropped": 0,
+   "by": {
+    "clean": {
+     "adequacy": 96.8,
+     "major_rate": 0.0,
+     "tier": "excellent",
+     "vs_azure": {
+      "adequacy": 3.7,
+      "adequacy_ci95": [
+       0.8,
+       7.2
+      ],
+      "major_rate": -0.064,
+      "major_rate_ci95": [
+       -0.117,
+       -0.021
+      ]
+     }
+    },
+    "azure": {
+     "adequacy": 93.1,
+     "major_rate": 0.064,
+     "tier": "good",
+     "english_wer": 4.48
+    },
+    "mai": {
+     "adequacy": 93.1,
+     "major_rate": 0.053,
+     "tier": "good",
+     "vs_azure": {
+      "adequacy": 0.0,
+      "adequacy_ci95": [
+       -2.7,
+       2.4
+      ],
+      "major_rate": -0.011,
+      "major_rate_ci95": [
+       -0.053,
+       0.032
+      ]
+     },
+     "english_wer": 3.62
+    }
+   }
+  },
+  "ta": {
+   "lang": "ta",
+   "name": "Tamil",
+   "translator": "terra",
+   "n": 98,
+   "dropped": 0,
+   "by": {
+    "clean": {
+     "adequacy": 97.7,
+     "major_rate": 0.01,
+     "tier": "excellent",
+     "vs_azure": {
+      "adequacy": 3.8,
+      "adequacy_ci95": [
+       1.0,
+       6.9
+      ],
+      "major_rate": -0.051,
+      "major_rate_ci95": [
+       -0.102,
+       -0.01
+      ]
+     }
+    },
+    "azure": {
+     "adequacy": 93.9,
+     "major_rate": 0.061,
+     "tier": "good",
+     "english_wer": 4.4
+    },
+    "mai": {
+     "adequacy": 95.7,
+     "major_rate": 0.031,
+     "tier": "great",
+     "vs_azure": {
+      "adequacy": 1.8,
+      "adequacy_ci95": [
+       -1.0,
+       4.6
+      ],
+      "major_rate": -0.031,
+      "major_rate_ci95": [
+       -0.082,
+       0.01
+      ]
+     },
+     "english_wer": 3.04
+    }
+   }
+  },
+  "te": {
+   "lang": "te",
+   "name": "Telugu",
+   "translator": "terra",
+   "n": 100,
+   "dropped": 0,
+   "by": {
+    "clean": {
+     "adequacy": 99.0,
+     "major_rate": 0.0,
+     "tier": "excellent",
+     "vs_azure": {
+      "adequacy": 5.8,
+      "adequacy_ci95": [
+       3.0,
+       8.5
+      ],
+      "major_rate": -0.04,
+      "major_rate_ci95": [
+       -0.08,
+       -0.01
+      ]
+     }
+    },
+    "azure": {
+     "adequacy": 93.2,
+     "major_rate": 0.04,
+     "tier": "great",
+     "english_wer": 3.73
+    },
+    "mai": {
+     "adequacy": 95.5,
+     "major_rate": 0.02,
+     "tier": "excellent",
+     "vs_azure": {
+      "adequacy": 2.2,
+      "adequacy_ci95": [
+       -0.5,
+       5.0
+      ],
+      "major_rate": -0.02,
+      "major_rate_ci95": [
+       -0.06,
+       0.02
+      ]
+     },
+     "english_wer": 2.89
+    }
+   }
+  },
+  "th": {
+   "lang": "th",
+   "name": "Thai",
+   "translator": "gemma",
+   "n": 100,
+   "dropped": 0,
+   "by": {
+    "clean": {
+     "adequacy": 97.0,
+     "major_rate": 0.0,
+     "tier": "excellent",
+     "vs_azure": {
+      "adequacy": 4.0,
+      "adequacy_ci95": [
+       1.2,
+       6.8
+      ],
+      "major_rate": -0.05,
+      "major_rate_ci95": [
+       -0.1,
+       -0.01
+      ]
+     }
+    },
+    "azure": {
+     "adequacy": 93.0,
+     "major_rate": 0.05,
+     "tier": "great",
+     "english_wer": 4.79
+    },
+    "mai": {
+     "adequacy": 93.8,
+     "major_rate": 0.03,
+     "tier": "great",
+     "vs_azure": {
+      "adequacy": 0.8,
+      "adequacy_ci95": [
+       -2.0,
+       3.5
+      ],
+      "major_rate": -0.02,
+      "major_rate_ci95": [
+       -0.07,
+       0.03
+      ]
+     },
+     "english_wer": 3.66
+    }
+   }
+  },
+  "tr": {
+   "lang": "tr",
+   "name": "Turkish",
+   "translator": "gemma",
+   "n": 100,
+   "dropped": 0,
+   "by": {
+    "clean": {
+     "adequacy": 97.5,
+     "major_rate": 0.01,
+     "tier": "excellent",
+     "vs_azure": {
+      "adequacy": 7.0,
+      "adequacy_ci95": [
+       3.5,
+       10.8
+      ],
+      "major_rate": -0.1,
+      "major_rate_ci95": [
+       -0.16,
+       -0.05
+      ]
+     }
+    },
+    "azure": {
+     "adequacy": 90.5,
+     "major_rate": 0.11,
+     "tier": "fair",
+     "english_wer": 3.29
+    },
+    "mai": {
+     "adequacy": 92.0,
+     "major_rate": 0.09,
+     "tier": "good",
+     "vs_azure": {
+      "adequacy": 1.5,
+      "adequacy_ci95": [
+       -0.8,
+       3.8
+      ],
+      "major_rate": -0.02,
+      "major_rate_ci95": [
+       -0.06,
+       0.02
+      ]
+     },
+     "english_wer": 2.84
+    }
+   }
+  },
+  "uk": {
+   "lang": "uk",
+   "name": "Ukrainian",
+   "translator": "terra",
+   "n": 100,
+   "dropped": 0,
+   "by": {
+    "clean": {
+     "adequacy": 98.2,
+     "major_rate": 0.0,
+     "tier": "excellent",
+     "vs_azure": {
+      "adequacy": 4.2,
+      "adequacy_ci95": [
+       1.5,
+       7.2
+      ],
+      "major_rate": -0.03,
+      "major_rate_ci95": [
+       -0.07,
+       0.0
+      ]
+     }
+    },
+    "azure": {
+     "adequacy": 94.0,
+     "major_rate": 0.03,
+     "tier": "great",
+     "english_wer": 4.35
+    },
+    "mai": {
+     "adequacy": 96.2,
+     "major_rate": 0.03,
+     "tier": "great",
+     "vs_azure": {
+      "adequacy": 2.2,
+      "adequacy_ci95": [
+       0.2,
+       4.5
+      ],
+      "major_rate": 0.0,
+      "major_rate_ci95": [
+       -0.03,
+       0.03
+      ]
+     },
+     "english_wer": 3.56
+    }
+   }
+  },
+  "ur": {
+   "lang": "ur",
+   "name": "Urdu",
+   "translator": "gemma",
+   "n": 100,
+   "dropped": 0,
+   "by": {
+    "clean": {
+     "adequacy": 96.8,
+     "major_rate": 0.02,
+     "tier": "excellent",
+     "vs_azure": {
+      "adequacy": 6.8,
+      "adequacy_ci95": [
+       3.0,
+       10.8
+      ],
+      "major_rate": -0.08,
+      "major_rate_ci95": [
+       -0.14,
+       -0.02
+      ]
+     }
+    },
+    "azure": {
+     "adequacy": 90.0,
+     "major_rate": 0.1,
+     "tier": "good",
+     "english_wer": 4.15
+    },
+    "mai": {
+     "adequacy": 91.8,
+     "major_rate": 0.07,
+     "tier": "good",
+     "vs_azure": {
+      "adequacy": 1.8,
+      "adequacy_ci95": [
+       -1.8,
+       5.5
+      ],
+      "major_rate": -0.03,
+      "major_rate_ci95": [
+       -0.09,
+       0.03
+      ]
+     },
+     "english_wer": 3.22
+    }
+   }
+  },
+  "uz": {
+   "lang": "uz",
+   "name": "Uzbek",
+   "translator": "terra",
+   "n": 100,
+   "dropped": 0,
+   "by": {
+    "clean": {
+     "adequacy": 98.5,
+     "major_rate": 0.0,
+     "tier": "excellent",
+     "vs_azure": {
+      "adequacy": 5.0,
+      "adequacy_ci95": [
+       2.5,
+       7.8
+      ],
+      "major_rate": -0.05,
+      "major_rate_ci95": [
+       -0.09,
+       -0.01
+      ]
+     }
+    },
+    "azure": {
+     "adequacy": 93.5,
+     "major_rate": 0.05,
+     "tier": "great",
+     "english_wer": 5.24
+    },
+    "mai": {
+     "adequacy": 96.5,
+     "major_rate": 0.02,
+     "tier": "excellent",
+     "vs_azure": {
+      "adequacy": 3.0,
+      "adequacy_ci95": [
+       0.0,
+       6.0
+      ],
+      "major_rate": -0.03,
+      "major_rate_ci95": [
+       -0.08,
+       0.02
+      ]
+     },
+     "english_wer": 3.91
+    }
+   }
+  },
+  "vi": {
+   "lang": "vi",
+   "name": "Vietnamese",
+   "translator": "gemma",
+   "n": 100,
+   "dropped": 0,
+   "by": {
+    "clean": {
+     "adequacy": 98.2,
+     "major_rate": 0.0,
+     "tier": "excellent",
+     "vs_azure": {
+      "adequacy": 7.2,
+      "adequacy_ci95": [
+       4.2,
+       11.0
+      ],
+      "major_rate": -0.07,
+      "major_rate_ci95": [
+       -0.12,
+       -0.03
+      ]
+     }
+    },
+    "azure": {
+     "adequacy": 91.0,
+     "major_rate": 0.07,
+     "tier": "good",
+     "english_wer": 4.31
+    },
+    "mai": {
+     "adequacy": 89.5,
+     "major_rate": 0.09,
+     "tier": "good",
+     "vs_azure": {
+      "adequacy": -1.5,
+      "adequacy_ci95": [
+       -3.8,
+       0.8
+      ],
+      "major_rate": 0.02,
+      "major_rate_ci95": [
+       -0.02,
+       0.06
+      ]
+     },
+     "english_wer": 3.39
+    }
+   }
+  },
+  "yue": {
+   "lang": "yue",
+   "name": "Cantonese",
+   "translator": "gemma",
+   "n": 100,
+   "dropped": 0,
+   "by": {
+    "clean": {
+     "adequacy": 97.8,
+     "major_rate": 0.0,
+     "tier": "excellent",
+     "vs_azure": {
+      "adequacy": 7.8,
+      "adequacy_ci95": [
+       4.5,
+       11.2
+      ],
+      "major_rate": -0.05,
+      "major_rate_ci95": [
+       -0.09,
+       -0.01
+      ]
+     }
+    },
+    "azure": {
+     "adequacy": 90.0,
+     "major_rate": 0.05,
+     "tier": "great",
+     "english_wer": 4.43
+    },
+    "mai": {
+     "adequacy": 92.5,
+     "major_rate": 0.03,
+     "tier": "great",
+     "vs_azure": {
+      "adequacy": 2.5,
+      "adequacy_ci95": [
+       -0.2,
+       5.2
+      ],
+      "major_rate": -0.02,
+      "major_rate_ci95": [
+       -0.07,
+       0.03
+      ]
+     },
+     "english_wer": 3.07
+    }
+   }
+  },
+  "zh-Hans": {
+   "lang": "zh-Hans",
+   "name": "Chinese (Simplified)",
+   "translator": "gemma",
+   "n": 100,
+   "dropped": 0,
+   "by": {
+    "clean": {
+     "adequacy": 96.8,
+     "major_rate": 0.0,
+     "tier": "excellent",
+     "vs_azure": {
+      "adequacy": 5.5,
+      "adequacy_ci95": [
+       2.2,
+       9.0
+      ],
+      "major_rate": -0.08,
+      "major_rate_ci95": [
+       -0.14,
+       -0.03
+      ]
+     }
+    },
+    "azure": {
+     "adequacy": 91.2,
+     "major_rate": 0.08,
+     "tier": "good",
+     "english_wer": 4.91
+    },
+    "mai": {
+     "adequacy": 92.5,
+     "major_rate": 0.06,
+     "tier": "good",
+     "vs_azure": {
+      "adequacy": 1.2,
+      "adequacy_ci95": [
+       -1.8,
+       4.2
+      ],
+      "major_rate": -0.02,
+      "major_rate_ci95": [
+       -0.08,
+       0.03
+      ]
+     },
+     "english_wer": 3.44
+    }
+   }
+  },
+  "zu": {
+   "lang": "zu",
+   "name": "Zulu",
+   "translator": "terra",
+   "n": 100,
+   "dropped": 0,
+   "by": {
+    "clean": {
+     "adequacy": 96.2,
+     "major_rate": 0.02,
+     "tier": "excellent",
+     "vs_azure": {
+      "adequacy": 4.5,
+      "adequacy_ci95": [
+       1.5,
+       7.5
+      ],
+      "major_rate": -0.04,
+      "major_rate_ci95": [
+       -0.09,
+       0.0
+      ]
+     }
+    },
+    "azure": {
+     "adequacy": 91.8,
+     "major_rate": 0.06,
+     "tier": "good",
+     "english_wer": 3.76
+    },
+    "mai": {
+     "adequacy": 93.8,
+     "major_rate": 0.03,
+     "tier": "great",
+     "vs_azure": {
+      "adequacy": 2.0,
+      "adequacy_ci95": [
+       -1.0,
+       5.0
+      ],
+      "major_rate": -0.03,
+      "major_rate_ci95": [
+       -0.07,
+       0.0
+      ]
+     },
+     "english_wer": 2.35
+    }
+   }
+  }
+ }
+}
