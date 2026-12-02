@@ -1,5 +1,9 @@
 # Evaluations
 
+Evaluations of the open stack (its recognisers, translators, voices, cutting and services) live here.
+Product evals for the Lithos apps (routing, recogniser and translator choices, ratings, vendor and cost
+comparisons) now live in a separate private repository; the ones already merged here stay as they are.
+
 | Folder | Contents |
 |---|---|
 | `2026-09-model-eval/` | Translation, recognition and voice evaluations behind [`docs/dev/model-evaluation.md`](../docs/dev/model-evaluation.md). See its README. |
