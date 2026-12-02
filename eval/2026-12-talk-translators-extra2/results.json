@@ -1,0 +1,1688 @@
+{
+ "summary": {
+  "latency": {
+   "gemma": {
+    "calls": 600,
+    "failed": 0,
+    "retried": 1,
+    "first_p50": 568,
+    "total_p50": 568,
+    "total_p90": 1250,
+    "over_prod_timeout": 1,
+    "hosts": {
+     "gemma-bedrock": 599,
+     "gemma-openrouter": 1
+    },
+    "usd": 0.03
+   },
+   "sol": {
+    "calls": 600,
+    "failed": 0,
+    "retried": 0,
+    "first_p50": 1133,
+    "total_p50": 1134,
+    "total_p90": 2004,
+    "over_prod_timeout": 2,
+    "hosts": {
+     "sol-foundry": 600
+    },
+    "usd": 0.7
+   },
+   "terra": {
+    "calls": 600,
+    "failed": 0,
+    "retried": 0,
+    "first_p50": 904,
+    "total_p50": 1417,
+    "total_p90": 2399,
+    "over_prod_timeout": 0,
+    "hosts": {
+     "terra": 600
+    },
+    "usd": 0.35
+   },
+   "sol62": {
+    "calls": 600,
+    "failed": 0,
+    "retried": 0,
+    "first_p50": 789,
+    "total_p50": 1321,
+    "total_p90": 2215,
+    "over_prod_timeout": 8,
+    "hosts": {
+     "sol62": 600
+    },
+    "usd": 0.61
+   }
+  },
+  "judge": {
+   "usd": 0.37,
+   "models": {
+    "gemini-3.8-flash": 120
+   }
+  },
+  "split_gemini_usd": 0.0055,
+  "split_labels": {
+   "flagged": 19,
+   "gemini_name_only": 8,
+   "both_name_only": 8
+  },
+  "translators_usd": 1.69
+ },
+ "directions": {
+  "sq|x-en": {
+   "lang": "sq",
+   "name": "Albanian",
+   "flores": "als_Latn",
+   "dir": "x-en",
+   "after_drops": {
+    "n": 98,
+    "by": {
+     "gemma": {
+      "adequacy": 85.7,
+      "ci95": [
+       81.1,
+       90.1
+      ],
+      "majors": 13,
+      "major_rate": 0.1327,
+      "chrf": 69.0,
+      "first_p50_ms": 435,
+      "total_p50_ms": 436,
+      "total_p90_ms": 656,
+      "over_prod_timeout": 0,
+      "no_translation": 0,
+      "usd_per_hour": 0.021,
+      "n": 98
+     },
+     "sol": {
+      "adequacy": 95.2,
+      "ci95": [
+       92.9,
+       97.2
+      ],
+      "majors": 2,
+      "major_rate": 0.0204,
+      "chrf": 69.0,
+      "first_p50_ms": 1045,
+      "total_p50_ms": 1046,
+      "total_p90_ms": 2164,
+      "over_prod_timeout": 1,
+      "no_translation": 0,
+      "usd_per_hour": 0.458,
+      "n": 98
+     },
+     "terra": {
+      "adequacy": 96.4,
+      "ci95": [
+       94.6,
+       98.0
+      ],
+      "majors": 0,
+      "major_rate": 0.0,
+      "chrf": 70.2,
+      "first_p50_ms": 974,
+      "total_p50_ms": 1323,
+      "total_p90_ms": 2296,
+      "over_prod_timeout": 0,
+      "no_translation": 0,
+      "usd_per_hour": 0.228,
+      "n": 98
+     },
+     "sol62": {
+      "adequacy": 95.7,
+      "ci95": [
+       93.6,
+       97.4
+      ],
+      "majors": 0,
+      "major_rate": 0.0,
+      "chrf": 68.1,
+      "first_p50_ms": 767,
+      "total_p50_ms": 1109,
+      "total_p90_ms": 1623,
+      "over_prod_timeout": 1,
+      "no_translation": 0,
+      "usd_per_hour": 0.371,
+      "n": 98
+     }
+    },
+    "best": "terra",
+    "level_with_best": [
+     "sol",
+     "sol62"
+    ],
+    "vs_sol": {
+     "gemma": {
+      "diff": -9.4,
+      "ci95": [
+       -14.8,
+       -4.8
+      ]
+     },
+     "terra": {
+      "diff": 1.3,
+      "ci95": [
+       -0.8,
+       3.3
+      ]
+     },
+     "sol62": {
+      "diff": 0.5,
+      "ci95": [
+       -1.8,
+       3.1
+      ]
+     }
+    },
+    "rule": {
+     "gemma_vs_sol": false,
+     "terra_vs_sol": true,
+     "sol62_vs_sol": true,
+     "pick": "terra"
+    },
+    "today": {
+     "first": "terra",
+     "translator": "sol",
+     "route": "hybrid-gemma",
+     "reason": "family default (pair not measured)",
+     "private_first": "terra",
+     "soniox_first": "terra"
+    },
+    "change": false
+   },
+   "before_drops": {
+    "n": 100,
+    "by": {
+     "gemma": {
+      "adequacy": 85.2,
+      "ci95": [
+       80.5,
+       89.8
+      ],
+      "majors": 14,
+      "major_rate": 0.14,
+      "chrf": 68.8,
+      "first_p50_ms": 430,
+      "total_p50_ms": 430,
+      "total_p90_ms": 656,
+      "over_prod_timeout": 0,
+      "no_translation": 0,
+      "usd_per_hour": 0.021,
+      "n": 100
+     },
+     "sol": {
+      "adequacy": 95.0,
+      "ci95": [
+       92.8,
+       97.0
+      ],
+      "majors": 2,
+      "major_rate": 0.02,
+      "chrf": 68.7,
+      "first_p50_ms": 1018,
+      "total_p50_ms": 1018,
+      "total_p90_ms": 2164,
+      "over_prod_timeout": 1,
+      "no_translation": 0,
+      "usd_per_hour": 0.456,
+      "n": 100
+     },
+     "terra": {
+      "adequacy": 96.2,
+      "ci95": [
+       94.5,
+       97.8
+      ],
+      "majors": 0,
+      "major_rate": 0.0,
+      "chrf": 69.9,
+      "first_p50_ms": 934,
+      "total_p50_ms": 1322,
+      "total_p90_ms": 2296,
+      "over_prod_timeout": 0,
+      "no_translation": 0,
+      "usd_per_hour": 0.227,
+      "n": 100
+     },
+     "sol62": {
+      "adequacy": 95.5,
+      "ci95": [
+       93.5,
+       97.2
+      ],
+      "majors": 0,
+      "major_rate": 0.0,
+      "chrf": 67.9,
+      "first_p50_ms": 768,
+      "total_p50_ms": 1109,
+      "total_p90_ms": 1623,
+      "over_prod_timeout": 1,
+      "no_translation": 0,
+      "usd_per_hour": 0.371,
+      "n": 100
+     }
+    },
+    "best": "terra",
+    "level_with_best": [
+     "sol",
+     "sol62"
+    ],
+    "vs_sol": {
+     "gemma": {
+      "diff": -9.8,
+      "ci95": [
+       -14.8,
+       -5.2
+      ]
+     },
+     "terra": {
+      "diff": 1.2,
+      "ci95": [
+       -1.0,
+       3.2
+      ]
+     },
+     "sol62": {
+      "diff": 0.5,
+      "ci95": [
+       -2.0,
+       3.0
+      ]
+     }
+    },
+    "rule": {
+     "gemma_vs_sol": false,
+     "terra_vs_sol": true,
+     "sol62_vs_sol": true,
+     "pick": "terra"
+    },
+    "today": {
+     "first": "terra",
+     "translator": "sol",
+     "route": "hybrid-gemma",
+     "reason": "family default (pair not measured)",
+     "private_first": "terra",
+     "soniox_first": "terra"
+    },
+    "change": false
+   },
+   "dropped": 2,
+   "chosen": {
+    "translator": "terra",
+    "adequacy": 96.4,
+    "adequacy_ci95": [
+     94.6,
+     98.0
+    ],
+    "majors": 0,
+    "name_only": 0,
+    "major_rate": 0.0,
+    "meaning_rate": 0.0,
+    "tier_major": "excellent",
+    "tier_meaning": "excellent",
+    "n": 98
+   },
+   "today_split": {
+    "translator": "terra",
+    "adequacy": 96.4,
+    "adequacy_ci95": [
+     94.6,
+     98.0
+    ],
+    "majors": 0,
+    "name_only": 0,
+    "major_rate": 0.0,
+    "meaning_rate": 0.0,
+    "tier_major": "excellent",
+    "tier_meaning": "excellent",
+    "n": 98
+   }
+  },
+  "sq|en-x": {
+   "lang": "sq",
+   "name": "Albanian",
+   "flores": "als_Latn",
+   "dir": "en-x",
+   "after_drops": {
+    "n": 98,
+    "by": {
+     "gemma": {
+      "adequacy": 88.3,
+      "ci95": [
+       85.2,
+       91.1
+      ],
+      "majors": 2,
+      "major_rate": 0.0204,
+      "chrf": 62.4,
+      "first_p50_ms": 1051,
+      "total_p50_ms": 1051,
+      "total_p90_ms": 1609,
+      "over_prod_timeout": 0,
+      "no_translation": 0,
+      "usd_per_hour": 0.023,
+      "n": 98
+     },
+     "sol": {
+      "adequacy": 98.2,
+      "ci95": [
+       96.9,
+       99.5
+      ],
+      "majors": 0,
+      "major_rate": 0.0,
+      "chrf": 62.2,
+      "first_p50_ms": 1183,
+      "total_p50_ms": 1184,
+      "total_p90_ms": 2115,
+      "over_prod_timeout": 0,
+      "no_translation": 0,
+      "usd_per_hour": 0.485,
+      "n": 98
+     },
+     "terra": {
+      "adequacy": 98.5,
+      "ci95": [
+       97.2,
+       99.5
+      ],
+      "majors": 0,
+      "major_rate": 0.0,
+      "chrf": 63.7,
+      "first_p50_ms": 839,
+      "total_p50_ms": 1400,
+      "total_p90_ms": 2099,
+      "over_prod_timeout": 0,
+      "no_translation": 0,
+      "usd_per_hour": 0.235,
+      "n": 98
+     },
+     "sol62": {
+      "adequacy": 98.2,
+      "ci95": [
+       96.9,
+       99.5
+      ],
+      "majors": 0,
+      "major_rate": 0.0,
+      "chrf": 61.0,
+      "first_p50_ms": 842,
+      "total_p50_ms": 1679,
+      "total_p90_ms": 2410,
+      "over_prod_timeout": 0,
+      "no_translation": 0,
+      "usd_per_hour": 0.449,
+      "n": 98
+     }
+    },
+    "best": "terra",
+    "level_with_best": [
+     "sol",
+     "sol62"
+    ],
+    "vs_sol": {
+     "gemma": {
+      "diff": -9.9,
+      "ci95": [
+       -13.3,
+       -6.9
+      ]
+     },
+     "terra": {
+      "diff": 0.3,
+      "ci95": [
+       -1.0,
+       1.5
+      ]
+     },
+     "sol62": {
+      "diff": 0.0,
+      "ci95": [
+       -1.3,
+       1.3
+      ]
+     }
+    },
+    "rule": {
+     "gemma_vs_sol": false,
+     "terra_vs_sol": true,
+     "sol62_vs_sol": true,
+     "pick": "terra"
+    },
+    "today": {
+     "first": "terra",
+     "translator": "sol",
+     "route": "hybrid-gemma",
+     "reason": "family default (pair not measured)",
+     "private_first": "terra",
+     "soniox_first": "terra"
+    },
+    "change": false
+   },
+   "before_drops": {
+    "n": 100,
+    "by": {
+     "gemma": {
+      "adequacy": 87.8,
+      "ci95": [
+       84.8,
+       90.8
+      ],
+      "majors": 3,
+      "major_rate": 0.03,
+      "chrf": 62.4,
+      "first_p50_ms": 1051,
+      "total_p50_ms": 1051,
+      "total_p90_ms": 1609,
+      "over_prod_timeout": 0,
+      "no_translation": 0,
+      "usd_per_hour": 0.023,
+      "n": 100
+     },
+     "sol": {
+      "adequacy": 98.2,
+      "ci95": [
+       97.0,
+       99.2
+      ],
+      "majors": 0,
+      "major_rate": 0.0,
+      "chrf": 62.2,
+      "first_p50_ms": 1183,
+      "total_p50_ms": 1184,
+      "total_p90_ms": 2115,
+      "over_prod_timeout": 0,
+      "no_translation": 0,
+      "usd_per_hour": 0.484,
+      "n": 100
+     },
+     "terra": {
+      "adequacy": 98.5,
+      "ci95": [
+       97.2,
+       99.5
+      ],
+      "majors": 0,
+      "major_rate": 0.0,
+      "chrf": 63.7,
+      "first_p50_ms": 836,
+      "total_p50_ms": 1401,
+      "total_p90_ms": 2099,
+      "over_prod_timeout": 0,
+      "no_translation": 0,
+      "usd_per_hour": 0.235,
+      "n": 100
+     },
+     "sol62": {
+      "adequacy": 98.2,
+      "ci95": [
+       97.0,
+       99.5
+      ],
+      "majors": 0,
+      "major_rate": 0.0,
+      "chrf": 61.0,
+      "first_p50_ms": 842,
+      "total_p50_ms": 1684,
+      "total_p90_ms": 2410,
+      "over_prod_timeout": 0,
+      "no_translation": 0,
+      "usd_per_hour": 0.449,
+      "n": 100
+     }
+    },
+    "best": "terra",
+    "level_with_best": [
+     "sol",
+     "sol62"
+    ],
+    "vs_sol": {
+     "gemma": {
+      "diff": -10.5,
+      "ci95": [
+       -13.8,
+       -7.5
+      ]
+     },
+     "terra": {
+      "diff": 0.2,
+      "ci95": [
+       -1.0,
+       1.5
+      ]
+     },
+     "sol62": {
+      "diff": 0.0,
+      "ci95": [
+       -1.2,
+       1.2
+      ]
+     }
+    },
+    "rule": {
+     "gemma_vs_sol": false,
+     "terra_vs_sol": true,
+     "sol62_vs_sol": true,
+     "pick": "terra"
+    },
+    "today": {
+     "first": "terra",
+     "translator": "sol",
+     "route": "hybrid-gemma",
+     "reason": "family default (pair not measured)",
+     "private_first": "terra",
+     "soniox_first": "terra"
+    },
+    "change": false
+   },
+   "dropped": 2,
+   "chosen": {
+    "translator": "terra",
+    "adequacy": 98.5,
+    "adequacy_ci95": [
+     97.2,
+     99.5
+    ],
+    "majors": 0,
+    "name_only": 0,
+    "major_rate": 0.0,
+    "meaning_rate": 0.0,
+    "tier_major": "excellent",
+    "tier_meaning": "excellent",
+    "n": 98
+   },
+   "today_split": {
+    "translator": "terra",
+    "adequacy": 98.5,
+    "adequacy_ci95": [
+     97.2,
+     99.5
+    ],
+    "majors": 0,
+    "name_only": 0,
+    "major_rate": 0.0,
+    "meaning_rate": 0.0,
+    "tier_major": "excellent",
+    "tier_meaning": "excellent",
+    "n": 98
+   }
+  },
+  "zh-Hant|x-en": {
+   "lang": "zh-Hant",
+   "name": "Chinese (Traditional)",
+   "flores": "zho_Hant",
+   "dir": "x-en",
+   "after_drops": {
+    "n": 98,
+    "by": {
+     "gemma": {
+      "adequacy": 91.1,
+      "ci95": [
+       87.8,
+       93.9
+      ],
+      "majors": 7,
+      "major_rate": 0.0714,
+      "chrf": 61.3,
+      "first_p50_ms": 479,
+      "total_p50_ms": 480,
+      "total_p90_ms": 886,
+      "over_prod_timeout": 0,
+      "no_translation": 0,
+      "usd_per_hour": 0.02,
+      "n": 98
+     },
+     "sol": {
+      "adequacy": 95.7,
+      "ci95": [
+       93.6,
+       97.4
+      ],
+      "majors": 0,
+      "major_rate": 0.0,
+      "chrf": 59.4,
+      "first_p50_ms": 1091,
+      "total_p50_ms": 1091,
+      "total_p90_ms": 1863,
+      "over_prod_timeout": 0,
+      "no_translation": 0,
+      "usd_per_hour": 0.426,
+      "n": 98
+     },
+     "terra": {
+      "adequacy": 95.2,
+      "ci95": [
+       93.1,
+       96.9
+      ],
+      "majors": 1,
+      "major_rate": 0.0102,
+      "chrf": 61.5,
+      "first_p50_ms": 931,
+      "total_p50_ms": 1282,
+      "total_p90_ms": 2318,
+      "over_prod_timeout": 0,
+      "no_translation": 0,
+      "usd_per_hour": 0.209,
+      "n": 98
+     },
+     "sol62": {
+      "adequacy": 96.2,
+      "ci95": [
+       94.1,
+       98.0
+      ],
+      "majors": 0,
+      "major_rate": 0.0,
+      "chrf": 60.7,
+      "first_p50_ms": 754,
+      "total_p50_ms": 1142,
+      "total_p90_ms": 1914,
+      "over_prod_timeout": 2,
+      "no_translation": 0,
+      "usd_per_hour": 0.364,
+      "n": 98
+     }
+    },
+    "best": "sol62",
+    "level_with_best": [
+     "sol",
+     "terra"
+    ],
+    "vs_sol": {
+     "gemma": {
+      "diff": -4.6,
+      "ci95": [
+       -7.9,
+       -1.5
+      ]
+     },
+     "terra": {
+      "diff": -0.5,
+      "ci95": [
+       -2.6,
+       1.5
+      ]
+     },
+     "sol62": {
+      "diff": 0.5,
+      "ci95": [
+       -1.0,
+       2.3
+      ]
+     }
+    },
+    "rule": {
+     "gemma_vs_sol": true,
+     "terra_vs_sol": true,
+     "sol62_vs_sol": true,
+     "pick": "gemma"
+    },
+    "today": {
+     "first": "gemma",
+     "translator": "gemma",
+     "route": "hybrid-gemma",
+     "reason": "family default (pair not measured)",
+     "private_first": "gemma",
+     "soniox_first": "gemma"
+    },
+    "change": false
+   },
+   "before_drops": {
+    "n": 100,
+    "by": {
+     "gemma": {
+      "adequacy": 91.2,
+      "ci95": [
+       88.2,
+       94.2
+      ],
+      "majors": 7,
+      "major_rate": 0.07,
+      "chrf": 61.2,
+      "first_p50_ms": 482,
+      "total_p50_ms": 482,
+      "total_p90_ms": 886,
+      "over_prod_timeout": 0,
+      "no_translation": 0,
+      "usd_per_hour": 0.02,
+      "n": 100
+     },
+     "sol": {
+      "adequacy": 95.8,
+      "ci95": [
+       93.8,
+       97.5
+      ],
+      "majors": 0,
+      "major_rate": 0.0,
+      "chrf": 59.3,
+      "first_p50_ms": 1098,
+      "total_p50_ms": 1099,
+      "total_p90_ms": 1863,
+      "over_prod_timeout": 0,
+      "no_translation": 0,
+      "usd_per_hour": 0.425,
+      "n": 100
+     },
+     "terra": {
+      "adequacy": 95.2,
+      "ci95": [
+       93.0,
+       97.2
+      ],
+      "majors": 1,
+      "major_rate": 0.01,
+      "chrf": 61.4,
+      "first_p50_ms": 931,
+      "total_p50_ms": 1284,
+      "total_p90_ms": 2318,
+      "over_prod_timeout": 0,
+      "no_translation": 0,
+      "usd_per_hour": 0.208,
+      "n": 100
+     },
+     "sol62": {
+      "adequacy": 96.2,
+      "ci95": [
+       94.5,
+       98.0
+      ],
+      "majors": 0,
+      "major_rate": 0.0,
+      "chrf": 60.5,
+      "first_p50_ms": 756,
+      "total_p50_ms": 1142,
+      "total_p90_ms": 1914,
+      "over_prod_timeout": 2,
+      "no_translation": 0,
+      "usd_per_hour": 0.362,
+      "n": 100
+     }
+    },
+    "best": "sol62",
+    "level_with_best": [
+     "sol",
+     "terra"
+    ],
+    "vs_sol": {
+     "gemma": {
+      "diff": -4.5,
+      "ci95": [
+       -7.8,
+       -1.8
+      ]
+     },
+     "terra": {
+      "diff": -0.5,
+      "ci95": [
+       -2.5,
+       1.5
+      ]
+     },
+     "sol62": {
+      "diff": 0.5,
+      "ci95": [
+       -1.2,
+       2.2
+      ]
+     }
+    },
+    "rule": {
+     "gemma_vs_sol": true,
+     "terra_vs_sol": true,
+     "sol62_vs_sol": true,
+     "pick": "gemma"
+    },
+    "today": {
+     "first": "gemma",
+     "translator": "gemma",
+     "route": "hybrid-gemma",
+     "reason": "family default (pair not measured)",
+     "private_first": "gemma",
+     "soniox_first": "gemma"
+    },
+    "change": false
+   },
+   "dropped": 2,
+   "chosen": {
+    "translator": "gemma",
+    "adequacy": 91.1,
+    "adequacy_ci95": [
+     87.8,
+     93.9
+    ],
+    "majors": 7,
+    "name_only": 6,
+    "major_rate": 0.0714,
+    "meaning_rate": 0.0102,
+    "tier_major": "good",
+    "tier_meaning": "excellent",
+    "n": 98
+   },
+   "today_split": {
+    "translator": "gemma",
+    "adequacy": 91.1,
+    "adequacy_ci95": [
+     87.8,
+     93.9
+    ],
+    "majors": 7,
+    "name_only": 6,
+    "major_rate": 0.0714,
+    "meaning_rate": 0.0102,
+    "tier_major": "good",
+    "tier_meaning": "excellent",
+    "n": 98
+   }
+  },
+  "zh-Hant|en-x": {
+   "lang": "zh-Hant",
+   "name": "Chinese (Traditional)",
+   "flores": "zho_Hant",
+   "dir": "en-x",
+   "after_drops": {
+    "n": 98,
+    "by": {
+     "gemma": {
+      "adequacy": 94.1,
+      "ci95": [
+       91.1,
+       96.7
+      ],
+      "majors": 3,
+      "major_rate": 0.0306,
+      "chrf": 37.4,
+      "first_p50_ms": 632,
+      "total_p50_ms": 632,
+      "total_p90_ms": 996,
+      "over_prod_timeout": 0,
+      "no_translation": 0,
+      "usd_per_hour": 0.021,
+      "n": 98
+     },
+     "sol": {
+      "adequacy": 98.2,
+      "ci95": [
+       96.9,
+       99.5
+      ],
+      "majors": 0,
+      "major_rate": 0.0,
+      "chrf": 37.9,
+      "first_p50_ms": 1131,
+      "total_p50_ms": 1132,
+      "total_p90_ms": 2004,
+      "over_prod_timeout": 0,
+      "no_translation": 0,
+      "usd_per_hour": 0.428,
+      "n": 98
+     },
+     "terra": {
+      "adequacy": 98.7,
+      "ci95": [
+       97.7,
+       99.7
+      ],
+      "majors": 0,
+      "major_rate": 0.0,
+      "chrf": 36.8,
+      "first_p50_ms": 822,
+      "total_p50_ms": 1433,
+      "total_p90_ms": 2172,
+      "over_prod_timeout": 0,
+      "no_translation": 0,
+      "usd_per_hour": 0.214,
+      "n": 98
+     },
+     "sol62": {
+      "adequacy": 99.0,
+      "ci95": [
+       98.0,
+       99.7
+      ],
+      "majors": 0,
+      "major_rate": 0.0,
+      "chrf": 35.5,
+      "first_p50_ms": 785,
+      "total_p50_ms": 1385,
+      "total_p90_ms": 2004,
+      "over_prod_timeout": 0,
+      "no_translation": 0,
+      "usd_per_hour": 0.412,
+      "n": 98
+     }
+    },
+    "best": "sol62",
+    "level_with_best": [
+     "sol",
+     "terra"
+    ],
+    "vs_sol": {
+     "gemma": {
+      "diff": -4.1,
+      "ci95": [
+       -7.1,
+       -1.5
+      ]
+     },
+     "terra": {
+      "diff": 0.5,
+      "ci95": [
+       -0.8,
+       1.8
+      ]
+     },
+     "sol62": {
+      "diff": 0.8,
+      "ci95": [
+       -0.3,
+       2.0
+      ]
+     }
+    },
+    "rule": {
+     "gemma_vs_sol": true,
+     "terra_vs_sol": true,
+     "sol62_vs_sol": true,
+     "pick": "gemma"
+    },
+    "today": {
+     "first": "terra",
+     "translator": "sol",
+     "route": "hybrid-gemma",
+     "reason": "family default (pair not measured)",
+     "private_first": "terra",
+     "soniox_first": "terra"
+    },
+    "change": true
+   },
+   "before_drops": {
+    "n": 100,
+    "by": {
+     "gemma": {
+      "adequacy": 94.0,
+      "ci95": [
+       91.0,
+       96.5
+      ],
+      "majors": 3,
+      "major_rate": 0.03,
+      "chrf": 37.0,
+      "first_p50_ms": 634,
+      "total_p50_ms": 634,
+      "total_p90_ms": 996,
+      "over_prod_timeout": 0,
+      "no_translation": 0,
+      "usd_per_hour": 0.021,
+      "n": 100
+     },
+     "sol": {
+      "adequacy": 98.2,
+      "ci95": [
+       97.0,
+       99.2
+      ],
+      "majors": 0,
+      "major_rate": 0.0,
+      "chrf": 37.3,
+      "first_p50_ms": 1131,
+      "total_p50_ms": 1132,
+      "total_p90_ms": 2004,
+      "over_prod_timeout": 0,
+      "no_translation": 0,
+      "usd_per_hour": 0.426,
+      "n": 100
+     },
+     "terra": {
+      "adequacy": 98.5,
+      "ci95": [
+       97.2,
+       99.5
+      ],
+      "majors": 0,
+      "major_rate": 0.0,
+      "chrf": 36.3,
+      "first_p50_ms": 822,
+      "total_p50_ms": 1433,
+      "total_p90_ms": 2172,
+      "over_prod_timeout": 0,
+      "no_translation": 0,
+      "usd_per_hour": 0.213,
+      "n": 100
+     },
+     "sol62": {
+      "adequacy": 98.8,
+      "ci95": [
+       97.5,
+       99.8
+      ],
+      "majors": 0,
+      "major_rate": 0.0,
+      "chrf": 35.2,
+      "first_p50_ms": 776,
+      "total_p50_ms": 1355,
+      "total_p90_ms": 2004,
+      "over_prod_timeout": 0,
+      "no_translation": 0,
+      "usd_per_hour": 0.41,
+      "n": 100
+     }
+    },
+    "best": "sol62",
+    "level_with_best": [
+     "sol",
+     "terra"
+    ],
+    "vs_sol": {
+     "gemma": {
+      "diff": -4.2,
+      "ci95": [
+       -7.0,
+       -1.8
+      ]
+     },
+     "terra": {
+      "diff": 0.2,
+      "ci95": [
+       -1.0,
+       1.5
+      ]
+     },
+     "sol62": {
+      "diff": 0.5,
+      "ci95": [
+       -0.5,
+       1.8
+      ]
+     }
+    },
+    "rule": {
+     "gemma_vs_sol": true,
+     "terra_vs_sol": true,
+     "sol62_vs_sol": true,
+     "pick": "gemma"
+    },
+    "today": {
+     "first": "terra",
+     "translator": "sol",
+     "route": "hybrid-gemma",
+     "reason": "family default (pair not measured)",
+     "private_first": "terra",
+     "soniox_first": "terra"
+    },
+    "change": true
+   },
+   "dropped": 2,
+   "chosen": {
+    "translator": "gemma",
+    "adequacy": 94.1,
+    "adequacy_ci95": [
+     91.1,
+     96.7
+    ],
+    "majors": 3,
+    "name_only": 1,
+    "major_rate": 0.0306,
+    "meaning_rate": 0.0204,
+    "tier_major": "great",
+    "tier_meaning": "great",
+    "n": 98
+   },
+   "today_split": {
+    "translator": "terra",
+    "adequacy": 98.7,
+    "adequacy_ci95": [
+     97.7,
+     99.7
+    ],
+    "majors": 0,
+    "name_only": 0,
+    "major_rate": 0.0,
+    "meaning_rate": 0.0,
+    "tier_major": "excellent",
+    "tier_meaning": "excellent",
+    "n": 98
+   }
+  },
+  "bn-BD|x-en": {
+   "lang": "bn-BD",
+   "name": "Bengali (Bangladesh), graded against FLORES' Bengali (not Bangladesh-specific)",
+   "flores": "ben_Beng",
+   "dir": "x-en",
+   "after_drops": {
+    "n": 92,
+    "by": {
+     "gemma": {
+      "adequacy": 81.8,
+      "ci95": [
+       76.6,
+       86.4
+      ],
+      "majors": 14,
+      "major_rate": 0.1522,
+      "chrf": 64.3,
+      "first_p50_ms": 478,
+      "total_p50_ms": 479,
+      "total_p90_ms": 753,
+      "over_prod_timeout": 0,
+      "no_translation": 0,
+      "usd_per_hour": 0.02,
+      "n": 92
+     },
+     "sol": {
+      "adequacy": 90.2,
+      "ci95": [
+       87.0,
+       93.5
+      ],
+      "majors": 4,
+      "major_rate": 0.0435,
+      "chrf": 64.4,
+      "first_p50_ms": 1253,
+      "total_p50_ms": 1254,
+      "total_p90_ms": 2091,
+      "over_prod_timeout": 1,
+      "no_translation": 0,
+      "usd_per_hour": 0.514,
+      "n": 92
+     },
+     "terra": {
+      "adequacy": 89.1,
+      "ci95": [
+       85.3,
+       92.4
+      ],
+      "majors": 8,
+      "major_rate": 0.087,
+      "chrf": 66.1,
+      "first_p50_ms": 1533,
+      "total_p50_ms": 1794,
+      "total_p90_ms": 2656,
+      "over_prod_timeout": 0,
+      "no_translation": 0,
+      "usd_per_hour": 0.257,
+      "n": 92
+     },
+     "sol62": {
+      "adequacy": 89.7,
+      "ci95": [
+       85.9,
+       92.9
+      ],
+      "majors": 6,
+      "major_rate": 0.0652,
+      "chrf": 63.6,
+      "first_p50_ms": 796,
+      "total_p50_ms": 1200,
+      "total_p90_ms": 1823,
+      "over_prod_timeout": 2,
+      "no_translation": 0,
+      "usd_per_hour": 0.368,
+      "n": 92
+     }
+    },
+    "best": "sol",
+    "level_with_best": [
+     "terra",
+     "sol62"
+    ],
+    "vs_sol": {
+     "gemma": {
+      "diff": -8.4,
+      "ci95": [
+       -13.0,
+       -4.3
+      ]
+     },
+     "terra": {
+      "diff": -1.1,
+      "ci95": [
+       -3.5,
+       1.1
+      ]
+     },
+     "sol62": {
+      "diff": -0.5,
+      "ci95": [
+       -3.3,
+       2.4
+      ]
+     }
+    },
+    "rule": {
+     "gemma_vs_sol": false,
+     "terra_vs_sol": true,
+     "sol62_vs_sol": true,
+     "pick": "terra"
+    },
+    "today": {
+     "first": "terra",
+     "translator": "sol",
+     "route": "hybrid-gemma",
+     "reason": "translator rule: Gemma 82.5 vs sol 91.5 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol)",
+     "private_first": "terra",
+     "soniox_first": "terra"
+    },
+    "change": false
+   },
+   "before_drops": {
+    "n": 100,
+    "by": {
+     "gemma": {
+      "adequacy": 80.5,
+      "ci95": [
+       75.5,
+       85.0
+      ],
+      "majors": 16,
+      "major_rate": 0.16,
+      "chrf": 64.0,
+      "first_p50_ms": 467,
+      "total_p50_ms": 467,
+      "total_p90_ms": 753,
+      "over_prod_timeout": 0,
+      "no_translation": 0,
+      "usd_per_hour": 0.02,
+      "n": 100
+     },
+     "sol": {
+      "adequacy": 88.0,
+      "ci95": [
+       84.0,
+       91.5
+      ],
+      "majors": 7,
+      "major_rate": 0.07,
+      "chrf": 64.3,
+      "first_p50_ms": 1253,
+      "total_p50_ms": 1254,
+      "total_p90_ms": 2211,
+      "over_prod_timeout": 1,
+      "no_translation": 0,
+      "usd_per_hour": 0.517,
+      "n": 100
+     },
+     "terra": {
+      "adequacy": 87.2,
+      "ci95": [
+       83.2,
+       91.0
+      ],
+      "majors": 10,
+      "major_rate": 0.1,
+      "chrf": 65.9,
+      "first_p50_ms": 1564,
+      "total_p50_ms": 1808,
+      "total_p90_ms": 2756,
+      "over_prod_timeout": 0,
+      "no_translation": 0,
+      "usd_per_hour": 0.257,
+      "n": 100
+     },
+     "sol62": {
+      "adequacy": 87.8,
+      "ci95": [
+       84.0,
+       91.5
+      ],
+      "majors": 8,
+      "major_rate": 0.08,
+      "chrf": 63.6,
+      "first_p50_ms": 789,
+      "total_p50_ms": 1193,
+      "total_p90_ms": 1823,
+      "over_prod_timeout": 2,
+      "no_translation": 0,
+      "usd_per_hour": 0.366,
+      "n": 100
+     }
+    },
+    "best": "sol",
+    "level_with_best": [
+     "terra",
+     "sol62"
+    ],
+    "vs_sol": {
+     "gemma": {
+      "diff": -7.5,
+      "ci95": [
+       -12.0,
+       -3.5
+      ]
+     },
+     "terra": {
+      "diff": -0.8,
+      "ci95": [
+       -3.0,
+       1.2
+      ]
+     },
+     "sol62": {
+      "diff": -0.2,
+      "ci95": [
+       -3.0,
+       2.5
+      ]
+     }
+    },
+    "rule": {
+     "gemma_vs_sol": false,
+     "terra_vs_sol": true,
+     "sol62_vs_sol": true,
+     "pick": "terra"
+    },
+    "today": {
+     "first": "terra",
+     "translator": "sol",
+     "route": "hybrid-gemma",
+     "reason": "translator rule: Gemma 82.5 vs sol 91.5 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol)",
+     "private_first": "terra",
+     "soniox_first": "terra"
+    },
+    "change": false
+   },
+   "dropped": 8,
+   "chosen": {
+    "translator": "terra",
+    "adequacy": 89.1,
+    "adequacy_ci95": [
+     85.3,
+     92.4
+    ],
+    "majors": 8,
+    "name_only": 1,
+    "major_rate": 0.087,
+    "meaning_rate": 0.0761,
+    "tier_major": "good",
+    "tier_meaning": "good",
+    "n": 92
+   },
+   "today_split": {
+    "translator": "terra",
+    "adequacy": 89.1,
+    "adequacy_ci95": [
+     85.3,
+     92.4
+    ],
+    "majors": 8,
+    "name_only": 1,
+    "major_rate": 0.087,
+    "meaning_rate": 0.0761,
+    "tier_major": "good",
+    "tier_meaning": "good",
+    "n": 92
+   }
+  },
+  "bn-BD|en-x": {
+   "lang": "bn-BD",
+   "name": "Bengali (Bangladesh), graded against FLORES' Bengali (not Bangladesh-specific)",
+   "flores": "ben_Beng",
+   "dir": "en-x",
+   "after_drops": {
+    "n": 92,
+    "by": {
+     "gemma": {
+      "adequacy": 96.2,
+      "ci95": [
+       94.0,
+       98.1
+      ],
+      "majors": 1,
+      "major_rate": 0.0109,
+      "chrf": 51.9,
+      "first_p50_ms": 647,
+      "total_p50_ms": 648,
+      "total_p90_ms": 1380,
+      "over_prod_timeout": 1,
+      "no_translation": 0,
+      "usd_per_hour": 0.021,
+      "n": 92
+     },
+     "sol": {
+      "adequacy": 98.6,
+      "ci95": [
+       97.3,
+       99.7
+      ],
+      "majors": 0,
+      "major_rate": 0.0,
+      "chrf": 48.7,
+      "first_p50_ms": 1110,
+      "total_p50_ms": 1111,
+      "total_p90_ms": 1681,
+      "over_prod_timeout": 0,
+      "no_translation": 0,
+      "usd_per_hour": 0.466,
+      "n": 92
+     },
+     "terra": {
+      "adequacy": 99.2,
+      "ci95": [
+       98.1,
+       100.0
+      ],
+      "majors": 0,
+      "major_rate": 0.0,
+      "chrf": 50.1,
+      "first_p50_ms": 843,
+      "total_p50_ms": 1416,
+      "total_p90_ms": 2504,
+      "over_prod_timeout": 0,
+      "no_translation": 0,
+      "usd_per_hour": 0.237,
+      "n": 92
+     },
+     "sol62": {
+      "adequacy": 99.2,
+      "ci95": [
+       98.1,
+       100.0
+      ],
+      "majors": 0,
+      "major_rate": 0.0,
+      "chrf": 47.6,
+      "first_p50_ms": 806,
+      "total_p50_ms": 1652,
+      "total_p90_ms": 2487,
+      "over_prod_timeout": 3,
+      "no_translation": 0,
+      "usd_per_hour": 0.457,
+      "n": 92
+     }
+    },
+    "best": "terra",
+    "level_with_best": [
+     "sol",
+     "sol62"
+    ],
+    "vs_sol": {
+     "gemma": {
+      "diff": -2.4,
+      "ci95": [
+       -4.6,
+       -0.5
+      ]
+     },
+     "terra": {
+      "diff": 0.5,
+      "ci95": [
+       -0.8,
+       1.9
+      ]
+     },
+     "sol62": {
+      "diff": 0.5,
+      "ci95": [
+       -0.8,
+       1.9
+      ]
+     }
+    },
+    "rule": {
+     "gemma_vs_sol": true,
+     "terra_vs_sol": true,
+     "sol62_vs_sol": true,
+     "pick": "gemma"
+    },
+    "today": {
+     "first": "gemma",
+     "translator": "gemma",
+     "route": "hybrid-gemma",
+     "reason": "translator rule: Gemma 95.8 vs sol 97.5 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol)",
+     "private_first": "gemma",
+     "soniox_first": "gemma"
+    },
+    "change": false
+   },
+   "before_drops": {
+    "n": 100,
+    "by": {
+     "gemma": {
+      "adequacy": 95.2,
+      "ci95": [
+       93.0,
+       97.0
+      ],
+      "majors": 1,
+      "major_rate": 0.01,
+      "chrf": 51.8,
+      "first_p50_ms": 668,
+      "total_p50_ms": 668,
+      "total_p90_ms": 1380,
+      "over_prod_timeout": 1,
+      "no_translation": 0,
+      "usd_per_hour": 0.021,
+      "n": 100
+     },
+     "sol": {
+      "adequacy": 98.0,
+      "ci95": [
+       96.8,
+       99.2
+      ],
+      "majors": 0,
+      "major_rate": 0.0,
+      "chrf": 48.4,
+      "first_p50_ms": 1152,
+      "total_p50_ms": 1153,
+      "total_p90_ms": 1700,
+      "over_prod_timeout": 0,
+      "no_translation": 0,
+      "usd_per_hour": 0.462,
+      "n": 100
+     },
+     "terra": {
+      "adequacy": 98.8,
+      "ci95": [
+       97.8,
+       99.8
+      ],
+      "majors": 0,
+      "major_rate": 0.0,
+      "chrf": 49.9,
+      "first_p50_ms": 853,
+      "total_p50_ms": 1417,
+      "total_p90_ms": 2568,
+      "over_prod_timeout": 0,
+      "no_translation": 0,
+      "usd_per_hour": 0.236,
+      "n": 100
+     },
+     "sol62": {
+      "adequacy": 99.0,
+      "ci95": [
+       98.0,
+       99.8
+      ],
+      "majors": 0,
+      "major_rate": 0.0,
+      "chrf": 47.3,
+      "first_p50_ms": 806,
+      "total_p50_ms": 1652,
+      "total_p90_ms": 2555,
+      "over_prod_timeout": 3,
+      "no_translation": 0,
+      "usd_per_hour": 0.453,
+      "n": 100
+     }
+    },
+    "best": "sol62",
+    "level_with_best": [
+     "sol",
+     "terra"
+    ],
+    "vs_sol": {
+     "gemma": {
+      "diff": -2.8,
+      "ci95": [
+       -4.8,
+       -1.0
+      ]
+     },
+     "terra": {
+      "diff": 0.8,
+      "ci95": [
+       -0.8,
+       2.2
+      ]
+     },
+     "sol62": {
+      "diff": 1.0,
+      "ci95": [
+       -0.2,
+       2.5
+      ]
+     }
+    },
+    "rule": {
+     "gemma_vs_sol": true,
+     "terra_vs_sol": true,
+     "sol62_vs_sol": true,
+     "pick": "gemma"
+    },
+    "today": {
+     "first": "gemma",
+     "translator": "gemma",
+     "route": "hybrid-gemma",
+     "reason": "translator rule: Gemma 95.8 vs sol 97.5 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol)",
+     "private_first": "gemma",
+     "soniox_first": "gemma"
+    },
+    "change": false
+   },
+   "dropped": 8,
+   "chosen": {
+    "translator": "gemma",
+    "adequacy": 96.2,
+    "adequacy_ci95": [
+     94.0,
+     98.1
+    ],
+    "majors": 1,
+    "name_only": 0,
+    "major_rate": 0.0109,
+    "meaning_rate": 0.0109,
+    "tier_major": "excellent",
+    "tier_meaning": "excellent",
+    "n": 92
+   },
+   "today_split": {
+    "translator": "gemma",
+    "adequacy": 96.2,
+    "adequacy_ci95": [
+     94.0,
+     98.1
+    ],
+    "majors": 1,
+    "name_only": 0,
+    "major_rate": 0.0109,
+    "meaning_rate": 0.0109,
+    "tier_major": "excellent",
+    "tier_meaning": "excellent",
+    "n": 92
+   }
+  }
+ }
+}

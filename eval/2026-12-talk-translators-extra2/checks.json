@@ -1,0 +1,38 @@
+{
+ "note": "Per language: sentences checked, flagged by Flash, confirmed by Fable (dropped), and each dropped id with the kind of difference. Ids only; no sentence text.",
+ "languages": {
+  "bn-BD": {
+   "checked": 100,
+   "flash_flagged": 13,
+   "dropped": 8,
+   "kinds": {
+    "34": "different number or date",
+    "45": "added or missing fact",
+    "51": "different number or date",
+    "74": "different claim",
+    "75": "different claim",
+    "86": "different claim",
+    "88": "different claim",
+    "90": "different claim"
+   }
+  },
+  "sq": {
+   "checked": 100,
+   "flash_flagged": 4,
+   "dropped": 2,
+   "kinds": {
+    "80": "added or missing fact",
+    "91": "different claim"
+   }
+  },
+  "zh-Hant": {
+   "checked": 100,
+   "flash_flagged": 6,
+   "dropped": 2,
+   "kinds": {
+    "31": "different claim",
+    "47": "different claim"
+   }
+  }
+ }
+}

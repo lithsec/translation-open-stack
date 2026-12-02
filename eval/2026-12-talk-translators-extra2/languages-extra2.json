@@ -1,0 +1,62 @@
+{
+ "sq": {
+  "x_en": {
+   "translator": "terra",
+   "adequacy": 96.4,
+   "major_rate": 0.0,
+   "meaning_rate": 0.0,
+   "tier_major": "excellent",
+   "tier_meaning": "excellent",
+   "n": 98
+  },
+  "en_x": {
+   "translator": "terra",
+   "adequacy": 98.5,
+   "major_rate": 0.0,
+   "meaning_rate": 0.0,
+   "tier_major": "excellent",
+   "tier_meaning": "excellent",
+   "n": 98
+  }
+ },
+ "zh-Hant": {
+  "x_en": {
+   "translator": "gemma",
+   "adequacy": 91.1,
+   "major_rate": 0.0714,
+   "meaning_rate": 0.0102,
+   "tier_major": "good",
+   "tier_meaning": "excellent",
+   "n": 98
+  },
+  "en_x": {
+   "translator": "gemma",
+   "adequacy": 94.1,
+   "major_rate": 0.0306,
+   "meaning_rate": 0.0204,
+   "tier_major": "great",
+   "tier_meaning": "great",
+   "n": 98
+  }
+ },
+ "bn-BD": {
+  "x_en": {
+   "translator": "terra",
+   "adequacy": 89.1,
+   "major_rate": 0.087,
+   "meaning_rate": 0.0761,
+   "tier_major": "good",
+   "tier_meaning": "good",
+   "n": 92
+  },
+  "en_x": {
+   "translator": "gemma",
+   "adequacy": 96.2,
+   "major_rate": 0.0109,
+   "meaning_rate": 0.0109,
+   "tier_major": "excellent",
+   "tier_meaning": "excellent",
+   "n": 92
+  }
+ }
+}

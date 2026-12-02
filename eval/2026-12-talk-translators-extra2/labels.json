@@ -1,0 +1,178 @@
+{
+"x2|bn-BD|en-x|41|gemma": {
+"gemini": {
+"class": "meaning",
+"reason": "wrong_fact_or_claim"
+},
+"fable": null,
+"final": "meaning"
+},
+"x2|bn-BD|x-en|16|terra": {
+"gemini": {
+"class": "meaning",
+"reason": "wrong_fact_or_claim"
+},
+"fable": null,
+"final": "meaning"
+},
+"x2|bn-BD|x-en|28|terra": {
+"gemini": {
+"class": "meaning",
+"reason": "negation_or_polarity"
+},
+"fable": null,
+"final": "meaning"
+},
+"x2|bn-BD|x-en|32|terra": {
+"gemini": {
+"class": "meaning",
+"reason": "wrong_fact_or_claim"
+},
+"fable": null,
+"final": "meaning"
+},
+"x2|bn-BD|x-en|33|terra": {
+"gemini": {
+"class": "meaning",
+"reason": "wrong_fact_or_claim"
+},
+"fable": null,
+"final": "meaning"
+},
+"x2|bn-BD|x-en|41|terra": {
+"gemini": {
+"class": "meaning",
+"reason": "wrong_entity_role"
+},
+"fable": null,
+"final": "meaning"
+},
+"x2|bn-BD|x-en|49|terra": {
+"gemini": {
+"class": "name_only",
+"reason": "name_translated_or_replaced"
+},
+"fable": {
+"class": "name_only",
+"reason": "name_translated_or_replaced"
+},
+"final": "name_only"
+},
+"x2|bn-BD|x-en|59|terra": {
+"gemini": {
+"class": "meaning",
+"reason": "wrong_fact_or_claim"
+},
+"fable": null,
+"final": "meaning"
+},
+"x2|bn-BD|x-en|95|terra": {
+"gemini": {
+"class": "meaning",
+"reason": "wrong_fact_or_claim"
+},
+"fable": null,
+"final": "meaning"
+},
+"x2|zh-Hant|en-x|19|gemma": {
+"gemini": {
+"class": "meaning",
+"reason": "wrong_fact_or_claim"
+},
+"fable": null,
+"final": "meaning"
+},
+"x2|zh-Hant|en-x|37|gemma": {
+"gemini": {
+"class": "meaning",
+"reason": "negation_or_polarity"
+},
+"fable": null,
+"final": "meaning"
+},
+"x2|zh-Hant|en-x|70|gemma": {
+"gemini": {
+"class": "name_only",
+"reason": "name_translated_or_replaced"
+},
+"fable": {
+"class": "name_only",
+"reason": "name_transliterated_differently"
+},
+"final": "name_only"
+},
+"x2|zh-Hant|x-en|51|gemma": {
+"gemini": {
+"class": "meaning",
+"reason": "wrong_fact_or_claim"
+},
+"fable": null,
+"final": "meaning"
+},
+"x2|zh-Hant|x-en|70|gemma": {
+"gemini": {
+"class": "name_only",
+"reason": "name_translated_or_replaced"
+},
+"fable": {
+"class": "name_only",
+"reason": "name_translated_or_replaced"
+},
+"final": "name_only"
+},
+"x2|zh-Hant|x-en|80|gemma": {
+"gemini": {
+"class": "name_only",
+"reason": "name_translated_or_replaced"
+},
+"fable": {
+"class": "name_only",
+"reason": "name_transliterated_differently"
+},
+"final": "name_only"
+},
+"x2|zh-Hant|x-en|86|gemma": {
+"gemini": {
+"class": "name_only",
+"reason": "name_translated_or_replaced"
+},
+"fable": {
+"class": "name_only",
+"reason": "name_transliterated_differently"
+},
+"final": "name_only"
+},
+"x2|zh-Hant|x-en|89|gemma": {
+"gemini": {
+"class": "name_only",
+"reason": "name_translated_or_replaced"
+},
+"fable": {
+"class": "name_only",
+"reason": "name_translated_or_replaced"
+},
+"final": "name_only"
+},
+"x2|zh-Hant|x-en|8|gemma": {
+"gemini": {
+"class": "name_only",
+"reason": "name_misspelled"
+},
+"fable": {
+"class": "name_only",
+"reason": "name_transliterated_differently"
+},
+"final": "name_only"
+},
+"x2|zh-Hant|x-en|9|gemma": {
+"gemini": {
+"class": "name_only",
+"reason": "name_misspelled"
+},
+"fable": {
+"class": "name_only",
+"reason": "name_transliterated_differently"
+},
+"final": "name_only"
+}
+}

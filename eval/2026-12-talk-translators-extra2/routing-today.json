@@ -1,0 +1,306 @@
+{
+ "sq|x-en": {
+  "front": "terra",
+  "gemmaRule": false,
+  "gemmaLive": false,
+  "inGemmaIntoEnglish": false,
+  "gemmaOutOfEnglish": null,
+  "inSolOutOfEnglish": null,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "family default (pair not measured)"
+  },
+  "standard_soniox": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "family default (pair not measured); Soniox: not measured"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "family default (pair not measured)"
+  },
+  "private_soniox": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "family default (pair not measured); Soniox: not measured"
+  }
+ },
+ "sq|en-x": {
+  "front": "terra",
+  "gemmaRule": false,
+  "gemmaLive": false,
+  "inGemmaIntoEnglish": null,
+  "gemmaOutOfEnglish": false,
+  "inSolOutOfEnglish": false,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "family default (pair not measured)"
+  },
+  "standard_soniox": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "family default (pair not measured); Soniox: not measured"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "family default (pair not measured)"
+  },
+  "private_soniox": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "family default (pair not measured); Soniox: not measured"
+  }
+ },
+ "zh-Hant|x-en": {
+  "front": "terra",
+  "gemmaRule": true,
+  "gemmaLive": true,
+  "inGemmaIntoEnglish": true,
+  "gemmaOutOfEnglish": null,
+  "inSolOutOfEnglish": null,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "family default (pair not measured)"
+  },
+  "standard_soniox": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "family default (pair not measured); Soniox: measured against mai-gemma, auto runs hybrid-gemma (stale)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "family default (pair not measured)"
+  },
+  "private_soniox": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "family default (pair not measured); Soniox: measured against mai-gemma, auto runs hybrid-gemma (stale)"
+  }
+ },
+ "zh-Hant|en-x": {
+  "front": "terra",
+  "gemmaRule": false,
+  "gemmaLive": false,
+  "inGemmaIntoEnglish": null,
+  "gemmaOutOfEnglish": false,
+  "inSolOutOfEnglish": false,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "family default (pair not measured)"
+  },
+  "standard_soniox": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "family default (pair not measured); the other person's direction: Soniox: measured against mai-gemma, auto runs hybrid-gemma (stale)"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "family default (pair not measured)"
+  },
+  "private_soniox": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "family default (pair not measured); the other person's direction: Soniox: measured against mai-gemma, auto runs hybrid-gemma (stale)"
+  }
+ },
+ "bn-BD|x-en": {
+  "front": "terra",
+  "gemmaRule": false,
+  "gemmaLive": false,
+  "inGemmaIntoEnglish": false,
+  "gemmaOutOfEnglish": null,
+  "inSolOutOfEnglish": null,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 82.5 vs sol 91.5 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "standard_soniox": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "foundry",
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 82.5 vs sol 91.5 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 82.5 vs sol 91.5 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private_soniox": {
+   "route": "hybrid-gemma",
+   "translator": "sol",
+   "first": "terra",
+   "hosts": [
+    "sol-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 82.5 vs sol 91.5 (talk-translators-100-speech): sol (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ },
+ "bn-BD|en-x": {
+  "front": "terra",
+  "gemmaRule": true,
+  "gemmaLive": true,
+  "inGemmaIntoEnglish": null,
+  "gemmaOutOfEnglish": true,
+  "inSolOutOfEnglish": false,
+  "standard": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 95.8 vs sol 97.5 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "standard_soniox": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 95.8 vs sol 97.5 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  },
+  "private": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 95.8 vs sol 97.5 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol)"
+  },
+  "private_soniox": {
+   "route": "hybrid-gemma",
+   "translator": "gemma",
+   "first": "gemma",
+   "hosts": [
+    "gemma-bedrock",
+    "gemma-openrouter"
+   ],
+   "origin": "resolver",
+   "reason": "translator rule: Gemma 95.8 vs sol 97.5 (talk-translators-100-text): gemma (Gemma within 5 points and at least 80, else sol); Soniox: not measured"
+  }
+ }
+}

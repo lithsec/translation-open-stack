@@ -1,0 +1,8 @@
+{
+ "about": "Target-language names the judge sees (grade100.py LANGS). Bengali (Bangladesh) is graded against FLORES-200 ben_Beng, standard written Bengali that is not Bangladesh-specific.",
+ "languages": [
+  {"code": "sq", "name": "Albanian"},
+  {"code": "zh-Hant", "name": "Chinese (Traditional)"},
+  {"code": "bn-BD", "name": "Bengali (Bangladesh). The REFERENCE is standard written Bengali, not specific to Bangladesh: do not count Bangladeshi spelling or vocabulary against a candidate"}
+ ]
+}
