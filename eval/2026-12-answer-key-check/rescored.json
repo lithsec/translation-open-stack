@@ -1,0 +1,1542 @@
+{
+ "af|x-en": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 94.5,
+  "major_rate": 0.062,
+  "n": 96,
+  "tier": "Good"
+ },
+ "af|en-x": {
+  "eval": "fleurs-100",
+  "chosen": "gemma",
+  "rule_pick": "gemma",
+  "override": null,
+  "adequacy": 93.2,
+  "major_rate": 0.01,
+  "n": 96,
+  "tier": "Excellent"
+ },
+ "am|x-en": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 86.4,
+  "major_rate": 0.096,
+  "n": 94,
+  "tier": "Good"
+ },
+ "am|en-x": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 96.3,
+  "major_rate": 0.011,
+  "n": 94,
+  "tier": "Excellent"
+ },
+ "ar|x-en": {
+  "eval": "fleurs-100",
+  "chosen": "gemma",
+  "rule_pick": "gemma",
+  "override": null,
+  "adequacy": 90.6,
+  "major_rate": 0.092,
+  "n": 98,
+  "tier": "Good"
+ },
+ "ar|en-x": {
+  "eval": "fleurs-100",
+  "chosen": "gemma",
+  "rule_pick": "gemma",
+  "override": null,
+  "adequacy": 95.2,
+  "major_rate": 0.01,
+  "n": 98,
+  "tier": "Excellent"
+ },
+ "hy|x-en": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 89.4,
+  "major_rate": 0.054,
+  "n": 92,
+  "tier": "Good"
+ },
+ "hy|en-x": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 98.4,
+  "major_rate": 0.0,
+  "n": 92,
+  "tier": "Excellent"
+ },
+ "az|x-en": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 85.2,
+  "major_rate": 0.125,
+  "n": 96,
+  "tier": "Fair"
+ },
+ "az|en-x": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 97.1,
+  "major_rate": 0.0,
+  "n": 96,
+  "tier": "Excellent"
+ },
+ "be|x-en": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 95.4,
+  "major_rate": 0.031,
+  "n": 97,
+  "tier": "Great"
+ },
+ "be|en-x": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 97.4,
+  "major_rate": 0.0,
+  "n": 97,
+  "tier": "Excellent"
+ },
+ "bn-IN|x-en": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 92.3,
+  "major_rate": 0.071,
+  "n": 98,
+  "tier": "Good"
+ },
+ "bn-IN|en-x": {
+  "eval": "fleurs-100",
+  "chosen": "gemma",
+  "rule_pick": "gemma",
+  "override": null,
+  "adequacy": 95.9,
+  "major_rate": 0.01,
+  "n": 98,
+  "tier": "Excellent"
+ },
+ "bg|x-en": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 94.9,
+  "major_rate": 0.031,
+  "n": 98,
+  "tier": "Great"
+ },
+ "bg|en-x": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 97.2,
+  "major_rate": 0.01,
+  "n": 98,
+  "tier": "Excellent"
+ },
+ "my|x-en": {
+  "eval": "fleurs-100",
+  "chosen": "sol",
+  "rule_pick": "sol",
+  "override": null,
+  "adequacy": 66.6,
+  "major_rate": 0.4,
+  "n": 95,
+  "tier": "Basic"
+ },
+ "my|en-x": {
+  "eval": "fleurs-100",
+  "chosen": "gemma",
+  "rule_pick": "gemma",
+  "override": null,
+  "adequacy": 93.9,
+  "major_rate": 0.011,
+  "n": 95,
+  "tier": "Excellent"
+ },
+ "yue|x-en": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 90.1,
+  "major_rate": 0.082,
+  "n": 98,
+  "tier": "Good"
+ },
+ "yue|en-x": {
+  "eval": "fleurs-100",
+  "chosen": "gemma",
+  "rule_pick": "gemma",
+  "override": null,
+  "adequacy": 92.9,
+  "major_rate": 0.02,
+  "n": 98,
+  "tier": "Excellent"
+ },
+ "ca|x-en": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 94.4,
+  "major_rate": 0.041,
+  "n": 98,
+  "tier": "Great"
+ },
+ "ca|en-x": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 98.7,
+  "major_rate": 0.01,
+  "n": 98,
+  "tier": "Excellent"
+ },
+ "zh-Hans|x-en": {
+  "eval": "fleurs-100",
+  "chosen": "gemma",
+  "rule_pick": "gemma",
+  "override": null,
+  "adequacy": 94.1,
+  "major_rate": 0.041,
+  "n": 98,
+  "tier": "Great"
+ },
+ "zh-Hans|en-x": {
+  "eval": "fleurs-100",
+  "chosen": "gemma",
+  "rule_pick": "gemma",
+  "override": null,
+  "adequacy": 96.9,
+  "major_rate": 0.0,
+  "n": 98,
+  "tier": "Excellent"
+ },
+ "hr|x-en": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 91.6,
+  "major_rate": 0.061,
+  "n": 98,
+  "tier": "Good"
+ },
+ "hr|en-x": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 98.2,
+  "major_rate": 0.0,
+  "n": 98,
+  "tier": "Excellent"
+ },
+ "cs|x-en": {
+  "eval": "fleurs-100",
+  "chosen": "gemma",
+  "rule_pick": "gemma",
+  "override": null,
+  "adequacy": 91.4,
+  "major_rate": 0.051,
+  "n": 99,
+  "tier": "Good"
+ },
+ "cs|en-x": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 97.7,
+  "major_rate": 0.01,
+  "n": 99,
+  "tier": "Excellent"
+ },
+ "da|x-en": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 83.2,
+  "major_rate": 0.194,
+  "n": 98,
+  "tier": "Fair"
+ },
+ "da|en-x": {
+  "eval": "fleurs-100",
+  "chosen": "gemma",
+  "rule_pick": "gemma",
+  "override": null,
+  "adequacy": 94.1,
+  "major_rate": 0.02,
+  "n": 98,
+  "tier": "Excellent"
+ },
+ "nl|x-en": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 95.5,
+  "major_rate": 0.011,
+  "n": 95,
+  "tier": "Excellent"
+ },
+ "nl|en-x": {
+  "eval": "fleurs-100",
+  "chosen": "gemma",
+  "rule_pick": "gemma",
+  "override": null,
+  "adequacy": 93.9,
+  "major_rate": 0.0,
+  "n": 95,
+  "tier": "Excellent"
+ },
+ "et|x-en": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 95.7,
+  "major_rate": 0.02,
+  "n": 99,
+  "tier": "Excellent"
+ },
+ "et|en-x": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 96.5,
+  "major_rate": 0.02,
+  "n": 99,
+  "tier": "Excellent"
+ },
+ "fil|x-en": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 92.6,
+  "major_rate": 0.043,
+  "n": 94,
+  "tier": "Great"
+ },
+ "fil|en-x": {
+  "eval": "fleurs-100",
+  "chosen": "gemma",
+  "rule_pick": "gemma",
+  "override": null,
+  "adequacy": 91.8,
+  "major_rate": 0.021,
+  "n": 94,
+  "tier": "Great"
+ },
+ "fi|x-en": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 97.2,
+  "major_rate": 0.02,
+  "n": 98,
+  "tier": "Excellent"
+ },
+ "fi|en-x": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 96.7,
+  "major_rate": 0.0,
+  "n": 98,
+  "tier": "Excellent"
+ },
+ "fr|x-en": {
+  "eval": "fleurs-100",
+  "chosen": "gemma",
+  "rule_pick": "gemma",
+  "override": null,
+  "adequacy": 93.7,
+  "major_rate": 0.02,
+  "n": 99,
+  "tier": "Excellent"
+ },
+ "fr|en-x": {
+  "eval": "fleurs-100",
+  "chosen": "gemma",
+  "rule_pick": "gemma",
+  "override": null,
+  "adequacy": 95.7,
+  "major_rate": 0.0,
+  "n": 99,
+  "tier": "Excellent"
+ },
+ "gl|x-en": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 88.5,
+  "major_rate": 0.104,
+  "n": 96,
+  "tier": "Fair"
+ },
+ "gl|en-x": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 99.0,
+  "major_rate": 0.0,
+  "n": 96,
+  "tier": "Excellent"
+ },
+ "ka|x-en": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 85.1,
+  "major_rate": 0.144,
+  "n": 97,
+  "tier": "Fair"
+ },
+ "ka|en-x": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 96.1,
+  "major_rate": 0.0,
+  "n": 97,
+  "tier": "Excellent"
+ },
+ "de|x-en": {
+  "eval": "fleurs-100",
+  "chosen": "gemma",
+  "rule_pick": "gemma",
+  "override": null,
+  "adequacy": 93.0,
+  "major_rate": 0.08,
+  "n": 100,
+  "tier": "Good"
+ },
+ "de|en-x": {
+  "eval": "fleurs-100",
+  "chosen": "gemma",
+  "rule_pick": "gemma",
+  "override": null,
+  "adequacy": 96.0,
+  "major_rate": 0.02,
+  "n": 100,
+  "tier": "Excellent"
+ },
+ "el|x-en": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 94.4,
+  "major_rate": 0.041,
+  "n": 98,
+  "tier": "Great"
+ },
+ "el|en-x": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 97.4,
+  "major_rate": 0.01,
+  "n": 98,
+  "tier": "Excellent"
+ },
+ "gu|x-en": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 88.3,
+  "major_rate": 0.094,
+  "n": 96,
+  "tier": "Good"
+ },
+ "gu|en-x": {
+  "eval": "fleurs-100",
+  "chosen": "gemma",
+  "rule_pick": "gemma",
+  "override": null,
+  "adequacy": 94.0,
+  "major_rate": 0.01,
+  "n": 96,
+  "tier": "Excellent"
+ },
+ "ha|x-en": {
+  "eval": "fleurs-100",
+  "chosen": "sol62",
+  "rule_pick": "sol62",
+  "override": null,
+  "adequacy": 77.2,
+  "major_rate": 0.196,
+  "n": 92,
+  "tier": "Fair"
+ },
+ "ha|en-x": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 94.6,
+  "major_rate": 0.022,
+  "n": 92,
+  "tier": "Great"
+ },
+ "he|x-en": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 89.9,
+  "major_rate": 0.103,
+  "n": 97,
+  "tier": "Fair"
+ },
+ "he|en-x": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 99.2,
+  "major_rate": 0.0,
+  "n": 97,
+  "tier": "Excellent"
+ },
+ "hi|x-en": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 90.0,
+  "major_rate": 0.074,
+  "n": 95,
+  "tier": "Good"
+ },
+ "hi|en-x": {
+  "eval": "fleurs-100",
+  "chosen": "gemma",
+  "rule_pick": "gemma",
+  "override": null,
+  "adequacy": 97.1,
+  "major_rate": 0.0,
+  "n": 95,
+  "tier": "Excellent"
+ },
+ "hu|x-en": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 92.8,
+  "major_rate": 0.041,
+  "n": 97,
+  "tier": "Great"
+ },
+ "hu|en-x": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 97.2,
+  "major_rate": 0.01,
+  "n": 97,
+  "tier": "Excellent"
+ },
+ "is|x-en": {
+  "eval": "fleurs-100",
+  "chosen": "sol62",
+  "rule_pick": "sol62",
+  "override": null,
+  "adequacy": 88.1,
+  "major_rate": 0.119,
+  "n": 42,
+  "tier": "Fair"
+ },
+ "is|en-x": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 95.8,
+  "major_rate": 0.0,
+  "n": 42,
+  "tier": "Excellent"
+ },
+ "id|x-en": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 93.0,
+  "major_rate": 0.031,
+  "n": 96,
+  "tier": "Great"
+ },
+ "id|en-x": {
+  "eval": "fleurs-100",
+  "chosen": "gemma",
+  "rule_pick": "gemma",
+  "override": null,
+  "adequacy": 96.9,
+  "major_rate": 0.0,
+  "n": 96,
+  "tier": "Excellent"
+ },
+ "it|x-en": {
+  "eval": "fleurs-100",
+  "chosen": "gemma",
+  "rule_pick": "gemma",
+  "override": null,
+  "adequacy": 94.3,
+  "major_rate": 0.031,
+  "n": 96,
+  "tier": "Great"
+ },
+ "it|en-x": {
+  "eval": "fleurs-100",
+  "chosen": "gemma",
+  "rule_pick": "gemma",
+  "override": null,
+  "adequacy": 94.0,
+  "major_rate": 0.031,
+  "n": 96,
+  "tier": "Great"
+ },
+ "ja|x-en": {
+  "eval": "fleurs-100",
+  "chosen": "gemma",
+  "rule_pick": "gemma",
+  "override": null,
+  "adequacy": 91.8,
+  "major_rate": 0.052,
+  "n": 97,
+  "tier": "Good"
+ },
+ "ja|en-x": {
+  "eval": "fleurs-100",
+  "chosen": "gemma",
+  "rule_pick": "gemma",
+  "override": null,
+  "adequacy": 97.4,
+  "major_rate": 0.0,
+  "n": 97,
+  "tier": "Excellent"
+ },
+ "jv|x-en": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 78.2,
+  "major_rate": 0.183,
+  "n": 93,
+  "tier": "Fair"
+ },
+ "jv|en-x": {
+  "eval": "fleurs-100",
+  "chosen": "gemma",
+  "rule_pick": "gemma",
+  "override": null,
+  "adequacy": 91.9,
+  "major_rate": 0.0,
+  "n": 93,
+  "tier": "Excellent"
+ },
+ "kn|x-en": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 91.1,
+  "major_rate": 0.043,
+  "n": 93,
+  "tier": "Great"
+ },
+ "kn|en-x": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 97.3,
+  "major_rate": 0.011,
+  "n": 93,
+  "tier": "Excellent"
+ },
+ "kk|x-en": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 85.9,
+  "major_rate": 0.101,
+  "n": 99,
+  "tier": "Fair"
+ },
+ "kk|en-x": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 98.2,
+  "major_rate": 0.0,
+  "n": 99,
+  "tier": "Excellent"
+ },
+ "km|x-en": {
+  "eval": "fleurs-100",
+  "chosen": "sol62",
+  "rule_pick": "terra",
+  "override": "owner 2026-12-02: gpt-6.2-sol both ways for Khmer",
+  "adequacy": 82.3,
+  "major_rate": 0.204,
+  "n": 93,
+  "tier": "Basic"
+ },
+ "km|en-x": {
+  "eval": "fleurs-100",
+  "chosen": "sol62",
+  "rule_pick": "terra",
+  "override": "owner 2026-12-02: gpt-6.2-sol both ways for Khmer",
+  "adequacy": 97.6,
+  "major_rate": 0.011,
+  "n": 93,
+  "tier": "Excellent"
+ },
+ "ko|x-en": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 93.0,
+  "major_rate": 0.032,
+  "n": 93,
+  "tier": "Great"
+ },
+ "ko|en-x": {
+  "eval": "fleurs-100",
+  "chosen": "gemma",
+  "rule_pick": "gemma",
+  "override": null,
+  "adequacy": 97.6,
+  "major_rate": 0.0,
+  "n": 93,
+  "tier": "Excellent"
+ },
+ "lo|x-en": {
+  "eval": "fleurs-100",
+  "chosen": "sol62",
+  "rule_pick": "sol62",
+  "override": null,
+  "adequacy": 82.8,
+  "major_rate": 0.172,
+  "n": 87,
+  "tier": "Fair"
+ },
+ "lo|en-x": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 98.6,
+  "major_rate": 0.0,
+  "n": 87,
+  "tier": "Excellent"
+ },
+ "lv|x-en": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 97.5,
+  "major_rate": 0.0,
+  "n": 99,
+  "tier": "Excellent"
+ },
+ "lv|en-x": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 96.0,
+  "major_rate": 0.02,
+  "n": 99,
+  "tier": "Excellent"
+ },
+ "lt|x-en": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 92.0,
+  "major_rate": 0.062,
+  "n": 97,
+  "tier": "Good"
+ },
+ "lt|en-x": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 96.4,
+  "major_rate": 0.0,
+  "n": 97,
+  "tier": "Excellent"
+ },
+ "mk|x-en": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 94.9,
+  "major_rate": 0.051,
+  "n": 99,
+  "tier": "Good"
+ },
+ "mk|en-x": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 98.5,
+  "major_rate": 0.0,
+  "n": 99,
+  "tier": "Excellent"
+ },
+ "ms|x-en": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 90.1,
+  "major_rate": 0.071,
+  "n": 98,
+  "tier": "Good"
+ },
+ "ms|en-x": {
+  "eval": "fleurs-100",
+  "chosen": "gemma",
+  "rule_pick": "gemma",
+  "override": null,
+  "adequacy": 95.4,
+  "major_rate": 0.0,
+  "n": 98,
+  "tier": "Excellent"
+ },
+ "ml|x-en": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 88.9,
+  "major_rate": 0.082,
+  "n": 97,
+  "tier": "Good"
+ },
+ "ml|en-x": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 97.9,
+  "major_rate": 0.0,
+  "n": 97,
+  "tier": "Excellent"
+ },
+ "mr|x-en": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 91.1,
+  "major_rate": 0.073,
+  "n": 96,
+  "tier": "Good"
+ },
+ "mr|en-x": {
+  "eval": "fleurs-100",
+  "chosen": "gemma",
+  "rule_pick": "gemma",
+  "override": null,
+  "adequacy": 93.8,
+  "major_rate": 0.021,
+  "n": 96,
+  "tier": "Great"
+ },
+ "mn|x-en": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 81.4,
+  "major_rate": 0.138,
+  "n": 94,
+  "tier": "Fair"
+ },
+ "mn|en-x": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 94.9,
+  "major_rate": 0.021,
+  "n": 94,
+  "tier": "Great"
+ },
+ "ne|x-en": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 84.4,
+  "major_rate": 0.163,
+  "n": 98,
+  "tier": "Fair"
+ },
+ "ne|en-x": {
+  "eval": "fleurs-100",
+  "chosen": "gemma",
+  "rule_pick": "gemma",
+  "override": null,
+  "adequacy": 93.1,
+  "major_rate": 0.041,
+  "n": 98,
+  "tier": "Great"
+ },
+ "nb|x-en": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 95.1,
+  "major_rate": 0.042,
+  "n": 96,
+  "tier": "Great"
+ },
+ "nb|en-x": {
+  "eval": "fleurs-100",
+  "chosen": "gemma",
+  "rule_pick": "gemma",
+  "override": null,
+  "adequacy": 96.6,
+  "major_rate": 0.01,
+  "n": 96,
+  "tier": "Excellent"
+ },
+ "fa|x-en": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 89.6,
+  "major_rate": 0.117,
+  "n": 94,
+  "tier": "Fair"
+ },
+ "fa|en-x": {
+  "eval": "fleurs-100",
+  "chosen": "gemma",
+  "rule_pick": "gemma",
+  "override": null,
+  "adequacy": 96.5,
+  "major_rate": 0.011,
+  "n": 94,
+  "tier": "Excellent"
+ },
+ "pl|x-en": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 96.2,
+  "major_rate": 0.031,
+  "n": 98,
+  "tier": "Great"
+ },
+ "pl|en-x": {
+  "eval": "fleurs-100",
+  "chosen": "gemma",
+  "rule_pick": "gemma",
+  "override": null,
+  "adequacy": 94.4,
+  "major_rate": 0.01,
+  "n": 98,
+  "tier": "Excellent"
+ },
+ "pt-BR|x-en": {
+  "eval": "fleurs-100",
+  "chosen": "gemma",
+  "rule_pick": "gemma",
+  "override": null,
+  "adequacy": 91.6,
+  "major_rate": 0.053,
+  "n": 95,
+  "tier": "Good"
+ },
+ "pt-BR|en-x": {
+  "eval": "fleurs-100",
+  "chosen": "gemma",
+  "rule_pick": "gemma",
+  "override": null,
+  "adequacy": 98.9,
+  "major_rate": 0.0,
+  "n": 95,
+  "tier": "Excellent"
+ },
+ "pa|x-en": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 89.5,
+  "major_rate": 0.065,
+  "n": 93,
+  "tier": "Good"
+ },
+ "pa|en-x": {
+  "eval": "fleurs-100",
+  "chosen": "gemma",
+  "rule_pick": "gemma",
+  "override": null,
+  "adequacy": 93.8,
+  "major_rate": 0.011,
+  "n": 93,
+  "tier": "Excellent"
+ },
+ "ro|x-en": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 94.1,
+  "major_rate": 0.041,
+  "n": 98,
+  "tier": "Great"
+ },
+ "ro|en-x": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 98.2,
+  "major_rate": 0.0,
+  "n": 98,
+  "tier": "Excellent"
+ },
+ "ru|x-en": {
+  "eval": "fleurs-100",
+  "chosen": "gemma",
+  "rule_pick": "gemma",
+  "override": null,
+  "adequacy": 94.0,
+  "major_rate": 0.03,
+  "n": 100,
+  "tier": "Great"
+ },
+ "ru|en-x": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 98.8,
+  "major_rate": 0.0,
+  "n": 100,
+  "tier": "Excellent"
+ },
+ "sr|x-en": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 95.2,
+  "major_rate": 0.041,
+  "n": 98,
+  "tier": "Great"
+ },
+ "sr|en-x": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 97.2,
+  "major_rate": 0.01,
+  "n": 98,
+  "tier": "Excellent"
+ },
+ "sd|x-en": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 80.9,
+  "major_rate": 0.216,
+  "n": 97,
+  "tier": "Basic"
+ },
+ "sd|en-x": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 97.4,
+  "major_rate": 0.0,
+  "n": 97,
+  "tier": "Excellent"
+ },
+ "sk|x-en": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 93.1,
+  "major_rate": 0.031,
+  "n": 98,
+  "tier": "Great"
+ },
+ "sk|en-x": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 96.9,
+  "major_rate": 0.01,
+  "n": 98,
+  "tier": "Excellent"
+ },
+ "sl|x-en": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 92.9,
+  "major_rate": 0.061,
+  "n": 98,
+  "tier": "Good"
+ },
+ "sl|en-x": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 97.4,
+  "major_rate": 0.01,
+  "n": 98,
+  "tier": "Excellent"
+ },
+ "es|x-en": {
+  "eval": "fleurs-100",
+  "chosen": "gemma",
+  "rule_pick": "gemma",
+  "override": null,
+  "adequacy": 94.3,
+  "major_rate": 0.042,
+  "n": 96,
+  "tier": "Great"
+ },
+ "es|en-x": {
+  "eval": "fleurs-100",
+  "chosen": "gemma",
+  "rule_pick": "gemma",
+  "override": null,
+  "adequacy": 95.6,
+  "major_rate": 0.0,
+  "n": 96,
+  "tier": "Excellent"
+ },
+ "sw|x-en": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 79.7,
+  "major_rate": 0.187,
+  "n": 91,
+  "tier": "Fair"
+ },
+ "sw|en-x": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 97.8,
+  "major_rate": 0.0,
+  "n": 91,
+  "tier": "Excellent"
+ },
+ "sv|x-en": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 94.8,
+  "major_rate": 0.031,
+  "n": 97,
+  "tier": "Great"
+ },
+ "sv|en-x": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 97.9,
+  "major_rate": 0.0,
+  "n": 97,
+  "tier": "Excellent"
+ },
+ "ta|x-en": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 87.9,
+  "major_rate": 0.054,
+  "n": 93,
+  "tier": "Good"
+ },
+ "ta|en-x": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 97.3,
+  "major_rate": 0.011,
+  "n": 93,
+  "tier": "Excellent"
+ },
+ "te|x-en": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 87.5,
+  "major_rate": 0.073,
+  "n": 96,
+  "tier": "Good"
+ },
+ "te|en-x": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 99.0,
+  "major_rate": 0.0,
+  "n": 96,
+  "tier": "Excellent"
+ },
+ "th|x-en": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 89.8,
+  "major_rate": 0.073,
+  "n": 96,
+  "tier": "Good"
+ },
+ "th|en-x": {
+  "eval": "fleurs-100",
+  "chosen": "gemma",
+  "rule_pick": "gemma",
+  "override": null,
+  "adequacy": 96.4,
+  "major_rate": 0.0,
+  "n": 96,
+  "tier": "Excellent"
+ },
+ "tr|x-en": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 96.2,
+  "major_rate": 0.01,
+  "n": 98,
+  "tier": "Excellent"
+ },
+ "tr|en-x": {
+  "eval": "fleurs-100",
+  "chosen": "gemma",
+  "rule_pick": "gemma",
+  "override": null,
+  "adequacy": 96.9,
+  "major_rate": 0.01,
+  "n": 98,
+  "tier": "Excellent"
+ },
+ "uk|x-en": {
+  "eval": "fleurs-100",
+  "chosen": "gemma",
+  "rule_pick": "gemma",
+  "override": null,
+  "adequacy": 96.1,
+  "major_rate": 0.031,
+  "n": 97,
+  "tier": "Great"
+ },
+ "uk|en-x": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 97.2,
+  "major_rate": 0.0,
+  "n": 97,
+  "tier": "Excellent"
+ },
+ "ur|x-en": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 89.0,
+  "major_rate": 0.118,
+  "n": 93,
+  "tier": "Fair"
+ },
+ "ur|en-x": {
+  "eval": "fleurs-100",
+  "chosen": "gemma",
+  "rule_pick": "gemma",
+  "override": null,
+  "adequacy": 94.6,
+  "major_rate": 0.011,
+  "n": 93,
+  "tier": "Excellent"
+ },
+ "uz|x-en": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 87.9,
+  "major_rate": 0.134,
+  "n": 97,
+  "tier": "Fair"
+ },
+ "uz|en-x": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 99.0,
+  "major_rate": 0.0,
+  "n": 97,
+  "tier": "Excellent"
+ },
+ "vi|x-en": {
+  "eval": "fleurs-100",
+  "chosen": "sol62",
+  "rule_pick": "sol62",
+  "override": null,
+  "adequacy": 86.1,
+  "major_rate": 0.144,
+  "n": 97,
+  "tier": "Fair"
+ },
+ "vi|en-x": {
+  "eval": "fleurs-100",
+  "chosen": "gemma",
+  "rule_pick": "gemma",
+  "override": null,
+  "adequacy": 96.6,
+  "major_rate": 0.0,
+  "n": 97,
+  "tier": "Excellent"
+ },
+ "zu|x-en": {
+  "eval": "fleurs-100",
+  "chosen": "sol62",
+  "rule_pick": "sol62",
+  "override": null,
+  "adequacy": 73.2,
+  "major_rate": 0.258,
+  "n": 97,
+  "tier": "Basic"
+ },
+ "zu|en-x": {
+  "eval": "fleurs-100",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 95.9,
+  "major_rate": 0.021,
+  "n": 97,
+  "tier": "Great"
+ },
+ "ak|x-en": {
+  "eval": "flores-extra",
+  "chosen": "sol",
+  "rule_pick": "sol",
+  "override": null,
+  "adequacy": 77.4,
+  "major_rate": 0.191,
+  "n": 94,
+  "tier": "Fair"
+ },
+ "ak|en-x": {
+  "eval": "flores-extra",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 91.8,
+  "major_rate": 0.021,
+  "n": 94,
+  "tier": "Great"
+ },
+ "eu|x-en": {
+  "eval": "flores-extra",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 95.2,
+  "major_rate": 0.031,
+  "n": 98,
+  "tier": "Great"
+ },
+ "eu|en-x": {
+  "eval": "flores-extra",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 98.0,
+  "major_rate": 0.0,
+  "n": 98,
+  "tier": "Excellent"
+ },
+ "ht|x-en": {
+  "eval": "flores-extra",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 92.4,
+  "major_rate": 0.052,
+  "n": 96,
+  "tier": "Good"
+ },
+ "ht|en-x": {
+  "eval": "flores-extra",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 97.7,
+  "major_rate": 0.0,
+  "n": 96,
+  "tier": "Excellent"
+ },
+ "rw|x-en": {
+  "eval": "flores-extra",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 85.6,
+  "major_rate": 0.078,
+  "n": 90,
+  "tier": "Good"
+ },
+ "rw|en-x": {
+  "eval": "flores-extra",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 94.4,
+  "major_rate": 0.011,
+  "n": 90,
+  "tier": "Excellent"
+ },
+ "pt-PT|x-en": {
+  "eval": "flores-extra",
+  "chosen": "gemma",
+  "rule_pick": "gemma",
+  "override": null,
+  "adequacy": 94.9,
+  "major_rate": 0.032,
+  "n": 94,
+  "tier": "Great"
+ },
+ "pt-PT|en-x": {
+  "eval": "flores-extra",
+  "chosen": "gemma",
+  "rule_pick": "gemma",
+  "override": null,
+  "adequacy": 96.0,
+  "major_rate": 0.021,
+  "n": 94,
+  "tier": "Great"
+ },
+ "si|x-en": {
+  "eval": "flores-extra",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 96.4,
+  "major_rate": 0.021,
+  "n": 97,
+  "tier": "Great"
+ },
+ "si|en-x": {
+  "eval": "flores-extra",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 97.9,
+  "major_rate": 0.0,
+  "n": 97,
+  "tier": "Excellent"
+ },
+ "su|x-en": {
+  "eval": "flores-extra",
+  "chosen": "terra",
+  "rule_pick": "terra",
+  "override": null,
+  "adequacy": 88.9,
+  "major_rate": 0.074,
+  "n": 95,
+  "tier": "Good"
+ },
+ "su|en-x": {
+  "eval": "flores-extra",
+  "chosen": "gemma",
+  "rule_pick": "gemma",
+  "override": null,
+  "adequacy": 92.4,
+  "major_rate": 0.011,
+  "n": 95,
+  "tier": "Excellent"
+ }
+}

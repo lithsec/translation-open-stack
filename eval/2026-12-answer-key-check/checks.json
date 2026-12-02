@@ -1,0 +1,821 @@
+{
+ "note": "Per language: sentences checked, flagged by Flash, confirmed by Fable (dropped), and each dropped id with the kind of difference. Ids only; no sentence text.",
+ "languages": {
+  "af": {
+   "checked": 99,
+   "flash_flagged": 6,
+   "dropped": 3,
+   "kinds": {
+    "276": "different claim",
+    "278": "different claim",
+    "1275": "different claim"
+   }
+  },
+  "ak": {
+   "checked": 100,
+   "flash_flagged": 9,
+   "dropped": 6,
+   "kinds": {
+    "31": "negation",
+    "33": "different claim",
+    "54": "different claim",
+    "67": "added or missing fact",
+    "69": "added or missing fact",
+    "71": "added or missing fact"
+   }
+  },
+  "am": {
+   "checked": 100,
+   "flash_flagged": 9,
+   "dropped": 6,
+   "kinds": {
+    "1663": "different name",
+    "1703": "added or missing fact",
+    "1756": "different number or date",
+    "1808": "different claim",
+    "1834": "different name",
+    "1845": "added or missing fact"
+   }
+  },
+  "ar": {
+   "checked": 100,
+   "flash_flagged": 7,
+   "dropped": 2,
+   "kinds": {
+    "1952": "different claim",
+    "1971": "different claim"
+   }
+  },
+  "az": {
+   "checked": 100,
+   "flash_flagged": 9,
+   "dropped": 4,
+   "kinds": {
+    "1715": "different claim",
+    "1716": "different event",
+    "1941": "different claim",
+    "1945": "different claim"
+   }
+  },
+  "be": {
+   "checked": 100,
+   "flash_flagged": 7,
+   "dropped": 3,
+   "kinds": {
+    "1922": "added or missing fact",
+    "1976": "different claim",
+    "1997": "different claim"
+   }
+  },
+  "bg": {
+   "checked": 100,
+   "flash_flagged": 10,
+   "dropped": 2,
+   "kinds": {
+    "1681": "different claim",
+    "1703": "different event"
+   }
+  },
+  "bn-IN": {
+   "checked": 100,
+   "flash_flagged": 8,
+   "dropped": 2,
+   "kinds": {
+    "1727": "different claim",
+    "1880": "different claim"
+   }
+  },
+  "ca": {
+   "checked": 100,
+   "flash_flagged": 4,
+   "dropped": 2,
+   "kinds": {
+    "1783": "added or missing fact",
+    "1895": "different claim"
+   }
+  },
+  "cs": {
+   "checked": 100,
+   "flash_flagged": 6,
+   "dropped": 1,
+   "kinds": {
+    "1931": "added or missing fact"
+   }
+  },
+  "da": {
+   "checked": 100,
+   "flash_flagged": 5,
+   "dropped": 2,
+   "kinds": {
+    "1836": "different claim",
+    "1928": "different event"
+   }
+  },
+  "de": {
+   "checked": 100,
+   "flash_flagged": 5,
+   "dropped": 0,
+   "kinds": {}
+  },
+  "el": {
+   "checked": 100,
+   "flash_flagged": 5,
+   "dropped": 2,
+   "kinds": {
+    "1687": "different claim",
+    "1759": "added or missing fact"
+   }
+  },
+  "es": {
+   "checked": 100,
+   "flash_flagged": 12,
+   "dropped": 4,
+   "kinds": {
+    "1681": "different claim",
+    "1696": "added or missing fact",
+    "1848": "added or missing fact",
+    "1964": "different claim"
+   }
+  },
+  "et": {
+   "checked": 100,
+   "flash_flagged": 2,
+   "dropped": 1,
+   "kinds": {
+    "1743": "different claim"
+   }
+  },
+  "eu": {
+   "checked": 100,
+   "flash_flagged": 6,
+   "dropped": 2,
+   "kinds": {
+    "28": "added or missing fact",
+    "69": "added or missing fact"
+   }
+  },
+  "fa": {
+   "checked": 100,
+   "flash_flagged": 12,
+   "dropped": 6,
+   "kinds": {
+    "1682": "different event",
+    "1722": "different number or date",
+    "1759": "different number or date",
+    "1879": "different claim",
+    "1933": "different claim",
+    "1971": "different claim"
+   }
+  },
+  "fi": {
+   "checked": 100,
+   "flash_flagged": 3,
+   "dropped": 2,
+   "kinds": {
+    "1832": "added or missing fact",
+    "1838": "different claim"
+   }
+  },
+  "fil": {
+   "checked": 100,
+   "flash_flagged": 9,
+   "dropped": 6,
+   "kinds": {
+    "1712": "different number or date",
+    "1751": "different claim",
+    "1821": "different claim",
+    "1869": "different number or date",
+    "1951": "different claim",
+    "1963": "different claim"
+   }
+  },
+  "fr": {
+   "checked": 100,
+   "flash_flagged": 6,
+   "dropped": 1,
+   "kinds": {
+    "1987": "different claim"
+   }
+  },
+  "gl": {
+   "checked": 100,
+   "flash_flagged": 7,
+   "dropped": 4,
+   "kinds": {
+    "1739": "added or missing fact",
+    "1804": "negation",
+    "1818": "negation",
+    "1965": "different claim"
+   }
+  },
+  "gu": {
+   "checked": 100,
+   "flash_flagged": 9,
+   "dropped": 4,
+   "kinds": {
+    "1666": "different claim",
+    "1724": "different number or date",
+    "1748": "different claim",
+    "1941": "different claim"
+   }
+  },
+  "ha": {
+   "checked": 95,
+   "flash_flagged": 8,
+   "dropped": 3,
+   "kinds": {
+    "1664": "negation",
+    "1774": "added or missing fact",
+    "1922": "added or missing fact"
+   }
+  },
+  "he": {
+   "checked": 100,
+   "flash_flagged": 5,
+   "dropped": 3,
+   "kinds": {
+    "1811": "different number or date",
+    "1815": "different claim",
+    "1996": "added or missing fact"
+   }
+  },
+  "hi": {
+   "checked": 100,
+   "flash_flagged": 8,
+   "dropped": 5,
+   "kinds": {
+    "1766": "different claim",
+    "1808": "different claim",
+    "1937": "different claim",
+    "1952": "different claim",
+    "1973": "different claim"
+   }
+  },
+  "hr": {
+   "checked": 100,
+   "flash_flagged": 5,
+   "dropped": 2,
+   "kinds": {
+    "1777": "added or missing fact",
+    "1996": "added or missing fact"
+   }
+  },
+  "ht": {
+   "checked": 100,
+   "flash_flagged": 7,
+   "dropped": 4,
+   "kinds": {
+    "5": "negation",
+    "36": "different event",
+    "43": "added or missing fact",
+    "92": "negation"
+   }
+  },
+  "hu": {
+   "checked": 100,
+   "flash_flagged": 7,
+   "dropped": 3,
+   "kinds": {
+    "1703": "different claim",
+    "1722": "added or missing fact",
+    "1732": "different name"
+   }
+  },
+  "hy": {
+   "checked": 100,
+   "flash_flagged": 12,
+   "dropped": 8,
+   "kinds": {
+    "1703": "different claim",
+    "1759": "different claim",
+    "1785": "different claim",
+    "1806": "different claim",
+    "1854": "different event",
+    "1866": "different claim",
+    "1878": "different number or date",
+    "1925": "different claim"
+   }
+  },
+  "id": {
+   "checked": 100,
+   "flash_flagged": 6,
+   "dropped": 4,
+   "kinds": {
+    "1708": "added or missing fact",
+    "1755": "different claim",
+    "1767": "different claim",
+    "1866": "different claim"
+   }
+  },
+  "is": {
+   "checked": 45,
+   "flash_flagged": 8,
+   "dropped": 3,
+   "kinds": {
+    "1735": "different name",
+    "1799": "different claim",
+    "1864": "different claim"
+   }
+  },
+  "it": {
+   "checked": 100,
+   "flash_flagged": 8,
+   "dropped": 4,
+   "kinds": {
+    "1740": "different claim",
+    "1952": "different claim",
+    "1977": "different number or date",
+    "1996": "added or missing fact"
+   }
+  },
+  "ja": {
+   "checked": 100,
+   "flash_flagged": 7,
+   "dropped": 3,
+   "kinds": {
+    "1780": "different claim",
+    "1806": "different claim",
+    "1834": "different claim"
+   }
+  },
+  "jv": {
+   "checked": 100,
+   "flash_flagged": 8,
+   "dropped": 7,
+   "kinds": {
+    "1726": "different claim",
+    "1838": "different claim",
+    "1890": "different claim",
+    "1905": "different claim",
+    "1952": "different claim",
+    "1964": "added or missing fact",
+    "1987": "different claim"
+   }
+  },
+  "ka": {
+   "checked": 100,
+   "flash_flagged": 6,
+   "dropped": 3,
+   "kinds": {
+    "1759": "different number or date",
+    "1885": "different number or date",
+    "1960": "different number or date"
+   }
+  },
+  "kk": {
+   "checked": 100,
+   "flash_flagged": 7,
+   "dropped": 1,
+   "kinds": {
+    "1833": "added or missing fact"
+   }
+  },
+  "km": {
+   "checked": 100,
+   "flash_flagged": 9,
+   "dropped": 7,
+   "kinds": {
+    "1763": "different claim",
+    "1803": "different claim",
+    "1809": "added or missing fact",
+    "1818": "different claim",
+    "1859": "added or missing fact",
+    "1874": "different claim",
+    "1970": "different claim"
+   }
+  },
+  "kn": {
+   "checked": 100,
+   "flash_flagged": 13,
+   "dropped": 7,
+   "kinds": {
+    "1848": "added or missing fact",
+    "1877": "added or missing fact",
+    "1901": "different claim",
+    "1907": "different claim",
+    "1952": "different claim",
+    "1960": "different claim",
+    "2006": "different name"
+   }
+  },
+  "ko": {
+   "checked": 100,
+   "flash_flagged": 12,
+   "dropped": 7,
+   "kinds": {
+    "1677": "different name",
+    "1716": "different claim",
+    "1737": "added or missing fact",
+    "1947": "different number or date",
+    "1952": "different claim",
+    "1978": "different claim",
+    "2007": "different number or date"
+   }
+  },
+  "lo": {
+   "checked": 99,
+   "flash_flagged": 16,
+   "dropped": 12,
+   "kinds": {
+    "1663": "added or missing fact",
+    "1716": "different claim",
+    "1735": "different name",
+    "1768": "added or missing fact",
+    "1809": "different claim",
+    "1816": "different claim",
+    "1837": "different claim",
+    "1855": "different claim",
+    "1922": "different claim",
+    "1970": "different claim",
+    "1984": "different claim",
+    "1987": "different claim"
+   }
+  },
+  "lt": {
+   "checked": 100,
+   "flash_flagged": 9,
+   "dropped": 3,
+   "kinds": {
+    "1703": "different event",
+    "1978": "different claim",
+    "1996": "different name"
+   }
+  },
+  "lv": {
+   "checked": 100,
+   "flash_flagged": 1,
+   "dropped": 1,
+   "kinds": {
+    "1949": "different name"
+   }
+  },
+  "mk": {
+   "checked": 100,
+   "flash_flagged": 5,
+   "dropped": 1,
+   "kinds": {
+    "1996": "different number or date"
+   }
+  },
+  "ml": {
+   "checked": 100,
+   "flash_flagged": 10,
+   "dropped": 3,
+   "kinds": {
+    "1759": "added or missing fact",
+    "1829": "different claim",
+    "1963": "different claim"
+   }
+  },
+  "mn": {
+   "checked": 100,
+   "flash_flagged": 13,
+   "dropped": 6,
+   "kinds": {
+    "1757": "different claim",
+    "1761": "different event",
+    "1778": "different claim",
+    "1848": "added or missing fact",
+    "1940": "different claim",
+    "1978": "different claim"
+   }
+  },
+  "mr": {
+   "checked": 100,
+   "flash_flagged": 16,
+   "dropped": 4,
+   "kinds": {
+    "1735": "different claim",
+    "1757": "different claim",
+    "1906": "negation",
+    "2003": "different claim"
+   }
+  },
+  "ms": {
+   "checked": 100,
+   "flash_flagged": 8,
+   "dropped": 2,
+   "kinds": {
+    "1816": "different claim",
+    "1833": "different number or date"
+   }
+  },
+  "my": {
+   "checked": 99,
+   "flash_flagged": 12,
+   "dropped": 4,
+   "kinds": {
+    "1667": "different claim",
+    "1709": "added or missing fact",
+    "1874": "different claim",
+    "1977": "different number or date"
+   }
+  },
+  "nb": {
+   "checked": 100,
+   "flash_flagged": 10,
+   "dropped": 4,
+   "kinds": {
+    "1783": "added or missing fact",
+    "1837": "different claim",
+    "1862": "different number or date",
+    "1971": "different claim"
+   }
+  },
+  "ne": {
+   "checked": 100,
+   "flash_flagged": 5,
+   "dropped": 2,
+   "kinds": {
+    "1715": "negation",
+    "1997": "different claim"
+   }
+  },
+  "nl": {
+   "checked": 100,
+   "flash_flagged": 12,
+   "dropped": 5,
+   "kinds": {
+    "1735": "different claim",
+    "1789": "different claim",
+    "1804": "different claim",
+    "1884": "negation",
+    "1952": "different claim"
+   }
+  },
+  "pa": {
+   "checked": 100,
+   "flash_flagged": 9,
+   "dropped": 7,
+   "kinds": {
+    "1726": "added or missing fact",
+    "1920": "different claim",
+    "1922": "different claim",
+    "1946": "different number or date",
+    "1977": "different number or date",
+    "1994": "different claim",
+    "2007": "different name"
+   }
+  },
+  "pl": {
+   "checked": 100,
+   "flash_flagged": 8,
+   "dropped": 2,
+   "kinds": {
+    "1862": "added or missing fact",
+    "1960": "added or missing fact"
+   }
+  },
+  "pt-BR": {
+   "checked": 100,
+   "flash_flagged": 8,
+   "dropped": 5,
+   "kinds": {
+    "1676": "added or missing fact",
+    "1767": "different claim",
+    "1898": "different claim",
+    "1924": "added or missing fact",
+    "1949": "different claim"
+   }
+  },
+  "pt-PT": {
+   "checked": 100,
+   "flash_flagged": 10,
+   "dropped": 6,
+   "kinds": {
+    "10": "different event",
+    "16": "different claim",
+    "18": "different claim",
+    "64": "different claim",
+    "68": "different event",
+    "96": "different name"
+   }
+  },
+  "ro": {
+   "checked": 100,
+   "flash_flagged": 4,
+   "dropped": 2,
+   "kinds": {
+    "1793": "negation",
+    "1925": "different claim"
+   }
+  },
+  "ru": {
+   "checked": 100,
+   "flash_flagged": 5,
+   "dropped": 0,
+   "kinds": {}
+  },
+  "rw": {
+   "checked": 100,
+   "flash_flagged": 14,
+   "dropped": 10,
+   "kinds": {
+    "10": "different name",
+    "39": "different claim",
+    "51": "different claim",
+    "55": "different claim",
+    "67": "added or missing fact",
+    "75": "different claim",
+    "78": "different claim",
+    "84": "different claim",
+    "89": "different claim",
+    "98": "different claim"
+   }
+  },
+  "sd": {
+   "checked": 100,
+   "flash_flagged": 7,
+   "dropped": 3,
+   "kinds": {
+    "1715": "added or missing fact",
+    "1888": "different claim",
+    "1960": "different number or date"
+   }
+  },
+  "si": {
+   "checked": 100,
+   "flash_flagged": 8,
+   "dropped": 3,
+   "kinds": {
+    "23": "added or missing fact",
+    "34": "added or missing fact",
+    "50": "negation"
+   }
+  },
+  "sk": {
+   "checked": 100,
+   "flash_flagged": 8,
+   "dropped": 2,
+   "kinds": {
+    "1744": "different claim",
+    "1996": "added or missing fact"
+   }
+  },
+  "sl": {
+   "checked": 100,
+   "flash_flagged": 4,
+   "dropped": 2,
+   "kinds": {
+    "1763": "different claim",
+    "1848": "added or missing fact"
+   }
+  },
+  "sr": {
+   "checked": 100,
+   "flash_flagged": 3,
+   "dropped": 2,
+   "kinds": {
+    "1732": "different name",
+    "1736": "different name"
+   }
+  },
+  "su": {
+   "checked": 100,
+   "flash_flagged": 11,
+   "dropped": 5,
+   "kinds": {
+    "21": "different claim",
+    "22": "different event",
+    "42": "different name",
+    "59": "different claim",
+    "86": "different event"
+   }
+  },
+  "sv": {
+   "checked": 100,
+   "flash_flagged": 4,
+   "dropped": 3,
+   "kinds": {
+    "1660": "added or missing fact",
+    "1854": "added or missing fact",
+    "1996": "added or missing fact"
+   }
+  },
+  "sw": {
+   "checked": 94,
+   "flash_flagged": 8,
+   "dropped": 3,
+   "kinds": {
+    "1747": "different claim",
+    "1924": "added or missing fact",
+    "1952": "different claim"
+   }
+  },
+  "ta": {
+   "checked": 98,
+   "flash_flagged": 11,
+   "dropped": 5,
+   "kinds": {
+    "1683": "added or missing fact",
+    "1690": "different claim",
+    "1858": "different claim",
+    "1891": "added or missing fact",
+    "1951": "different claim"
+   }
+  },
+  "te": {
+   "checked": 100,
+   "flash_flagged": 8,
+   "dropped": 4,
+   "kinds": {
+    "1760": "different claim",
+    "1783": "added or missing fact",
+    "1799": "different claim",
+    "1937": "different claim"
+   }
+  },
+  "th": {
+   "checked": 100,
+   "flash_flagged": 8,
+   "dropped": 4,
+   "kinds": {
+    "1709": "different claim",
+    "1784": "different name",
+    "1941": "different claim",
+    "1984": "different claim"
+   }
+  },
+  "tr": {
+   "checked": 100,
+   "flash_flagged": 7,
+   "dropped": 2,
+   "kinds": {
+    "1703": "different event",
+    "1920": "different claim"
+   }
+  },
+  "uk": {
+   "checked": 100,
+   "flash_flagged": 9,
+   "dropped": 3,
+   "kinds": {
+    "1692": "different claim",
+    "1703": "different event",
+    "2004": "added or missing fact"
+   }
+  },
+  "ur": {
+   "checked": 100,
+   "flash_flagged": 11,
+   "dropped": 7,
+   "kinds": {
+    "1829": "different claim",
+    "1882": "different claim",
+    "1919": "different claim",
+    "1933": "added or missing fact",
+    "1941": "different claim",
+    "1974": "different claim",
+    "1996": "different number or date"
+   }
+  },
+  "uz": {
+   "checked": 100,
+   "flash_flagged": 10,
+   "dropped": 3,
+   "kinds": {
+    "1809": "added or missing fact",
+    "1977": "different number or date",
+    "2004": "added or missing fact"
+   }
+  },
+  "vi": {
+   "checked": 100,
+   "flash_flagged": 9,
+   "dropped": 3,
+   "kinds": {
+    "1723": "different event",
+    "1929": "different claim",
+    "1970": "different claim"
+   }
+  },
+  "yue": {
+   "checked": 100,
+   "flash_flagged": 2,
+   "dropped": 2,
+   "kinds": {
+    "1703": "different claim",
+    "1947": "different number or date"
+   }
+  },
+  "zh-Hans": {
+   "checked": 100,
+   "flash_flagged": 8,
+   "dropped": 2,
+   "kinds": {
+    "1703": "different claim",
+    "1816": "different claim"
+   }
+  },
+  "zu": {
+   "checked": 100,
+   "flash_flagged": 10,
+   "dropped": 3,
+   "kinds": {
+    "1702": "different event",
+    "1931": "different claim",
+    "1987": "different claim"
+   }
+  }
+ }
+}
