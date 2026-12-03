@@ -249,7 +249,7 @@ then prints the mean, the percentage of the maximum, and the counts. On
 Vertex AI the project comes from `GOOGLE_CLOUD_PROJECT` and the token from
 `gcloud auth print-access-token`, as in `../README.md`; with `GEMINI_API_KEY`
 set instead it calls the Gemini API. `--src-ref`/`--src-hyp` add the
-recogniser's CER (NFKC, lowercase, punctuation dropped). One judge grading
+recogniser's CER (NFKC, lowercase, punctuation, spaces and zero-width characters dropped). One judge grading
 against model-made references: differences of a few tenths on the 0–3 scale
 are within run-to-run noise.
 
