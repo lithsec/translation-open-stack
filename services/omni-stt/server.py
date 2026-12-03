@@ -190,6 +190,15 @@ OMNI_CODES = {
     # Akan or Kinyarwanda, so those two are served alone (?langs=ak), as kea and tl are. Akan is aka_Latn:
     # twi_Latn is not in supported_langs.
     "sd": "snd_Arab", "be": "bel_Cyrl", "ha": "hau_Latn", "su": "sun_Latn", "ak": "aka_Latn", "rw": "kin_Latn",
+    # More Lithos Talk languages (2026-12-03): Burmese, Oromo, Kamba, Tajik, Cebuano, Shona, Nyanja, Somali,
+    # Yoruba, Pashto and Fula to be measured, and Occitan, Lingala, Igbo, Luo, Umbundu and Luxembourgish as a
+    # fallback. Codes from omnilingual-asr's supported_langs (0.1.0 and 0.2.0) and Meta's per-language 7B table:
+    # Pashto is pbt_Arab (Southern Pashto) and Fula is ful_Latn, the rows that table scores. VoxLingua107 has
+    # my, tg, ceb, sn, so, yo, ps, oc, ln and lb; it has no om, kam, ny, ff, ig, luo or umb, so those are
+    # served alone.
+    "my": "mya_Mymr", "om": "orm_Latn", "kam": "kam_Latn", "tg": "tgk_Cyrl", "ceb": "ceb_Latn",
+    "sn": "sna_Latn", "ny": "nya_Latn", "so": "som_Latn", "yo": "yor_Latn", "ps": "pbt_Arab", "ff": "ful_Latn",
+    "oc": "oci_Latn", "ln": "lin_Latn", "ig": "ibo_Latn", "luo": "luo_Latn", "umb": "umb_Latn", "lb": "ltz_Latn",
 }
 
 # Language ID: the stack's model, at the stack's pinned revision (languages.toml [models.lid]).

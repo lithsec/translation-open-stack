@@ -52,6 +52,20 @@ def test_parse_langs():
     assert stt.parse_langs("sd,en", lid) == ["sd", "en"] and stt.parse_langs("su,en", lid) == ["su", "en"]
     assert "language ID cannot" in _raises(stt.parse_langs, "ak,en", lid)
     assert "language ID cannot" in _raises(stt.parse_langs, "rw,en", lid)
+    # The seventeen added 2026-12-03. VoxLingua107 knows ten of them; the other seven are served alone.
+    added = {"my": "mya_Mymr", "om": "orm_Latn", "kam": "kam_Latn", "tg": "tgk_Cyrl", "ceb": "ceb_Latn",
+             "sn": "sna_Latn", "ny": "nya_Latn", "so": "som_Latn", "yo": "yor_Latn", "ps": "pbt_Arab",
+             "ff": "ful_Latn", "oc": "oci_Latn", "ln": "lin_Latn", "ig": "ibo_Latn", "luo": "luo_Latn",
+             "umb": "umb_Latn", "lb": "ltz_Latn"}
+    known = {"my", "tg", "ceb", "sn", "so", "yo", "ps", "oc", "ln", "lb"}
+    lid = LID | known
+    for code, omni in added.items():
+        assert stt.OMNI_CODES[code] == omni
+        assert stt.parse_langs(code, lid) == [code]
+        if code in known:
+            assert stt.parse_langs(f"{code},en", lid) == [code, "en"]
+        else:
+            assert "language ID cannot" in _raises(stt.parse_langs, f"{code},en", lid)
     # A hostile value comes back bounded.
     assert len(_raises(stt.parse_langs, "x" * 500, LID)) < 300
 
