@@ -178,14 +178,14 @@
  },
  "fa": {
   "azure": {
-   "cer": 7.5,
+   "cer": 6.0,
    "empty": 0,
    "errors": 0,
    "locale": "fa-IR",
    "sentences": 100
   },
   "mai": {
-   "cer": 4.0,
+   "cer": 3.2,
    "empty": 0,
    "errors": 0,
    "locale": "fa-IR",
@@ -458,56 +458,56 @@
  },
  "km": {
   "azure": {
-   "cer": 30.4,
+   "cer": 26.7,
    "empty": 0,
    "errors": 0,
    "locale": "km-KH",
    "sentences": 100
   },
   "chirp3": {
-   "cer": 13.2,
+   "cer": 7.5,
    "empty": 0,
    "errors": 0,
    "locale": "km-KH",
    "sentences": 100
   },
   "gemini": {
-   "cer": 15.3,
+   "cer": 7.6,
    "empty": 0,
    "errors": 0,
    "locale": null,
    "sentences": 100
   },
   "live7b": {
-   "cer": 17.0,
+   "cer": 12.6,
    "empty": 0,
    "errors": 0,
    "locale": null,
    "sentences": 100
   },
   "omni300m": {
-   "cer": 17.2,
+   "cer": 12.8,
    "empty": 0,
    "errors": 0,
    "locale": null,
    "sentences": 100
   },
   "omni7b": {
-   "cer": 13.2,
+   "cer": 8.6,
    "empty": 0,
    "errors": 0,
    "locale": null,
    "sentences": 100
   },
   "scribe": {
-   "cer": 14.6,
+   "cer": 10.1,
    "empty": 0,
    "errors": 0,
    "locale": null,
    "sentences": 100
   },
   "transcribe": {
-   "cer": 15.3,
+   "cer": 10.8,
    "empty": 0,
    "errors": 0,
    "locale": "km-KH",
@@ -516,7 +516,7 @@
  },
  "kn": {
   "azure": {
-   "cer": 3.4,
+   "cer": 3.1,
    "empty": 0,
    "errors": 0,
    "locale": "kn-IN",
@@ -627,7 +627,7 @@
  },
  "ml": {
   "azure": {
-   "cer": 3.7,
+   "cer": 3.4,
    "empty": 0,
    "errors": 0,
    "locale": "ml-IN",
@@ -652,7 +652,7 @@
  },
  "mr": {
   "azure": {
-   "cer": 4.9,
+   "cer": 4.8,
    "empty": 0,
    "errors": 0,
    "locale": "mr-IN",
@@ -744,7 +744,7 @@
  },
  "ne": {
   "azure": {
-   "cer": 27.9,
+   "cer": 27.8,
    "empty": 0,
    "errors": 0,
    "locale": "ne-NP",
@@ -793,7 +793,7 @@
    "sentences": 100
   },
   "transcribe": {
-   "cer": 9.3,
+   "cer": 9.2,
    "empty": 0,
    "errors": 0,
    "locale": "ne-NP",
@@ -1013,7 +1013,7 @@
  },
  "te": {
   "azure": {
-   "cer": 5.2,
+   "cer": 4.9,
    "empty": 0,
    "errors": 0,
    "locale": "te-IN",

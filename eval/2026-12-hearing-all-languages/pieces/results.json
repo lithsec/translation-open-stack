@@ -3,127 +3,127 @@
   "chirp3_pieces_q3": {
    "audio_sent_s": 690.9,
    "billed_s": 866,
-   "cer": 52.7,
+   "cer": 49.8,
    "clips": 19,
    "dropped_under_0_3s": 0,
-   "edits": 7297,
+   "edits": 6543,
    "end_quiet_s": 0.3,
    "errors": 0,
    "mid_sentence_cut_share": 0.79,
    "per_clip": [
     {
      "clip": "clip00",
-     "edits": 407,
+     "edits": 354,
      "hyp_chars": 422,
-     "ref_chars": 800
+     "ref_chars": 747
     },
     {
      "clip": "clip01",
-     "edits": 510,
-     "hyp_chars": 566,
-     "ref_chars": 1007
+     "edits": 456,
+     "hyp_chars": 564,
+     "ref_chars": 952
     },
     {
      "clip": "clip02",
-     "edits": 189,
-     "hyp_chars": 308,
-     "ref_chars": 446
+     "edits": 168,
+     "hyp_chars": 298,
+     "ref_chars": 424
     },
     {
      "clip": "clip03",
-     "edits": 411,
-     "hyp_chars": 390,
-     "ref_chars": 733
+     "edits": 349,
+     "hyp_chars": 371,
+     "ref_chars": 690
     },
     {
      "clip": "clip04",
-     "edits": 444,
+     "edits": 410,
      "hyp_chars": 321,
-     "ref_chars": 714
+     "ref_chars": 680
     },
     {
      "clip": "clip05",
-     "edits": 99,
+     "edits": 53,
      "hyp_chars": 522,
-     "ref_chars": 602
+     "ref_chars": 554
     },
     {
      "clip": "clip06",
-     "edits": 300,
-     "hyp_chars": 435,
-     "ref_chars": 671
+     "edits": 266,
+     "hyp_chars": 412,
+     "ref_chars": 650
     },
     {
      "clip": "clip07",
-     "edits": 254,
+     "edits": 210,
      "hyp_chars": 334,
-     "ref_chars": 537
+     "ref_chars": 493
     },
     {
      "clip": "clip08",
-     "edits": 339,
+     "edits": 325,
      "hyp_chars": 398,
-     "ref_chars": 692
+     "ref_chars": 678
     },
     {
      "clip": "clip09",
-     "edits": 357,
+     "edits": 290,
      "hyp_chars": 525,
-     "ref_chars": 809
+     "ref_chars": 742
     },
     {
      "clip": "clip10",
-     "edits": 280,
-     "hyp_chars": 433,
-     "ref_chars": 664
+     "edits": 223,
+     "hyp_chars": 413,
+     "ref_chars": 606
     },
     {
      "clip": "clip11",
-     "edits": 262,
-     "hyp_chars": 472,
-     "ref_chars": 663
+     "edits": 235,
+     "hyp_chars": 470,
+     "ref_chars": 637
     },
     {
      "clip": "clip12",
-     "edits": 616,
+     "edits": 611,
      "hyp_chars": 311,
-     "ref_chars": 864
+     "ref_chars": 859
     },
     {
      "clip": "clip13",
-     "edits": 475,
+     "edits": 462,
      "hyp_chars": 456,
-     "ref_chars": 898
+     "ref_chars": 885
     },
     {
      "clip": "clip14",
-     "edits": 681,
+     "edits": 622,
      "hyp_chars": 251,
-     "ref_chars": 888
+     "ref_chars": 827
     },
     {
      "clip": "clip15",
-     "edits": 378,
+     "edits": 364,
      "hyp_chars": 425,
-     "ref_chars": 739
+     "ref_chars": 725
     },
     {
      "clip": "clip16",
-     "edits": 481,
+     "edits": 428,
      "hyp_chars": 183,
-     "ref_chars": 623
+     "ref_chars": 570
     },
     {
      "clip": "clip17",
-     "edits": 347,
+     "edits": 276,
      "hyp_chars": 305,
-     "ref_chars": 621
+     "ref_chars": 550
     },
     {
      "clip": "clip18",
-     "edits": 467,
+     "edits": 441,
      "hyp_chars": 468,
-     "ref_chars": 887
+     "ref_chars": 859
     }
    ],
    "piece_end_to_answer_s": {
@@ -133,7 +133,7 @@
    },
    "pieces": 454,
    "pieces_per_sentence": 4.68,
-   "ref_chars": 13858,
+   "ref_chars": 13128,
    "request_s": {
     "n": 454,
     "p50": 0.76,
@@ -152,127 +152,127 @@
   "chirp3_pieces_q4": {
    "audio_sent_s": 799.6,
    "billed_s": 946,
-   "cer": 43.2,
+   "cer": 39.5,
    "clips": 19,
    "dropped_under_0_3s": 0,
-   "edits": 5985,
+   "edits": 5182,
    "end_quiet_s": 0.4,
    "errors": 0,
    "mid_sentence_cut_share": 0.75,
    "per_clip": [
     {
      "clip": "clip00",
-     "edits": 236,
+     "edits": 184,
      "hyp_chars": 598,
-     "ref_chars": 800
+     "ref_chars": 747
     },
     {
      "clip": "clip01",
-     "edits": 435,
-     "hyp_chars": 651,
-     "ref_chars": 1007
+     "edits": 379,
+     "hyp_chars": 649,
+     "ref_chars": 952
     },
     {
      "clip": "clip02",
-     "edits": 36,
+     "edits": 14,
      "hyp_chars": 415,
-     "ref_chars": 446
+     "ref_chars": 424
     },
     {
      "clip": "clip03",
-     "edits": 358,
-     "hyp_chars": 451,
-     "ref_chars": 733
+     "edits": 292,
+     "hyp_chars": 428,
+     "ref_chars": 690
     },
     {
      "clip": "clip04",
-     "edits": 287,
-     "hyp_chars": 485,
-     "ref_chars": 714
+     "edits": 244,
+     "hyp_chars": 476,
+     "ref_chars": 680
     },
     {
      "clip": "clip05",
-     "edits": 208,
+     "edits": 161,
      "hyp_chars": 426,
-     "ref_chars": 602
+     "ref_chars": 554
     },
     {
      "clip": "clip06",
-     "edits": 166,
-     "hyp_chars": 585,
-     "ref_chars": 671
+     "edits": 122,
+     "hyp_chars": 552,
+     "ref_chars": 650
     },
     {
      "clip": "clip07",
-     "edits": 231,
+     "edits": 187,
      "hyp_chars": 343,
-     "ref_chars": 537
+     "ref_chars": 493
     },
     {
      "clip": "clip08",
-     "edits": 269,
+     "edits": 255,
      "hyp_chars": 467,
-     "ref_chars": 692
+     "ref_chars": 678
     },
     {
      "clip": "clip09",
-     "edits": 283,
-     "hyp_chars": 577,
-     "ref_chars": 809
+     "edits": 209,
+     "hyp_chars": 568,
+     "ref_chars": 742
     },
     {
      "clip": "clip10",
-     "edits": 221,
-     "hyp_chars": 487,
-     "ref_chars": 664
+     "edits": 165,
+     "hyp_chars": 474,
+     "ref_chars": 606
     },
     {
      "clip": "clip11",
-     "edits": 235,
-     "hyp_chars": 482,
-     "ref_chars": 663
+     "edits": 211,
+     "hyp_chars": 480,
+     "ref_chars": 637
     },
     {
      "clip": "clip12",
-     "edits": 585,
+     "edits": 580,
      "hyp_chars": 347,
-     "ref_chars": 864
+     "ref_chars": 859
     },
     {
      "clip": "clip13",
-     "edits": 428,
-     "hyp_chars": 542,
-     "ref_chars": 898
+     "edits": 405,
+     "hyp_chars": 531,
+     "ref_chars": 885
     },
     {
      "clip": "clip14",
-     "edits": 633,
+     "edits": 572,
      "hyp_chars": 291,
-     "ref_chars": 888
+     "ref_chars": 827
     },
     {
      "clip": "clip15",
-     "edits": 318,
+     "edits": 304,
      "hyp_chars": 468,
-     "ref_chars": 739
+     "ref_chars": 725
     },
     {
      "clip": "clip16",
-     "edits": 376,
+     "edits": 325,
      "hyp_chars": 278,
-     "ref_chars": 623
+     "ref_chars": 570
     },
     {
      "clip": "clip17",
-     "edits": 327,
+     "edits": 256,
      "hyp_chars": 315,
-     "ref_chars": 621
+     "ref_chars": 550
     },
     {
      "clip": "clip18",
-     "edits": 353,
-     "hyp_chars": 609,
-     "ref_chars": 887
+     "edits": 317,
+     "hyp_chars": 601,
+     "ref_chars": 859
     }
    ],
    "piece_end_to_answer_s": {
@@ -282,7 +282,7 @@
    },
    "pieces": 385,
    "pieces_per_sentence": 3.97,
-   "ref_chars": 13858,
+   "ref_chars": 13128,
    "request_s": {
     "n": 385,
     "p50": 0.78,
@@ -301,127 +301,127 @@
   "chirp3_pieces_q6": {
    "audio_sent_s": 1077.1,
    "billed_s": 1169,
-   "cer": 23.1,
+   "cer": 17.5,
    "clips": 19,
    "dropped_under_0_3s": 0,
-   "edits": 3202,
+   "edits": 2297,
    "end_quiet_s": 0.6,
    "errors": 0,
    "mid_sentence_cut_share": 0.57,
    "per_clip": [
     {
      "clip": "clip00",
-     "edits": 95,
-     "hyp_chars": 773,
-     "ref_chars": 800
+     "edits": 23,
+     "hyp_chars": 752,
+     "ref_chars": 747
     },
     {
      "clip": "clip01",
-     "edits": 173,
-     "hyp_chars": 969,
-     "ref_chars": 1007
+     "edits": 72,
+     "hyp_chars": 919,
+     "ref_chars": 952
     },
     {
      "clip": "clip02",
-     "edits": 53,
-     "hyp_chars": 455,
-     "ref_chars": 446
+     "edits": 29,
+     "hyp_chars": 419,
+     "ref_chars": 424
     },
     {
      "clip": "clip03",
-     "edits": 185,
-     "hyp_chars": 620,
-     "ref_chars": 733
+     "edits": 119,
+     "hyp_chars": 597,
+     "ref_chars": 690
     },
     {
      "clip": "clip04",
-     "edits": 138,
-     "hyp_chars": 649,
-     "ref_chars": 714
+     "edits": 114,
+     "hyp_chars": 637,
+     "ref_chars": 680
     },
     {
      "clip": "clip05",
-     "edits": 89,
-     "hyp_chars": 548,
-     "ref_chars": 602
+     "edits": 51,
+     "hyp_chars": 519,
+     "ref_chars": 554
     },
     {
      "clip": "clip06",
-     "edits": 69,
-     "hyp_chars": 663,
-     "ref_chars": 671
+     "edits": 42,
+     "hyp_chars": 645,
+     "ref_chars": 650
     },
     {
      "clip": "clip07",
-     "edits": 142,
-     "hyp_chars": 500,
-     "ref_chars": 537
+     "edits": 64,
+     "hyp_chars": 466,
+     "ref_chars": 493
     },
     {
      "clip": "clip08",
-     "edits": 94,
-     "hyp_chars": 683,
-     "ref_chars": 692
+     "edits": 68,
+     "hyp_chars": 660,
+     "ref_chars": 678
     },
     {
      "clip": "clip09",
-     "edits": 185,
+     "edits": 119,
      "hyp_chars": 679,
-     "ref_chars": 809
+     "ref_chars": 742
     },
     {
      "clip": "clip10",
-     "edits": 107,
-     "hyp_chars": 567,
-     "ref_chars": 664
+     "edits": 54,
+     "hyp_chars": 558,
+     "ref_chars": 606
     },
     {
      "clip": "clip11",
-     "edits": 104,
-     "hyp_chars": 682,
-     "ref_chars": 663
+     "edits": 46,
+     "hyp_chars": 628,
+     "ref_chars": 637
     },
     {
      "clip": "clip12",
-     "edits": 200,
+     "edits": 195,
      "hyp_chars": 714,
-     "ref_chars": 864
+     "ref_chars": 859
     },
     {
      "clip": "clip13",
-     "edits": 352,
-     "hyp_chars": 620,
-     "ref_chars": 898
+     "edits": 326,
+     "hyp_chars": 606,
+     "ref_chars": 885
     },
     {
      "clip": "clip14",
-     "edits": 296,
+     "edits": 236,
      "hyp_chars": 665,
-     "ref_chars": 888
+     "ref_chars": 827
     },
     {
      "clip": "clip15",
-     "edits": 282,
+     "edits": 268,
      "hyp_chars": 504,
-     "ref_chars": 739
+     "ref_chars": 725
     },
     {
      "clip": "clip16",
-     "edits": 255,
+     "edits": 206,
      "hyp_chars": 423,
-     "ref_chars": 623
+     "ref_chars": 570
     },
     {
      "clip": "clip17",
-     "edits": 115,
-     "hyp_chars": 569,
-     "ref_chars": 621
+     "edits": 28,
+     "hyp_chars": 550,
+     "ref_chars": 550
     },
     {
      "clip": "clip18",
-     "edits": 268,
-     "hyp_chars": 684,
-     "ref_chars": 887
+     "edits": 237,
+     "hyp_chars": 669,
+     "ref_chars": 859
     }
    ],
    "piece_end_to_answer_s": {
@@ -431,7 +431,7 @@
    },
    "pieces": 226,
    "pieces_per_sentence": 2.33,
-   "ref_chars": 13858,
+   "ref_chars": 13128,
    "request_s": {
     "n": 226,
     "p50": 1.05,
@@ -450,127 +450,127 @@
   "chirp3_pieces_q6_L0.12": {
    "audio_sent_s": 1169.4,
    "billed_s": 1255,
-   "cer": 18.4,
+   "cer": 12.3,
    "clips": 19,
    "dropped_under_0_3s": 0,
-   "edits": 2548,
+   "edits": 1610,
    "end_quiet_s": 0.6,
    "errors": 0,
    "mid_sentence_cut_share": 0.52,
    "per_clip": [
     {
      "clip": "clip00",
-     "edits": 98,
-     "hyp_chars": 783,
-     "ref_chars": 800
+     "edits": 24,
+     "hyp_chars": 762,
+     "ref_chars": 747
     },
     {
      "clip": "clip01",
-     "edits": 184,
-     "hyp_chars": 958,
-     "ref_chars": 1007
+     "edits": 92,
+     "hyp_chars": 917,
+     "ref_chars": 952
     },
     {
      "clip": "clip02",
-     "edits": 36,
-     "hyp_chars": 416,
-     "ref_chars": 446
+     "edits": 14,
+     "hyp_chars": 415,
+     "ref_chars": 424
     },
     {
      "clip": "clip03",
-     "edits": 206,
-     "hyp_chars": 651,
-     "ref_chars": 733
+     "edits": 114,
+     "hyp_chars": 601,
+     "ref_chars": 690
     },
     {
      "clip": "clip04",
-     "edits": 174,
-     "hyp_chars": 665,
-     "ref_chars": 714
+     "edits": 110,
+     "hyp_chars": 635,
+     "ref_chars": 680
     },
     {
      "clip": "clip05",
-     "edits": 82,
-     "hyp_chars": 558,
-     "ref_chars": 602
+     "edits": 53,
+     "hyp_chars": 525,
+     "ref_chars": 554
     },
     {
      "clip": "clip06",
-     "edits": 76,
-     "hyp_chars": 687,
-     "ref_chars": 671
+     "edits": 43,
+     "hyp_chars": 665,
+     "ref_chars": 650
     },
     {
      "clip": "clip07",
-     "edits": 140,
-     "hyp_chars": 498,
-     "ref_chars": 537
+     "edits": 69,
+     "hyp_chars": 471,
+     "ref_chars": 493
     },
     {
      "clip": "clip08",
-     "edits": 74,
-     "hyp_chars": 675,
-     "ref_chars": 692
+     "edits": 64,
+     "hyp_chars": 667,
+     "ref_chars": 678
     },
     {
      "clip": "clip09",
-     "edits": 164,
-     "hyp_chars": 702,
-     "ref_chars": 809
+     "edits": 110,
+     "hyp_chars": 682,
+     "ref_chars": 742
     },
     {
      "clip": "clip10",
-     "edits": 58,
-     "hyp_chars": 664,
-     "ref_chars": 664
+     "edits": 17,
+     "hyp_chars": 601,
+     "ref_chars": 606
     },
     {
      "clip": "clip11",
-     "edits": 73,
-     "hyp_chars": 657,
-     "ref_chars": 663
+     "edits": 53,
+     "hyp_chars": 652,
+     "ref_chars": 637
     },
     {
      "clip": "clip12",
-     "edits": 156,
-     "hyp_chars": 833,
-     "ref_chars": 864
+     "edits": 121,
+     "hyp_chars": 800,
+     "ref_chars": 859
     },
     {
      "clip": "clip13",
-     "edits": 151,
-     "hyp_chars": 819,
-     "ref_chars": 898
+     "edits": 130,
+     "hyp_chars": 809,
+     "ref_chars": 885
     },
     {
      "clip": "clip14",
-     "edits": 149,
-     "hyp_chars": 793,
-     "ref_chars": 888
+     "edits": 87,
+     "hyp_chars": 792,
+     "ref_chars": 827
     },
     {
      "clip": "clip15",
-     "edits": 272,
-     "hyp_chars": 534,
-     "ref_chars": 739
+     "edits": 242,
+     "hyp_chars": 515,
+     "ref_chars": 725
     },
     {
      "clip": "clip16",
-     "edits": 146,
+     "edits": 94,
      "hyp_chars": 516,
-     "ref_chars": 623
+     "ref_chars": 570
     },
     {
      "clip": "clip17",
-     "edits": 136,
-     "hyp_chars": 582,
-     "ref_chars": 621
+     "edits": 37,
+     "hyp_chars": 552,
+     "ref_chars": 550
     },
     {
      "clip": "clip18",
-     "edits": 173,
-     "hyp_chars": 799,
-     "ref_chars": 887
+     "edits": 136,
+     "hyp_chars": 790,
+     "ref_chars": 859
     }
    ],
    "piece_end_to_answer_s": {
@@ -580,7 +580,7 @@
    },
    "pieces": 202,
    "pieces_per_sentence": 2.08,
-   "ref_chars": 13858,
+   "ref_chars": 13128,
    "request_s": {
     "n": 202,
     "p50": 1.15,
@@ -597,134 +597,134 @@
    "speech_not_sent_share": 0.062
   },
   "chirp3_whole_sentence": {
-   "cer": 13.5,
-   "edits": 1868,
+   "cer": 7.7,
+   "edits": 1013,
    "errors": 0,
-   "ref_chars": 13858,
+   "ref_chars": 13128,
    "sentences": 97
   },
   "transcribe_stream": {
-   "cer": 16.0,
-   "edits": 2224,
+   "cer": 11.5,
+   "edits": 1509,
    "errors": 0,
    "locale": "km-KH",
    "per_clip": [
     {
      "clip": "clip00",
-     "edits": 123,
+     "edits": 70,
      "hyp_chars": 762,
-     "ref_chars": 800
+     "ref_chars": 747
     },
     {
      "clip": "clip01",
-     "edits": 132,
+     "edits": 78,
      "hyp_chars": 959,
-     "ref_chars": 1007
+     "ref_chars": 952
     },
     {
      "clip": "clip02",
-     "edits": 35,
+     "edits": 13,
      "hyp_chars": 422,
-     "ref_chars": 446
+     "ref_chars": 424
     },
     {
      "clip": "clip03",
-     "edits": 117,
+     "edits": 75,
      "hyp_chars": 674,
-     "ref_chars": 733
+     "ref_chars": 690
     },
     {
      "clip": "clip04",
-     "edits": 149,
+     "edits": 116,
      "hyp_chars": 614,
-     "ref_chars": 714
+     "ref_chars": 680
     },
     {
      "clip": "clip05",
-     "edits": 138,
+     "edits": 91,
      "hyp_chars": 511,
-     "ref_chars": 602
+     "ref_chars": 554
     },
     {
      "clip": "clip06",
-     "edits": 49,
+     "edits": 28,
      "hyp_chars": 638,
-     "ref_chars": 671
+     "ref_chars": 650
     },
     {
      "clip": "clip07",
-     "edits": 125,
+     "edits": 82,
      "hyp_chars": 468,
-     "ref_chars": 537
+     "ref_chars": 493
     },
     {
      "clip": "clip08",
-     "edits": 81,
+     "edits": 68,
      "hyp_chars": 674,
-     "ref_chars": 692
+     "ref_chars": 678
     },
     {
      "clip": "clip09",
-     "edits": 198,
+     "edits": 131,
      "hyp_chars": 704,
-     "ref_chars": 809
+     "ref_chars": 742
     },
     {
      "clip": "clip10",
-     "edits": 80,
+     "edits": 22,
      "hyp_chars": 597,
-     "ref_chars": 664
+     "ref_chars": 606
     },
     {
      "clip": "clip11",
-     "edits": 132,
+     "edits": 107,
      "hyp_chars": 641,
-     "ref_chars": 663
+     "ref_chars": 637
     },
     {
      "clip": "clip12",
-     "edits": 181,
+     "edits": 176,
      "hyp_chars": 841,
-     "ref_chars": 864
+     "ref_chars": 859
     },
     {
      "clip": "clip13",
-     "edits": 82,
+     "edits": 69,
      "hyp_chars": 861,
-     "ref_chars": 898
+     "ref_chars": 885
     },
     {
      "clip": "clip14",
-     "edits": 146,
+     "edits": 86,
      "hyp_chars": 819,
-     "ref_chars": 888
+     "ref_chars": 827
     },
     {
      "clip": "clip15",
-     "edits": 129,
+     "edits": 116,
      "hyp_chars": 668,
-     "ref_chars": 739
+     "ref_chars": 725
     },
     {
      "clip": "clip16",
-     "edits": 83,
+     "edits": 34,
      "hyp_chars": 581,
-     "ref_chars": 623
+     "ref_chars": 570
     },
     {
      "clip": "clip17",
-     "edits": 125,
+     "edits": 56,
      "hyp_chars": 576,
-     "ref_chars": 621
+     "ref_chars": 550
     },
     {
      "clip": "clip18",
-     "edits": 119,
+     "edits": 91,
      "hyp_chars": 831,
-     "ref_chars": 887
+     "ref_chars": 859
     }
    ],
-   "ref_chars": 13858,
+   "ref_chars": 13128,
    "sentence_end_to_final_s": {
     "n": 94,
     "p50": 0.97,

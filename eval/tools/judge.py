@@ -26,7 +26,8 @@ only from the environment; nothing is written but the grades.
 
 --src-ref/--src-hyp: CER of the recogniser's transcript (lag.py --source-text)
 against a reference transcript, after NFKC, lowercasing and dropping
-punctuation. Standard library only.
+punctuation, spaces and Unicode format characters (zero-width spaces and
+joiners). Standard library only.
 """
 import argparse
 import json
@@ -110,8 +111,11 @@ def summarise(grades, n_refs):
 
 
 def norm_text(s):
+    # Punctuation (P*) and format characters (Cf: zero-width space U+200B, ZWNJ/ZWJ, soft hyphen, BOM) are dropped.
+    # Khmer and Lao references often carry U+200B between words, which recognisers rarely write; counting them made
+    # CER too high (corrected 2026-12-03).
     s = unicodedata.normalize("NFKC", s).lower()
-    s = "".join(c for c in s if not unicodedata.category(c).startswith("P"))
+    s = "".join(c for c in s if not (unicodedata.category(c).startswith("P") or unicodedata.category(c) == "Cf"))
     return " ".join(s.split())
 
 
