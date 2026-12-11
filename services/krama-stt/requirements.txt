@@ -1,0 +1,7 @@
+# krama-stt's Python packages (Python 3.12). onnxruntime, numpy and websockets at
+# the stack's pins (constraints.txt); huggingface_hub only fetches the pinned
+# snapshot at build time.
+onnxruntime==1.30.0
+numpy==1.26.4
+websockets==17.1
+huggingface_hub==0.36.2
