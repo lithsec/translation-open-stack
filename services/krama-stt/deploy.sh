@@ -13,8 +13,9 @@
 # is the service account that may read them.
 #
 # Sizing (README "Sizing"): CPU (4) vCPU, MEMORY (4Gi), MAX_STREAMS (3) connections an instance takes
-# (--concurrency and STT_MAX_CONNECTIONS), MAX_INSTANCES (1). Request-based billing (CPU only while a
-# socket is open): an idle instance costs nothing before it scales to zero.
+# (--concurrency and STT_MAX_CONNECTIONS), MAX_INSTANCES (1), INTRA_THREADS (1: onnxruntime threads per
+# decode). Request-based billing (CPU only while a socket is open): an idle instance costs nothing before
+# it scales to zero.
 #
 # Optional: REGION (us-east4, beside omni-stt), REPO (omni-stt), REPO_REGION (REGION), SERVICE
 # (krama-stt), TAG (default: the git commit), DEPLOY_FLAGS, DRY_RUN=1 (print, run nothing).
@@ -41,6 +42,7 @@ CPU="${CPU:-4}"
 MEMORY="${MEMORY:-4Gi}"
 MAX_STREAMS="${MAX_STREAMS:-3}"
 MAX_INSTANCES="${MAX_INSTANCES:-1}"
+INTRA_THREADS="${INTRA_THREADS:-1}"
 IMAGE="$REPO_REGION-docker.pkg.dev/$PROJECT/$REPO/krama-stt:$TAG"
 
 for v in CPU MAX_STREAMS MAX_INSTANCES; do
@@ -88,7 +90,7 @@ case "${1:-}" in
       --min-instances 0 --max-instances "$MAX_INSTANCES" \
       --concurrency "$MAX_STREAMS" --timeout 3600 --port 8080 \
       --startup-probe "tcpSocket.port=8080,initialDelaySeconds=0,periodSeconds=2,timeoutSeconds=2,failureThreshold=90" \
-      --set-env-vars "STT_MAX_CONNECTIONS=$MAX_STREAMS,DECODE_THREADS=$CPU" \
+      --set-env-vars "STT_MAX_CONNECTIONS=$MAX_STREAMS,DECODE_THREADS=$(( CPU / INTRA_THREADS > 0 ? CPU / INTRA_THREADS : 1 )),INTRA_THREADS=$INTRA_THREADS" \
       --set-secrets "$SECRETS" \
       --labels "managed-by=krama-stt-deploy,testing-only=true" \
       --no-invoker-iam-check --quiet ${DEPLOY_FLAGS:-}

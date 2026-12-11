@@ -136,10 +136,11 @@ def parse_query(query):
 # ---------------------------------------------------------------- models
 
 class Models:
-    """krama's encoder (greedy only: no decoder) and Silero VAD, both one
-    onnxruntime thread per call; decodes run DECODE_THREADS at a time."""
+    """krama's encoder (greedy only: no decoder) with INTRA_THREADS onnxruntime
+    threads per decode (default 1), and Silero VAD on one; decodes run
+    DECODE_THREADS at a time."""
 
-    def __init__(self, krama_dir=KRAMA_DIR, silero_path=SILERO_PATH, threads=None):
+    def __init__(self, krama_dir=KRAMA_DIR, silero_path=SILERO_PATH, threads=None, intra=None):
         import importlib.util
         import onnxruntime as ort
         spec = importlib.util.spec_from_file_location("krama_onnx", os.path.join(krama_dir, "krama_onnx.py"))
@@ -148,7 +149,8 @@ class Models:
         spec.loader.exec_module(k)
         self.k = k
         t0 = time.time()
-        self.model, self.tokens = k.load_model(krama_dir, num_threads=1, load_decoder=False)
+        self.intra = intra or intra_threads()
+        self.model, self.tokens = k.load_model(krama_dir, num_threads=self.intra, load_decoder=False)
         so = ort.SessionOptions()
         so.intra_op_num_threads = 1
         so.inter_op_num_threads = 1
@@ -159,7 +161,7 @@ class Models:
                            fft_length=int(cfg["fft_length"]), mel_floor=float(cfg["mel_floor"]))
         self.threads = threads or decode_threads()
         self.pool = ThreadPoolExecutor(max_workers=self.threads, thread_name_prefix="decode")
-        log(f"{KRAMA_REPO}@{KRAMA_REVISION[:8]} loaded in {time.time() - t0:.1f}s; {self.threads} decode threads")
+        log(f"{KRAMA_REPO}@{KRAMA_REVISION[:8]} loaded in {time.time() - t0:.1f}s; {self.threads} decode threads of {self.intra}")
 
     def decode(self, pcm, base_ms):
         """Greedy CTC of `pcm` (float32, 16 kHz) whose first sample is `base_ms`
@@ -194,6 +196,15 @@ class Vad:
         out, self.state = self.sess.run(None, {"input": np.concatenate([self.ctx, fr], 1), "state": self.state, "sr": self.sr})
         self.ctx = fr[:, -64:]
         return float(out[0, 0])
+
+
+def intra_threads(env=None):
+    """onnxruntime threads one decode uses (INTRA_THREADS, default 1). More
+    makes one stream's decodes quicker (lower lag) at the cost of streams per
+    vCPU (README, Sizing)."""
+    env = os.environ if env is None else env
+    v = (env.get("INTRA_THREADS") or "").strip()
+    return int(v) if v.isdigit() and int(v) > 0 else 1
 
 
 def decode_threads(env=None):
