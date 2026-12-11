@@ -88,3 +88,43 @@ A request ends at 60 minutes (`--timeout 3600`). The app's client (live-translat
 utterance. It sends `{"type":"end"}` to the old socket, which finishes what it heard. If a socket drops, the
 client reconnects and replays the audio from the last final. `bench.py --drop-at` tests this: the 723 s run
 above reconnected at 300 s and lost nothing.
+
+## Haitian Creole: Oswald (TEST ONLY)
+
+`/listen?lang=ht`, or omni-stt's `?langs=ht&transcribe=ht`, is the address Live Translation's "Oswald test service"
+developer option takes. It runs jsbeaudry/Oswald-ASR-0.6-V2-GGUF (Q8_0 decoder and audio projector, pinned) on
+llama.cpp's server (pinned commit, built static in the Dockerfile) as a subprocess on 127.0.0.1. See
+`oswald_gguf.py`. It is cleared for testing only: the training data's rights are unstated (live-translation
+`docs/decisions.md#oswald-test-only`).
+
+- **Method.** The same Silero endpointer, but a 300 ms pause (`OSWALD_SIL_MS`) ends any utterance; the 12 s cap is
+  the same. Each utterance is decoded once, greedy, with a cap of 10 tokens per second of audio and loop collapse.
+  There are no partials. Replies are omni-stt's `language` then `inputTranscript`.
+- **Accuracy** (lithos-evals eval/2026-12-ht-oswald, 205 church pieces), character error rate:
+
+  | Decode | CER |
+  |---|---|
+  | Q8_0, greedy | 24.5 |
+  | fp16, beam 4 | 23.9 |
+  | fp16, greedy | 24.4 |
+  | Q4_K_M | 24.6, with one loop |
+
+  For reference, the 300M_gc scores 22.3 and Transcribe 26.7.
+- **Sizing.** One ht socket per instance (`OSWALD_MAX_CONNECTIONS=1`, inside `STT_MAX_CONNECTIONS=1`). An instance
+  hears km or ht. llama.cpp gets every vCPU (`OSWALD_THREADS=$CPU`). Resident memory after a 68 s socket was 661 MB
+  for the server and krama, plus 1352 MB for llama-server: about 2 GB of the 4 GiB.
+- **Speed** (2026-12-11, us-east4, the same public CMU read sentences as omni-stt-oswald, streamed in real time):
+
+  | | 3 s clips | 8 s clips | 15 s clips |
+  |---|---|---|---|
+  | End of speech to last words, warm | 1.5 / 2.2 s | 2.6 / 3.1 s | 3.7 / 2.1 s |
+  | End of speech to last words, after 21 idle minutes | 1.6 / 2.1 s | 1.7 / 4.3 s | 3.6 / 3.4 s |
+
+  The 15 s clips were cut into utterances by the endpointer. A cold instance takes 28.6 s from connect to hello:
+  the image loads, then krama 10 s and Oswald 13 s. The mean decode was 1.64 s per utterance, a real-time factor
+  of about 0.42 on Cloud Run's 4 vCPU. That is about twice the 0.22 measured on 4 vCPU of a Cloud Build E2 machine.
+  omni-stt-oswald on an L4 is about 1 s quicker per utterance (0.9 to 2.3 s), at about 2.7 times the cost per hour.
+- **Cost.** It is billed as krama: $0.38 per instance-hour while a Haitian Creole socket is open.
+- **Raspberry Pi 5** (an estimate, not measured). The Arm cores should land near the 4 vCPU x86 figure, a real-time
+  factor of 0.25 to 0.4 on 4 threads. The memory, about 1.7 GB, fits in 8 GB, but 4 decode threads compete with the
+  church server for CPU.
