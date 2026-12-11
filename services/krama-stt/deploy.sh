@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Build krama-stt and deploy it to Cloud Run on CPU only, scaled to zero.
-# TEST ONLY (server.py, README.md): Live Translation's "krama live" developer option.
+# TEST ONLY (server.py, README.md): Live Translation's "krama live" developer option, and its "Oswald test
+# service" (Haitian Creole, /listen?lang=ht: oswald_gguf.py).
 #
 #   export PROJECT=my-project
 #   ./deploy.sh build       # Cloud Build -> Artifact Registry (a private repository: refuses a public registry)
@@ -14,7 +15,8 @@
 #
 # Sizing (README "Sizing"): CPU (4) vCPU, MEMORY (4Gi), MAX_STREAMS (1) connections an instance takes
 # (--concurrency and STT_MAX_CONNECTIONS), MAX_INSTANCES (2), INTRA_THREADS (2: onnxruntime threads per
-# decode). Request-based billing (CPU only while a socket is open): an idle instance costs nothing before
+# decode), OSWALD_THREADS (CPU: llama.cpp threads for one Haitian Creole decode), MAX_HT_STREAMS (1: Haitian
+# Creole sockets an instance takes, inside MAX_STREAMS). Request-based billing (CPU only while a socket is open): an idle instance costs nothing before
 # it scales to zero.
 #
 # Optional: REGION (us-east4, beside omni-stt), REPO (omni-stt), REPO_REGION (REGION), SERVICE
@@ -43,9 +45,11 @@ MEMORY="${MEMORY:-4Gi}"
 MAX_STREAMS="${MAX_STREAMS:-1}"
 MAX_INSTANCES="${MAX_INSTANCES:-2}"
 INTRA_THREADS="${INTRA_THREADS:-2}"
+OSWALD_THREADS="${OSWALD_THREADS:-$CPU}"
+MAX_HT_STREAMS="${MAX_HT_STREAMS:-1}"
 IMAGE="$REPO_REGION-docker.pkg.dev/$PROJECT/$REPO/krama-stt:$TAG"
 
-for v in CPU MAX_STREAMS MAX_INSTANCES INTRA_THREADS; do
+for v in CPU MAX_STREAMS MAX_INSTANCES INTRA_THREADS OSWALD_THREADS MAX_HT_STREAMS; do
   [[ "${!v}" =~ ^[0-9]+$ ]] || { echo "refusing: $v must be a number" >&2; exit 3; }
 done
 # krama is cleared for testing only: its image stays in a private Artifact Registry repository.
@@ -67,7 +71,7 @@ done
 stage() {
   local dir
   dir="$(mktemp -d)"
-  cp "$HERE/server.py" "$HERE/krama_live.py" "$HERE/requirements.txt" "$HERE/Dockerfile" "$dir/"
+  cp "$HERE/server.py" "$HERE/krama_live.py" "$HERE/oswald_gguf.py" "$HERE/requirements.txt" "$HERE/Dockerfile" "$dir/"
   cp "$ROOT/server/stack_auth.py" "$dir/"
   printf '%s' "$dir"
 }
@@ -75,7 +79,7 @@ stage() {
 case "${1:-}" in
   build)
     ctx="$(stage)"
-    run gcloud builds submit "$ctx" --tag "$IMAGE" --project "$PROJECT" --region "$REPO_REGION" --timeout 1800s
+    run gcloud builds submit "$ctx" --tag "$IMAGE" --project "$PROJECT" --region "$REPO_REGION" --timeout 1800s --machine-type e2-highcpu-8
     rm -rf "$ctx"
     echo "built $IMAGE (deploy with TAG=$TAG ./deploy.sh deploy)"
     ;;
@@ -90,7 +94,7 @@ case "${1:-}" in
       --min-instances 0 --max-instances "$MAX_INSTANCES" \
       --concurrency "$MAX_STREAMS" --timeout 3600 --port 8080 \
       --startup-probe "tcpSocket.port=8080,initialDelaySeconds=0,periodSeconds=2,timeoutSeconds=2,failureThreshold=90" \
-      --set-env-vars "STT_MAX_CONNECTIONS=$MAX_STREAMS,DECODE_THREADS=$(( CPU / INTRA_THREADS > 0 ? CPU / INTRA_THREADS : 1 )),INTRA_THREADS=$INTRA_THREADS" \
+      --set-env-vars "STT_MAX_CONNECTIONS=$MAX_STREAMS,DECODE_THREADS=$(( CPU / INTRA_THREADS > 0 ? CPU / INTRA_THREADS : 1 )),INTRA_THREADS=$INTRA_THREADS,OSWALD_THREADS=$OSWALD_THREADS,OSWALD_MAX_CONNECTIONS=$MAX_HT_STREAMS" \
       --set-secrets "$SECRETS" \
       --labels "managed-by=krama-stt-deploy,testing-only=true" \
       --no-invoker-iam-check --quiet ${DEPLOY_FLAGS:-}
