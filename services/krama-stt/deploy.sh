@@ -12,8 +12,8 @@
 # (STT_SIGNING_KEY) and NONPROFIT_SECRET (STT_TOKEN_NONPROFIT) when set. RUN_SA (omni-stt-run@PROJECT)
 # is the service account that may read them.
 #
-# Sizing (README "Sizing"): CPU (4) vCPU, MEMORY (4Gi), MAX_STREAMS (3) connections an instance takes
-# (--concurrency and STT_MAX_CONNECTIONS), MAX_INSTANCES (1), INTRA_THREADS (1: onnxruntime threads per
+# Sizing (README "Sizing"): CPU (4) vCPU, MEMORY (4Gi), MAX_STREAMS (1) connections an instance takes
+# (--concurrency and STT_MAX_CONNECTIONS), MAX_INSTANCES (2), INTRA_THREADS (2: onnxruntime threads per
 # decode). Request-based billing (CPU only while a socket is open): an idle instance costs nothing before
 # it scales to zero.
 #
@@ -40,12 +40,12 @@ NONPROFIT_SECRET="${NONPROFIT_SECRET:-}"
 RUN_SA="${RUN_SA:-omni-stt-run@$PROJECT.iam.gserviceaccount.com}"
 CPU="${CPU:-4}"
 MEMORY="${MEMORY:-4Gi}"
-MAX_STREAMS="${MAX_STREAMS:-3}"
-MAX_INSTANCES="${MAX_INSTANCES:-1}"
-INTRA_THREADS="${INTRA_THREADS:-1}"
+MAX_STREAMS="${MAX_STREAMS:-1}"
+MAX_INSTANCES="${MAX_INSTANCES:-2}"
+INTRA_THREADS="${INTRA_THREADS:-2}"
 IMAGE="$REPO_REGION-docker.pkg.dev/$PROJECT/$REPO/krama-stt:$TAG"
 
-for v in CPU MAX_STREAMS MAX_INSTANCES; do
+for v in CPU MAX_STREAMS MAX_INSTANCES INTRA_THREADS; do
   [[ "${!v}" =~ ^[0-9]+$ ]] || { echo "refusing: $v must be a number" >&2; exit 3; }
 done
 # krama is cleared for testing only: its image stays in a private Artifact Registry repository.

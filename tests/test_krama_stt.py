@@ -264,7 +264,8 @@ def test_query_is_km_and_16k_only():
 def test_deploy_is_cpu_only_scaled_to_zero_with_omni_stt_secrets():
     env = dict(os.environ, PROJECT="p-test", DRY_RUN="1", TAG="t1", SIGNING_SECRET="omni-stt-signing-key")
     out = subprocess.run(["bash", os.path.join(SVC, "deploy.sh"), "deploy"], env=env, capture_output=True, text=True, check=True).stdout
-    assert "--min-instances 0" in out and "--max-instances 1" in out
+    assert "--min-instances 0" in out and "--max-instances 2" in out and "--concurrency 1 " in out
+    assert "STT_MAX_CONNECTIONS=1\\,DECODE_THREADS=2\\,INTRA_THREADS=2" in out  # %q quoting
     assert "gpu" not in out and "--no-cpu-throttling" not in out
     assert "STT_TOKEN=omni-stt-token:latest" in out and "STT_SIGNING_KEY=omni-stt-signing-key:latest" in out
     assert "us-east4-docker.pkg.dev/p-test/omni-stt/krama-stt:t1" in out
