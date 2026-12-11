@@ -276,3 +276,102 @@ def test_deploy_refuses_a_public_registry():
     env = dict(os.environ, PROJECT="p-test", DRY_RUN="1", REPO_REGION="ghcr.io")
     r = subprocess.run(["bash", os.path.join(SVC, "deploy.sh"), "build"], env=env, capture_output=True, text=True)
     assert r.returncode == 3
+
+
+# ---------------------------------------------------------------- Haitian Creole (Oswald, oswald_gguf.py)
+
+import oswald_gguf as og  # noqa: E402
+
+
+def test_ht_query_takes_omni_stt_s_form_and_stt_langs():
+    assert ks.parse_query({"lang": ["ht"]}) == "ht"
+    assert ks.parse_query({"langs": ["ht"], "transcribe": ["ht"]}) == "ht"   # the app's Oswald address
+    assert ks.parse_query({}) == "km"
+    with pytest.raises(ks.BadRequest):
+        ks.parse_query({"langs": ["ht"], "transcribe": ["en"]})
+    with pytest.raises(ks.BadRequest):
+        ks.parse_query({"lang": ["ht"]}, ks.served_langs({"STT_LANGS": "km"}))
+    assert ks.served_langs({}) == ("km", "ht") and ks.served_langs({"STT_LANGS": "ht"}) == ("ht",)
+
+
+def test_ht_has_its_own_cap_of_one():
+    assert ks.max_ht_connections({}) == 1 and ks.max_ht_connections({"OSWALD_MAX_CONNECTIONS": "2"}) == 2
+
+
+def test_the_endpointer_takes_a_shorter_pause():
+    ep = kl.Endpointer(sil_ms=300, lone_ms=300)
+    ev = feed(ep, [0.9] * frames(1000) + [0.0] * frames(400))
+    assert [e[0] for e in ev] == ["start", "end"] and ev[1][3] == "pause"
+
+
+def run_ht(chunks, hear):
+    sent = []
+
+    async def send(m):
+        sent.append(m)
+
+    async def go():
+        st = ks.HtStream(None, send, hear=hear, vad=FakeVad())
+        for c in chunks:
+            st.write(c)
+            await asyncio.sleep(0.001)
+        await st.flush()
+        return st
+
+    return sent, asyncio.run(go())
+
+
+def test_ht_sends_omni_stt_s_language_then_words_per_utterance_and_no_partials():
+    heard = []
+
+    def hear(x):
+        heard.append(round(len(x) / 16))
+        return f"mo {len(heard)}", 0.01
+
+    # 1.5 s speech, 0.5 s pause, 2 s speech, 0.5 s pause, a 100 ms click, 0.5 s pause.
+    chunks = ([pcm(100, True)] * 15 + [pcm(100, False)] * 5 + [pcm(100, True)] * 20 + [pcm(100, False)] * 5
+              + [pcm(100, True)] + [pcm(100, False)] * 5)
+    sent, st = run_ht(chunks, hear)
+    assert [m["type"] for m in sent] == ["language", "inputTranscript", "language", "inputTranscript"]
+    assert all(m["lang"] == "ht" and m["confidence"] == 1.0 for m in sent)
+    assert sent[1]["text"] == "mo 1" and sent[3]["text"] == "mo 2"
+    assert sent[0]["start_ms"] == sent[1]["start_ms"] and sent[2]["start_ms"] > sent[1]["end_ms"]
+    # One decode per utterance (the click is not decoded), of the whole utterance.
+    assert len(heard) == 2 and heard[0] == pytest.approx(sent[1]["end_ms"] - sent[1]["start_ms"], abs=2)
+    assert st.stats["ticks"] == 0
+
+
+def test_ht_a_failed_decode_says_so_and_the_socket_hears_on():
+    calls = []
+
+    def hear(x):
+        calls.append(1)
+        if len(calls) == 1:
+            raise RuntimeError("llama-server gone")
+        return "bonjou", 0.01
+
+    chunks = [pcm(100, True)] * 10 + [pcm(100, False)] * 5 + [pcm(100, True)] * 10 + [pcm(100, False)] * 5
+    sent, _ = run_ht(chunks, hear)
+    assert sent[0] == {"type": "error", "detail": "recognition failed for one utterance"}
+    assert [m["type"] for m in sent[1:]] == ["language", "inputTranscript"] and sent[2]["text"] == "bonjou"
+
+
+def test_oswald_request_caps_tokens_and_collapses_loops():
+    import json
+    pcm_ = np.zeros(16000 * 8, np.float32)
+    body = og.request_body(pcm_)
+    assert body["n_predict"] == 80 and body["temperature"] == 0
+    assert body["prompt"]["prompt_string"].count(og.MARKER) == 1
+    assert body["prompt"]["prompt_string"].endswith("language Haitian Creole<asr_text>")
+    assert len(body["prompt"]["multimodal_data"]) == 1
+    json.dumps(body)
+    assert og.token_cap(0.5) == 16
+    assert og.text_of({"content": "Amen.<|im_end|>"}) == ("Amen.", 0)
+    text, n = og.text_of({"content": "Bondye bon " * 6})
+    assert text == "Bondye bon" and n == 1
+
+
+def test_deploy_gives_oswald_every_vcpu_and_one_ht_socket():
+    env = dict(os.environ, PROJECT="p-test", DRY_RUN="1", TAG="t1")
+    out = subprocess.run(["bash", os.path.join(SVC, "deploy.sh"), "deploy"], env=env, capture_output=True, text=True, check=True).stdout
+    assert "OSWALD_THREADS=4\\,OSWALD_MAX_CONNECTIONS=1" in out

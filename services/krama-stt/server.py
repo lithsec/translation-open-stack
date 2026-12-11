@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """krama-stt: live Khmer text from krama (Nukthean/krama-asr-khmer-onnx, INT8,
-CPU), for Live Translation's TEST-ONLY "krama live" recogniser.
+CPU), for Live Translation's TEST-ONLY "krama live" recogniser; and Haitian
+Creole from Oswald (oswald_gguf.py, llama.cpp on CPU) for its TEST-ONLY
+"Oswald test service" (/listen?lang=ht, below).
 
     STT_TOKEN=... python3 services/krama-stt/server.py     # port $PORT, default 8080
     python3 services/krama-stt/server.py --fetch           # image build: models into $KRAMA_DIR
@@ -41,8 +43,24 @@ instance is full (STT_MAX_CONNECTIONS). Cloud Run ends a request at 60 minutes:
 the client opens a new socket before then (Live Translation's krama.ts rotates
 at a pause after 50 minutes).
 
+Haitian Creole (/listen?lang=ht, or omni-stt's ?langs=ht&transcribe=ht: the
+app's Oswald test option speaks omni-stt's protocol, so this route does too).
+Finals only (no partials, no re-decodes: one Oswald decode per utterance), cut
+by the same Silero endpointer with OSWALD_SIL_MS (300) of silence ending any
+utterance (no 3 s / 2 s rule) and the same 12 s cap. Credentials, flush, end
+and close codes as above. Server -> client:
+
+  {"type":"hello", "service":"krama-stt", "model":..., "langs":["ht"], "rate":16000}
+  {"type":"language", "lang":"ht", "confidence":1.0, "start_ms", "end_ms"}   per utterance
+  {"type":"inputTranscript", "text", "lang":"ht", "confidence":1.0, "start_ms", "end_ms"}   then its words
+  {"type":"flushed"}, {"type":"error", "detail"}
+
+Its own cap: OSWALD_MAX_CONNECTIONS (default 1) Haitian Creole sockets per
+instance, inside STT_MAX_CONNECTIONS (decodes take every vCPU: OSWALD_THREADS).
+STT_LANGS (default "km,ht") says which routes an instance serves.
+
 Nothing here logs audio or text: per connection only seconds of audio,
-utterances, decodes, ticks skipped and decode times.
+utterances, decodes, ticks skipped, decode times and resident memory.
 """
 import asyncio
 import json
@@ -59,6 +77,7 @@ for p in (os.path.join(HERE, "..", "..", "server"), HERE):
     if os.path.isdir(p):
         sys.path.insert(0, os.path.abspath(p))
 import krama_live as kl  # noqa: E402
+import oswald_gguf  # noqa: E402
 
 # The pinned snapshot (refs/main on 2026-12-11, the one the eval measured).
 KRAMA_REPO = "Nukthean/krama-asr-khmer-onnx"
@@ -66,6 +85,8 @@ KRAMA_REVISION = "babc41ecce6157039fe5e74bb24fac81bbca19d2"
 KRAMA_FILES = ["encoder.int8.onnx", "logmel_params.npz", "vocab.json", "config.json", "krama_onnx.py"]
 KRAMA_DIR = os.environ.get("KRAMA_DIR", "/opt/models/krama")
 SILERO_PATH = os.environ.get("SILERO_PATH", "/opt/models/silero_vad.onnx")
+OSWALD_DIR = os.environ.get("OSWALD_DIR", "/opt/models/oswald")
+LANGS = ("km", "ht")
 
 CLOSE_BAD_REQUEST = 4400
 CLOSE_UNAUTHORIZED = 4401
@@ -124,13 +145,26 @@ class BadRequest(ValueError):
     pass
 
 
-def parse_query(query):
+def served_langs(env=None):
+    """The routes this instance serves (STT_LANGS, default every one: "km,ht")."""
+    env = os.environ if env is None else env
+    v = [x.strip().lower() for x in (env.get("STT_LANGS") or ",".join(LANGS)).split(",") if x.strip()]
+    return tuple(x for x in LANGS if x in v) or LANGS
+
+
+def parse_query(query, serve=LANGS):
+    """-> the language asked for ("km" or "ht"). ?lang= or omni-stt's ?langs= (one language) and
+    ?transcribe= (that language or nothing)."""
     lang = (query.get("lang") or query.get("langs") or ["km"])[0].strip().lower() or "km"
-    if lang != "km":
-        raise BadRequest("this service hears Khmer only (lang=km)")
+    if lang not in serve:
+        raise BadRequest(f"this service hears {' or '.join(serve)} (lang=...), one language a socket")
+    transcribe = (query.get("transcribe") or [lang])[0].strip().lower() or lang
+    if transcribe != lang:
+        raise BadRequest(f"transcribe must be {lang}")
     rate = (query.get("rate") or ["16000"])[0].strip() or "16000"
     if rate != "16000":
         raise BadRequest("rate must be 16000")
+    return lang
 
 
 # ---------------------------------------------------------------- models
@@ -179,6 +213,19 @@ class Models:
 
     def new_vad(self):
         return Vad(self.vad)
+
+    def load_oswald(self, model_dir=OSWALD_DIR):
+        """Oswald's llama-server (oswald_gguf.py), decoding one utterance at a time."""
+        self.oswald = oswald_gguf.Oswald(model_dir)
+        self.oswald_pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="oswald")
+        log(f"{oswald_gguf.REPO}@{oswald_gguf.REVISION[:8]} loaded in {self.oswald.loaded_s:.1f}s; "
+            f"{self.oswald.threads} threads")
+
+    def hear_ht(self, pcm):
+        """Oswald's text of `pcm` (float32, 16 kHz) -> (text, cpu seconds)."""
+        t = time.perf_counter()
+        text = self.oswald.transcribe(pcm)
+        return text, time.perf_counter() - t
 
 
 class Vad:
@@ -367,15 +414,80 @@ class Stream:
                 f"{s['skipped']} of {s['ticks']} ticks skipped")
 
 
+def oswald_sil_ms(env=None):
+    env = os.environ if env is None else env
+    v = (env.get("OSWALD_SIL_MS") or "").strip()
+    return int(v) if v.isdigit() and int(v) > 0 else 300
+
+
+class HtStream(Stream):
+    """One Haitian Creole connection: the same voice detection and cap, a pause
+    of OSWALD_SIL_MS ends any utterance, and each utterance is one Oswald decode
+    sent as omni-stt's language + inputTranscript (no partials). Decodes go to
+    Oswald's one-at-a-time pool; finals in order (the lock)."""
+
+    MIN_MS = 2 * kl.PAD_MS + 200   # under ~200 ms of speech (a cough, a click): not decoded
+
+    def __init__(self, models, send, hear=None, vad=None):
+        super().__init__(models, send, decode=lambda *_: ([], 0.0), vad=vad)
+        self.hear = hear or models.hear_ht
+        self.ep = kl.Endpointer(sil_ms=oswald_sil_ms(), lone_ms=oswald_sil_ms())
+
+    def tick(self, now_ms):
+        return   # finals only
+
+    async def final(self, u, start_ms, end_ms, reason):
+        t = time.perf_counter()
+        text = ""
+        try:
+            async with self.lock:
+                self.stats["finals_wait"] += time.perf_counter() - t
+                if end_ms - start_ms >= self.MIN_MS:
+                    loop = asyncio.get_running_loop()
+                    pool = getattr(self.models, "oswald_pool", None) if self.models else None
+                    try:
+                        text, cpu = await loop.run_in_executor(pool, self.hear, self.audio(start_ms, end_ms))
+                    except Exception as e:
+                        log(f"oswald decode failed: {type(e).__name__}")
+                        await self.send({"type": "error", "detail": "recognition failed for one utterance"})
+                        return
+                    self.stats["decodes"] += 1
+                    self.stats["cpu"] += cpu
+        finally:
+            self.pending -= 1
+        if end_ms - start_ms < self.MIN_MS:
+            return
+        span = {"lang": "ht", "confidence": 1.0, "start_ms": round(start_ms), "end_ms": round(end_ms)}
+        await self.send({"type": "language", **span})
+        if text:
+            await self.send({"type": "inputTranscript", "text": text, **span})
+
+
 # ---------------------------------------------------------------- server
 
-LIVE = {"n": 0}
+LIVE = {"n": 0, "ht": 0}
 
 
 def max_connections(env=None):
     env = os.environ if env is None else env
     v = (env.get("STT_MAX_CONNECTIONS") or "").strip()
     return int(v) if v.isdigit() and int(v) > 0 else 4
+
+
+def max_ht_connections(env=None):
+    env = os.environ if env is None else env
+    v = (env.get("OSWALD_MAX_CONNECTIONS") or "").strip()
+    return int(v) if v.isdigit() and int(v) > 0 else 1
+
+
+def memory_note(models):
+    """Resident MB of this process and Oswald's server, for the close log ('' off Linux)."""
+    mine = oswald_gguf.rss_mb(os.getpid())
+    if mine is None:
+        return ""
+    o = getattr(models, "oswald", None)
+    theirs = o.rss_mb() if o is not None else None
+    return f"; rss {mine} MB" + (f" + oswald {theirs} MB" if theirs is not None else "")
 
 
 async def handle(ws, models):
@@ -390,15 +502,17 @@ async def handle(ws, models):
         await ws.close(code=CLOSE_UNAUTHORIZED, reason="unauthorized")
         return
     try:
-        parse_query(parse_qs(url.query))
+        lang = parse_query(parse_qs(url.query), served_langs())
     except BadRequest as e:
         await ws.close(code=CLOSE_BAD_REQUEST, reason=str(e)[:120])
         return
-    if LIVE["n"] >= max_connections():
-        log(f"refused: full ({LIVE['n']} streams)")
+    if LIVE["n"] >= max_connections() or (lang == "ht" and LIVE["ht"] >= max_ht_connections()):
+        log(f"refused: full ({LIVE['n']} streams, {LIVE['ht']} ht)")
         await ws.close(code=CLOSE_BUSY, reason="this instance is full")
         return
     LIVE["n"] += 1
+    if lang == "ht":
+        LIVE["ht"] += 1
     t0 = time.time()
 
     async def send(m):
@@ -407,12 +521,18 @@ async def handle(ws, models):
         except Exception:
             pass
 
-    st = Stream(models, send)
-    log(f"open ({LIVE['n']} live)")
+    if lang == "ht":
+        st = HtStream(models, send)
+        hello = {"type": "hello", "service": "krama-stt", "model": f"{oswald_gguf.REPO}@{oswald_gguf.REVISION[:8]}",
+                 "langs": ["ht"], "rate": kl.SR, "max_utterance_s": kl.MAX_S}
+    else:
+        st = Stream(models, send)
+        hello = {"type": "hello", "service": "krama-stt", "model": f"{KRAMA_REPO}@{KRAMA_REVISION[:8]}",
+                 "langs": ["km"], "rate": kl.SR, "step_ms": kl.STEP_MS, "edge_ms": kl.EDGE_MS,
+                 "max_utterance_s": kl.MAX_S}
+    log(f"open {lang} ({LIVE['n']} live)")
     try:
-        await send({"type": "hello", "service": "krama-stt", "model": f"{KRAMA_REPO}@{KRAMA_REVISION[:8]}",
-                    "langs": ["km"], "rate": kl.SR, "step_ms": kl.STEP_MS, "edge_ms": kl.EDGE_MS,
-                    "max_utterance_s": kl.MAX_S})
+        await send(hello)
         async for msg in ws:
             if isinstance(msg, bytes):
                 st.write(msg)
@@ -434,7 +554,9 @@ async def handle(ws, models):
         for t in list(st.tasks):
             t.cancel()
         LIVE["n"] -= 1
-        log(f"closed after {time.time() - t0:.0f}s: {st.summary()} ({LIVE['n']} live)")
+        if lang == "ht":
+            LIVE["ht"] -= 1
+        log(f"closed {lang} after {time.time() - t0:.0f}s: {st.summary()} ({LIVE['n']} live){memory_note(models)}")
 
 
 def warmup(models):
@@ -443,6 +565,8 @@ def warmup(models):
     for _ in range(2):
         models.decode(noise, 0)
     models.new_vad().prob(noise[:kl.FRAME])
+    if getattr(models, "oswald", None) is not None:
+        models.hear_ht(noise)
 
 
 async def main():
@@ -451,6 +575,8 @@ async def main():
         raise SystemExit("[krama] set STT_TOKEN, STT_TOKEN_NONPROFIT or STT_SIGNING_KEY, or STT_OPEN=1 for an open test server")
     t0 = time.time()
     models = Models()
+    if "ht" in served_langs():
+        models.load_oswald()
     warmup(models)
     import websockets
     from http import HTTPStatus
@@ -461,8 +587,11 @@ async def main():
             return connection.respond(HTTPStatus.OK, "ok\n")
         if path == "/info":
             resp = connection.respond(HTTPStatus.OK, json.dumps({
-                "service": "krama-stt", "model": f"{KRAMA_REPO}@{KRAMA_REVISION[:8]}", "langs": ["km"],
-                "testing_only": True, "max_connections": max_connections(), "decode_threads": models.threads}) + "\n")
+                "service": "krama-stt", "model": f"{KRAMA_REPO}@{KRAMA_REVISION[:8]}", "langs": list(served_langs()),
+                "models": {"km": f"{KRAMA_REPO}@{KRAMA_REVISION[:8]}",
+                           "ht": f"{oswald_gguf.REPO}@{oswald_gguf.REVISION[:8]}"},
+                "testing_only": True, "max_connections": max_connections(),
+                "max_ht_connections": max_ht_connections(), "decode_threads": models.threads}) + "\n")
             resp.headers["Content-Type"] = "application/json"
             resp.headers["Cache-Control"] = "no-store"
             return resp
@@ -480,8 +609,9 @@ SILERO_SHA256 = "1a153a22f4509e292a94e67d6f9b85e8deb25b4988682b7e174c65279d8788e
 
 
 def fetch():
-    """Image build: the pinned krama snapshot (greedy files only) into KRAMA_DIR and Silero VAD v6.2 (the
-    model Live Translation bundles, by hash) to SILERO_PATH, then one load and decode."""
+    """Image build: the pinned krama snapshot (greedy files only) into KRAMA_DIR, Silero VAD v6.2 (the
+    model Live Translation bundles, by hash) to SILERO_PATH and Oswald's pinned GGUF files into OSWALD_DIR,
+    then one load and decode of each."""
     import hashlib
     import urllib.request
     from huggingface_hub import snapshot_download
@@ -493,7 +623,13 @@ def fetch():
         fh.write(onnx)
     with open(os.path.join(os.path.dirname(SILERO_PATH), "LICENSE.silero-vad.txt"), "wb") as fh:
         fh.write(urllib.request.urlopen(SILERO_URL + "LICENSE", timeout=60).read())
-    warmup(Models(threads=1))
+    oswald_gguf.fetch(OSWALD_DIR)
+    models = Models(threads=1)
+    models.load_oswald()
+    try:
+        warmup(models)
+    finally:
+        models.oswald.close()
     log("models fetched")
 
 
