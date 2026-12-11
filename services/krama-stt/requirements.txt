@@ -7,4 +7,4 @@ websockets==17.1
 huggingface_hub==0.36.2
 # krama_onnx.py imports these at the top (file input, resampling); the server never calls them.
 soundfile==0.14.0
-soxr==0.5.0.post1
+soxr==1.1.0
