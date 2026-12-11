@@ -800,3 +800,57 @@ def test_backlog_drops_the_oldest_utterance_never_a_flush():
     # Nothing but flushes: nothing to drop.
     assert asyncio.run(run(["flush"] * 3)) == (None, ["flush"] * 3 + ["new"])
 
+
+
+# ---------------------------------------------------------------- Oswald (OMNI_CARD=oswald, test only)
+
+oswald = support.omni_stt_module("oswald")
+
+
+class FakeOswaldModels(FakeModels):
+    card = "oswald"
+
+
+def test_oswald_card_and_size():
+    assert oswald.is_card("oswald") and oswald.is_card(" Oswald ") and not oswald.is_card("omniASR_LLM_300M")
+    assert stt.model_size("oswald") == "oswald"
+    assert stt.model_size("omniASR_LLM_300M") == "300m"
+    assert stt.recogniser_langs(FakeOswaldModels()) == {"ht"}
+    assert stt.recogniser_langs(FakeModels()) is None
+    # The snapshot is pinned to a full commit, never a branch.
+    assert len(oswald.REVISION) == 40 and all(c in "0123456789abcdef" for c in oswald.REVISION)
+
+
+def test_oswald_token_cap_and_loops(monkeypatch):
+    monkeypatch.delenv("OSWALD_TPS", raising=False)
+    assert oswald.token_cap(0.5) == 16                  # the floor
+    assert oswald.token_cap(8.0) == 80                  # 10 tokens/s: the eval's cap, not the card's 6
+    monkeypatch.setenv("OSWALD_TPS", "6")
+    assert oswald.token_cap(8.0) == 48
+    monkeypatch.setenv("OSWALD_TPS", "nonsense")
+    assert oswald.token_cap(8.0) == 80
+    assert oswald.collapse_loops("pa t bezwen vin pa t bezwen vin pa t bezwen vin pa t bezwen vin pa t bezwen vin") \
+        == ("pa t bezwen vin", 1)
+    assert oswald.collapse_loops("wi wi wi non") == ("wi wi wi non", 0)   # three in a row is speech
+
+
+def test_oswald_listens_for_haitian_words_only(fake_vad):
+    # Language ID still covers every language asked for; words only in Haitian Creole.
+    ws = FakeWS("/listen?langs=ht,en&transcribe=ht", _speech(0.6) + _speech(0.3) + [json.dumps({"type": "flush"})])
+    asyncio.run(stt.handle(ws, FakeOswaldModels()))
+    kinds = [m["type"] for m in ws.sent]
+    assert kinds == ["hello", "language", "language", "inputTranscript", "flushed"], kinds
+    for path in ("/listen?langs=ht,en", "/listen?langs=ht,en&transcribe=ht,en", "/listen?langs=en"):
+        ws = FakeWS(path, [])
+        asyncio.run(stt.handle(ws, FakeOswaldModels()))
+        assert ws.sent[0]["type"] == "error" and "only ht" in ws.sent[0]["detail"], (path, ws.sent)
+        assert ws.closed[0] == stt.CLOSE_BAD_REQUEST
+    ws = FakeWS("/listen?langs=ht,en&transcribe=none", [json.dumps({"type": "flush"})])
+    asyncio.run(stt.handle(ws, FakeOswaldModels()))
+    assert ws.sent[0]["type"] == "hello"
+
+
+def test_oswald_engine_refuses_other_languages():
+    eng = oswald.Oswald.__new__(oswald.Oswald)
+    with pytest.raises(ValueError):
+        eng.transcribe_batch([(np.zeros(16000, dtype=np.float32), "en")])

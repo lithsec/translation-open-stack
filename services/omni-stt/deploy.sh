@@ -14,6 +14,9 @@
 #                                        # VOICES_7B=1: also /speak (the Haitian Creole voices)
 #   ./deploy.sh 3b-build                 # Meta's stock omniASR_CTC_3B (bf16) baked in (3b/)
 #   ./deploy.sh 3b-deploy                # the separate omni-stt-3b-stream service (km, lo live text)
+#   ./deploy.sh oswald-build             # TEST ONLY: Oswald-ASR-0.6-V2 (Haitian Creole) as the recogniser
+#                                        # (Dockerfile.oswald, oswald.py) -> <TAG>-oswald, private registry only
+#   ./deploy.sh oswald-deploy            # the separate omni-stt-oswald service (ht words only), /listen only
 #   ./deploy.sh duo-build                # the 7B and the CTC 3B streaming service in one image,
 #                                        # for one 48 GB GPU (README "One GPU for both"; BASE_TAG: 7b-build's tag)
 #
@@ -36,6 +39,12 @@
 # the 3B as recogniser and streaming track (STT_CTC_STREAM=1; README "Streaming
 # track"), MAX_STREAMS_3B (6: sockets per instance), MAX_INSTANCES_3B (2),
 # MEMORY, CPU, SIGNING_SECRET, NONPROFIT_SECRET and EXTRA_ENV as 7b-deploy.
+#
+# oswald-build / oswald-deploy: a test-only Haitian Creole recogniser for Live
+# Translation's developer options (oswald.py says why it is not cleared for a
+# product). Its own image (transformers 5.x) and service: SERVICE_OSWALD
+# (omni-stt-oswald), MAX_STREAMS_OSWALD (4), always min-instances 0 and max 1,
+# the same token secrets as "deploy", MEMORY and CPU as 7b-deploy.
 #
 # Optional: REGION (us-east4: has Cloud Run L4 and, on a new project, the only
 # GPU quota we found; us-central1 had none, 2026-10-17), REPO (Artifact Registry
@@ -191,7 +200,7 @@ stage() {
   # neither the eval audio nor .git is uploaded to Cloud Build.
   local dir
   dir="$(mktemp -d)"
-  cp "$HERE/server.py" "$HERE/omni_batch.py" "$HERE/denoise.py" "$HERE/partials.py" "$HERE/ctc_stream.py" "$HERE/dips.py" "$HERE/voices.py" "$HERE/ht_numbers.py" "$HERE/mic.html" "$HERE/Dockerfile" "$dir/"
+  cp "$HERE/server.py" "$HERE/omni_batch.py" "$HERE/denoise.py" "$HERE/partials.py" "$HERE/ctc_stream.py" "$HERE/dips.py" "$HERE/voices.py" "$HERE/ht_numbers.py" "$HERE/oswald.py" "$HERE/mic.html" "$HERE/Dockerfile" "$dir/"
   cp "$ROOT/server/audio_in.py" "$ROOT/server/stack_auth.py" "$ROOT/server/licences.py" "$ROOT/constraints.txt" "$dir/"
   mkdir "$dir/engines"
   cp "$ROOT/server/engines/"{__init__,base,common,omnilingual,mms,coqui}.py "$dir/engines/"
@@ -480,6 +489,33 @@ YAML
       --gpu 1 --gpu-type nvidia-l4 --no-gpu-zonal-redundancy \
       --cpu "${CPU:-4}" --memory "${MEMORY:-16Gi}" --no-cpu-throttling --cpu-boost \
       --min-instances 0 --max-instances "$MAX_INSTANCES" \
+      --concurrency "$MAX_STREAMS" --timeout 3600 --port 8080 \
+      --startup-probe "tcpSocket.port=8080,initialDelaySeconds=0,periodSeconds=2,timeoutSeconds=2,failureThreshold=450" \
+      --set-env-vars "$envs" \
+      --set-secrets "$SECRETS" \
+      --no-invoker-iam-check ${DEPLOY_FLAGS:-}
+    ;;
+  oswald-build)
+    IMAGE="$REPO_REGION-docker.pkg.dev/$PROJECT/$REPO/$SERVICE:$TAG-oswald"
+    require_private_registry oswald-build
+    ctx="$(stage)"
+    cp "$HERE/Dockerfile.oswald" "$ctx/Dockerfile"
+    run gcloud builds submit "$ctx" --tag "$IMAGE" --project "$PROJECT" \
+      --machine-type e2-highcpu-8 --timeout 3600s
+    rm -rf "$ctx"
+    echo "built $IMAGE (deploy with TAG=$TAG ./deploy.sh oswald-deploy)"
+    ;;
+  oswald-deploy)
+    # As "deploy", /listen only, Oswald as the recogniser. Scaled to zero and
+    # never more than one instance: a test service must not bill while idle.
+    MAX_STREAMS="${MAX_STREAMS_OSWALD:-4}"
+    [[ "$MAX_STREAMS" =~ ^[0-9]+$ ]] || { echo "refusing: MAX_STREAMS_OSWALD must be a number" >&2; exit 3; }
+    IMAGE="$REPO_REGION-docker.pkg.dev/$PROJECT/$REPO/$SERVICE:$TAG-oswald"
+    envs="STT_SERVE=listen,OMNI_CARD=oswald,STT_MAX_CONNECTIONS=$MAX_STREAMS,ENDPOINT_MS=$ENDPOINT_MS,MAX_UTTERANCE_S=$MAX_UTTERANCE_S,MIN_SPEECH_MS=$MIN_SPEECH_MS,STT_BATCH_MAX=$BATCH_MAX,STT_BATCH_WAIT_MS=$BATCH_WAIT_MS$CUT_ENV${EXTRA_ENV:+,$EXTRA_ENV}"
+    run gcloud run deploy "${SERVICE_OSWALD:-omni-stt-oswald}" --project "$PROJECT" --region "$REGION" --image "$IMAGE" \
+      --gpu 1 --gpu-type nvidia-l4 --no-gpu-zonal-redundancy \
+      --cpu "${CPU:-4}" --memory "${MEMORY:-16Gi}" --no-cpu-throttling --cpu-boost \
+      --min-instances 0 --max-instances 1 \
       --concurrency "$MAX_STREAMS" --timeout 3600 --port 8080 \
       --startup-probe "tcpSocket.port=8080,initialDelaySeconds=0,periodSeconds=2,timeoutSeconds=2,failureThreshold=450" \
       --set-env-vars "$envs" \

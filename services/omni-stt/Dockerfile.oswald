@@ -1,0 +1,53 @@
+# omni-stt with Oswald-ASR-0.6-V2 as its recogniser (OMNI_CARD=oswald, oswald.py):
+# a TEST-ONLY Haitian Creole recogniser for Live Translation's developer options.
+# Same server, protocol, VAD, language ID and tokens as omni-stt; /listen only (no
+# voices), and words in Haitian Creole only.
+#
+# Its own image because Oswald needs transformers 5.x (Qwen3-ASR), which the omni-stt
+# image cannot take beside fairseq2's and the Coqui voices' pins. No Omnilingual or
+# fairseq2 here at all.
+#
+#   ./deploy.sh oswald-build     # Cloud Build -> Artifact Registry
+#   ./deploy.sh oswald-deploy    # the omni-stt-oswald service (scaled to zero)
+#
+# Not for a product: the weights are tagged Apache 2.0 but the training data's rights
+# are unstated (oswald.py). Build it only into the private Artifact Registry
+# repository (deploy.sh refuses a public registry), never ghcr.
+ARG BASE_IMAGE=python:3.12-slim-bookworm@sha256:34386ef0cb081344d7ec1c103ba398e6e9f64e9ab3a1509accc92a4e24a07258
+FROM ${BASE_IMAGE}
+
+ENV PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1
+
+RUN apt-get update && apt-get install -y --no-install-recommends libsndfile1 ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /opt/stt
+
+# torch/torchaudio, SpeechBrain (language ID), websockets and soundfile at the stack's
+# pins (constraints.txt); transformers, tokenizers and huggingface_hub at the versions
+# the 2026-12 Oswald eval ran (transformers 5.27.0 has Qwen3ASRForConditionalGeneration).
+# Not the whole lock: its huggingface_hub 0.x line (hf-xet, click...) cannot take hub 2.x.
+RUN pip install torch==2.8.0 torchaudio==2.8.0 numpy==1.26.4 scipy==1.13.1 speechbrain==1.1.1 HyperPyYAML==1.2.3 \
+      websockets==17.1 soundfile==0.14.0 transformers==5.27.0 tokenizers==0.23.3 huggingface_hub==2.7.0 \
+ && pip check \
+ && python -c "import torch, speechbrain, transformers; from transformers import Qwen3ASRForConditionalGeneration; print('torch', torch.__version__, 'transformers', transformers.__version__)"
+
+ENV STT_MODELS=/opt/models \
+    HF_HOME=/opt/models/hf \
+    TORCH_HOME=/opt/models/torch \
+    OMNI_CARD=oswald \
+    STT_SERVE=listen
+
+RUN useradd --uid 10001 --create-home stt && mkdir -p /opt/models && chown stt /opt/models
+COPY . ./
+USER stt
+# VAD, language ID and the pinned Oswald snapshot, each loaded once by the server's own
+# code (CPU) so they land where it will read them.
+RUN python server.py --fetch && du -sh /opt/models/*
+
+ENV HF_HUB_OFFLINE=1 \
+    PORT=8080
+EXPOSE 8080
+CMD ["python", "server.py"]

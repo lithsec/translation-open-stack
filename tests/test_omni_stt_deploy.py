@@ -188,3 +188,23 @@ def test_7b_deploy_with_the_voices():
     code, out, _ = _run("7b-deploy", {"TAG": "abc123", "VOICES_7B": "yes"})
     assert code == 2 and "VOICES_7B" in out, out
 
+
+
+def test_oswald_targets_dry_run():
+    # The test-only Oswald service: its own image (private registry only), scaled
+    # to zero, one instance at most, the same token secrets as omni-stt.
+    code, out, called = _run("oswald-build", {"TAG": "t1"})
+    assert code == 0 and not called, out
+    assert "+ gcloud builds submit" in out and "us-east4-docker.pkg.dev/proj/omni-stt/omni-stt:t1-oswald" in out
+    for extra in ({"REPO": "ghcr.io/lithsec"}, {"REPO_REGION": "ghcr.io/x"}):
+        code, out, called = _run("oswald-build", {"TAG": "t1", **extra})
+        assert code == 3 and "refusing oswald-build" in out and not called, out
+    code, out, called = _run("oswald-deploy", {"TAG": "t1", "NONPROFIT_SECRET": "np"})
+    assert code == 0 and not called, out
+    assert "gcloud run deploy omni-stt-oswald" in out
+    assert "--min-instances 0 --max-instances 1" in out
+    assert "OMNI_CARD=oswald" in out and "STT_SERVE=listen" in out
+    assert "STT_TOKEN=omni-stt-token:latest" in out and "STT_TOKEN_NONPROFIT=np:latest" in out
+    assert "omni-stt:t1-oswald" in out
+    code, out, _ = _run("oswald-deploy", {"TAG": "t1", "MAX_STREAMS_OSWALD": "4;rm"})
+    assert code == 3, out
