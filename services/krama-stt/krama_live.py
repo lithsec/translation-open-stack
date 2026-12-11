@@ -130,7 +130,10 @@ class Endpointer:
     next utterance at end_ms: a "start" follows in the same list). flush(now)
     closes the utterance under way."""
 
-    def __init__(self):
+    def __init__(self, sil_ms=None, lone_ms=None):
+        # sil_ms / lone_ms: SIL_MS / LONE_MS unless given (krama-stt's Haitian Creole route ends sooner).
+        self.sil_ms = SIL_MS if sil_ms is None else sil_ms
+        self.lone_ms = LONE_MS if lone_ms is None else lone_ms
         self.probs: list[float] = []      # since the utterance started (cap cuts look back 1 s)
         self.probs_from = 0               # frame index of probs[0]
         self.frame = 0
@@ -166,7 +169,7 @@ class Endpointer:
         else:
             self.sil += FRAME_MS
         length = now - self.cur_start
-        if not s and self.sil >= SIL_MS and (self.last_sp - self.cur_start >= MIN_S * 1000 or self.sil >= LONE_MS):
+        if not s and self.sil >= self.sil_ms and (self.last_sp - self.cur_start >= MIN_S * 1000 or self.sil >= self.lone_ms):
             ev.append(("end", self.cur_start, min(now, self.last_sp + PAD_MS), "pause"))
             self.cur_start = None
             self._trim(i)
