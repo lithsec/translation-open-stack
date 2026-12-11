@@ -161,6 +161,7 @@ for p in (HERE, os.path.join(HERE, "..", "..", "server")):
         sys.path.insert(0, os.path.abspath(p))
         break
 import partials  # noqa: E402  (beside this file, as omni_batch is)
+import oswald  # noqa: E402  (OMNI_CARD=oswald: a test-only Haitian Creole recogniser)
 import ctc_stream  # noqa: E402
 
 VAD_RATE = 16000
@@ -337,6 +338,12 @@ def parse_transcribe(raw, langs):
     if stray:
         raise BadRequest(f"transcribe must be among langs; not in langs: {clean(','.join(stray), 80)}")
     return want
+
+
+def recogniser_langs(models):
+    """The languages this service's recogniser can transcribe, or None (any of
+    OMNI_CODES). Oswald hears Haitian Creole only."""
+    return oswald.LANGS if oswald.is_card(getattr(models, "card", "")) else None
 
 
 def parse_rate(raw):
@@ -1054,7 +1061,11 @@ def served(env=None):
 def model_size(card):
     """An Omnilingual card name -> its size as a client names it ("300m", "7b",
     "3b"), or None. Only the size: a card's full name can be a private one
-    (a fine-tuned card), and /info is answered without a token."""
+    (a fine-tuned card), and /info is answered without a token. The test-only
+    Oswald recogniser (OMNI_CARD=oswald) is "oswald": not an Omnilingual size,
+    so a client that knows only sizes shows no model."""
+    if oswald.is_card(card):
+        return oswald.CARD
     m = re.search(r"(\d+)([MB])(?![A-Za-z])", card or "")
     return f"{m.group(1)}{m.group(2).lower()}" if m else None
 
@@ -1175,7 +1186,10 @@ def load_lid(device):
 def load_omni(device, card):
     """The stack's Omnilingual engine, given just what it reads from a Context.
     The stack treats a failed load as "fall back to Whisper"; here there is
-    nothing to fall back to, so it stops the server."""
+    nothing to fall back to, so it stops the server. OMNI_CARD=oswald loads
+    the test-only Haitian Creole recogniser (oswald.py) instead."""
+    if oswald.is_card(card):
+        return oswald.Oswald(device)
     from engines.base import Context
     from engines.omnilingual import Omnilingual
     ctx = Context(device=device, models={"omnilingual": {"card": card}},
@@ -1586,6 +1600,10 @@ async def handle(ws, models, sub="open"):
         langs = parse_langs((q.get("langs") or [""])[0], set(models.lid_index))
         rate = parse_rate((q.get("rate") or [""])[0])
         transcribe = parse_transcribe((q.get("transcribe") or [""])[0], langs)
+        only = recogniser_langs(models)
+        if only is not None and transcribe - only:
+            raise BadRequest(f"this service transcribes only {','.join(sorted(only))}; "
+                             f"ask for the others with transcribe= (language ID still covers langs)")
         try:
             stream_cfg = ctc_stream.parse_stream(q, langs, getattr(models, "ctc", None) is not None)
         except ctc_stream.BadParam as e:
@@ -1913,7 +1931,7 @@ def warmup(models):
     if models.omni is not None:
         rng = np.random.default_rng(0)
         noise = (rng.standard_normal(VAD_RATE * 2) * 0.01).astype(np.float32)
-        models.transcribe(noise, "en")
+        models.transcribe(noise, "ht" if recogniser_langs(models) else "en")
         if len(models.lid_index) > 1:
             models.identify(noise, ["en", "ht"])
     if getattr(models, "ctc", None) is not None:
@@ -1988,6 +2006,12 @@ def fetch():
     the image holds the weights; the running service's EDITION decides what
     loads. Build with EDITION=commercial for an image without MMS's weights."""
     env = dict(os.environ)
+    if oswald.is_card(os.environ.get("OMNI_CARD")):
+        # The Oswald image: /listen only (no voices in it), its snapshot pinned.
+        oswald.fetch()
+        Models(device="cpu", serve={"listen"})
+        print("[stt] models fetched", flush=True)
+        return
     env.setdefault("EDITION", "both")
     models = Models(device="cpu", serve={"listen", "speak"}, voice_names=voice_list(env))
     models.voices_ready.wait()
