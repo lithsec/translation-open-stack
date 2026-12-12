@@ -33,6 +33,15 @@ CARD_FILE = "streaming.py"
 CARD_SHA256 = "f3621b6c42286aed5a6fe80b85575f1ac4450cfc139cac9e054e27ba9b958a24"
 ATT_CONTEXT = [70, 13]   # look-ahead 1040 ms, 1120 ms chunks: the eval's F-stream
 
+# Weights variants. "stock" is the published model above. "church-b" is a PRIVATE fine-tune of it (same architecture,
+# tokenizer and streaming config, so this export and fc_stream.py are unchanged) for one congregation's own rooms:
+# never published, built only from a private bucket copy into the private Artifact Registry, and other churches keep
+# "stock". The variant comes from FC_LAO_VARIANT or a VARIANT file beside the staged model (deploy.sh writes it).
+VARIANTS = {
+    "stock": (MODEL_FILE, MODEL_SHA256),
+    "church-b": ("fc-lao-church-b.nemo", "bf8809764262233b56f0947520f75b5489598ed7ceb2f3060aed2daa33de3e46"),
+}
+
 ATTRIBUTION = f"""Lao speech recognition: FastConformer Streaming Lao
   {MODEL_REPO} (revision {MODEL_REVISION[:12]}), licensed CC-BY-4.0
   (https://creativecommons.org/licenses/by/4.0/).
@@ -43,6 +52,20 @@ ATTRIBUTION = f"""Lao speech recognition: FastConformer Streaming Lao
 Changes: converted to ONNX (the encoder with its streaming caches at look-ahead 1040 ms, and the RNN-T decoder and
 joint); the weights are unchanged.
 """
+ATTRIBUTION_FT = ATTRIBUTION.replace("the weights are unchanged.", "the weights were further fine-tuned by Lithos "
+                                     "(private, for one congregation's own use) on church speech and FLEURS Lao "
+                                     "(CC BY 4.0).")
+
+
+def variant(src=None):
+    v = os.environ.get("FC_LAO_VARIANT") or (open(os.path.join(src, "VARIANT")).read().strip()
+                                             if src and os.path.exists(os.path.join(src, "VARIANT")) else "stock")
+    if v not in VARIANTS:
+        raise SystemExit(f"[export] unknown variant {v!r}")
+    return v
+
+
+VARIANT = "stock"
 
 
 def sha256(path):
@@ -67,7 +90,10 @@ def pinned(name, digest, src=None):
 
 def load_model(src=None):
     from nemo.collections.asr.models import ASRModel
-    path = pinned(MODEL_FILE, MODEL_SHA256, src)
+    name, digest = VARIANTS[variant(src)]
+    if name != MODEL_FILE and not src:
+        raise SystemExit("[export] a private variant is only read from SRC_DIR")
+    path = pinned(name, digest, src)
     m = ASRModel.restore_from(path, map_location="cpu").eval()
     m.change_decoding_strategy(decoder_type="rnnt")
     m.encoder.set_default_att_context_size(ATT_CONTEXT)
@@ -103,7 +129,7 @@ def export(m, out, tmp):
              preemph=f.preemph, guard=float(guard))
     sc = enc.streaming_cfg
     c = enc.get_initial_cache_state(batch_size=1)
-    cfg = dict(model=f"{MODEL_REPO}@{MODEL_REVISION[:8]}", licence="CC-BY-4.0", att_context_size=ATT_CONTEXT,
+    cfg = dict(model=f"{MODEL_REPO}@{MODEL_REVISION[:8]}" + ("" if VARIANT == "stock" else f"+{VARIANT}"), licence="CC-BY-4.0", att_context_size=ATT_CONTEXT,
                tokens=m.tokenizer.ids_to_tokens(list(range(m.tokenizer.vocab_size))),
                chunk_size=list(sc.chunk_size), shift_size=list(sc.shift_size),
                pre_encode_cache_size=list(sc.pre_encode_cache_size),
@@ -112,7 +138,7 @@ def export(m, out, tmp):
     with open(os.path.join(out, "stream.json"), "w", encoding="utf-8") as fh:
         json.dump(cfg, fh, ensure_ascii=False)
     with open(os.path.join(out, "LICENSE.model.txt"), "w", encoding="utf-8") as fh:
-        fh.write(ATTRIBUTION)
+        fh.write(ATTRIBUTION if VARIANT == "stock" else ATTRIBUTION_FT)
 
 
 def pack(main_path, first_path, out):
@@ -211,6 +237,9 @@ def check(m, out, src=None):
 def main():
     out = sys.argv[1]
     src = sys.argv[2] if len(sys.argv) > 2 else None
+    global VARIANT
+    VARIANT = variant(src)
+    print(f"[export] variant {VARIANT}", flush=True)
     os.makedirs(out, exist_ok=True)
     logging.disable(logging.WARNING)
     import tempfile
