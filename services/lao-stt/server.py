@@ -155,10 +155,12 @@ class Models:
         self.vad = ort.InferenceSession(silero_path, so, providers=["CPUExecutionProvider"])
         self.name = self.fc.cfg.get("model", "fastconformer-streaming-lao")
         self.onset = onset_settings(self.name)
+        self.fc.blank_penalty = blank_penalty(self.name)
         self.threads = threads or decode_threads()
         self.pool = ThreadPoolExecutor(max_workers=self.threads, thread_name_prefix="decode")
         log(f"{self.name} loaded in {time.time() - t0:.1f}s; {self.threads} decode threads; onset reset "
-            + (f"on (pre-roll {self.onset[0]} ms, gap {self.onset[1]} ms)" if self.onset else "off"))
+            + (f"on (pre-roll {self.onset[0]} ms, gap {self.onset[1]} ms)" if self.onset else "off")
+            + "; blank penalty " + ("{} / {} over {} frames".format(*self.fc.blank_penalty) if any(self.fc.blank_penalty) else "off"))
 
     def new_stream(self):
         return fc_stream.Stream(self.fc)
@@ -188,6 +190,28 @@ def onset_settings(model_name, env=None):
         v = (env.get(key) or "").strip()
         return max(lo, min(hi, int(v))) if v.isdigit() else default
     return ms("LAO_PREROLL_MS", 500, 0, MAX_PREROLL_MS), ms("LAO_RESET_GAP_MS", 800, 100, 60000)
+
+
+def blank_penalty(model_name, env=None):
+    """(every frame, first frames, frames) for fc_stream.Model.blank_penalty: nats off the blank logit in greedy.
+
+    A fine-tune (its model name carries "+<variant>") drops the first syllables of an utterance: the right token is
+    the runner-up behind blank over a stream's first second (lithos-training RESULTS-fc-lao-openings.md). Its default
+    (LAO_BLANK_PENALTY=auto) is 1 nat on every frame and 3 over a stream's first 20 frames (1.6 s); stock's is off.
+    LAO_BLANK_PENALTY=0 turns it off; LAO_BLANK_PENALTY=<every>,<first>,<frames> sets it."""
+    env = os.environ if env is None else env
+    v = (env.get("LAO_BLANK_PENALTY") or "auto").strip().lower()
+    if v in ("0", "off", "false", "no"):
+        return (0.0, 0.0, 0)
+    if v in ("auto", "1", "on", "true", "yes"):
+        if v == "auto" and "+" not in (model_name or ""):
+            return (0.0, 0.0, 0)
+        return (1.0, 3.0, 20)
+    try:
+        a, b, n = v.split(",")
+        return (max(0.0, min(10.0, float(a))), max(0.0, min(10.0, float(b))), max(0, min(1000, int(n))))
+    except ValueError:
+        return (0.0, 0.0, 0)
 
 
 def decode_threads(env=None):
@@ -572,7 +596,9 @@ async def main():
                 "service": "lao-stt", "model": models.name, "langs": ["lo"], "testing_only": True,
                 "licence": "CC-BY-4.0 (model); see README", "max_connections": max_connections(),
                 "decode_threads": models.threads,
-                "onset_reset": ({"preroll_ms": models.onset[0], "gap_ms": models.onset[1]} if models.onset else None)})
+                "onset_reset": ({"preroll_ms": models.onset[0], "gap_ms": models.onset[1]} if models.onset else None),
+                "blank_penalty": ({"every": models.fc.blank_penalty[0], "first": models.fc.blank_penalty[1],
+                                   "first_frames": models.fc.blank_penalty[2]} if any(models.fc.blank_penalty) else None)})
                 + "\n")
             resp.headers["Content-Type"] = "application/json"
             resp.headers["Cache-Control"] = "no-store"

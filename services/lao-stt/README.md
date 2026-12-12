@@ -233,6 +233,42 @@ Live, both tag URLs at once, warm, one stream each, 1 vCPU:
 - church-c's one gain is fewer late first words (held-out p90 1.24 v 1.89 s) and better everyday Lao (FLEURS).
 - The tag stays for comparison with no traffic; it costs nothing idle.
 
+### Openings: a blank penalty in greedy decoding (a fine-tune's default)
+
+Why church-b drops openings: the missing syllables are in no message (committed, partial or final), so nothing in
+the stream logic loses them. Over the last frames of a stream's first 1.12 s chunk the right first token is the
+joint's runner-up behind blank (for example −2.4 v −0.2, and −1.3 v −0.5). The fine-tune emits blank too readily,
+most of all at a stream's start. The pre-roll, priming and the onset reset only move that margin.
+
+The fix needs no retraining. Greedy decoding takes `every` nats off the blank logit on every frame, and `first` nats
+over a stream's first `first_frames` encoder frames (80 ms each), before its argmax (`fc_stream.Model.greedy`).
+
+- `LAO_BLANK_PENALTY`: `auto` (the default) is 1 nat everywhere and 3 over the first 20 frames (1.6 s) for a
+  fine-tune, and off for stock. `1` forces that on, `0` off, and `<every>,<first>,<first_frames>` sets it.
+- `/info` shows the setting in force (`blank_penalty`), and the start-up log line too.
+
+**Measured offline 2026-12-12** (the in-process harness; the patched service reproduced it message for message), on
+church-b with the onset reset (500 / 800). CER norm2, 95% paired bootstrap against church-b-reset:
+
+| | church-b-reset | + blank penalty 1 / 3 over 20 |
+|---|---|---|
+| FLEURS first 100: openings dropped ≥ 3 / ≥ 10 | 9 / 3 | **1 / 0** |
+| FLEURS first 100: CER | 20.7 | 18.5 (−2.1 [−3.0, −1.4]) |
+| FLEURS first 100: first words p50 / p90 (algorithmic) | 0.64 / 1.76 s | 0.63 / 1.03 s |
+| Private held-out clip: openings / CER | 0 / 0, 14.0 | 0 / 0, 12.8 (−1.2 [−2.0, −0.5]) |
+| FLEURS held-out 305 (never used for tuning): openings ≥ 3 / ≥ 10 | 32 / 13 | 12 / 1 (stock 9 / 2) |
+| FLEURS held-out 305: CER (stock 15.4) | 18.4 | 17.1 (−1.3 [−1.9, −0.8]) |
+| FLEURS held-out 305: final after the utterance's end, p90 | 0.90 s | 1.93 s |
+| two more private held-out talks: utterances dropping ≥ 3 opening characters against stock's text | 7 / 99, 6 / 70 | 0 / 99, 1 / 70 |
+
+- The one FLEURS opening left is a spoken Latin-script name, which stock also drops.
+- Weaker or narrower penalties were swept too: 1 nat everywhere alone leaves 6; 3 over the first 14 frames leaves 2.
+  Beam search on the first chunk was worse (11), and so was falling back to stock's first chunk (5).
+- Recovered openings are often sound-alike words, as stock's are, and one FLEURS clip gets a digit stutter.
+- The held-out final p90 rises because 8 short utterances that had come back empty now have text, and a short
+  utterance closes at the 2 s silence rule, as stock's do. Finals per utterance are unchanged at the median.
+- Stock is unchanged (off by default). Not yet tried on music or hymns.
+
 ## Sizing and cost
 
 Cloud Run, us-east4: CPU only, 1 vCPU, 2 GiB, `--concurrency 4` (and `STT_MAX_CONNECTIONS=4`), min 0, max 2

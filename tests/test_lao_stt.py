@@ -200,6 +200,75 @@ def test_onset_settings_default_on_for_a_fine_tune_off_for_stock():
     assert ls.MAX_PREROLL_MS < ls.KEEP_MS
 
 
+def test_blank_penalty_default_on_for_a_fine_tune_off_for_stock():
+    stock = "LuoYiSULIXAY/fastconformer-streaming-lao@58801301"
+    fine = stock + "+church-b"
+    off = (0.0, 0.0, 0)
+    assert ls.blank_penalty(stock, {}) == off
+    assert ls.blank_penalty(fine, {}) == (1.0, 3.0, 20)
+    assert ls.blank_penalty(fine, {"LAO_BLANK_PENALTY": "auto"}) == (1.0, 3.0, 20)
+    for v in ("0", "off", "OFF", " false ", "no"):
+        assert ls.blank_penalty(fine, {"LAO_BLANK_PENALTY": v}) == off
+    # On by name for stock too; an explicit triple sets it, clamped; junk turns it off.
+    assert ls.blank_penalty(stock, {"LAO_BLANK_PENALTY": "1"}) == (1.0, 3.0, 20)
+    assert ls.blank_penalty(stock, {"LAO_BLANK_PENALTY": "0.5,2,14"}) == (0.5, 2.0, 14)
+    assert ls.blank_penalty(fine, {"LAO_BLANK_PENALTY": "-1,99,5000"}) == (0.0, 10.0, 1000)
+    for v in ("1,2", "a,b,c", "1,2,3,4", "1,2,3.5"):
+        assert ls.blank_penalty(fine, {"LAO_BLANK_PENALTY": v}) == off
+    assert ls.blank_penalty(None, {}) == off
+
+
+class _FakeJoint:
+    """The joint for greedy(): blank scores 0; token 1 scores `runner_up` on every frame (the runner-up behind
+    blank), and after emitting it the next step is blank by a wide margin (one symbol per frame at most)."""
+
+    def __init__(self, runner_up):
+        self.runner_up = runner_up
+
+    def run(self, _, feeds):
+        logits = np.full(3, -20.0, np.float32)
+        logits[2] = 0.0                                          # blank (id 2)
+        logits[1] = self.runner_up if feeds["targets"][0, 0] == 2 else -20.0
+        st = feeds["input_states_1"]
+        return logits.reshape(1, 1, 1, 3), None, st, st
+
+
+def _greedy_model(runner_up, penalty):
+    m = object.__new__(fs.Model)
+    m.blank, m.dec, m.blank_penalty = 2, _FakeJoint(runner_up), penalty
+    return m
+
+
+@pytest.mark.parametrize("first_frame", [0, 15])
+def test_the_blank_penalty_lets_the_runner_up_through_over_a_streams_first_frames(first_frame):
+    enc = np.zeros((512, 10), np.float32)
+    st = (np.zeros(1, np.float32), np.zeros(1, np.float32))
+    # Off: blank (0) beats the runner-up (-2) on every frame: nothing.
+    out, _, _ = fs.Model.greedy(_greedy_model(-2.0, (0.0, 0.0, 0)), enc, first_frame, 2, st)
+    assert out == []
+    # 1 everywhere is not enough (-2 v -1); 3 over the first 20 frames is (-2 v -3): the token comes out on the
+    # first frame and, blank after it, only once.
+    out, last, _ = fs.Model.greedy(_greedy_model(-2.0, (1.0, 3.0, 20)), enc, first_frame, 2, st)
+    assert out == [(1, first_frame)] and last == 1
+    # Past the onset frames only the everywhere penalty applies.
+    out, _, _ = fs.Model.greedy(_greedy_model(-2.0, (1.0, 3.0, 20)), enc, 20, 2, st)
+    assert out == []
+    out, _, _ = fs.Model.greedy(_greedy_model(-0.5, (1.0, 3.0, 20)), enc, 20, 2, st)
+    assert out == [(1, 20)]
+
+
+def test_the_blank_penalty_leaves_the_joints_logits_alone():
+    class Shared(_FakeJoint):
+        def run(self, _, feeds):
+            r = super().run(_, feeds)
+            self.last = r[0]
+            return r
+    m = _greedy_model(-2.0, (1.0, 3.0, 20))
+    m.dec = Shared(-2.0)
+    fs.Model.greedy(m, np.zeros((512, 1), np.float32), 0, 2, (np.zeros(1), np.zeros(1)))
+    assert m.dec.last.reshape(-1)[2] == 0.0   # penalised on a copy, not in the joint's own buffer
+
+
 def test_a_stream_hears_the_pre_roll_before_the_onset():
     quiet = [pcm(100, False)] * 20
     talk = [pcm(100, True)] * 30

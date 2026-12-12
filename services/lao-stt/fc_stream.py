@@ -67,6 +67,9 @@ class Model:
         self.n_fft, self.hop = n_fft, int(lm["hop"])
         self.preemph = float(lm["preemph"])
         self.guard = float(lm["guard"])
+        # Blank penalty (nats taken off the blank logit before greedy's argmax): (every frame, a stream's first
+        # `frames` encoder frames, frames). Off by default; server.blank_penalty sets it for a fine-tune.
+        self.blank_penalty = (0.0, 0.0, 0)
 
     @property
     def chunk_ms(self):
@@ -104,14 +107,22 @@ class Model:
         out = []
         tgt = np.zeros((1, 1), np.int32)
         one = np.ones(1, np.int32)
+        every, onset, onset_frames = self.blank_penalty
         for t in range(enc.shape[1]):
             f = np.ascontiguousarray(enc[None, :, t:t + 1])
+            # A fine-tune's blank wins too often, most of all over the first second of a stream (an opening's first
+            # syllables): a smaller blank there (README, "Openings").
+            pen = max(onset, every) if first_frame + t < onset_frames else every
             for _ in range(MAX_SYMBOLS):
                 tgt[0, 0] = last
                 logits, _, s1, s2 = self.dec.run(None, {
                     "encoder_outputs": f, "targets": tgt, "target_length": one,
                     "input_states_1": state[0], "input_states_2": state[1]})
-                k = int(np.argmax(logits.reshape(-1)))
+                logits = logits.reshape(-1)
+                if pen:
+                    logits = logits.copy()
+                    logits[self.blank] -= pen
+                k = int(np.argmax(logits))
                 if k == self.blank:
                     break
                 out.append((k, first_frame + t))
