@@ -61,6 +61,27 @@ ONNX graphs; the runtime stage holds only onnxruntime, NumPy and websockets.
 The service uses omni-stt's secrets through `--set-secrets`, so the token Live Translation already holds for the
 Omnilingual service opens it too.
 
+## Weights variants (private fine-tune, no traffic until the owner says so)
+
+`VARIANT` picks the weights (`export_onnx.py` `VARIANTS`, each pinned by hash):
+
+- `stock`, the default, is the published model as measured above. Every church but ours keeps it.
+- `church-b` is a private fine-tune of the same model for one congregation's own rooms. The architecture, tokenizer
+  and streaming config are the same, so the export and `fc_stream.py` are unchanged.
+  - The weights are never in this repository and never public. `FC_LAO_DIR` gets them from a private bucket, and the
+    image goes only to the private Artifact Registry.
+  - Its attribution file says the weights were further fine-tuned.
+
+A variant goes out as a tagged revision with no traffic. The stock revision keeps serving, and the tag gets its own
+URL to test:
+
+```
+FC_LAO_DIR=/path/with/fc-lao-church-b.nemo+streaming.py VARIANT=church-b TAG=<tag> ./deploy.sh build
+VARIANT=church-b NO_TRAFFIC_TAG=church-b TAG=<tag> SIGNING_SECRET=... NONPROFIT_SECRET=... ./deploy.sh deploy
+```
+
+Moving traffic to it is a separate step, and it needs the owner's go.
+
 ## Sizing and cost
 
 Cloud Run, us-east4: CPU only, 1 vCPU, 2 GiB, `--concurrency 4` (and `STT_MAX_CONNECTIONS=4`), min 0, max 2
