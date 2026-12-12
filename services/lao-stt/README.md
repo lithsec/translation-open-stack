@@ -123,6 +123,61 @@ NFC, lower case, no whitespace/punctuation/symbols/format characters; 95% paired
   sentence text behind its audio 0.24 / 0.56 s (stock) v 0.33 / 0.67 s (church-b), p50 / p90; the same CER; no
   fallback.
 
+### Onset reset (a fine-tune's default)
+
+The church-b fine-tune drops the first syllables of an utterance more often than stock (above). The service can start
+each stream differently:
+
+- **Pre-roll.** A stream starts `LAO_PREROLL_MS` (500) before the voice detector's first speech frame, not 100 ms.
+- **Fresh stream after a pause.** When speech starts again inside an open utterance after at least
+  `LAO_RESET_GAP_MS` (800) of non-speech, the stream so far is finished and a fresh one starts, with the same pre-roll.
+  This happens only in utterances with under 3 s of speech, because a longer one closes at a 0.5 s pause.
+  - Text already committed is kept, so nothing is lost or repeated.
+  - It stays the same utterance, and the protocol is unchanged.
+  - Between utterances the stream is fed nothing, as before.
+- `LAO_ONSET_RESET`: `auto` (the default) turns it on for a fine-tune, whose model name carries `+<variant>`, and off
+  for stock. `1` or `0` forces it on or off. `/info` shows the setting in force.
+
+**Measured 2026-12-12.** The same two clips as above. The offline runs drive this server's own connection code
+in-process on a Mac, 100 ms writes. They gave the same CER and openings as the live runs to the digit.
+
+| | stock | church-b | church-b + reset (500 / 800) |
+|---|---|---|---|
+| FLEURS clips missing ≥ 3 / ≥ 10 opening characters | 1 / 0 | 14 / 8 | **9 / 3** |
+| FLEURS CER | 19.5 | 21.0 | 20.9 (−0.1 [−1.2, +0.8] v church-b) |
+| Private held-out clip: sentences missing ≥ 3 / ≥ 10 opening characters | 0 / 0 | 1 / 1 | **0 / 0** |
+| Private held-out clip: CER | 20.6 | 13.9 | 13.9 (+0.0 [−0.5, +0.5]) |
+| live, held-out clip: first words p50 / p90 | 1.16 / 1.21 s | 1.24 / 2.29 s | **0.81 / 1.91 s** |
+| live, FLEURS: first words p50 / p90 | 1.15 / 1.27 s | 1.24 / 2.37 s | **0.78 / 1.90 s** |
+| live, committed text behind its audio p50 / p90 (held-out) | 0.25 / 0.57 s | 0.31 / 0.65 s | 0.26 / 0.54 s |
+| live, final after the utterance's end p50 / p90 (held-out) | 0.56 / 0.69 s | 0.62 / 0.74 s | 0.59 / 0.73 s |
+| live CPU per stream, held-out / FLEURS (one instance each) | 0.109 / 0.095 | 0.189 / 0.170 | 0.143 / 0.132 |
+| Mac CPU per stream, held-out (same machine) | 0.020 | 0.019 | 0.020 (+5%, 613 v 580 chunks) |
+
+- **It removes about a third of the dropped FLEURS openings, not all.** 14 → 9 clips lose 3 or more opening
+  characters, and 8 → 3 lose 10 or more. The bar set beforehand was 3 or fewer of 100, so the reset is not serving.
+- **The fresh stream after a pause adds nothing measurable.** The pre-roll does all of it. Pre-roll 500 gives 9 / 3
+  with any gap (400, 800, 1500 ms, or no reset at all).
+- **The pre-roll length matters.**
+  - 0 ms: 34 / 13.
+  - 150 ms: 12 / 3.
+  - 300 ms: 12 / 4.
+  - 500 ms: 9 / 3.
+  - 900 ms: 8 / 5, but first words come about 0.3 s *later* than today (offline p50 1.37 v 1.05 s), because the
+    first 1.1 s chunk then holds little speech.
+- **Context before the onset does not help.** These tests were offline.
+  - A stream fed the 2 s before each utterance: 8 / 4.
+  - 5 s: 18 / 9.
+  - One stream across the whole clip: 22 / 8.
+  - The dropped openings are in the weights, not in the stream's state.
+- **Words come sooner.** With 500 ms of pre-roll, the first 1.1 s chunk ends 0.6 s after the onset rather than 1.0 s.
+  First words p50 falls by about 0.4 s and p90 by about 0.4 s.
+  - Stock with the same pre-roll (offline) gains the p50 (1.04 → 0.63 s) but loses p90 (1.08 → 1.69 s).
+  - Stock's openings and CER are unchanged (1 / 0; 19.7 v 19.5).
+  - So stock keeps it off.
+- **CPU.** The reset revision used less CPU per stream on Cloud Run than church-b, on one instance each. That fits
+  the unexplained instance-to-instance spread above. On one machine it costs about 5% more (more first chunks).
+
 ## Sizing and cost
 
 Cloud Run, us-east4: CPU only, 1 vCPU, 2 GiB, `--concurrency 4` (and `STT_MAX_CONNECTIONS=4`), min 0, max 2
