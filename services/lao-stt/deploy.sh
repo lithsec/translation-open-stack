@@ -21,14 +21,15 @@
 # download them once with a Hugging Face login that has accepted its terms). Both are checked by hash here and again
 # in the build.
 #
-# VARIANT (stock): the weights. "church-b" is a private fine-tune for one congregation's own rooms (export_onnx.py
-# VARIANTS): FC_LAO_DIR then holds fc-lao-church-b.nemo, copied from the private training bucket, never from a public
-# place. Deploy a variant as a tagged revision with no traffic first: NO_TRAFFIC_TAG=church-b ./deploy.sh deploy gives
+# VARIANT (stock): the weights. "church-b" and "church-c" (silence-padded) are private fine-tunes for one
+# congregation's own rooms (export_onnx.py VARIANTS): FC_LAO_DIR then holds fc-lao-<variant>.nemo, copied from the
+# private training bucket, never from a public place. Deploy a variant as a tagged revision with no traffic first: NO_TRAFFIC_TAG=church-b ./deploy.sh deploy gives
 # it its own URL (https://church-b---<service URL>) while the stock revision keeps 100% of traffic. Moving traffic is
 # a separate, deliberate step (gcloud run services update-traffic), not done here.
 #
 # Optional: REGION (us-east4, beside omni-stt and krama-stt), REPO (omni-stt), REPO_REGION (REGION), SERVICE
-# (lao-stt), TAG (default: the git commit), DEPLOY_FLAGS, DRY_RUN=1 (print, run nothing).
+# (lao-stt), TAG (default: the git commit), LAO_PREROLL_MS (the onset pre-roll, server.py's default when unset),
+# DEPLOY_FLAGS, DRY_RUN=1 (print, run nothing).
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -54,6 +55,8 @@ MAX_STREAMS="${MAX_STREAMS:-4}"
 MAX_INSTANCES="${MAX_INSTANCES:-2}"
 VARIANT="${VARIANT:-stock}"
 NO_TRAFFIC_TAG="${NO_TRAFFIC_TAG:-}"
+LAO_PREROLL_MS="${LAO_PREROLL_MS:-}"
+[[ -z "$LAO_PREROLL_MS" || "$LAO_PREROLL_MS" =~ ^[0-9]+$ ]] || { echo "refusing: LAO_PREROLL_MS must be a number" >&2; exit 3; }
 [[ "$VARIANT" =~ ^[a-z0-9-]+$ ]] || { echo "refusing: VARIANT must be a plain name" >&2; exit 3; }
 [[ -z "$NO_TRAFFIC_TAG" || "$NO_TRAFFIC_TAG" =~ ^[a-z][a-z0-9-]{0,40}$ ]] || { echo "refusing: NO_TRAFFIC_TAG must be a revision tag" >&2; exit 3; }
 IMAGE="$REPO_REGION-docker.pkg.dev/$PROJECT/$REPO/lao-stt:$TAG"
@@ -134,7 +137,7 @@ case "${1:-}" in
       --min-instances 0 --max-instances "$MAX_INSTANCES" \
       --concurrency "$MAX_STREAMS" --timeout 3600 --port 8080 \
       --startup-probe "tcpSocket.port=8080,initialDelaySeconds=0,periodSeconds=2,timeoutSeconds=2,failureThreshold=90" \
-      --set-env-vars "STT_MAX_CONNECTIONS=$MAX_STREAMS,DECODE_THREADS=$CPU" \
+      --set-env-vars "STT_MAX_CONNECTIONS=$MAX_STREAMS,DECODE_THREADS=$CPU${LAO_PREROLL_MS:+,LAO_PREROLL_MS=$LAO_PREROLL_MS}" \
       --set-secrets "$SECRETS" \
       --labels "managed-by=lao-stt-deploy,testing-only=true,variant=$VARIANT" \
       ${NO_TRAFFIC_TAG:+--no-traffic --tag "$NO_TRAFFIC_TAG"} \
