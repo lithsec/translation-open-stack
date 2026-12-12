@@ -80,7 +80,48 @@ FC_LAO_DIR=/path/with/fc-lao-church-b.nemo+streaming.py VARIANT=church-b TAG=<ta
 VARIANT=church-b NO_TRAFFIC_TAG=church-b TAG=<tag> SIGNING_SECRET=... NONPROFIT_SECRET=... ./deploy.sh deploy
 ```
 
-Moving traffic to it is a separate step, and it needs the owner's go.
+Moving traffic to it is a separate step, and it needs the owner's go:
+
+```
+gcloud run services update-traffic lao-stt --project "$PROJECT" --region us-east4 --to-tags church-b=100   # to the variant
+gcloud run services update-traffic lao-stt --project "$PROJECT" --region us-east4 --to-tags stock=100      # back to stock
+```
+
+Tag the stock revision first (`--update-tags stock=<revision>`), so it keeps its own URL and the way back is one
+command. A new build without `VARIANT` is stock again: the default never changes.
+
+**Measured 2026-12-12, stock v `church-b`** (`bench.py`, both tag URLs at once, warm, one stream each, 1 vCPU; CER after
+NFC, lower case, no whitespace/punctuation/symbols/format characters; 95% paired bootstrap):
+
+| | stock | church-b |
+|---|---|---|
+| Private held-out clip, 12 min: CER (82 sentences) | 20.6 | **13.9** (−6.7 [−8.3, −5.2]) |
+| first words after speech starts, p50 / p90 / worst | 1.16 / 1.21 / 2.28 s | 1.24 / 2.30 / 3.41 s |
+| committed text behind its audio, p50 / p90 / worst | 0.25 / 0.57 / 1.19 s | 0.32 / 0.66 / 1.26 s |
+| final after the utterance's end, p50 / p90 / worst | 0.56 / 0.69 / 2.10 s | 0.62 / 0.76 / 2.15 s |
+| sentences missing ≥ 3 / ≥ 10 opening characters | 0 / 0 | 1 / 1 |
+| FLEURS Lao test, first 100 clips joined with 1 s gaps: CER | 19.5 | 21.0 (+1.5 [+0.0, +3.1]) |
+| first words p50 / p90 / worst | 1.15 / 1.27 / 3.52 s | 1.24 / 2.36 / 3.54 s |
+| final after the utterance's end, p50 / p90 | 0.58 / 2.03 s | 0.65 / 2.10 s |
+| clips missing ≥ 3 / ≥ 10 opening characters | 1 / 0 | **14 / 8** |
+| CPU per stream on Cloud Run (`core/s`), held-out clip / FLEURS | 0.109 / 0.095 | 0.190 / 0.178 |
+| CPU per stream on a fresh instance after a cold start (120 s) | 0.126 | 0.192 |
+| CPU per stream, both images on one machine (90 s, 2 runs each) | 0.136-0.150 | 0.151-0.162 |
+| cold start after scaling to zero: model loaded / ready / `hello` | 10.4 / 12.4 / 14.0 s | 12.3 / 14.8 / **16.9 s** |
+
+- Latency is unchanged at the median (+0.07 s). The p90 of first words rises by one chunk (about 1.1 s): on about one
+  utterance in ten after a pause (9 of 94 on the held-out clip), the fine-tune leaves out the first syllable or so and
+  its first words come a chunk later. On FLEURS, where every clip starts after silence, this is 14 clips in 100. It is
+  the head-deletion effect the offline eval found. A fine-tune trained with silence padding halved it offline.
+- On Cloud Run the fine-tune used more CPU on three different instances (0.18-0.19 v 0.10-0.13 core/s). On one machine
+  the two images cost about the same, and neither has subnormal weights, so the cause is not known. Billing is by the
+  allocated vCPU while a socket is open, so the cost is unchanged (about $0.10 an hour); four streams still fit in one
+  vCPU.
+- The fine-tune's cold start (16.9 s to `hello`) is past Live Translation's 15 s cold timeout, so after a long idle the
+  room hears through Chirp 3 for a few seconds until the service answers. Stock's was 14.0 s that day.
+- Live Translation's own Lao client (KramaStream → TranscribeLive → LiveTextFeed, main 5d8ae688) on the held-out clip:
+  sentence text behind its audio 0.24 / 0.56 s (stock) v 0.33 / 0.67 s (church-b), p50 / p90; the same CER; no
+  fallback.
 
 ## Sizing and cost
 
