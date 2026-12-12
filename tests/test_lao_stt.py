@@ -95,22 +95,23 @@ class FakeStream:
 
     def finish(self, end_samples):
         self.advance()
-        keep = [i for i, f in zip(self.ids, self.frames) if f * 1280 < end_samples]
-        return self.text_of(keep)
+        keep = [(i, f) for i, f in zip(self.ids, self.frames) if f * 1280 < end_samples]
+        self.ids, self.frames = [i for i, _ in keep], [f for _, f in keep]
+        return self.text
 
 
 def pcm(ms, loud):
     return (np.full(int(ms * 16), 0.3 if loud else 0.0) * 32767).astype("<i2").tobytes()
 
 
-def run_conn(chunks):
+def run_conn(chunks, onset=None, new_stream=FakeStream):
     sent = []
 
     async def send(m):
         sent.append(m)
 
     async def go():
-        c = ls.Conn(None, send, new_stream=FakeStream, vad=FakeVad(), pool=None)
+        c = ls.Conn(None, send, new_stream=new_stream, vad=FakeVad(), pool=None, onset=onset)
         for ch in chunks:
             c.write(ch)
             await asyncio.sleep(0)
@@ -167,6 +168,109 @@ def test_audio_before_the_oldest_unfinished_utterance_is_dropped():
     sent, c = run_conn(([pcm(100, True)] * 40 + [pcm(100, False)] * 30) * 4)
     assert len([m for m in sent if m["type"] == "final"]) == 4
     assert c.pcm_from > 0 and len(c.pcm) < 16000 * 12
+
+
+# ---------------------------------------------------------------- onset reset (pre-roll, fresh stream after a pause)
+
+class RecordingStream(FakeStream):
+    """FakeStream that records every stream made and the audio each was fed."""
+    made = []
+
+    def __init__(self):
+        super().__init__()
+        RecordingStream.made.append(self)
+
+
+def _record(chunks, onset):
+    RecordingStream.made = []
+    sent, c = run_conn(chunks, onset=onset, new_stream=RecordingStream)
+    return sent, c, RecordingStream.made
+
+
+def test_onset_settings_default_on_for_a_fine_tune_off_for_stock():
+    stock = "LuoYiSULIXAY/fastconformer-streaming-lao@58801301"
+    fine = stock + "+church-b"
+    assert ls.onset_settings(stock, {}) is None
+    assert ls.onset_settings(fine, {}) == (500, 800)
+    assert ls.onset_settings(fine, {"LAO_ONSET_RESET": "0"}) is None
+    assert ls.onset_settings(stock, {"LAO_ONSET_RESET": "1"}) == (500, 800)
+    assert ls.onset_settings(fine, {"LAO_PREROLL_MS": "150", "LAO_RESET_GAP_MS": "1500"}) == (150, 1500)
+    # The pre-roll stays inside the audio kept before an utterance; junk falls back to the default.
+    assert ls.onset_settings(fine, {"LAO_PREROLL_MS": "5000", "LAO_RESET_GAP_MS": "x"}) == (ls.MAX_PREROLL_MS, 800)
+    assert ls.MAX_PREROLL_MS < ls.KEEP_MS
+
+
+def test_a_stream_hears_the_pre_roll_before_the_onset():
+    quiet = [pcm(100, False)] * 20
+    talk = [pcm(100, True)] * 30
+    _, _, off = _record(quiet + talk + quiet, None)
+    _, _, on = _record(quiet + talk + quiet, (300, 800))
+    assert len(off) == len(on) == 1
+    # Off: PAD_MS (100) before the VAD's first speech frame; on: the 300 ms pre-roll (the first loud sample lies
+    # inside that 32 ms frame).
+    lead = lambda st: int(np.argmax(np.abs(st.audio) > 0.05))
+    assert 1600 <= lead(off[0]) < 1600 + ep.FRAME and lead(on[0]) - lead(off[0]) == 16 * 200
+
+
+def test_speech_after_a_long_pause_inside_an_utterance_gets_a_fresh_stream():
+    # 1 s of speech (short: the utterance stays open through up to 2 s of silence), 1.2 s pause, 4 s of speech.
+    chunks = [pcm(100, False)] * 10 + [pcm(100, True)] * 10 + [pcm(100, False)] * 12 + [pcm(100, True)] * 40 + \
+        [pcm(100, False)] * 10
+    sent_off, c_off, made_off = _record(chunks, None)
+    sent_on, c_on, made_on = _record(chunks, (300, 800))
+    f_off = [m for m in sent_off if m["type"] == "final"]
+    f_on = [m for m in sent_on if m["type"] == "final"]
+    # One utterance either way (the client sees the same protocol); on, it was heard by two streams.
+    assert len(f_off) == len(f_on) == 1 and f_on[0]["utt"] == 1
+    assert len(made_off) == 1 and len(made_on) == 2 and c_on.stats["resets"] == 1
+    # The second stream starts 300 ms before the new onset: no silence from the pause before that.
+    assert 16 * 300 <= int(np.argmax(np.abs(made_on[1].audio) > 0.05)) < 16 * 300 + ep.FRAME
+    # Committed text is append-only and the final starts with all of it: nothing lost or repeated across the reset.
+    committed = "".join(m["text"] for m in sent_on if m["type"] == "committed")
+    assert committed and f_on[0]["text"].startswith(committed)
+    starts = [m["start_ms"] for m in sent_on if m["type"] == "committed"]
+    assert starts == sorted(starts)
+    # The first segment's words are in the final, followed by the second's (no token twice: the fake writes one
+    # token per loud 80 ms frame, so the token count is the loud audio both streams heard, once).
+    loud_frames = sum(1 for st in made_on for f in range(len(st.audio) // 1280)
+                      if float(np.abs(st.audio[f * 1280:(f + 1) * 1280]).mean()) > 0.05)
+    assert len(f_on[0]["text"]) == loud_frames
+    # Partials carry the whole utterance's text, the first segment's included.
+    last_partial = [m for m in sent_on if m["type"] == "partial"][-1]
+    assert f_on[0]["text"].startswith(last_partial["text"][:10])
+
+
+def test_a_short_pause_does_not_reset():
+    chunks = [pcm(100, False)] * 10 + [pcm(100, True)] * 10 + [pcm(100, False)] * 5 + [pcm(100, True)] * 40 + \
+        [pcm(100, False)] * 10
+    _, c, made = _record(chunks, (300, 800))
+    assert c.stats["resets"] == 0 and len(made) == 1
+
+
+def test_a_cap_cut_start_takes_no_pre_roll():
+    sent, c, made = _record([pcm(100, True)] * 200, (300, 800))
+    finals = [m for m in sent if m["type"] == "final"]
+    assert [f["reason"] for f in finals] == ["cap", "flush"]
+    # The next utterance's stream starts exactly at the cut (the speech goes on), not 300 ms before it.
+    assert len(made) == 2 and len(made[1].audio) == (200 * 1600 - round(finals[0]["end_ms"] * 16))
+
+
+def test_committed_text_survives_a_finish_that_would_rewrite_it():
+    class Rewriter(RecordingStream):
+        def finish(self, end_samples):
+            self.ids = [25] * len(self.ids)   # a finish that changes tokens already committed
+            return self.text
+
+    chunks = [pcm(100, False)] * 10 + [pcm(100, True)] * 20 + [pcm(100, False)] * 12 + [pcm(100, True)] * 30 + \
+        [pcm(100, False)] * 10
+    RecordingStream.made = []
+    sent, c = run_conn(chunks, onset=(300, 800), new_stream=Rewriter)
+    assert c.stats["resets"] == 1
+    cm = [m for m in sent if m["type"] == "committed"]
+    first = "".join(m["text"] for m in cm if m["start_ms"] < 3000)
+    final = [m for m in sent if m["type"] == "final"][0]["text"]
+    # The reset kept the first stream's committed tokens; the rewrite cannot reach them.
+    assert first and final.startswith(first)
 
 
 # ---------------------------------------------------------------- the real stream, when an export is at hand
