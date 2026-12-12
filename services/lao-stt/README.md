@@ -243,31 +243,74 @@ most of all at a stream's start. The pre-roll, priming and the onset reset only 
 The fix needs no retraining. Greedy decoding takes `every` nats off the blank logit on every frame, and `first` nats
 over a stream's first `first_frames` encoder frames (80 ms each), before its argmax (`fc_stream.Model.greedy`).
 
-- `LAO_BLANK_PENALTY`: `auto` (the default) is 1 nat everywhere and 3 over the first 20 frames (1.6 s) for a
-  fine-tune, and off for stock. `1` forces that on, `0` off, and `<every>,<first>,<first_frames>` sets it.
+- `LAO_BLANK_PENALTY`: `auto` (the default) is 1 nat everywhere and 3 over the first 14 frames (1.12 s, a stream's
+  first chunk) for a fine-tune, and off for stock. `1` forces that on, `0` off, and `<every>,<first>,<first_frames>`
+  sets it.
 - `/info` shows the setting in force (`blank_penalty`), and the start-up log line too.
 
 **Measured offline 2026-12-12** (the in-process harness; the patched service reproduced it message for message), on
 church-b with the onset reset (500 / 800). CER norm2, 95% paired bootstrap against church-b-reset:
 
-| | church-b-reset | + blank penalty 1 / 3 over 20 |
-|---|---|---|
-| FLEURS first 100: openings dropped ≥ 3 / ≥ 10 | 9 / 3 | **1 / 0** |
-| FLEURS first 100: CER | 20.7 | 18.5 (−2.1 [−3.0, −1.4]) |
-| FLEURS first 100: first words p50 / p90 (algorithmic) | 0.64 / 1.76 s | 0.63 / 1.03 s |
-| Private held-out clip: openings / CER | 0 / 0, 14.0 | 0 / 0, 12.8 (−1.2 [−2.0, −0.5]) |
-| FLEURS held-out 305 (never used for tuning): openings ≥ 3 / ≥ 10 | 32 / 13 | 12 / 1 (stock 9 / 2) |
-| FLEURS held-out 305: CER (stock 15.4) | 18.4 | 17.1 (−1.3 [−1.9, −0.8]) |
-| FLEURS held-out 305: final after the utterance's end, p90 | 0.90 s | 1.93 s |
-| two more private held-out talks: utterances dropping ≥ 3 opening characters against stock's text | 7 / 99, 6 / 70 | 0 / 99, 1 / 70 |
+| | church-b-reset | + 1 everywhere, 3 over 20 frames | **+ 1 everywhere, 3 over 14 frames** |
+|---|---|---|---|
+| FLEURS first 100: openings dropped ≥ 3 / ≥ 10 | 9 / 3 | 1 / 0 | **1 / 0** |
+| FLEURS first 100: CER | 20.7 | 18.5 (−2.1 [−3.0, −1.4]) | 18.3 |
+| FLEURS first 100: first words p50 / p90 (algorithmic) | 0.64 / 1.76 s | 0.63 / 1.03 s | 0.63 / 1.03 s |
+| FLEURS first 100: clips with a repeated-token stutter | 1 | **4** | 1 |
+| Private held-out clip: openings / CER | 0 / 0, 14.0 | 0 / 0, 12.8 (−1.2 [−2.0, −0.5]) | 0 / 0, 12.6 |
+| FLEURS held-out 305 (never used for tuning): openings ≥ 3 / ≥ 10 | 32 / 13 | 12 / 1 (stock 9 / 2) | |
+| FLEURS held-out 305: CER (stock 15.4) | 18.4 | 17.1 (−1.3 [−1.9, −0.8]) | |
+| FLEURS held-out 305: final after the utterance's end, p90 | 0.90 s | 1.93 s | |
+| two more private held-out talks: utterances dropping ≥ 3 opening characters against stock's text | 7 / 99, 6 / 70 | 0 / 99, 1 / 70 | |
 
 - The one FLEURS opening left is a spoken Latin-script name, which stock also drops.
-- Weaker or narrower penalties were swept too: 1 nat everywhere alone leaves 6; 3 over the first 14 frames leaves 2.
-  Beam search on the first chunk was worse (11), and so was falling back to stock's first chunk (5).
-- Recovered openings are often sound-alike words, as stock's are, and one FLEURS clip gets a digit stutter.
+- Weaker or narrower penalties were swept too: 1 nat everywhere alone leaves 6; 3 over the first 14 frames alone leaves
+  2. Beam search on the first chunk was worse (11), and so was falling back to stock's first chunk (5).
+- Recovered openings are often sound-alike words, as stock's are.
+- **Stutters.** A stutter here is a unit of two or more Lao words, or one holding a digit, written twice back to back,
+  or any unit three times (one reduplicated syllable is ordinary Lao and not counted; the references have none). The
+  3-over-20 setting stutters on spoken years in 3 more FLEURS clips (a year read as "year 1 year 1 …"). Ending the
+  opening penalty with the first chunk (14 frames) keeps the openings and loses the stutters, so that is the default.
 - The held-out final p90 rises because 8 short utterances that had come back empty now have text, and a short
   utterance closes at the 2 s silence rule, as stock's do. Finals per utterance are unchanged at the median.
 - Stock is unchanged (off by default). Not yet tried on music or hymns.
+
+**Live 2026-12-12** (`bench.py`, warm, one stream per clip; all four tag URLs at once, two clips at a time per tag;
+`church-b-bp` = 3 over 20 frames, `church-b-bp14` = 3 over 14, both from image `lao-stt:church-b-bp-1`, the 14-frame
+one by `LAO_BLANK_PENALTY=1,3,14`). The bar for serving, set beforehand: FLEURS openings ≤ 3 of 100; held-out CER no
+worse than 13.9 beyond noise; first words p50 no more than 0.2 s behind church-b-reset; final p90 on the held-out clip
+no more than 0.3 s behind; stutters in at most 2 FLEURS clips.
+
+| | stock | church-b-reset | church-b-bp (3 / 20) | **church-b-bp14 (3 / 14)** |
+|---|---|---|---|---|
+| FLEURS openings dropped ≥ 3 / ≥ 10 | 1 / 0 | 9 / 3 | 1 / 0 | **1 / 0** |
+| FLEURS CER plain / norm2 | 19.5 / 17.8 | 20.9 / 20.7 | 19.0 / 18.5 | **18.9 / 18.3** (−2.0 [−2.8, −1.3]) |
+| FLEURS first words p50 / p90 | 1.22 / 1.28 s | 0.78 / 1.90 s | 0.79 / 1.29 s | 0.83 / 1.40 s |
+| FLEURS final after the end p50 / p90 | 0.63 / 2.08 s | 0.61 / 2.08 s | 0.63 / 2.10 s | 0.67 / 2.15 s |
+| FLEURS clips with a stutter | 3 | 1 | **4 (fails)** | 1 |
+| held-out clip: openings ≥ 3 / ≥ 10 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+| held-out clip: CER plain / norm2 | 20.6 / 19.6 | 13.9 / 14.0 | 13.0 / 12.8 | **12.7 / 12.6** (−1.2 [−2.0, −0.6]) |
+| held-out clip: first words p50 / p90 | 1.17 / 1.25 s | 0.90 / 1.90 s | 0.82 / 1.92 s | 0.91 / 1.92 s |
+| held-out clip: final after the end p50 / p90 | 0.56 / 0.79 s | 0.60 / 0.89 s | 0.61 / 0.88 s | 0.65 / 0.94 s |
+| held-out clip: finals with a stutter (of 94) | 1 | 1 | 3 | 2 |
+| talk 1: openings dropped against stock's text, ≥ 3 / ≥ 10 of 99 | | 7 / 1 | 0 / 0 | 1 / 1 |
+| talk 1: CER norm2 against published text (shared floor) | 39.2 | 35.6 | 35.0 | 34.7 |
+| talk 1: first words p50 / p90; final p90 | 1.25 / 1.59; 0.97 s | 1.86 / 2.32; 1.09 s | 0.87 / 1.91; 1.07 s | 0.96 / 2.01; 1.17 s |
+| talk 2: openings dropped against stock's text, ≥ 3 / ≥ 10 of 70 | | 6 / 1 | 1 / 0 | 1 / 0 |
+| talk 2: CER norm2 against published text (shared floor) | 51.7 | 44.7 | 44.1 | 44.0 |
+| talk 2: first words p50 / p90; final p90 | 1.27 / 2.30; 1.30 s | 1.29 / 2.03; 1.33 s | 1.20 / 1.87; 1.30 s | 1.31 / 1.94; 1.43 s |
+| CPU per stream, Cloud Run (`core/s`), held-out / FLEURS / talks | 0.109 / 0.099 / 0.18-0.19 | 0.139 / 0.128 / 0.15 | 0.159 / 0.147 / 0.13 | 0.211 / 0.195 / 0.22 |
+
+- Live matched offline to the digit on FLEURS and the held-out clip, both settings.
+- **church-b-bp14 meets every condition** (openings 1; held-out CER −1.2 beyond noise; first words p50 +0.01 s
+  held-out, +0.05 s FLEURS; final p90 +0.05 s; 1 stutter clip). **church-b-bp fails on stutters (4).**
+- Talks: openings 7 → 1 and 6 → 1, talk CER down 0.9 and 0.8; final p90 up about 0.1 s (more short utterances with
+  text), first words p90 about the same.
+- CPU: the penalty costs one subtraction per joint call (offline: no change). The live spread follows the instance,
+  as before: stock's own streams ran at 0.10 on one instance and 0.19 on another in this run. Four streams still fit
+  one vCPU; billing is by allocated vCPU, so the cost is unchanged.
+- **Since 2026-12-12 18:26 UTC church-b-bp14 serves 100%** (`--to-tags church-b-bp14=100`). Back to the previous
+  setting: `--to-tags church-b-reset=100`; to stock: `--to-tags stock=100`.
 
 ## Sizing and cost
 

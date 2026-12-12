@@ -205,12 +205,12 @@ def test_blank_penalty_default_on_for_a_fine_tune_off_for_stock():
     fine = stock + "+church-b"
     off = (0.0, 0.0, 0)
     assert ls.blank_penalty(stock, {}) == off
-    assert ls.blank_penalty(fine, {}) == (1.0, 3.0, 20)
-    assert ls.blank_penalty(fine, {"LAO_BLANK_PENALTY": "auto"}) == (1.0, 3.0, 20)
+    assert ls.blank_penalty(fine, {}) == (1.0, 3.0, 14)
+    assert ls.blank_penalty(fine, {"LAO_BLANK_PENALTY": "auto"}) == (1.0, 3.0, 14)
     for v in ("0", "off", "OFF", " false ", "no"):
         assert ls.blank_penalty(fine, {"LAO_BLANK_PENALTY": v}) == off
     # On by name for stock too; an explicit triple sets it, clamped; junk turns it off.
-    assert ls.blank_penalty(stock, {"LAO_BLANK_PENALTY": "1"}) == (1.0, 3.0, 20)
+    assert ls.blank_penalty(stock, {"LAO_BLANK_PENALTY": "1"}) == (1.0, 3.0, 14)
     assert ls.blank_penalty(stock, {"LAO_BLANK_PENALTY": "0.5,2,14"}) == (0.5, 2.0, 14)
     assert ls.blank_penalty(fine, {"LAO_BLANK_PENALTY": "-1,99,5000"}) == (0.0, 10.0, 1000)
     for v in ("1,2", "a,b,c", "1,2,3,4", "1,2,3.5"):
@@ -239,22 +239,22 @@ def _greedy_model(runner_up, penalty):
     return m
 
 
-@pytest.mark.parametrize("first_frame", [0, 15])
+@pytest.mark.parametrize("first_frame", [0, 9])
 def test_the_blank_penalty_lets_the_runner_up_through_over_a_streams_first_frames(first_frame):
     enc = np.zeros((512, 10), np.float32)
     st = (np.zeros(1, np.float32), np.zeros(1, np.float32))
     # Off: blank (0) beats the runner-up (-2) on every frame: nothing.
     out, _, _ = fs.Model.greedy(_greedy_model(-2.0, (0.0, 0.0, 0)), enc, first_frame, 2, st)
     assert out == []
-    # 1 everywhere is not enough (-2 v -1); 3 over the first 20 frames is (-2 v -3): the token comes out on the
+    # 1 everywhere is not enough (-2 v -1); 3 over the first 14 frames is (-2 v -3): the token comes out on the
     # first frame and, blank after it, only once.
-    out, last, _ = fs.Model.greedy(_greedy_model(-2.0, (1.0, 3.0, 20)), enc, first_frame, 2, st)
+    out, last, _ = fs.Model.greedy(_greedy_model(-2.0, (1.0, 3.0, 14)), enc, first_frame, 2, st)
     assert out == [(1, first_frame)] and last == 1
     # Past the onset frames only the everywhere penalty applies.
-    out, _, _ = fs.Model.greedy(_greedy_model(-2.0, (1.0, 3.0, 20)), enc, 20, 2, st)
+    out, _, _ = fs.Model.greedy(_greedy_model(-2.0, (1.0, 3.0, 14)), enc, 14, 2, st)
     assert out == []
-    out, _, _ = fs.Model.greedy(_greedy_model(-0.5, (1.0, 3.0, 20)), enc, 20, 2, st)
-    assert out == [(1, 20)]
+    out, _, _ = fs.Model.greedy(_greedy_model(-0.5, (1.0, 3.0, 14)), enc, 14, 2, st)
+    assert out == [(1, 14)]
 
 
 def test_the_blank_penalty_leaves_the_joints_logits_alone():
@@ -263,7 +263,7 @@ def test_the_blank_penalty_leaves_the_joints_logits_alone():
             r = super().run(_, feeds)
             self.last = r[0]
             return r
-    m = _greedy_model(-2.0, (1.0, 3.0, 20))
+    m = _greedy_model(-2.0, (1.0, 3.0, 14))
     m.dec = Shared(-2.0)
     fs.Model.greedy(m, np.zeros((512, 1), np.float32), 0, 2, (np.zeros(1), np.zeros(1)))
     assert m.dec.last.reshape(-1)[2] == 0.0   # penalised on a copy, not in the joint's own buffer

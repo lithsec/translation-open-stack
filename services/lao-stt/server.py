@@ -197,7 +197,8 @@ def blank_penalty(model_name, env=None):
 
     A fine-tune (its model name carries "+<variant>") drops the first syllables of an utterance: the right token is
     the runner-up behind blank over a stream's first second (lithos-training RESULTS-fc-lao-openings.md). Its default
-    (LAO_BLANK_PENALTY=auto) is 1 nat on every frame and 3 over a stream's first 20 frames (1.6 s); stock's is off.
+    (LAO_BLANK_PENALTY=auto) is 1 nat on every frame and 3 over a stream's first 14 frames (1.12 s, its first chunk);
+    stock's is off. (3 over 20 frames also restored the openings but stuttered on spoken years: README, "Openings".)
     LAO_BLANK_PENALTY=0 turns it off; LAO_BLANK_PENALTY=<every>,<first>,<frames> sets it."""
     env = os.environ if env is None else env
     v = (env.get("LAO_BLANK_PENALTY") or "auto").strip().lower()
@@ -206,7 +207,7 @@ def blank_penalty(model_name, env=None):
     if v in ("auto", "1", "on", "true", "yes"):
         if v == "auto" and "+" not in (model_name or ""):
             return (0.0, 0.0, 0)
-        return (1.0, 3.0, 20)
+        return (1.0, 3.0, 14)
     try:
         a, b, n = v.split(",")
         return (max(0.0, min(10.0, float(a))), max(0.0, min(10.0, float(b))), max(0, min(1000, int(n))))
