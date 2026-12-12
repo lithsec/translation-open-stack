@@ -21,6 +21,12 @@
 # download them once with a Hugging Face login that has accepted its terms). Both are checked by hash here and again
 # in the build.
 #
+# VARIANT (stock): the weights. "church-b" is a private fine-tune for one congregation's own rooms (export_onnx.py
+# VARIANTS): FC_LAO_DIR then holds fc-lao-church-b.nemo, copied from the private training bucket, never from a public
+# place. Deploy a variant as a tagged revision with no traffic first: NO_TRAFFIC_TAG=church-b ./deploy.sh deploy gives
+# it its own URL (https://church-b---<service URL>) while the stock revision keeps 100% of traffic. Moving traffic is
+# a separate, deliberate step (gcloud run services update-traffic), not done here.
+#
 # Optional: REGION (us-east4, beside omni-stt and krama-stt), REPO (omni-stt), REPO_REGION (REGION), SERVICE
 # (lao-stt), TAG (default: the git commit), DEPLOY_FLAGS, DRY_RUN=1 (print, run nothing).
 set -euo pipefail
@@ -46,6 +52,10 @@ CPU="${CPU:-1}"
 MEMORY="${MEMORY:-2Gi}"
 MAX_STREAMS="${MAX_STREAMS:-4}"
 MAX_INSTANCES="${MAX_INSTANCES:-2}"
+VARIANT="${VARIANT:-stock}"
+NO_TRAFFIC_TAG="${NO_TRAFFIC_TAG:-}"
+[[ "$VARIANT" =~ ^[a-z0-9-]+$ ]] || { echo "refusing: VARIANT must be a plain name" >&2; exit 3; }
+[[ -z "$NO_TRAFFIC_TAG" || "$NO_TRAFFIC_TAG" =~ ^[a-z][a-z0-9-]{0,40}$ ]] || { echo "refusing: NO_TRAFFIC_TAG must be a revision tag" >&2; exit 3; }
 IMAGE="$REPO_REGION-docker.pkg.dev/$PROJECT/$REPO/lao-stt:$TAG"
 
 for v in CPU MAX_STREAMS MAX_INSTANCES; do
@@ -69,6 +79,10 @@ pinned_sha() {   # the hash export_onnx.py pins for a file
   sed -n "s/^$1 = \"\\([0-9a-f]\\{64\\}\\)\"$/\\1/p" "$HERE/export_onnx.py"
 }
 
+variant_file() {   # VARIANTS entry: "<name>": ("<file>", "<sha256>") -> "<file> <sha256>"
+  sed -n "s/^    \"$1\": (\"\\([A-Za-z0-9._-]*\\)\", \"\\([0-9a-f]\\{64\\}\\)\"),$/\\1 \\2/p" "$HERE/export_onnx.py"
+}
+
 sha_of() {
   if command -v sha256sum >/dev/null; then sha256sum "$1" | cut -d' ' -f1; else shasum -a 256 "$1" | cut -d' ' -f1; fi
 }
@@ -77,18 +91,26 @@ sha_of() {
 # audio).
 stage() {
   local dir
-  : "${FC_LAO_DIR:?set FC_LAO_DIR to the folder with fastconformer-streaming-lao.nemo and streaming.py}"
-  for pair in "fastconformer-streaming-lao.nemo:MODEL_SHA256" "streaming.py:CARD_SHA256"; do
+  : "${FC_LAO_DIR:?set FC_LAO_DIR to the folder with the model .nemo and streaming.py}"
+  local model
+  if [ "$VARIANT" = stock ]; then
+    model="fastconformer-streaming-lao.nemo:$(pinned_sha MODEL_SHA256)"
+  else
+    model="$(variant_file "$VARIANT" | tr ' ' ':')"
+    [ -n "$model" ] || { echo "refusing: no VARIANTS entry for $VARIANT in export_onnx.py" >&2; exit 3; }
+  fi
+  for pair in "$model" "streaming.py:$(pinned_sha CARD_SHA256)"; do
     f="$FC_LAO_DIR/${pair%%:*}"
     [ -f "$f" ] || { echo "refusing: $f is missing" >&2; exit 3; }
-    [ "$(sha_of "$f")" = "$(pinned_sha "${pair#*:}")" ] || { echo "refusing: $f is not the pinned file" >&2; exit 3; }
+    [ "$(sha_of "$f")" = "${pair#*:}" ] || { echo "refusing: $f is not the pinned file" >&2; exit 3; }
   done
   dir="$(mktemp -d)"
   cp "$HERE/server.py" "$HERE/fc_stream.py" "$HERE/endpointer.py" "$HERE/export_onnx.py" \
      "$HERE/requirements.txt" "$HERE/requirements-export.txt" "$HERE/Dockerfile" "$dir/"
   cp "$ROOT/server/stack_auth.py" "$dir/"
   mkdir "$dir/model"
-  cp "$FC_LAO_DIR/fastconformer-streaming-lao.nemo" "$FC_LAO_DIR/streaming.py" "$dir/model/"
+  cp "$FC_LAO_DIR/${model%%:*}" "$FC_LAO_DIR/streaming.py" "$dir/model/"
+  printf '%s\n' "$VARIANT" > "$dir/model/VARIANT"
   printf '%s' "$dir"
 }
 
@@ -114,7 +136,8 @@ case "${1:-}" in
       --startup-probe "tcpSocket.port=8080,initialDelaySeconds=0,periodSeconds=2,timeoutSeconds=2,failureThreshold=90" \
       --set-env-vars "STT_MAX_CONNECTIONS=$MAX_STREAMS,DECODE_THREADS=$CPU" \
       --set-secrets "$SECRETS" \
-      --labels "managed-by=lao-stt-deploy,testing-only=true" \
+      --labels "managed-by=lao-stt-deploy,testing-only=true,variant=$VARIANT" \
+      ${NO_TRAFFIC_TAG:+--no-traffic --tag "$NO_TRAFFIC_TAG"} \
       --no-invoker-iam-check --quiet ${DEPLOY_FLAGS:-}
     ;;
   teardown)
