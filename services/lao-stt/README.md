@@ -71,6 +71,9 @@ Omnilingual service opens it too.
   - The weights are never in this repository and never public. `FC_LAO_DIR` gets them from a private bucket, and the
     image goes only to the private Artifact Registry.
   - Its attribution file says the weights were further fine-tuned.
+- `church-c` is the same fine-tune recipe trained with random low-level noise padded before and after each training
+  clip (dev-picked checkpoint). `church-c1500` is a later checkpoint of that run, for comparison only. Same rules as
+  `church-b`.
 
 A variant goes out as a tagged revision with no traffic. The stock revision keeps serving, and the tag gets its own
 URL to test:
@@ -177,6 +180,58 @@ in-process on a Mac, 100 ms writes. They gave the same CER and openings as the l
   - So stock keeps it off.
 - **CPU.** The reset revision used less CPU per stream on Cloud Run than church-b, on one instance each. That fits
   the unexplained instance-to-instance spread above. On one machine it costs about 5% more (more first chunks).
+
+### church-c: the silence-padded fine-tune (2026-12-12, deployed with no traffic, NOT serving)
+
+The question: does padding the training clips with silence fix the dropped openings? The bar for serving was set
+beforehand: FLEURS openings dropped (≥ 3 characters) ≤ 3 of 100; held-out CER no worse than church-b's 13.9 beyond
+noise; first words p50 no more than 0.2 s behind `church-b-reset`'s 0.81 s.
+
+Offline sweep first (the in-process harness, which again matched live to the digit). CER plain / norm2 (norm2 also
+reads numbers out in Lao words and folds old ພຣະ/ຣ/ຼ spellings, so every system is scored the same way). First words
+offline are algorithmic only: live adds about 0.1-0.2 s.
+
+| weights, onset setting | FLEURS openings ≥3 / ≥10 | FLEURS CER | held-out openings ≥3 / ≥10 | held-out CER | first words p50 / p90 (held-out) |
+|---|---|---|---|---|---|
+| stock, off | 1 / 0 | 19.5 / 17.8 | 0 / 0 | 20.6 / 19.6 | 1.05 / 1.08 s |
+| church-b, off | 14 / 8 | 21.0 / 20.9 | 1 / 1 | 13.9 / 14.0 | 1.06 / 2.11 s |
+| church-b, pre-roll 500 | 9 / 3 | 20.9 / 20.7 | 0 / 0 | 13.9 / 14.0 | 0.67 / 1.76 s |
+| church-c, off | 6 / 2 | 19.9 / 19.0 | 0 / 0 | 15.0 / 15.1 | 1.05 / 1.09 s |
+| church-c, pre-roll 0 | 17 / 4 | 20.3 / 19.6 | 0 / 0 | 15.8 / 15.7 | 1.14 / 1.18 s |
+| church-c, pre-roll 150 | 6 / 2 | 20.0 / 19.4 | 1 / 1 | 15.5 / 15.6 | 0.99 / 1.08 s |
+| church-c, pre-roll 300 | 7 / 2 | 19.6 / 18.7 | 1 / 0 | 15.9 / 16.0 | 0.88 / 1.96 s |
+| church-c, pre-roll 500 | 11 / 2 | 20.2 / 19.5 | 0 / 0 | 14.7 / 14.6 | 0.66 / 1.76 s |
+| church-c1500 (extra, not dev-picked), off | 6 / 4 | 20.1 / 20.0 | 1 / 1 | 13.7 / 13.7 | 1.06 / 2.11 s |
+| church-c1500, pre-roll 150 / 300 / 500 | 12 / 12 / 9 (≥3) | 20.3 / 20.1 / 20.8 | 1 | 14.4 / 14.3 / 14.0 | 0.99 / 0.88 / 0.66 s (p50) |
+
+- church-c halves the dropped openings (6 v 14 of 100), but no setting reaches 3. Unlike church-b, a long pre-roll
+  makes it worse (500 ms: 11); the gap reset changes nothing at any pre-roll.
+- church-c (step 500) is 1.1 [0.3, 1.9] worse than church-b on the held-out clip (off v off), and better on FLEURS
+  (−1.2 [−2.4, −0.1] plain, −1.9 [−3.2, −0.8] norm2). The later checkpoint (1500) ties church-b on the held-out clip
+  (−0.2 [−0.9, +0.5]) and keeps FLEURS −0.9 [−1.8, −0.2], but its openings are no better at a pre-roll that speeds
+  first words.
+- Pre-roll 150 was the best church-c setting with first words faster than none, so it went live:
+  `VARIANT=church-c TAG=church-c-1 NO_TRAFFIC_TAG=church-c-p150 LAO_PREROLL_MS=150 ./deploy.sh deploy`
+  (revision 00007; the build's ONNX-v-NeMo check: max |diff| 2.4e-6).
+
+Live, both tag URLs at once, warm, one stream each, 1 vCPU:
+
+| | church-b + reset (pre-roll 500) | church-c, pre-roll 150 |
+|---|---|---|
+| FLEURS openings dropped ≥ 3 / ≥ 10 | 9 / 3 | 6 / 2 |
+| FLEURS CER plain / norm2 | 20.9 / 20.7 | 20.0 / 19.4 (−0.9 [−1.9, +0.2]; norm2 −1.3 [−2.3, −0.3]) |
+| FLEURS first words p50 / p90 | 0.80 / 1.92 s | 1.14 / 1.80 s |
+| held-out openings dropped ≥ 3 / ≥ 10 | 0 / 0 | 1 / 1 |
+| held-out CER plain / norm2 | 13.9 / 14.0 | 15.5 / 15.6 (+1.7 [+0.9, +2.4]) |
+| held-out first words p50 / p90 | 0.79 / 1.89 s | 1.13 / 1.24 s |
+| held-out final after the utterance's end, p50 / p90 | 0.56 / 0.73 s | 0.57 / 0.71 s |
+| CPU per stream, Cloud Run (`core/s`), held-out / FLEURS | 0.136 / 0.129 | 0.142 / 0.134 |
+| cold start after scaling to zero, both at once: model loaded / ready / `hello` | 13.2 / 15.3 / 17.2 s | 12.6 / 14.8 / 16.5 s |
+
+- **church-c fails all three conditions**: openings 6 (bar 3), held-out CER +1.7 beyond noise, first words p50 +0.34 s.
+  `church-b-reset` stays the best of the five candidates (stock / church-b / church-b-reset / church-c / church-c-p150).
+- church-c's one gain is fewer late first words (held-out p90 1.24 v 1.89 s) and better everyday Lao (FLEURS).
+- The tag stays for comparison with no traffic; it costs nothing idle.
 
 ## Sizing and cost
 

@@ -40,6 +40,10 @@ ATT_CONTEXT = [70, 13]   # look-ahead 1040 ms, 1120 ms chunks: the eval's F-stre
 VARIANTS = {
     "stock": (MODEL_FILE, MODEL_SHA256),
     "church-b": ("fc-lao-church-b.nemo", "bf8809764262233b56f0947520f75b5489598ed7ceb2f3060aed2daa33de3e46"),
+    # church-c: the same mix trained with leading/trailing silence padding (fewer dropped openings after silence);
+    # church-c1500 is a later checkpoint of the same run, kept for comparison only (dev did not pick it).
+    "church-c": ("fc-lao-church-c.nemo", "54afcdafa97a1c026f30cf8f91a6b59f7d86d9fa86ffefe59b64fb12720c7fc2"),
+    "church-c1500": ("fc-lao-church-c1500.nemo", "6d335303375974bd6fbcb57dc5f9c2c37ac7a27fb5f7e56ae58cd1aed29b0172"),
 }
 
 ATTRIBUTION = f"""Lao speech recognition: FastConformer Streaming Lao
