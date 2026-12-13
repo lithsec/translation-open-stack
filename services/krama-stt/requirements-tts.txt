@@ -4,4 +4,6 @@
 --extra-index-url https://download.pytorch.org/whl/cpu
 torch==2.15.0+cpu
 pocket-tts==3.3.0
+# TTS_QUANTIZE=1 uses torchao's int8 kernels when present (pocket_tts.quantization).
+torchao==0.18.0
 numpy==2.5.5

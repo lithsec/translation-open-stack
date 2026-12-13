@@ -64,7 +64,9 @@ class Fatiman:
         with open(cfg, "w") as fh:
             fh.write(text)
         t0 = time.time()
-        self.model = TTSModel.load_model(config=cfg)
+        # TTS_QUANTIZE=1: Pocket TTS's dynamic int8 for attention and FFN (its doc: ~27% faster on x86, same WER).
+        self.quantized = os.environ.get("TTS_QUANTIZE") == "1"
+        self.model = TTSModel.load_model(config=cfg, quantize=self.quantized)
         self.rate = self.model.sample_rate
         self.voices = {v: self.model.get_state_for_audio_prompt(os.path.join(dirname, "voices", v + ".safetensors"))
                        for v in (voices or voices_wanted())}
@@ -72,7 +74,7 @@ class Fatiman:
         self.threads = threads
         for _ in self.model.generate_audio_stream(self.voices[next(iter(self.voices))], "Bonjou."):
             pass
-        log(f"loaded in {time.time() - t0:.1f}s: voices {','.join(self.voices)}, {threads} torch thread(s)")
+        log(f"loaded in {time.time() - t0:.1f}s: voices {','.join(self.voices)}, {threads} torch thread(s), quantized {self.quantized}")
 
     def stream(self, text, voice, out, stop):
         """Generate `text` in `voice`, putting PCM16 bytes on `out` as they come, then None. Runs in a thread."""
