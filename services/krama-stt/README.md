@@ -131,3 +131,86 @@ further behind with every sentence. Cloud Run's vCPUs are 5-8x slower than a Mac
 more threads are slower still. Memory is fine: RSS is 2.5 GB with krama and Fatiman both loaded, inside 4 GiB.
 Cold start with both models is 35-50 s (krama alone is 14 s). It would need a GPU, or a Mac/PC runner, which
 were not tried.
+
+## Several Haitian rooms on one L4 (2026-12-13)
+
+On a Cloud Run L4 the 12-12 scratch image ran one Haitian stream at a real-time factor (RTF) of 0.54; two at once
+were at 1.01 and three at 1.68. Pocket TTS makes one 80 ms frame per step at batch 1 (~1,500 small kernels per
+step), so Python, kernel launches and the GIL were the limit, not the GPU. `TTS_ENGINE` now picks how concurrent
+`/speak` requests share the model:
+
+| `TTS_ENGINE` | What it does |
+|---|---|
+| `lock` (default) | one model, one generation at a time (as before) |
+| `copies` | `TTS_COPIES` models in one process, one generation each (the 12-12 scratch variant) |
+| `procs` | `TTS_COPIES` worker processes, one model each (no shared GIL) |
+| `batch` | `fatiman_batch.py`: one model, every live stream a slot in one batched step; `TTS_SLOTS` (8) slots; `TTS_CUDA_GRAPH=1` (default on cuda) replays each step as a CUDA graph |
+
+How `batch` works: Pocket TTS's KV cache needs every batch row at the same position, but rooms start and stop
+at different times. `fatiman_batch.py` gives each stream a slot with its own position. Each layer's cache is
+zero-filled; each row writes its key and value at its own position and masks every key past it; RoPE uses the
+row's own position (`tests/test_krama_stt.py` checks this against Pocket TTS's own cache). A step runs the flow
+LM, the flow head and the Mimi decoder for every slot up to the highest live one, in buckets 1/2/4/8/12/16/...
+Each bucket's step is a CUDA graph. New streams' text prompts run in one right-padded pass, also a graph. This
+is exact, because a row never sees keys past its own position and a step overwrites its position before
+attending. Text chunking and end-of-speech handling are Pocket TTS's own. On a Mac CPU at batch 1, the output
+matches stock Pocket TTS to the last bit for about 40 frames, then drifts as float rounding feeds back (the length
+differs by one frame).
+
+### Measured 2026-12-13 (omni-stt-7b tagged revisions, no traffic, 1x L4, 4 vCPU, 16 GiB, us-east4)
+
+N `/speak` sockets at once, each speaking 9 made-up sentences back to back (voices female1/man3/female6 in
+turn), all started together from a Mac in Massachusetts. RTF = generation time / audio time, per stream (worst
+stream) and per sentence (worst sentence). First audio is per sentence, measured at the client. CPU = cores used
+by the server process; GPU = nvidia-smi utilisation, mean over the run.
+
+| Engine | 1 | 2 | 4 | 6 | 8 | first audio p50 / p90 at 8 | CPU / GPU at 8 |
+|---|---|---|---|---|---|---|---|
+| copies x3 (12-12) | 0.54 | 1.01 (1.12) | - | - | - | - | - |
+| procs x6, 4 vCPU | 0.52 | 0.58 (0.61) | 0.99 (1.02) | 0.98 (1.01) | - | 225 ms at 6 | 3.0 cores / 72% at 6 |
+| procs x8, 8 vCPU / 32 GiB | 0.53 | - | 0.80 (0.83) | 1.08 (1.10) | 1.08 (1.10) | 224 / 239 ms | 5.0 cores / 86% |
+| CUDA graphs per stream (batch, 8 copies x 1 slot) | 0.14 | 0.27 (0.29) | 0.53 (0.57) | 0.82 (0.87) | 1.07 (1.17) | 950 / 1063 ms | 1.2 / 97% |
+| batched, no graphs (8 slots) | 0.45 | 0.46 (0.47) | 0.49 (0.50) | 0.51 (0.53) | 0.54 (0.56) | 111 / 157 ms | 1.1 / 43% |
+| **batched + CUDA graphs (16 slots)** | **0.14** | 0.15 (0.16) | 0.19 (0.20) | 0.26 (0.28) | **0.28 (0.30)** | 102 / 126 ms | 1.1 / 90% |
+
+Cells: worst stream (worst sentence).
+
+Batched + CUDA graphs, more rooms:
+
+| Streams | Slots | RTF worst stream (worst sentence) | First audio p50 / p90 / max | Step |
+|---|---|---|---|---|
+| 12 | 16 | 0.36 (0.42) | 130 / 199 / 305 ms | 16 ms |
+| 16 | 16 | **0.49 (0.57)** | 165 / 206 / 288 ms | 21 ms |
+| 16, starts 0.7 s apart | 16 | 0.46 (0.55) | 132 / 201 / 243 ms | 22 ms |
+| 20 | 32 | 0.67 (0.82) | 192 / 297 / 433 ms | 29 ms |
+| 24 | 32 | 0.75 (0.93) | 228 / 308 / 427 ms | 33 ms |
+| 32 | 32 | 1.10 (1.43) | 295 / 431 / 1064 ms | 40 ms |
+
+- **16 Haitian streams per L4** at RTF ≤ 0.5 each, first audio p90 ~0.2 s. 20 is the edge: worst stream 0.67,
+  but its worst sentence is 0.82. 24 is past it. This is the worst case: every room speaks without pause, and all
+  start together. Real rooms pause, so 16 leaves headroom. One stream is also faster than before (0.14 against
+  0.54; first audio ~55 ms against ~145 ms).
+- GPU memory 3.7 GB (16 slots), so the L4's 24 GB is not the limit. The step time is: 10 ms at 1 slot, 21 ms at
+  16. The rest is the engine thread's per-row work and the sockets, on one core.
+- Why the others lose: processes share the GPU by time-slicing, and each still issues every kernel from Python
+  (4 at 0.80 with 8 vCPU). CUDA graphs per stream remove the Python, but each batch-1 step still takes ~10 ms of
+  GPU time, and the graphs queue behind each other. Batching without graphs costs ~35 ms per step whatever the
+  batch: the launch overhead stays.
+- Voices: pace is unchanged by batching (female1 72-76 ms/char at 1, 8 and 16 streams).
+- Cost at list price (~$1.05/h for an L4 with 4 vCPU and 16 GiB, instance-billed while up, $0 at min 0): about
+  **$0.07 per Haitian stream-hour at 16 streams**, $0.13 at 8, $1.05 for one.
+
+Deploy the winner as a tagged revision with no traffic, here on omni-stt-7b's L4 (TTS=gpu: CUDA torch 2.8.0):
+
+```
+PROJECT=lithos-talk TTS=gpu ./deploy.sh build
+gcloud run deploy omni-stt-7b --project lithos-talk --region us-east4 --image <the TTS=gpu image> \
+  --no-traffic --tag fatiman-batch --cpu 4 --memory 16Gi --concurrency 24 \
+  --update-env-vars '^;^TTS_ENABLE=1;TTS_ENGINE=batch;TTS_SLOTS=16;TTS_CUDA_GRAPH=1;TTS_MAX_CONNECTIONS=16;TTS_VOICES=female1,man3,female6'
+```
+
+Note: a `gcloud run deploy` with `--no-traffic` still makes the new revision the service's template.
+
+New voices: Fatiman clones a voice from a ~10 s clip. Put `<name>.wav` (or a `.safetensors` prompt state) in
+`voices-extra/` (or `TTS_VOICE_DIR`), then name it in `TTS_VOICES`. Use only clips whose licence allows it and
+whose speaker consented (the model card's rule). None are committed.
