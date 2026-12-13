@@ -276,3 +276,21 @@ def test_deploy_refuses_a_public_registry():
     env = dict(os.environ, PROJECT="p-test", DRY_RUN="1", REPO_REGION="ghcr.io")
     r = subprocess.run(["bash", os.path.join(SVC, "deploy.sh"), "build"], env=env, capture_output=True, text=True)
     assert r.returncode == 3
+
+
+# ---------------------------------------------------------------- /speak (Fatiman, TEST ONLY)
+
+def test_speak_is_off_unless_asked():
+    import server
+    assert not server.tts_enabled({})
+    assert server.tts_enabled({"TTS_ENABLE": "1"})
+    assert server.tts_max_connections({}) == 1
+    assert server.tts_max_connections({"TTS_MAX_CONNECTIONS": "2"}) == 2
+    assert server.tts_max_connections({"TTS_MAX_CONNECTIONS": "x"}) == 1
+
+
+def test_fatiman_voices_wanted():
+    import fatiman_tts as ft
+    assert ft.voices_wanted({}) == ["man3", "female1", "female6"]
+    assert ft.voices_wanted({"TTS_VOICES": "female2, nobody"}) == ["female2"]
+    assert ft.voices_wanted({"TTS_VOICES": "nobody"}) == [ft.DEFAULT_VOICE]

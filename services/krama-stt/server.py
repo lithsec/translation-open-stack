@@ -381,6 +381,9 @@ def max_connections(env=None):
 async def handle(ws, models):
     from urllib.parse import urlparse, parse_qs
     url = urlparse(ws.request.path)
+    if url.path.rstrip("/") == "/speak" and tts_enabled():
+        await handle_speak(ws, parse_qs(url.query))
+        return
     if url.path.rstrip("/") != "/listen":
         await ws.close(code=CLOSE_BAD_REQUEST, reason="the endpoint is /listen")
         return
@@ -437,6 +440,135 @@ async def handle(ws, models):
         log(f"closed after {time.time() - t0:.0f}s: {st.summary()} ({LIVE['n']} live)")
 
 
+# ---------------------------------------------------------------- /speak (Fatiman-TTS-v2, TEST ONLY)
+#
+# TTS_ENABLE=1 adds a Haitian Creole voice (fatiman_tts.py) beside the recogniser, loaded after it (a /speak
+# socket's hello waits for it, up to TTS_WAIT_S). omni-stt's /speak protocol, streamed:
+#   client connects  wss://host/speak[?voice=man3]            (same token as /listen)
+#   server sends     {"type":"hello","lang":"ht","voices":[...],"voice":"man3","rate":24000,"model":...}
+#   client sends     {"type":"speak","text":"...","voice":"female1","id":"7"}    voice, id optional
+#   server sends     {"type":"sentence","id":"7","index":0}, then the audio as it is made: binary frames of
+#                    24 kHz mono PCM16 (omni-stt's "bytes" is left out: the length is not known in advance), then
+#                    {"type":"done","id":"7","voice":...,"sentences":1,"audio_ms":...,"first_audio_ms":...,"ms":...}
+#                    {"type":"error","id":"7","detail":"..."}   (the socket stays open)
+# Requests on one socket are spoken in order. TTS_MAX_CONNECTIONS (default 1) /speak sockets per instance,
+# counted apart from /listen's. Nothing logs the text: per request only characters, audio and times.
+
+SPEAK_MAX_CHARS = 2000
+CLOSE_UNAVAILABLE = 4503
+TTS = {"model": None, "state": "none", "live": 0}
+TTS_READY = None   # asyncio.Event, made in main()
+
+
+def tts_enabled(env=None):
+    env = os.environ if env is None else env
+    return env.get("TTS_ENABLE") == "1"
+
+
+def tts_max_connections(env=None):
+    env = os.environ if env is None else env
+    v = (env.get("TTS_MAX_CONNECTIONS") or "").strip()
+    return int(v) if v.isdigit() and int(v) > 0 else 1
+
+
+def load_tts(loop):
+    """In a thread after the recogniser is up: Fatiman, then wake the waiting /speak sockets."""
+    import fatiman_tts
+    TTS["state"] = "loading"
+    try:
+        TTS["model"] = fatiman_tts.Fatiman()
+        TTS["state"] = "ready"
+    except Exception as e:
+        TTS["state"] = "failed"
+        log(f"fatiman failed to load: {type(e).__name__}: {str(e)[:200]}")
+    loop.call_soon_threadsafe(TTS_READY.set)
+
+
+async def handle_speak(ws, query):
+    import fatiman_tts
+    from ht_numbers import spell_numbers
+    if subject_for(ws.request.headers) is None:
+        log("refused /speak: bad or missing token")
+        await ws.close(code=CLOSE_UNAUTHORIZED, reason="unauthorized")
+        return
+    if TTS["live"] >= tts_max_connections():
+        await ws.close(code=CLOSE_BUSY, reason="this instance's voice is busy")
+        return
+    TTS["live"] += 1
+    try:
+        try:
+            await asyncio.wait_for(TTS_READY.wait(), timeout=float(os.environ.get("TTS_WAIT_S", "120")))
+        except asyncio.TimeoutError:
+            pass
+        model = TTS["model"]
+        if model is None:
+            await ws.close(code=CLOSE_UNAVAILABLE, reason="the voice is not loaded")
+            return
+        default = (query.get("voice") or [fatiman_tts.DEFAULT_VOICE])[0]
+        if default not in model.voices:
+            default = next(iter(model.voices))
+        await ws.send(json.dumps({"type": "hello", "lang": "ht", "voices": list(model.voices), "voice": default,
+                                  "rate": model.rate, "model": f"{fatiman_tts.FATIMAN_REPO}@{fatiman_tts.FATIMAN_REVISION[:8]}",
+                                  "testing_only": True}))
+        loop = asyncio.get_running_loop()
+        async for msg in ws:
+            if isinstance(msg, bytes):
+                continue
+            try:
+                m = json.loads(msg)
+            except ValueError:
+                continue
+            if not isinstance(m, dict) or m.get("type") != "speak":
+                continue
+            rid = m.get("id")
+            text = str(m.get("text") or "").strip()
+            voice = m.get("voice") if m.get("voice") in model.voices else default
+            if not text or len(text) > SPEAK_MAX_CHARS:
+                await ws.send(json.dumps({"type": "error", "id": rid, "detail": f"text must be 1-{SPEAK_MAX_CHARS} characters"}))
+                continue
+            t0 = time.time()
+            q, stop = fatiman_tts.start_stream(model, spell_numbers(text), voice)
+            first, nbytes, err = None, 0, None
+            await ws.send(json.dumps({"type": "sentence", "id": rid, "index": 0}))
+            try:
+                while True:
+                    item = await loop.run_in_executor(None, q.get)
+                    if item is None:
+                        break
+                    if isinstance(item, Exception):
+                        err = item
+                        continue
+                    if first is None:
+                        first = time.time() - t0
+                    nbytes += len(item)
+                    await ws.send(item)
+            finally:
+                stop.set()
+            ms = (time.time() - t0) * 1000
+            audio_ms = nbytes / 2 / model.rate * 1000
+            if err is not None:
+                await ws.send(json.dumps({"type": "error", "id": rid, "detail": type(err).__name__}))
+            await ws.send(json.dumps({"type": "done", "id": rid, "voice": voice, "sentences": 1, "audio_ms": round(audio_ms),
+                                      "first_audio_ms": round((first or 0) * 1000), "ms": round(ms)}))
+            log(f"spoke {len(text)} chars in {voice}: audio {audio_ms / 1000:.2f}s, first {round((first or 0) * 1000)} ms, "
+                f"rtf {ms / max(audio_ms, 1):.2f}, rss {rss_mb()} MB")
+    except Exception as e:
+        log(f"/speak error: {type(e).__name__}")
+    finally:
+        TTS["live"] -= 1
+
+
+def rss_mb():
+    try:
+        with open("/proc/self/status") as fh:
+            for line in fh:
+                if line.startswith("VmRSS:"):
+                    return int(line.split()[1]) // 1024
+    except OSError:
+        pass
+    return -1
+
+
 def warmup(models):
     rng = np.random.default_rng(0)
     noise = (rng.standard_normal(kl.SR * 3) * 0.01).astype(np.float32)
@@ -462,16 +594,23 @@ async def main():
         if path == "/info":
             resp = connection.respond(HTTPStatus.OK, json.dumps({
                 "service": "krama-stt", "model": f"{KRAMA_REPO}@{KRAMA_REVISION[:8]}", "langs": ["km"],
-                "testing_only": True, "max_connections": max_connections(), "decode_threads": models.threads}) + "\n")
+                "testing_only": True, "max_connections": max_connections(), "decode_threads": models.threads,
+                "speak": {"state": TTS["state"], "voices": list(TTS["model"].voices) if TTS["model"] else [],
+                          "rss_mb": rss_mb()} if tts_enabled() else None}) + "\n")
             resp.headers["Content-Type"] = "application/json"
             resp.headers["Cache-Control"] = "no-store"
             return resp
         return None
 
     port = int(os.environ.get("PORT", "8080"))
+    global TTS_READY
+    TTS_READY = asyncio.Event()
     async with websockets.serve(lambda ws: handle(ws, models), "0.0.0.0", port, max_size=MAX_FRAME_BYTES,
                                 ping_interval=None, process_request=http):
         log(f"ready on :{port} ({mode}; up to {max_connections()} streams; started in {time.time() - t0:.1f}s)")
+        if tts_enabled():
+            import threading
+            threading.Thread(target=load_tts, args=(asyncio.get_running_loop(),), daemon=True).start()
         await asyncio.Future()
 
 
@@ -500,5 +639,9 @@ def fetch():
 if __name__ == "__main__":
     if sys.argv[1:] == ["--fetch"]:
         fetch()
+    elif sys.argv[1:] == ["--fetch-tts"]:
+        import fatiman_tts
+        fatiman_tts.fetch()
+        fatiman_tts.Fatiman(threads=1)
     else:
         asyncio.run(main())

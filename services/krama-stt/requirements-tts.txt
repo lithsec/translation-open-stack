@@ -1,0 +1,7 @@
+# krama-stt's /speak voice (Fatiman-TTS-v2 on Pocket TTS), only in an image built with TTS=1 (deploy.sh TTS=1).
+# Pocket TTS needs numpy 2; onnxruntime 1.30 and krama's log-mel run on it too (checked 2026-12-12: the
+# tests and a local /listen + /speak run). torch is the CPU-only wheel.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.15.0+cpu
+pocket-tts==3.3.0
+numpy==2.5.5
