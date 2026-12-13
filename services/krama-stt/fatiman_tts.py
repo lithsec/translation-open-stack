@@ -23,8 +23,10 @@ and TTS_ENGINE:
   batch   one model; every live stream is stepped in one batched forward pass (fatiman_batch.py), up to
           TTS_SLOTS (8) at once, with TTS_CUDA_GRAPH=1 (default on cuda) replaying each step as a CUDA graph.
 
-Extra voices: TTS_VOICE_DIR (default voices-extra/ beside this file) may hold more <name>.safetensors voice
-states, made with make_voice.py from a short clip; TTS_VOICES may name them.
+Extra voices (cloning): TTS_VOICE_DIR (default voices-extra/ beside this file) may hold more voices, each a
+<name>.wav reference clip (about 10 s of one clean speaker, cut between words; encoded at load) or a
+<name>.safetensors prompt state; TTS_VOICES may name them. Only clips with a licence that allows it and the
+speaker's consent (the model card's rule); none are committed.
 """
 import os
 import queue
@@ -48,18 +50,27 @@ def extra_voice_dir(env=None):
     return env.get("TTS_VOICE_DIR") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "voices-extra")
 
 
+VOICE_EXTS = (".safetensors", ".wav")
+
+
 def extra_voices(env=None):
     d = extra_voice_dir(env)
     try:
-        return sorted(f[:-len(".safetensors")] for f in os.listdir(d) if f.endswith(".safetensors"))
+        return sorted({os.path.splitext(f)[0] for f in os.listdir(d) if f.endswith(VOICE_EXTS)} - set(ALL_VOICES))
     except OSError:
         return []
 
 
 def voice_path(dirname, name, env=None):
+    """The voice's prompt: a pathlib.Path (Pocket TTS reads a str as a URL or a predefined voice name)."""
+    from pathlib import Path
     if name in ALL_VOICES:
-        return os.path.join(dirname, "voices", name + ".safetensors")
-    return os.path.join(extra_voice_dir(env), name + ".safetensors")
+        return Path(dirname, "voices", name + ".safetensors")
+    for ext in VOICE_EXTS:
+        p = Path(extra_voice_dir(env), name + ext)
+        if p.exists():
+            return p
+    return Path(extra_voice_dir(env), name + VOICE_EXTS[0])
 
 
 def voices_wanted(env=None):
@@ -90,12 +101,12 @@ def _config(dirname):
     return cfg
 
 
-def _load(dirname, names, device, quantize=False):
+def _load(dirname, names, device, quantize=False, env=None):
     """One model on `device` with the voices' prompt states, warmed up once."""
     from pocket_tts import TTSModel
     m = TTSModel.load_model(config=_config(dirname), quantize=quantize)
     m.to(device)
-    vs = {v: m.get_state_for_audio_prompt(voice_path(dirname, v)) for v in names}
+    vs = {v: m.get_state_for_audio_prompt(voice_path(dirname, v, env)) for v in names}
     for _ in m.generate_audio_stream(vs[names[0]], "Bonjou."):
         pass
     return m, vs
@@ -107,11 +118,11 @@ def _pcm16(chunk):
     return (np.clip(a, -1.0, 1.0) * 32767).astype("<i2").tobytes()
 
 
-def _proc_worker(dirname, names, device, threads, tasks, results, stop):
+def _proc_worker(dirname, names, device, threads, tasks, results, stop, env):
     """TTS_ENGINE=procs: one model in its own process; (text, voice) in, PCM16 bytes / error text / None out."""
     import torch
     torch.set_num_threads(threads)
-    model, voices = _load(dirname, names, device)
+    model, voices = _load(dirname, names, device, env=env)
     results.put(("ready", model.sample_rate))
     while True:
         text, voice = tasks.get()
@@ -149,7 +160,7 @@ class Fatiman:
             self.workers = []
             for _ in range(copies):
                 tasks, results, stop = ctx.Queue(), ctx.Queue(), ctx.Event()
-                p = ctx.Process(target=_proc_worker, args=(dirname, names, self.device, threads, tasks, results, stop),
+                p = ctx.Process(target=_proc_worker, args=(dirname, names, self.device, threads, tasks, results, stop, dict(env)),
                                 daemon=True)
                 p.start()
                 self.workers.append((p, tasks, results, stop))
@@ -158,7 +169,7 @@ class Fatiman:
                 self.rate = rate
             self.voices = {v: None for v in names}
         else:
-            self.models = [_load(dirname, names, self.device, self.quantized) for _ in range(copies)]
+            self.models = [_load(dirname, names, self.device, self.quantized, env) for _ in range(copies)]
             self.model, self.voices = self.models[0]
             self.rate = self.model.sample_rate
             if self.engine == "batch":

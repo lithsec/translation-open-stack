@@ -299,12 +299,14 @@ def test_fatiman_voices_wanted():
 def test_fatiman_extra_voices(tmp_path):
     import fatiman_tts as ft
     (tmp_path / "manA.safetensors").write_bytes(b"")
+    (tmp_path / "manB.wav").write_bytes(b"")
     (tmp_path / "notes.txt").write_text("x")
-    env = {"TTS_VOICE_DIR": str(tmp_path), "TTS_VOICES": "manA,female1,nope"}
-    assert ft.extra_voices(env) == ["manA"]
-    assert ft.voices_wanted(env) == ["manA", "female1"]
-    assert ft.voice_path("/m", "female1", env) == "/m/voices/female1.safetensors"
-    assert ft.voice_path("/m", "manA", env) == str(tmp_path / "manA.safetensors")
+    env = {"TTS_VOICE_DIR": str(tmp_path), "TTS_VOICES": "manB,manA,female1,nope"}
+    assert ft.extra_voices(env) == ["manA", "manB"]
+    assert ft.voices_wanted(env) == ["manB", "manA", "female1"]
+    assert str(ft.voice_path("/m", "female1", env)) == "/m/voices/female1.safetensors"
+    assert ft.voice_path("/m", "manA", env) == tmp_path / "manA.safetensors"
+    assert ft.voice_path("/m", "manB", env) == tmp_path / "manB.wav"
 
 
 def test_fatiman_engine_must_be_known():
