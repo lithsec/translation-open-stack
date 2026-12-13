@@ -88,3 +88,29 @@ A request ends at 60 minutes (`--timeout 3600`). The app's client (live-translat
 utterance. It sends `{"type":"end"}` to the old socket, which finishes what it heard. If a socket drops, the
 client reconnects and replays the audio from the last final. `bench.py --drop-at` tests this: the 723 s run
 above reconnected at 300 s and lost nothing.
+
+## Haitian voice: /speak with Fatiman-TTS-v2 (TEST ONLY, 2026-12-12)
+
+An image built with `TTS=1` also carries [Fatiman-TTS-v2](https://huggingface.co/jsbeaudry/Fatiman-TTS-v2)
+(revision `e61a0a6`). It is a 336M Haitian Creole fine-tune of Kyutai's Pocket TTS (French 24-layer). A revision
+with `TTS_ENABLE=1` serves it on `/speak`, with omni-stt's protocol (streamed; `server.py`). It loads after the
+recogniser, so `/listen` is ready as before. `TTS_MAX_CONNECTIONS` (1) caps `/speak` sockets per instance,
+separately from `/listen`. Numbers are spelled in Kreyòl by omni-stt's `ht_numbers.py`, which `deploy.sh` stages
+into the image.
+
+```
+PROJECT=lithos-talk TTS=1 ./deploy.sh build
+gcloud run deploy krama-stt --project lithos-talk --region us-east4 --image <the TTS image> \
+  --no-traffic --tag fatiman-test --concurrency 2 --update-env-vars TTS_ENABLE=1,TTS_MAX_CONNECTIONS=1
+```
+
+`--no-traffic --tag` makes a tagged revision that gets no traffic, so the live Khmer revision keeps all of it.
+`--concurrency 2` lets one `/listen` and one `/speak` share an instance (`STT_MAX_CONNECTIONS` stays 1).
+
+Licences, if it is ever used:
+- Fatiman-TTS-v2: CC-BY-4.0. Credit "Fatiman-TTS-v2 by jsbeaudry, based on Pocket TTS by Kyutai".
+- Pocket TTS weights: CC-BY-4.0, with Kyutai's terms. The kyutai/pocket-tts repo is gated, and its terms forbid
+  voice cloning without consent and deception. The pocket-tts code is MIT.
+- The nine voices were recorded with their speakers' signed consent (the card).
+- Risk: 24.7 h of the 40 h training set are Kreyòl Bible readings (`jsbeaudry/bible-kreyol-aligned`). That
+  dataset is not public, and its source recording's licence is unknown.
