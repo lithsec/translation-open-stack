@@ -197,6 +197,8 @@ Batched + CUDA graphs, more rooms:
   GPU time, and the graphs queue behind each other. Batching without graphs costs ~35 ms per step whatever the
   batch: the launch overhead stays.
 - Voices: pace is unchanged by batching (female1 72-76 ms/char at 1, 8 and 16 streams).
+- Cold start: 39 s from opening the socket to the hello after 30 min idle (27.9 s on 12-12). The graph capture
+  takes 3.2 s of that.
 - Cost at list price (~$1.05/h for an L4 with 4 vCPU and 16 GiB, instance-billed while up, $0 at min 0): about
   **$0.07 per Haitian stream-hour at 16 streams**, $0.13 at 8, $1.05 for one.
 
