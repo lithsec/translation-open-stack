@@ -114,3 +114,20 @@ Licences, if it is ever used:
 - The nine voices were recorded with their speakers' signed consent (the card).
 - Risk: 24.7 h of the 40 h training set are Kreyòl Bible readings (`jsbeaudry/bible-kreyol-aligned`). That
   dataset is not public, and its source recording's licence is unknown.
+
+### Measured 2026-12-12 (tagged revisions with no traffic, us-east4, female6, 3-9 made-up sentences)
+
+| Revision | Instance | Torch threads | int8 | First audio | Real-time factor |
+|---|---|---|---|---|---|
+| Mac M5 Pro (local, for scale) | 1 core | 1 | no | 70-110 ms | 0.22-0.24 |
+| fatiman-test (00007) | 4 vCPU / 4 GiB | 1 | no | 0.7-1.0 s | 1.9-2.0 |
+| fatiman-t4 (00008) | 4 vCPU / 4 GiB | 4 | no | 0.5-0.6 s | **1.18-1.22** |
+| fatiman-q4 (00009) | 4 vCPU / 4 GiB | 4 | yes | 3.8-6.1 s | 4.0-4.1 |
+| fatiman-q8 (00010) | 8 vCPU / 8 GiB | 8 | yes | 0.7-1.3 s | 3.2-3.7 |
+| fatiman-f8 (00011) | 8 vCPU / 8 GiB | 8 | no | 0.7-0.8 s | 2.8-3.1 |
+
+**Not real time on Cloud Run CPU.** The best result is 1.2x slower than speech, so a Haitian voice would fall
+further behind with every sentence. Cloud Run's vCPUs are 5-8x slower than a Mac core here. int8 (torchao) and
+more threads are slower still. Memory is fine: RSS is 2.5 GB with krama and Fatiman both loaded, inside 4 GiB.
+Cold start with both models is 35-50 s (krama alone is 14 s). It would need a GPU, or a Mac/PC runner, which
+were not tried.
