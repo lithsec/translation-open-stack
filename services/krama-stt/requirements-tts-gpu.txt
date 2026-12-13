@@ -1,0 +1,6 @@
+# krama-stt's /speak voice on a GPU (TTS=gpu: deploy.sh TTS=gpu build; README "Several Haitian rooms on one L4").
+# PyPI's torch 2.8.0 for Linux is the CUDA 12.8 build (as omni-stt's image, proven on Cloud Run L4s); the
+# 2026-12-13 L4 measurements ran on exactly these pins.
+torch==2.8.0
+pocket-tts==3.3.0
+numpy==2.5.5

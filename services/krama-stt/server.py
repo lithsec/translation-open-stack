@@ -458,6 +458,9 @@ SPEAK_MAX_CHARS = 2000
 CLOSE_UNAVAILABLE = 4503
 TTS = {"model": None, "state": "none", "live": 0}
 TTS_READY = None   # asyncio.Event, made in main()
+# Each live /speak request waits on its audio queue in a thread of its own; the default executor (cpus + 4) is too
+# small once several rooms speak at once on a 4-vCPU instance.
+SPEAK_POOL = __import__("concurrent.futures").futures.ThreadPoolExecutor(max_workers=64, thread_name_prefix="speak")
 
 
 def tts_enabled(env=None):
@@ -532,7 +535,7 @@ async def handle_speak(ws, query):
             await ws.send(json.dumps({"type": "sentence", "id": rid, "index": 0}))
             try:
                 while True:
-                    item = await loop.run_in_executor(None, q.get)
+                    item = await loop.run_in_executor(SPEAK_POOL, q.get)
                     if item is None:
                         break
                     if isinstance(item, Exception):
@@ -569,6 +572,41 @@ def rss_mb():
     return -1
 
 
+def _cpu_seconds(pid="self"):
+    try:
+        with open(f"/proc/{pid}/stat") as fh:
+            f = fh.read().rsplit(")", 1)[1].split()
+        return (int(f[11]) + int(f[12])) / os.sysconf("SC_CLK_TCK")
+    except (OSError, ValueError, IndexError):
+        return 0.0
+
+
+def usage():
+    """For benchmarks: CPU seconds used by this process and its live children, and the GPU's own counters."""
+    import subprocess
+    cpu = _cpu_seconds()
+    try:
+        for pid in os.listdir("/proc"):
+            if pid.isdigit() and int(pid) != os.getpid():
+                with open(f"/proc/{pid}/stat") as fh:
+                    if fh.read().rsplit(")", 1)[1].split()[1] == str(os.getpid()):
+                        cpu += _cpu_seconds(pid)
+    except OSError:
+        pass
+    out = {"cpu_s": round(cpu, 2), "t": round(time.time(), 2), "cpus": os.cpu_count()}
+    for exe in ("nvidia-smi", "/usr/local/nvidia/bin/nvidia-smi"):
+        try:
+            r = subprocess.run([exe, "--query-gpu=utilization.gpu,memory.used,memory.total", "--format=csv,noheader,nounits"],
+                               capture_output=True, text=True, timeout=3)
+            if r.returncode == 0 and r.stdout.strip():
+                g = [x.strip() for x in r.stdout.strip().splitlines()[0].split(",")]
+                out.update(gpu_util=int(g[0]), gpu_mem_mb=int(g[1]), gpu_mem_total_mb=int(g[2]))
+                break
+        except (OSError, ValueError, subprocess.TimeoutExpired):
+            continue
+    return out
+
+
 def warmup(models):
     rng = np.random.default_rng(0)
     noise = (rng.standard_normal(kl.SR * 3) * 0.01).astype(np.float32)
@@ -596,7 +634,9 @@ async def main():
                 "service": "krama-stt", "model": f"{KRAMA_REPO}@{KRAMA_REVISION[:8]}", "langs": ["km"],
                 "testing_only": True, "max_connections": max_connections(), "decode_threads": models.threads,
                 "speak": {"state": TTS["state"], "voices": list(TTS["model"].voices) if TTS["model"] else [],
-                          "rss_mb": rss_mb()} if tts_enabled() else None}) + "\n")
+                          "rss_mb": rss_mb(), "live": TTS["live"], "max_connections": tts_max_connections(),
+                          "engine": TTS["model"].stats() if TTS["model"] else None,
+                          "usage": usage()} if tts_enabled() else None}) + "\n")
             resp.headers["Content-Type"] = "application/json"
             resp.headers["Cache-Control"] = "no-store"
             return resp

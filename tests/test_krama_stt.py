@@ -294,3 +294,54 @@ def test_fatiman_voices_wanted():
     assert ft.voices_wanted({}) == ["man3", "female1", "female6"]
     assert ft.voices_wanted({"TTS_VOICES": "female2, nobody"}) == ["female2"]
     assert ft.voices_wanted({"TTS_VOICES": "nobody"}) == [ft.DEFAULT_VOICE]
+
+
+def test_fatiman_extra_voices(tmp_path):
+    import fatiman_tts as ft
+    (tmp_path / "manA.safetensors").write_bytes(b"")
+    (tmp_path / "notes.txt").write_text("x")
+    env = {"TTS_VOICE_DIR": str(tmp_path), "TTS_VOICES": "manA,female1,nope"}
+    assert ft.extra_voices(env) == ["manA"]
+    assert ft.voices_wanted(env) == ["manA", "female1"]
+    assert ft.voice_path("/m", "female1", env) == "/m/voices/female1.safetensors"
+    assert ft.voice_path("/m", "manA", env) == str(tmp_path / "manA.safetensors")
+
+
+def test_fatiman_engine_must_be_known():
+    import fatiman_tts as ft
+    pytest.importorskip("torch")
+    with pytest.raises(ValueError):
+        ft.Fatiman(dirname="/nonexistent", env={"TTS_ENGINE": "gpu-magic", "TTS_DEVICE": "cpu"})
+
+
+def test_fatiman_slot_attention_matches_pocket_tts():
+    """Rows at different positions in one slot cache give what Pocket TTS's own batch-1 cache gives each row."""
+    torch = pytest.importorskip("torch")
+    pytest.importorskip("pocket_tts")
+    import fatiman_batch  # noqa: F401  (patches StreamingMultiheadAttention.forward)
+    from pocket_tts.modules.attention import StreamingMultiheadAttention
+    from pocket_tts.modules.rope import RotaryEmbedding
+    torch.manual_seed(0)
+    for context in (None, 5):
+        attn = StreamingMultiheadAttention(embed_dim=32, num_heads=4, rope=RotaryEmbedding(), context=context).eval()
+        attn._module_absolute_name = "a"
+        L, lens = 24, [3, 9]   # two rows: prompts of 3 and 9 tokens, then 4 steps of 1 token each
+        slot = {"a": {"slots": True, "cache": torch.zeros(2, 2, L, 4, 8), "pos": torch.zeros(2, dtype=torch.long)}}
+        refs = [{"a": attn.init_state(1, L)} for _ in lens]
+        with torch.no_grad():
+            for r, n in enumerate(lens):
+                x = torch.randn(1, n, 32)
+                ref = attn(x, refs[r])
+                refs[r]["a"]["offset"] += n
+                one = {"a": {"slots": True, "cache": slot["a"]["cache"][:, r:r + 1], "pos": slot["a"]["pos"][r:r + 1]}}
+                got = attn(x, one)
+                slot["a"]["pos"][r] += n
+                assert torch.allclose(got, ref, atol=1e-5)
+            for _ in range(4):
+                x = torch.randn(2, 1, 32)
+                got = attn(x, slot)
+                slot["a"]["pos"] += 1
+                for r in range(2):
+                    ref = attn(x[r:r + 1], refs[r])
+                    refs[r]["a"]["offset"] += 1
+                    assert torch.allclose(got[r:r + 1], ref, atol=1e-5)

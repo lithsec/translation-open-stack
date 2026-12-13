@@ -35,7 +35,7 @@ REPO_REGION="${REPO_REGION:-$REGION}"
 SERVICE="${SERVICE:-krama-stt}"
 TAG="${TAG:-$(git -C "$ROOT" rev-parse --short=12 HEAD 2>/dev/null || echo dev)}"
 TTS="${TTS:-0}"
-[[ "$TTS" =~ ^[01]$ ]] || { echo "refusing: TTS must be 0 or 1" >&2; exit 3; }
+[[ "$TTS" =~ ^(0|1|gpu)$ ]] || { echo "refusing: TTS must be 0, 1 or gpu" >&2; exit 3; }
 SECRET="${SECRET:-omni-stt-token}"
 SIGNING_SECRET="${SIGNING_SECRET:-}"
 NONPROFIT_SECRET="${NONPROFIT_SECRET:-}"
@@ -69,8 +69,9 @@ done
 stage() {
   local dir
   dir="$(mktemp -d)"
-  cp "$HERE/server.py" "$HERE/krama_live.py" "$HERE/fatiman_tts.py" "$HERE/requirements.txt" "$HERE/requirements-tts.txt" \
-    "$HERE/Dockerfile" "$dir/"
+  cp "$HERE/server.py" "$HERE/krama_live.py" "$HERE/fatiman_tts.py" "$HERE/fatiman_batch.py" "$HERE/requirements.txt" \
+    "$HERE/requirements-tts.txt" "$HERE/requirements-tts-gpu.txt" "$HERE/Dockerfile" "$dir/"
+  if [ -d "$HERE/voices-extra" ]; then cp -R "$HERE/voices-extra" "$dir/"; fi
   cp "$ROOT/services/omni-stt/ht_numbers.py" "$dir/"
   cp "$ROOT/server/stack_auth.py" "$dir/"
   printf '%s' "$dir"
@@ -79,9 +80,9 @@ stage() {
 case "${1:-}" in
   build)
     ctx="$(stage)"
-    if [ "$TTS" = 1 ]; then
+    if [ "$TTS" != 0 ]; then
       # A build argument needs a config file: gcloud builds submit --tag takes none.
-      printf 'steps:\n- name: gcr.io/cloud-builders/docker\n  args: [build, --build-arg, TTS=1, -t, "%s", .]\nimages: ["%s"]\noptions:\n  machineType: E2_HIGHCPU_8\ntimeout: 1800s\n' "$IMAGE" "$IMAGE" > "$ctx/cloudbuild.yaml"
+      printf 'steps:\n- name: gcr.io/cloud-builders/docker\n  args: [build, --build-arg, TTS=%s, -t, "%s", .]\nimages: ["%s"]\noptions:\n  machineType: E2_HIGHCPU_8\ntimeout: 1800s\n' "$TTS" "$IMAGE" "$IMAGE" > "$ctx/cloudbuild.yaml"
       run gcloud builds submit "$ctx" --config "$ctx/cloudbuild.yaml" --project "$PROJECT" --region "$REPO_REGION"
     else
       run gcloud builds submit "$ctx" --tag "$IMAGE" --project "$PROJECT" --region "$REPO_REGION" --timeout 1800s
