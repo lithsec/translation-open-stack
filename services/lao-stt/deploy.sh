@@ -7,6 +7,13 @@
 #   ./deploy.sh deploy      # gcloud run deploy: CPU only, min 0 / max MAX_INSTANCES, 60 min requests
 #   ./deploy.sh teardown    # delete the service (the image stays in the registry)
 #
+# GPU=1 (the batch engine, fc_batch.py; README "GPU engine"): build makes the LAO_GPU=1 image (tag <commit>-gpu);
+# deploy makes its OWN service, SERVICE lao-stt-gpu by default, on one NVIDIA L4 (4 vCPU, 16 GiB, instance-based
+# billing: ~$1.05 an hour while up, nothing once scaled to zero), min 0 / max MAX_INSTANCES (1), LAO_ENGINE=batch,
+# STREAMS (32) connections (STT_MAX_CONNECTIONS; --concurrency 8 more, so the next gets the service's own 4429),
+# LAO_GPU_MEM_GB (4) caps onnxruntime's CUDA arena so the L4 can be shared. It refuses SERVICE=lao-stt: that is
+# the CPU service live rooms use, and a GPU revision there would change its template and billing.
+#
 # Credentials: omni-stt's own secrets (its deploy.sh), so the token Live Translation already holds for the
 # Omnilingual service opens this one too: SECRET (omni-stt-token) as STT_TOKEN, SIGNING_SECRET (STT_SIGNING_KEY)
 # and NONPROFIT_SECRET (STT_TOKEN_NONPROFIT) when set. RUN_SA (omni-stt-run@PROJECT) may read them.
@@ -46,8 +53,15 @@ run() {
 REGION="${REGION:-us-east4}"
 REPO="${REPO:-omni-stt}"
 REPO_REGION="${REPO_REGION:-$REGION}"
-SERVICE="${SERVICE:-lao-stt}"
-TAG="${TAG:-$(git -C "$ROOT" rev-parse --short=12 HEAD 2>/dev/null || echo dev)}"
+GPU="${GPU:-0}"
+[[ "$GPU" =~ ^[01]$ ]] || { echo "refusing: GPU must be 0 or 1" >&2; exit 3; }
+if [ "$GPU" = 1 ]; then
+  SERVICE="${SERVICE:-lao-stt-gpu}"
+  TAG="${TAG:-$(git -C "$ROOT" rev-parse --short=12 HEAD 2>/dev/null || echo dev)-gpu}"
+else
+  SERVICE="${SERVICE:-lao-stt}"
+  TAG="${TAG:-$(git -C "$ROOT" rev-parse --short=12 HEAD 2>/dev/null || echo dev)}"
+fi
 SECRET="${SECRET:-omni-stt-token}"
 SIGNING_SECRET="${SIGNING_SECRET:-}"
 NONPROFIT_SECRET="${NONPROFIT_SECRET:-}"
@@ -55,8 +69,11 @@ RUN_SA="${RUN_SA:-omni-stt-run@$PROJECT.iam.gserviceaccount.com}"
 CPU="${CPU:-1}"
 MEMORY="${MEMORY:-2Gi}"
 MAX_STREAMS="${MAX_STREAMS:-4}"
-MAX_INSTANCES="${MAX_INSTANCES:-2}"
+if [ "$GPU" = 1 ]; then MAX_INSTANCES="${MAX_INSTANCES:-1}"; else MAX_INSTANCES="${MAX_INSTANCES:-2}"; fi
 VARIANT="${VARIANT:-stock}"
+STREAMS="${STREAMS:-32}"
+LAO_GPU_MEM_GB="${LAO_GPU_MEM_GB:-4}"
+[[ "$LAO_GPU_MEM_GB" =~ ^[0-9]+(\.[0-9]+)?$ ]] || { echo "refusing: LAO_GPU_MEM_GB must be a number" >&2; exit 3; }
 NO_TRAFFIC_TAG="${NO_TRAFFIC_TAG:-}"
 LAO_PREROLL_MS="${LAO_PREROLL_MS:-}"
 [[ -z "$LAO_PREROLL_MS" || "$LAO_PREROLL_MS" =~ ^[0-9]+$ ]] || { echo "refusing: LAO_PREROLL_MS must be a number" >&2; exit 3; }
@@ -72,7 +89,7 @@ ENV_VARS="^@^STT_MAX_CONNECTIONS=$MAX_STREAMS@DECODE_THREADS=$CPU${LAO_PREROLL_M
 [[ -z "$NO_TRAFFIC_TAG" || "$NO_TRAFFIC_TAG" =~ ^[a-z][a-z0-9-]{0,40}$ ]] || { echo "refusing: NO_TRAFFIC_TAG must be a revision tag" >&2; exit 3; }
 IMAGE="$REPO_REGION-docker.pkg.dev/$PROJECT/$REPO/lao-stt:$TAG"
 
-for v in CPU MAX_STREAMS MAX_INSTANCES; do
+for v in CPU MAX_STREAMS MAX_INSTANCES STREAMS; do
   [[ "${!v}" =~ ^[0-9]+$ ]] || { echo "refusing: $v must be a number" >&2; exit 3; }
 done
 case "$IMAGE" in
@@ -132,12 +149,38 @@ case "${1:-}" in
   build)
     ctx="$(stage)"
     # The export stage installs NeMo and torch: a larger builder than the default, and time for it.
-    run gcloud builds submit "$ctx" --tag "$IMAGE" --project "$PROJECT" --region "$REPO_REGION" \
-      --machine-type e2-highcpu-8 --timeout 3600s
+    if [ "$GPU" = 1 ]; then
+      # --tag takes no build argument: a config file with LAO_GPU=1 (and the same machine and timeout).
+      printf 'steps:\n- name: gcr.io/cloud-builders/docker\n  args: [build, --build-arg, LAO_GPU=1, -t, "%s", .]\nimages: ["%s"]\noptions:\n  machineType: E2_HIGHCPU_8\ntimeout: 3600s\n' "$IMAGE" "$IMAGE" > "$ctx/cloudbuild.yaml"
+      run gcloud builds submit "$ctx" --config "$ctx/cloudbuild.yaml" --project "$PROJECT" --region "$REPO_REGION"
+    else
+      run gcloud builds submit "$ctx" --tag "$IMAGE" --project "$PROJECT" --region "$REPO_REGION" \
+        --machine-type e2-highcpu-8 --timeout 3600s
+    fi
     rm -rf "$ctx"
     echo "built $IMAGE (deploy with TAG=$TAG ./deploy.sh deploy)"
     ;;
   deploy)
+    if [ "$GPU" = 1 ]; then
+      [ "$SERVICE" = lao-stt ] && { echo "refusing: lao-stt is the CPU service live rooms use; deploy the GPU engine as its own service (SERVICE, default lao-stt-gpu)" >&2; exit 3; }
+      # --no-cpu-throttling: required with a GPU. --no-gpu-zonal-redundancy: cheaper and the smaller quota (as
+      # omni-stt and krama-gpu). The startup probe allows 3 minutes (load, then every batch shape warmed on CUDA).
+      GPU_ENV="${ENV_VARS%%@DECODE_THREADS=*}"
+      GPU_ENV="${GPU_ENV/STT_MAX_CONNECTIONS=$MAX_STREAMS/STT_MAX_CONNECTIONS=$STREAMS}@LAO_ENGINE=batch@LAO_GPU_MEM_GB=$LAO_GPU_MEM_GB${ENV_VARS#*@DECODE_THREADS=$CPU}"
+      run gcloud run deploy "$SERVICE" --project "$PROJECT" --region "$REGION" --image "$IMAGE" \
+        --service-account "$RUN_SA" \
+        --gpu 1 --gpu-type nvidia-l4 --no-gpu-zonal-redundancy \
+        --cpu 4 --memory 16Gi --no-cpu-throttling --cpu-boost \
+        --min-instances 0 --max-instances "$MAX_INSTANCES" \
+        --concurrency $(( STREAMS + 8 )) --timeout 3600 --port 8080 \
+        --startup-probe "tcpSocket.port=8080,initialDelaySeconds=0,periodSeconds=2,timeoutSeconds=2,failureThreshold=90" \
+        --set-env-vars "$GPU_ENV" \
+        --set-secrets "$SECRETS" \
+        --labels "managed-by=lao-stt-deploy,testing-only=true,variant=$VARIANT,engine=batch" \
+        ${NO_TRAFFIC_TAG:+--no-traffic --tag "$NO_TRAFFIC_TAG"} \
+        --no-invoker-iam-check --quiet ${DEPLOY_FLAGS:-}
+      exit 0
+    fi
     # No --no-cpu-throttling: CPU is billed only while a socket is open, and all the work happens then.
     # --timeout 3600: Cloud Run's ceiling; the client opens a new socket before it (krama.ts rotates).
     # --no-invoker-iam-check: the service checks omni-stt's token itself (a WebSocket client cannot attach a
