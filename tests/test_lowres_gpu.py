@@ -180,8 +180,7 @@ async def _with_router(fn, close_krama=None, krama_healthy=True, warming=False, 
     k = await _engine("krama", seen, close_krama, krama_healthy)
     r = lowres.Router({"omni": f"127.0.0.1:{_port(o)}", "omni-church": f"127.0.0.1:{_port(c)}",
                        "krama": f"127.0.0.1:{_port(k)}"}, warming=warming, hold=hold)
-    front = await websockets.serve(r.handle, "127.0.0.1", 0, process_request=r.http,
-                                   select_subprotocol=lowres.select_subprotocol)
+    front = await websockets.serve(r.handle, "127.0.0.1", 0, **dict(lowres.serve_options(r), max_size=None))
     try:
         await fn(f"127.0.0.1:{_port(front)}", seen, r)
     finally:
@@ -273,6 +272,43 @@ def test_health_needs_every_engine_and_info_merges():
         assert status == 404
 
     asyncio.run(_with_router(go, krama_healthy=False))
+
+
+def test_a_held_request_outlives_the_handshake_timeout():
+    """websockets' open_timeout covers process_request: shorter than the hold, it dropped held /health requests and
+    Cloud Run replaced the instance for each (2026-12-14). Here: a 0.5 s handshake timeout must not cut a probe
+    held 1.5 s when the router's options are used."""
+    import websockets
+    r = lowres.Router({"krama": "127.0.0.1:1"}, warming=True, hold=1.0)
+    assert lowres.serve_options(r)["open_timeout"] > r.hold
+    assert lowres.serve_options(lowres.Router({"krama": "127.0.0.1:1"}, hold=90))["open_timeout"] > 90
+
+    async def held(open_timeout):
+        k = await _engine("krama", [])
+        r = lowres.Router({"krama": f"127.0.0.1:{_port(k)}"}, warming=True, hold=5.0)
+        opts = lowres.serve_options(r)
+        if open_timeout is not None:
+            opts["open_timeout"] = open_timeout
+        front = await websockets.serve(r.handle, "127.0.0.1", 0, **opts)
+        loop = asyncio.get_running_loop()
+        try:
+            probe = loop.run_in_executor(None, _get_or_error, f"http://127.0.0.1:{_port(front)}/health?engine=krama")
+            await asyncio.sleep(1.5)
+            r.ready("krama")
+            return await probe
+        finally:
+            front.close()
+            k.close()
+
+    assert asyncio.run(held(0.5))[0] == "dropped"          # the hazard: a handshake timeout under the hold
+    assert asyncio.run(held(None)) == (200, "ok\n")         # the router's own options
+
+
+def _get_or_error(url):
+    try:
+        return _get(url)
+    except Exception:   # noqa: BLE001 (the connection was dropped mid-request)
+        return ("dropped", None)
 
 
 def test_health_target():

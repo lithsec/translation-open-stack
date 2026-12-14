@@ -622,6 +622,14 @@ class Engines:
                     p.kill()
 
 
+def serve_options(router):
+    """websockets.serve's options. open_timeout covers the whole opening handshake, process_request included: its
+    default (10 s) would drop a /health held for a loading engine, and Cloud Run answers a dropped connection with
+    its own 503 and REPLACES the instance (seen 2026-12-14: three cold starts in a row). So it outlasts the hold."""
+    return {"max_size": MAX_FRAME_BYTES, "ping_interval": None, "process_request": router.http,
+            "select_subprotocol": select_subprotocol, "compression": None, "open_timeout": router.hold + 30}
+
+
 async def watch_up(router, names, exited, wait_s, t0):
     """Marks each engine ready as its own /health first answers (each opens its port only once its models are
     warm). Returns None when all are up, or (why, exit code) when an engine exits first or LOWRES_WAIT_S passes."""
@@ -660,9 +668,7 @@ async def main():
     # The port opens now, before any engine is up: Cloud Run's startup probe (TCP) passes at once, and each
     # engine is served as soon as it is ready; requests for one still loading are held (Router.wait_ready).
     port = int(os.environ.get("PORT", "8080"))
-    async with websockets.serve(router.handle, "0.0.0.0", port, max_size=MAX_FRAME_BYTES, ping_interval=None,
-                                process_request=router.http, select_subprotocol=select_subprotocol,
-                                compression=None):
+    async with websockets.serve(router.handle, "0.0.0.0", port, **serve_options(router)):
         log(f"listening on :{port} {time.time() - t0:.1f} s after start; engines loading: {', '.join(names)}")
         watch = asyncio.ensure_future(watch_up(router, names, exited, wait_s, t0))
         stop = asyncio.ensure_future(stopping.wait())
