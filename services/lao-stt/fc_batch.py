@@ -8,10 +8,13 @@ request to one scheduler thread, the way krama_batch.py batches krama's re-decod
 
 - BatchStream._run_chunk queues (first?, mel frames, caches, last token, decoder state, frame number) and waits; it
   runs in server.py's worker thread for that connection, so the event loop never blocks.
-- The scheduler takes everything queued (up to LAO_MAX_BATCH) and groups it by graph and input length: a stream's
-  first chunk runs encoder-first.onnx (105 mel frames), every later full chunk encoder.onnx (9 + 112), and an
-  utterance's last, shorter chunk runs at its own length. Each group is one encoder call; full groups are padded
-  to a batch bucket (1, 2, 4, ... LAO_MAX_BATCH) so the GPU sees few shapes, all warmed at start.
+- The scheduler takes everything queued (up to LAO_MAX_BATCH) and groups it by graph: a stream's first chunk runs
+  encoder-first.onnx (105 mel frames), every later chunk encoder.onnx (9 + 112). Each group is one encoder call,
+  padded to a batch bucket (1, 2, 4, ... LAO_MAX_BATCH) so the GPU sees few shapes, all warmed at start. An
+  utterance's last chunk is shorter: it is zero-padded to the full chunk with its true length in `length`, which
+  gives the same encoder frames (within 5e-6; the attention masks past `length` and the convolutions are causal)
+  but caches no later chunk may use, and none does (it is the stream's last, run by finish). Run at its own
+  length, every tail was one more encoder call (~40 ms of kernel launches on an L4) per pass.
 - Rows are independent: the exported graphs take a batch dim, and each row's cache_last_channel_len masks its own
   cache, so streams at different points (a cache of 14 frames beside one of 70) share a call. export_onnx.py's
   check holds batched rows to the one-row result.
@@ -165,17 +168,18 @@ class BatchEngine:
             self.m.greedy_batch([np.zeros((512, 2), np.float32)] * b, [0] * b, [self.m.blank] * b, [(z, z)] * b)
 
     def _encode(self, reqs):
-        """One encoder call over requests that share a graph and an input length: per request (frames (512, n),
-        caches), each copied out of the batch's buffers."""
+        """One encoder call over requests for one graph: per request (frames (512, n), caches), each copied out of
+        the batch's buffers. A short (last) chunk is zero-padded to the full chunk, its length kept in `length`."""
         first = reqs[0].first
-        t = reqs[0].x.shape[2]
+        t = max([self._sizes(first)] + [r.x.shape[2] for r in reqs])
         n = len(reqs)
-        full = t == self._sizes(first)
-        B = bucket_of(n, self.cfg["batch_buckets"]) if full else n
-        pad = [reqs[-1]] * (B - n)
-        rows = reqs + pad
-        feed = {"audio_signal": np.concatenate([r.x for r in rows], 0),
-                "length": np.full(B, t, np.int64),
+        B = bucket_of(n, self.cfg["batch_buckets"])
+        rows = reqs + [reqs[-1]] * (B - n)
+        x = np.zeros((B, rows[0].x.shape[1], t), np.float32)
+        for i, r in enumerate(rows):
+            x[i, :, :r.x.shape[2]] = r.x[0]
+        feed = {"audio_signal": x,
+                "length": np.array([r.x.shape[2] for r in rows], np.int64),
                 "cache_last_channel": np.concatenate([r.cache[0] for r in rows], 0),
                 "cache_last_time": np.concatenate([r.cache[1] for r in rows], 0),
                 "cache_last_channel_len": np.concatenate([r.cache[2] for r in rows], 0)}
@@ -195,7 +199,9 @@ class BatchEngine:
         t0 = time.perf_counter()
         groups = {}
         for i, r in enumerate(reqs):
-            groups.setdefault((r.first, r.x.shape[2]), []).append(i)
+            # Longer than the graph's chunk cannot happen (fc_stream reads at most one chunk); run it alone if so.
+            key = r.first if r.x.shape[2] <= self._sizes(r.first) else (r.first, r.x.shape[2], i)
+            groups.setdefault(key, []).append(i)
         enc = [None] * len(reqs)
         for idx in groups.values():
             for i, o in zip(idx, self._encode([reqs[i] for i in idx])):
