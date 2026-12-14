@@ -8,7 +8,7 @@ safetensors==0.8.0
 onnxruntime==1.30.0
 numpy==1.26.4
 websockets==17.1
-huggingface_hub==0.36.2
+huggingface_hub==2.7.0
 # krama_asr.py imports these at the top (file input, resampling); the server never calls them.
 soundfile==0.14.0
 soxr==1.1.0
