@@ -1,7 +1,7 @@
-"""krama on a GPU for many live Khmer streams at once (KRAMA_ENGINE=batch): one bf16 model, every stream's
-re-decode gathered into batched forward passes.
+"""krama on a GPU for many live Khmer streams at once (KRAMA_ENGINE=batch, the only engine since 2026-12-14): one
+bf16 model, every stream's re-decode gathered into batched forward passes.
 
-The CPU engine (server.py Models: INT8 ONNX, one decode per thread) carries about one stream per 4 vCPU. The
+The retired CPU engine (INT8 ONNX, one decode per thread) carried about one stream per 4 vCPU. The
 PyTorch checkpoint (Nukthean/krama-asr-khmer, the same model: CER equal to INT8 within 0.1 point, eval
 2026-12-krama-bf16) is overhead-bound on an L4 at batch 1 (~66 ms whatever the audio length), so the throughput is
 in batching: every 0.5 s each live stream asks for a greedy decode of its utterance so far (and one at its end), and
@@ -147,8 +147,8 @@ class _Req:
 
 
 class KramaBatch:
-    """One krama model and the scheduler that batches every stream's decodes. `decode` has server.py Models'
-    signature, so a Stream cannot tell the engines apart."""
+    """One krama model and the scheduler that batches every stream's decodes. server.py Models hands `decode` to
+    each Stream."""
 
     name = "batch"
 

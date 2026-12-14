@@ -1,9 +1,14 @@
 #!/usr/bin/env python3
-"""krama-stt: live Khmer text from krama (Nukthean/krama-asr-khmer-onnx, INT8,
-CPU), for Live Translation's TEST-ONLY "krama live" recogniser.
+"""krama-stt: live Khmer text from krama (Nukthean/krama-asr-khmer, bf16, on a
+GPU, every live stream's re-decodes batched: krama_batch.py), for Live
+Translation's TEST-ONLY "krama live" recogniser.
 
     STT_TOKEN=... python3 services/krama-stt/server.py     # port $PORT, default 8080
-    python3 services/krama-stt/server.py --fetch           # image build: models into $KRAMA_DIR
+    python3 services/krama-stt/server.py --fetch           # image build: models into $KRAMA_PT_DIR
+
+GPU only since 2026-12-14 (live-translation docs/decisions.md#krama-gpu-only):
+the CPU engine (the INT8 ONNX export, one stream per 4 vCPU) is retired. With
+no CUDA device the same engine runs on the CPU, for tests and development only.
 
 The method (krama_live.py) is the 2026-12 eval's K-live: Silero voice detection
 cuts utterances (pause, or 12 s at the longest pause in the last second), each
@@ -60,11 +65,6 @@ for p in (os.path.join(HERE, "..", "..", "server"), HERE):
         sys.path.insert(0, os.path.abspath(p))
 import krama_live as kl  # noqa: E402
 
-# The pinned snapshot (refs/main on 2026-12-11, the one the eval measured).
-KRAMA_REPO = "Nukthean/krama-asr-khmer-onnx"
-KRAMA_REVISION = "babc41ecce6157039fe5e74bb24fac81bbca19d2"
-KRAMA_FILES = ["encoder.int8.onnx", "logmel_params.npz", "vocab.json", "config.json", "krama_onnx.py"]
-KRAMA_DIR = os.environ.get("KRAMA_DIR", "/opt/models/krama")
 SILERO_PATH = os.environ.get("SILERO_PATH", "/opt/models/silero_vad.onnx")
 
 CLOSE_BAD_REQUEST = 4400
@@ -136,49 +136,48 @@ def parse_query(query):
 # ---------------------------------------------------------------- models
 
 class Models:
-    """krama's encoder (greedy only: no decoder) with INTRA_THREADS onnxruntime
-    threads per decode (default 1), and Silero VAD on one; decodes run
-    DECODE_THREADS at a time."""
+    """krama on a GPU (krama_batch.py: one bf16 model, every stream's decodes batched by one scheduler), and Silero
+    VAD on the CPU, one onnxruntime thread."""
 
-    def __init__(self, krama_dir=KRAMA_DIR, silero_path=SILERO_PATH, threads=None, intra=None):
-        import importlib.util
+    def __init__(self, env=None, engine=None, silero_path=SILERO_PATH):
         import onnxruntime as ort
-        spec = importlib.util.spec_from_file_location("krama_onnx", os.path.join(krama_dir, "krama_onnx.py"))
-        k = importlib.util.module_from_spec(spec)
-        sys.modules["krama_onnx"] = k
-        spec.loader.exec_module(k)
-        self.k = k
-        t0 = time.time()
-        self.intra = intra or intra_threads()
-        self.model, self.tokens = k.load_model(krama_dir, num_threads=self.intra, load_decoder=False)
+        engine_name(env)
+        if engine is None:
+            import krama_batch
+            engine = krama_batch.KramaBatch(env=env, log=log)
+        self.engine = engine
+        self.decode = self.engine.decode
         so = ort.SessionOptions()
         so.intra_op_num_threads = 1
         so.inter_op_num_threads = 1
         self.vad = ort.InferenceSession(silero_path, so, providers=["CPUExecutionProvider"])
-        cfg = self.model.logmel_cfg
-        self.logmel = dict(window=self.model.window, mel_filters=self.model.mel_filters,
-                           frame_length=int(cfg["frame_length"]), hop_length=int(cfg["hop_length"]),
-                           fft_length=int(cfg["fft_length"]), mel_floor=float(cfg["mel_floor"]))
-        self.threads = threads or decode_threads()
+        # A decode's worker thread only waits for the scheduler: one per stream that can be decoding.
+        self.threads = max_connections(env) + 4
         self.pool = ThreadPoolExecutor(max_workers=self.threads, thread_name_prefix="decode")
-        log(f"{KRAMA_REPO}@{KRAMA_REVISION[:8]} loaded in {time.time() - t0:.1f}s; {self.threads} decode threads of {self.intra}")
-
-    def decode(self, pcm, base_ms):
-        """Greedy CTC of `pcm` (float32, 16 kHz) whose first sample is `base_ms`
-        on the connection clock -> (chars, cpu seconds)."""
-        t = time.perf_counter()
-        feats, mask = self.k.compute_logmel(pcm, **self.logmel)
-        if feats.shape[1] == 0:
-            return [], time.perf_counter() - t
-        logits, emask = self.model.encoder_sess.run(["logits", "encoder_mask"],
-                                                    {"input_features": feats, "feature_mask": mask})
-        n = int(np.sum(emask[0]))
-        am = np.argmax(logits[0, :n], -1)
-        chars = kl.ctc_chars(am, n, len(pcm) / kl.SR * 1000, base_ms, self.tokens, self.k.FIRST_CLUSTER_ID)
-        return chars, time.perf_counter() - t
 
     def new_vad(self):
         return Vad(self.vad)
+
+    def info(self):
+        return self.engine.info()
+
+
+def engine_name(env=None):
+    """KRAMA_ENGINE: "batch" (the default and the only engine). "cpu", the retired INT8 ONNX engine, is refused
+    with a pointer, so an old deploy's variable can't quietly run something else."""
+    env = os.environ if env is None else env
+    v = (env.get("KRAMA_ENGINE") or "batch").strip().lower() or "batch"
+    if v == "cpu":
+        raise SystemExit("[krama] KRAMA_ENGINE=cpu is retired (2026-12-14): krama runs on a GPU only; unset KRAMA_ENGINE")
+    if v != "batch":
+        raise SystemExit(f"[krama] KRAMA_ENGINE must be batch (or unset), not {v!r}")
+    return v
+
+
+def model_name():
+    """The checkpoint the hello and /info name."""
+    import krama_batch
+    return f"{krama_batch.PT_REPO}@{krama_batch.PT_REVISION[:8]}"
 
 
 class Vad:
@@ -196,26 +195,6 @@ class Vad:
         out, self.state = self.sess.run(None, {"input": np.concatenate([self.ctx, fr], 1), "state": self.state, "sr": self.sr})
         self.ctx = fr[:, -64:]
         return float(out[0, 0])
-
-
-def intra_threads(env=None):
-    """onnxruntime threads one decode uses (INTRA_THREADS, default 1). More
-    makes one stream's decodes quicker (lower lag) at the cost of streams per
-    vCPU (README, Sizing)."""
-    env = os.environ if env is None else env
-    v = (env.get("INTRA_THREADS") or "").strip()
-    return int(v) if v.isdigit() and int(v) > 0 else 1
-
-
-def decode_threads(env=None):
-    env = os.environ if env is None else env
-    v = (env.get("DECODE_THREADS") or "").strip()
-    if v.isdigit() and int(v) > 0:
-        return int(v)
-    try:
-        return max(1, len(os.sched_getaffinity(0)))
-    except AttributeError:
-        return max(1, os.cpu_count() or 1)
 
 
 # ---------------------------------------------------------------- one connection
@@ -410,7 +389,7 @@ async def handle(ws, models):
     st = Stream(models, send)
     log(f"open ({LIVE['n']} live)")
     try:
-        await send({"type": "hello", "service": "krama-stt", "model": f"{KRAMA_REPO}@{KRAMA_REVISION[:8]}",
+        await send({"type": "hello", "service": "krama-stt", "model": model_name(),
                     "langs": ["km"], "rate": kl.SR, "step_ms": kl.STEP_MS, "edge_ms": kl.EDGE_MS,
                     "max_utterance_s": kl.MAX_S})
         async for msg in ws:
@@ -461,8 +440,9 @@ async def main():
             return connection.respond(HTTPStatus.OK, "ok\n")
         if path == "/info":
             resp = connection.respond(HTTPStatus.OK, json.dumps({
-                "service": "krama-stt", "model": f"{KRAMA_REPO}@{KRAMA_REVISION[:8]}", "langs": ["km"],
-                "testing_only": True, "max_connections": max_connections(), "decode_threads": models.threads}) + "\n")
+                "service": "krama-stt", "model": model_name(), "langs": ["km"],
+                "testing_only": True, "max_connections": max_connections(), "decode_threads": models.threads,
+                "live": LIVE["n"], "engine": models.info(), "usage": usage()}) + "\n")
             resp.headers["Content-Type"] = "application/json"
             resp.headers["Cache-Control"] = "no-store"
             return resp
@@ -475,17 +455,44 @@ async def main():
         await asyncio.Future()
 
 
+def _cpu_seconds(pid="self"):
+    try:
+        with open(f"/proc/{pid}/stat") as fh:
+            f = fh.read().rsplit(")", 1)[1].split()
+        return (int(f[11]) + int(f[12])) / os.sysconf("SC_CLK_TCK")
+    except (OSError, ValueError, IndexError):
+        return 0.0
+
+
+def usage():
+    """For benchmarks (bench.py --info): CPU seconds used by this process, and the GPU's own counters."""
+    import subprocess
+    out = {"cpu_s": round(_cpu_seconds(), 2), "t": round(time.time(), 2), "cpus": os.cpu_count()}
+    for exe in ("nvidia-smi", "/usr/local/nvidia/bin/nvidia-smi"):
+        try:
+            r = subprocess.run([exe, "--query-gpu=utilization.gpu,memory.used,memory.total", "--format=csv,noheader,nounits"],
+                               capture_output=True, text=True, timeout=3)
+            if r.returncode == 0 and r.stdout.strip():
+                g = [x.strip() for x in r.stdout.strip().splitlines()[0].split(",")]
+                out.update(gpu_util=int(g[0]), gpu_mem_mb=int(g[1]), gpu_mem_total_mb=int(g[2]))
+                break
+        except (OSError, ValueError, subprocess.TimeoutExpired):
+            continue
+    return out
+
+
 SILERO_URL = "https://raw.githubusercontent.com/snakers4/silero-vad/v6.2/"
 SILERO_SHA256 = "1a153a22f4509e292a94e67d6f9b85e8deb25b4988682b7e174c65279d8788e3"
 
 
 def fetch():
-    """Image build: the pinned krama snapshot (greedy files only) into KRAMA_DIR and Silero VAD v6.2 (the
-    model Live Translation bundles, by hash) to SILERO_PATH, then one load and decode."""
+    """Image build: krama's pinned PyTorch snapshot into KRAMA_PT_DIR (krama_batch.py) and Silero VAD v6.2 (the
+    model Live Translation bundles, by hash) to SILERO_PATH. The build has no GPU: the model is first loaded when
+    the service starts (README "Cold start")."""
     import hashlib
     import urllib.request
-    from huggingface_hub import snapshot_download
-    snapshot_download(KRAMA_REPO, revision=KRAMA_REVISION, allow_patterns=KRAMA_FILES, local_dir=KRAMA_DIR)
+    import krama_batch
+    krama_batch.fetch()
     onnx = urllib.request.urlopen(SILERO_URL + "src/silero_vad/data/silero_vad.onnx", timeout=60).read()
     if hashlib.sha256(onnx).hexdigest() != SILERO_SHA256:
         raise SystemExit("[krama] silero_vad.onnx is not v6.2's")
@@ -493,7 +500,6 @@ def fetch():
         fh.write(onnx)
     with open(os.path.join(os.path.dirname(SILERO_PATH), "LICENSE.silero-vad.txt"), "wb") as fh:
         fh.write(urllib.request.urlopen(SILERO_URL + "LICENSE", timeout=60).read())
-    warmup(Models(threads=1))
     log("models fetched")
 
 

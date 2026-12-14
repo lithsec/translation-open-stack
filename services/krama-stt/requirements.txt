@@ -1,10 +1,14 @@
-# krama-stt's Python packages (Python 3.12). onnxruntime, numpy and websockets at
-# the stack's pins (constraints.txt); huggingface_hub only fetches the pinned
-# snapshot at build time.
+# krama-stt's Python packages (Python 3.12). GPU only (krama_batch.py): PyPI's torch 2.8.0 for Linux is the CUDA 12.8
+# build. transformers carries the Gemma4 audio tower krama_asr.py builds on (>= 5.22; 5.27.1 is the one the
+# 2026-12-11 bf16 eval and the 2026-12-14 GPU bench ran). onnxruntime runs Silero VAD on the CPU. onnxruntime, numpy
+# and websockets at the stack's pins (constraints.txt); huggingface_hub only fetches the pinned snapshot at build time.
+torch==2.8.0
+transformers==5.27.1
+safetensors==0.8.0
 onnxruntime==1.30.0
 numpy==1.26.4
 websockets==17.1
 huggingface_hub==0.36.2
-# krama_onnx.py imports these at the top (file input, resampling); the server never calls them.
+# krama_asr.py imports these at the top (file input, resampling); the server never calls them.
 soundfile==0.14.0
 soxr==1.1.0

@@ -1,6 +1,8 @@
 """services/krama-stt: the endpointer, the commit rule and one connection's
 messages, with a fake model and a fake VAD (no onnxruntime, no weights); the
-token rules (omni-stt's); deploy.sh's dry run."""
+token rules (omni-stt's); deploy.sh's dry run (GPU only); the batched GPU
+engine's scheduler with a fake pass (its padding check needs torch and krama's
+checkpoint, else it skips)."""
 import asyncio
 import os
 import subprocess
@@ -261,18 +263,174 @@ def test_query_is_km_and_16k_only():
 
 # ---------------------------------------------------------------- deploy.sh
 
-def test_deploy_is_cpu_only_scaled_to_zero_with_omni_stt_secrets():
-    env = dict(os.environ, PROJECT="p-test", DRY_RUN="1", TAG="t1", SIGNING_SECRET="omni-stt-signing-key")
-    out = subprocess.run(["bash", os.path.join(SVC, "deploy.sh"), "deploy"], env=env, capture_output=True, text=True, check=True).stdout
-    assert "--min-instances 0" in out and "--max-instances 2" in out and "--concurrency 1 " in out
-    assert "STT_MAX_CONNECTIONS=1\\,DECODE_THREADS=2\\,INTRA_THREADS=2" in out  # %q quoting
-    assert "gpu" not in out and "--no-cpu-throttling" not in out
+def _deploy(cmd, **extra):
+    env = dict(os.environ, PROJECT="p-test", DRY_RUN="1", TAG="t1", **extra)
+    for v in ("CPU", "MEMORY", "MAX_STREAMS", "INTRA_THREADS", "DECODE_THREADS", "KRAMA_GPU", "SERVICE", "REPLACE_CPU"):
+        if v not in extra:
+            env.pop(v, None)
+    return subprocess.run(["bash", os.path.join(SVC, "deploy.sh"), cmd], env=env, capture_output=True, text=True)
+
+
+def test_deploy_is_its_own_l4_service_scaled_to_zero_with_omni_stt_secrets():
+    r = _deploy("deploy", SIGNING_SECRET="omni-stt-signing-key")
+    assert r.returncode == 0, r.stderr
+    out = r.stdout
+    assert "gcloud run deploy krama-gpu " in out
+    assert "--gpu 1 --gpu-type nvidia-l4 --no-gpu-zonal-redundancy" in out and "--no-cpu-throttling" in out
+    assert "--min-instances 0" in out and "--max-instances 1" in out and "--concurrency 32 " in out
+    assert "STT_MAX_CONNECTIONS=24\\,KRAMA_GPU_MEM_GB=6" in out  # %q quoting
+    assert "INTRA_THREADS" not in out and "DECODE_THREADS" not in out and "KRAMA_ENGINE" not in out
     assert "STT_TOKEN=omni-stt-token:latest" in out and "STT_SIGNING_KEY=omni-stt-signing-key:latest" in out
     assert "us-east4-docker.pkg.dev/p-test/omni-stt/krama-stt:t1" in out
     assert "--timeout 3600" in out
+
+
+def test_deploy_leaves_the_cpu_service_alone_and_refuses_its_old_settings():
+    for cmd in ("deploy", "teardown"):
+        r = _deploy(cmd, SERVICE="krama-stt")
+        assert r.returncode == 3 and "retired CPU service" in r.stderr
+    assert _deploy("deploy", SERVICE="krama-stt", REPLACE_CPU="1").returncode == 0
+    for v in ("INTRA_THREADS", "MAX_STREAMS", "CPU", "KRAMA_GPU"):
+        r = _deploy("deploy", **{v: "2"})
+        assert r.returncode == 3 and "retired CPU engine" in r.stderr, v
+
+
+def test_build_has_the_gpu_engine_and_a_big_machine():
+    r = _deploy("build")
+    assert r.returncode == 0, r.stderr
+    assert "--config" in r.stdout
+    staged = open(os.path.join(SVC, "deploy.sh")).read()
+    assert "krama_batch.py" in staged and "requirements-krama-gpu" not in staged
+    req = open(os.path.join(SVC, "requirements.txt")).read()
+    assert "torch==" in req and "transformers==" in req
+    docker = open(os.path.join(SVC, "Dockerfile")).read()
+    assert "KRAMA_GPU" not in docker and "KRAMA_PT_DIR" in docker
+
+
+def test_gpu_tag_adds_a_revision_without_traffic():
+    r = _deploy("gpu-tag")
+    assert r.returncode == 0, r.stderr
+    o = r.stdout
+    assert "gcloud run deploy omni-stt-7b" in o and "--no-traffic --tag krama-gpu" in o
+    assert "--min-instances 0 --max-instances 1" in o and "--gpu 1 --gpu-type nvidia-l4" in o
+    assert "KRAMA_ENGINE=batch\\,STT_MAX_CONNECTIONS=24\\,KRAMA_GPU_MEM_GB=6" in o
+    assert "--set-tags" not in o and "update-traffic" not in o
+    assert "template" in r.stderr
 
 
 def test_deploy_refuses_a_public_registry():
     env = dict(os.environ, PROJECT="p-test", DRY_RUN="1", REPO_REGION="ghcr.io")
     r = subprocess.run(["bash", os.path.join(SVC, "deploy.sh"), "build"], env=env, capture_output=True, text=True)
     assert r.returncode == 3
+
+
+# ---------------------------------------------------------------- the engine (krama_batch.py, GPU only)
+
+def test_the_gpu_engine_is_the_only_one():
+    assert ks.engine_name({}) == "batch"
+    assert ks.engine_name({"KRAMA_ENGINE": "batch"}) == "batch"
+    with pytest.raises(SystemExit, match="retired"):
+        ks.engine_name({"KRAMA_ENGINE": "cpu"})
+    with pytest.raises(SystemExit):
+        ks.engine_name({"KRAMA_ENGINE": "gpu-magic"})
+    assert ks.model_name().startswith("Nukthean/krama-asr-khmer@")
+    assert not hasattr(ks, "KRAMA_REVISION") and not hasattr(ks, "intra_threads")
+
+
+def test_batch_settings_and_buckets():
+    import krama_batch as kb
+    s = kb.settings({})
+    assert s["max_batch"] == 16 and s["batch_buckets"] == (1, 2, 4, 8, 16)
+    assert s["len_buckets"] == kb.DEFAULT_LEN_BUCKETS and s["cuda_graph"] and s["bf16"] and s["mem_gb"] == 0
+    s = kb.settings({"KRAMA_MAX_BATCH": "24", "KRAMA_LEN_BUCKETS": "12.5, 4", "KRAMA_CUDA_GRAPH": "0", "KRAMA_GPU_MEM_GB": "6"})
+    assert s["batch_buckets"] == (1, 2, 4, 8, 16, 24) and s["len_buckets"] == (4.0, 12.5)
+    assert not s["cuda_graph"] and s["mem_gb"] == 6.0
+    with pytest.raises(SystemExit):
+        kb.settings({"KRAMA_LEN_BUCKETS": "a,b"})
+    assert kb.bucket_of(3, (1, 2, 4, 8)) == 4 and kb.bucket_of(9, (1, 2, 4, 8)) is None
+    assert kb.bucket_of(6.0, (3.0, 6.0)) == 6.0
+
+
+def _fake_engine(pass_s=0.05):
+    """A KramaBatch with its scheduler but no model: run_batch gives each row a known argmax."""
+    import queue
+    import threading
+    import krama_batch as kb
+    e = kb.KramaBatch.__new__(kb.KramaBatch)
+    e.cfg = kb.settings({})
+    e.device, e.bf16, e.graphs, e.load_s = "cpu", False, {}, 0.0
+    e.q = queue.Queue()
+    e.stats = {"passes": 0, "decodes": 0, "rows": 0, "padded_rows": 0, "gpu_s": 0.0, "eager": 0, "max_batch_seen": 0,
+               "wait_ms_sum": 0.0}
+    e.tokens = ["<b>", "<u>", "<s>", "</s>", "<p>"] + [chr(0x1780 + i) for i in range(30)]
+    seen = []
+
+    def run_batch(pcms):
+        import time
+        seen.append(len(pcms))
+        time.sleep(pass_s)
+        # One character per row, its id from the row's first sample: the answer must reach the right caller.
+        return [(np.array([5 + int(p[0])] * 4 + [0] * 4, np.int32), 8) for p in pcms]
+
+    e.run_batch = run_batch
+    threading.Thread(target=e._loop, daemon=True).start()
+    return e, seen
+
+
+def test_batch_scheduler_gathers_concurrent_decodes_and_answers_each_caller():
+    from concurrent.futures import ThreadPoolExecutor
+    e, seen = _fake_engine()
+    with ThreadPoolExecutor(12) as pool:
+        futs = [pool.submit(e.decode, np.full(8000, float(i), np.float32), 1000.0 * i) for i in range(12)]
+        out = [f.result(timeout=10) for f in futs]
+    for i, (chars, _) in enumerate(out):
+        assert kl.text_of(chars) == e.tokens[5 + i]
+        assert chars[0].start_ms == pytest.approx(1000.0 * i)
+    assert sum(seen) == 12 and max(seen) > 1   # some passes carried several streams
+    assert e.info()["stats"]["decodes"] == 12
+
+
+def test_batch_scheduler_reports_a_failed_pass_to_its_callers_and_carries_on():
+    e, seen = _fake_engine(pass_s=0)
+    good = e.run_batch
+    e.run_batch = lambda pcms: (_ for _ in ()).throw(RuntimeError("CUDA out of memory"))
+    with pytest.raises(RuntimeError):
+        e.decode(np.ones(8000, np.float32), 0)
+    e.run_batch = good
+    chars, _ = e.decode(np.ones(8000, np.float32), 0)
+    assert kl.text_of(chars) == e.tokens[6]
+
+
+def test_batch_engine_skips_a_decode_of_almost_no_audio():
+    e, seen = _fake_engine()
+    assert e.decode(np.zeros(100, np.float32), 0) == ([], 0.0)
+    assert seen == []
+
+
+def test_padded_batch_hears_each_row_as_alone():
+    """Padding a batch to a length bucket changes no row's greedy output (needs krama's PyTorch checkpoint in
+    KRAMA_PT_DIR: skipped without it)."""
+    torch = pytest.importorskip("torch")
+    pytest.importorskip("transformers")
+    import krama_batch as kb
+    d = os.environ.get("KRAMA_PT_DIR", "")
+    if not d or not os.path.exists(os.path.join(d, "model.safetensors")):
+        pytest.skip("KRAMA_PT_DIR has no krama checkpoint")
+    k = kb.load_krama_asr(d)
+    model, _ = k.load_model(d, device="cpu")
+    rng = np.random.default_rng(0)
+    segs = [(rng.standard_normal(n) * 0.05).astype(np.float32) for n in (11_000, 48_123, 80_000)]
+    with torch.inference_mode():
+        L = 6 * kl.SR
+        W = torch.zeros(4, L)
+        lens = torch.full((4,), L)
+        for i, s in enumerate(segs):
+            W[i, :len(s)] = torch.from_numpy(s)
+            lens[i] = len(s)
+        lb, olb = kb.encode(model, W, lens)
+        for i, s in enumerate(segs):
+            a, _, _, ola = model.encode(torch.from_numpy(s)[None], torch.tensor([len(s)]))
+            n = int(ola[0])
+            assert int(olb[i]) == n
+            assert torch.equal(a[0, :n].argmax(-1), lb[i, :n].argmax(-1))
+            assert float((a[0, :n] - lb[i, :n]).abs().max()) < 1e-3
