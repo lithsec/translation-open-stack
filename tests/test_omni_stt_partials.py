@@ -191,6 +191,17 @@ def test_sentence_end_candidates():
 
 # ---------------------------------------------------------------- the protocol, with fakes
 
+class PacedWS(FakeWS):
+    """FakeWS with 5 ms between messages. A partial pass goes to the
+    batcher's thread and back; sleep(0) alone did not always leave it time,
+    so a slow CI runner saw one pass where the tests want two."""
+
+    async def _gen(self):
+        async for m in super()._gen():
+            yield m
+            await asyncio.sleep(0.005)
+
+
 def _with_flag(enabled, interval_ms, fn):
     old = partials.ENABLED, partials.INTERVAL_MS
     partials.ENABLED, partials.INTERVAL_MS = enabled, interval_ms
@@ -203,7 +214,7 @@ def _with_flag(enabled, interval_ms, fn):
 def _run_fake(enabled, interval_ms=800):
     """(The caller asks for the fake_vad fixture.)"""
     models = FakeModels()
-    ws = FakeWS("/listen?langs=ht,en", _speech(0.3) + _speech(0.6) + [json.dumps({"type": "flush"})])
+    ws = PacedWS("/listen?langs=ht,en", _speech(0.3) + _speech(0.6) + [json.dumps({"type": "flush"})])
     _with_flag(enabled, interval_ms, lambda: asyncio.run(stt.handle(ws, models)))
     return ws.sent
 
@@ -255,7 +266,7 @@ def _pieces(sent):
 
 def test_flag_on_transcribe_subset_and_one_language(fake_vad):
     # The language the pass guesses is not one this connection transcribes: no partial for it.
-    ws = FakeWS("/listen?langs=ht,en&transcribe=ht", _speech(0.6) + _speech(0.3) + [json.dumps({"type": "flush"})])
+    ws = PacedWS("/listen?langs=ht,en&transcribe=ht", _speech(0.6) + _speech(0.3) + [json.dumps({"type": "flush"})])
     _with_flag(True, 800, lambda: asyncio.run(stt.handle(ws, FakeModels())))
     kinds = [m["type"] for m in ws.sent]
     assert kinds[0] == "hello" and kinds[-1] == "flushed" and kinds.count("inputTranscript") == 1, kinds
@@ -265,7 +276,7 @@ def test_flag_on_transcribe_subset_and_one_language(fake_vad):
     assert k.count("partial") >= 2 and k[-2:] == ["language", "inputTranscript"], k
     assert all(m["lang"] == "ht" for m in ht)
     # One language: no language ID in the pass, confidence 1.0.
-    ws = FakeWS("/listen?langs=ht", _speech(0.3) + [json.dumps({"type": "flush"})])
+    ws = PacedWS("/listen?langs=ht", _speech(0.3) + [json.dumps({"type": "flush"})])
     _with_flag(True, 800, lambda: asyncio.run(stt.handle(ws, FakeModels())))
     ps = [m for m in ws.sent if m["type"] == "partial"]
     assert ps and all(m["confidence"] == 1.0 and m["lang"] == "ht" for m in ps)
