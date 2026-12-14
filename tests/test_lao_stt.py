@@ -590,8 +590,8 @@ def test_deploy_gpu_is_its_own_l4_service_on_the_batch_engine():
     out = subprocess.run(["bash", os.path.join(SVC, "deploy.sh"), "deploy"], env=env, capture_output=True, text=True, check=True).stdout
     assert out.startswith("+ gcloud run deploy lao-stt-gpu ")
     assert "--gpu 1 --gpu-type nvidia-l4 --no-gpu-zonal-redundancy" in out and "--no-cpu-throttling" in out
-    assert "--min-instances 0 --max-instances 1 " in out and "--concurrency 40 " in out
-    assert "STT_MAX_CONNECTIONS=32@LAO_ENGINE=batch@LAO_GPU_MEM_GB=4@LAO_BLANK_PENALTY=1\\,3\\,14 " in out
+    assert "--min-instances 0 --max-instances 1 " in out and "--concurrency 56 " in out
+    assert "STT_MAX_CONNECTIONS=48@LAO_ENGINE=batch@LAO_GPU_MEM_GB=4@LAO_BLANK_PENALTY=1\\,3\\,14 " in out
     assert "DECODE_THREADS" not in out and "-gpu --service-account" in out and "engine=batch" in out
     out = subprocess.run(["bash", os.path.join(SVC, "deploy.sh"), "build"], env=dict(env, FC_LAO_DIR="/nonexistent"),
                          capture_output=True, text=True)
@@ -600,6 +600,19 @@ def test_deploy_gpu_is_its_own_l4_service_on_the_batch_engine():
     r = subprocess.run(["bash", os.path.join(SVC, "deploy.sh"), "deploy"], env=dict(env, SERVICE="lao-stt"),
                        capture_output=True, text=True)
     assert r.returncode == 3 and "lao-stt is the CPU service" in r.stderr
+
+
+def test_the_build_context_has_every_file_the_dockerfile_copies():
+    """deploy.sh stages a fixed list of files: every one the Dockerfile COPYs from the context must be in it."""
+    import re
+    docker = open(os.path.join(SVC, "Dockerfile")).read()
+    stage = open(os.path.join(SVC, "deploy.sh")).read().split("stage() {", 1)[1].split("\n}", 1)[0]
+    wanted = set()
+    for line in docker.splitlines():
+        if line.startswith("COPY ") and "--from=" not in line:
+            wanted.update(w for w in line.split()[1:-1] if not w.startswith("--") and w != "model/")
+    staged = set(re.findall(r'\$HERE/([A-Za-z0-9_.-]+)', stage)) | {"stack_auth.py"}
+    assert wanted and wanted <= staged, wanted - staged
 
 
 def test_deploy_refuses_a_public_registry():

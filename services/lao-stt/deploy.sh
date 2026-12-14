@@ -10,7 +10,7 @@
 # GPU=1 (the batch engine, fc_batch.py; README "GPU engine"): build makes the LAO_GPU=1 image (tag <commit>-gpu);
 # deploy makes its OWN service, SERVICE lao-stt-gpu by default, on one NVIDIA L4 (4 vCPU, 16 GiB, instance-based
 # billing: ~$1.05 an hour while up, nothing once scaled to zero), min 0 / max MAX_INSTANCES (1), LAO_ENGINE=batch,
-# STREAMS (32) connections (STT_MAX_CONNECTIONS; --concurrency 8 more, so the next gets the service's own 4429),
+# STREAMS (48; 64 is the edge, README "GPU engine") connections (STT_MAX_CONNECTIONS; --concurrency 8 more, so the next gets the service's own 4429),
 # LAO_GPU_MEM_GB (4) caps onnxruntime's CUDA arena so the L4 can be shared. It refuses SERVICE=lao-stt: that is
 # the CPU service live rooms use, and a GPU revision there would change its template and billing.
 #
@@ -71,7 +71,7 @@ MEMORY="${MEMORY:-2Gi}"
 MAX_STREAMS="${MAX_STREAMS:-4}"
 if [ "$GPU" = 1 ]; then MAX_INSTANCES="${MAX_INSTANCES:-1}"; else MAX_INSTANCES="${MAX_INSTANCES:-2}"; fi
 VARIANT="${VARIANT:-stock}"
-STREAMS="${STREAMS:-32}"
+STREAMS="${STREAMS:-48}"
 LAO_GPU_MEM_GB="${LAO_GPU_MEM_GB:-4}"
 [[ "$LAO_GPU_MEM_GB" =~ ^[0-9]+(\.[0-9]+)?$ ]] || { echo "refusing: LAO_GPU_MEM_GB must be a number" >&2; exit 3; }
 NO_TRAFFIC_TAG="${NO_TRAFFIC_TAG:-}"
