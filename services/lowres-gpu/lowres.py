@@ -5,15 +5,28 @@ One Cloud Run service on one NVIDIA L4 hosts the low-resource languages' recogni
 so that one L4 serves all of a church's low-resource languages until one of them is busy enough for its own
 (README.md, "Splitting an engine out"). Which engines run is configuration only:
 
-    ENGINES=omni,krama      (the default)
+    ENGINES=omni,krama                  (the default: stock only, what a public image can run)
+    ENGINES=omni,omni-church,krama      (an image on a base with the church-trained card: deploy.sh's default)
 
-    omni    services/omni-stt/server.py      Omnilingual 300M: Haitian Creole (/listen?langs=..., /speak, /mic)
-    krama   services/krama-stt/server.py     krama, batched on the GPU: live Khmer (/listen?lang=km)
+    omni         services/omni-stt/server.py   Omnilingual 300M, stock (omniASR_LLM_300M): Haitian Creole
+                                               (/listen?langs=..., /speak, /mic)
+    omni-church  services/omni-stt/server.py   the same server on the church-trained card (OMNI_CARD, default
+                                               omniASR_LLM_300M_gc; private image only), /listen only
+    krama        services/krama-stt/server.py  krama, batched on the GPU: live Khmer (/listen?lang=km)
 
 Clients point here unchanged. A WebSocket is routed by what it asks for:
 
     /listen?lang=<code>       the engine that hears <code> (krama-stt's protocol: krama km; later FastConformer lo)
-    anything else             omni (its own /listen?langs=..., /speak), or the only engine when there is one
+    /speak                    omni (the voices load there only)
+    anything else             an Omnilingual variant, per connection (below)
+
+The variant: a signed token's "omni" claim ("church" or "stock"), checked here with the same key the engines use
+(STT_SIGNING_KEY; stack_auth.signed_claims). The managed server sets it from a church's church_models switch. A
+token without the claim (the static tokens, a signed token from an issuer that doesn't say) gets
+LOWRES_OMNI_DEFAULT (stock unless set: the setting that keeps a deployment that used to serve the church card
+behind its own URL working). Nothing else picks it: not the URL, not a query, not an unsigned value. A claim
+of anything but "church" is stock. A church claim on a service without omni-church gets stock; a connection
+that should get stock on a service with only omni-church is closed 4403.
 
 /listen with a lang= nobody here hears is closed 4400. Path, query, the Authorization header and the offered
 subprotocols reach the engine unchanged, so each engine checks the token itself (the same secrets: STT_TOKEN,
@@ -30,15 +43,17 @@ The port opens only once every engine is up (each opens its own port only once i
 Run's startup probe passes when the whole service can hear. If any engine exits, the others are stopped and the
 container exits non-zero; Cloud Run starts a new one.
 
-Per-engine settings: a variable named <ENGINE>__<NAME> (two underscores) reaches only that engine, as <NAME>:
-KRAMA__STT_MAX_CONNECTIONS=12 caps krama at 12 streams, OMNI__STT_MAX_CONNECTIONS=12 omni. Everything else in the
-environment reaches every engine (the credentials, OMNI_CARD, HF_HUB_OFFLINE, ...).
+Per-engine settings: a variable named <ENGINE>__<NAME> (two underscores; omni-church is OMNI_CHURCH__) reaches
+only that engine, as <NAME>: KRAMA__STT_MAX_CONNECTIONS=12 caps krama at 12 streams. Everything else in the
+environment reaches every engine (the credentials, HF_HUB_OFFLINE, ...); an engine's own defaults (its card)
+come between the two.
 
 Adding an engine (README.md, "A third engine"): one entry in ENGINE_SPECS (its command, working directory, port,
 and the lang= codes it hears), its files and models in the image (Dockerfile), and its name in ENGINES.
 
-Environment: PORT (8080), ENGINES, LOWRES_WAIT_S (600: how long the engines may take to come up),
-<ENGINE>_CMD / <ENGINE>_DIR (override an engine's command and directory: tests and a laptop run).
+Environment: PORT (8080), ENGINES, LOWRES_OMNI_DEFAULT (stock), LOWRES_WAIT_S (600: how long the engines may
+take to come up), <ENGINE>_CMD / <ENGINE>_DIR (override an engine's command and directory: tests and a laptop
+run), LOWRES_STACK_AUTH (the directory holding stack_auth.py, default /opt/stt).
 """
 import asyncio
 import json
@@ -54,18 +69,28 @@ from urllib.parse import parse_qs, urlparse
 
 AUTH_PROTOCOL = "omni-stt"          # omni's: picked when a browser offers it
 CLOSE_BAD_REQUEST = 4400
+CLOSE_FORBIDDEN = 4403              # omni-stt's code for a token this server will not serve
 CLOSE_UPSTREAM = 1011               # the chosen engine refused the handshake or is gone
 MAX_FRAME_BYTES = 1 << 20           # each engine enforces its own (lower) limit
 
 # The engines this image can run. port: the engine's own, on localhost. langs: the lang= codes of krama-stt's
-# protocol it hears (None: the default engine, which takes everything else). The commands are the image's paths
-# (Dockerfile); <NAME>_CMD and <NAME>_DIR override them.
+# protocol it hears (None: an Omnilingual engine, which takes everything else). variant: which Omnilingual card.
+# speak: it serves /speak. env: its own defaults, between the shared environment and its <ENGINE>__ variables.
+# The commands are the image's paths (Dockerfile); <NAME>_CMD and <NAME>_DIR override them.
 ENGINE_SPECS = {
-    "omni": {"port": 8081, "cmd": ["python", "server.py"], "dir": "/opt/stt", "langs": None},
+    "omni": {"port": 8081, "cmd": ["python", "server.py"], "dir": "/opt/stt", "langs": None, "variant": "stock",
+             "speak": True, "env": {"OMNI_CARD": "omniASR_LLM_300M"}},
+    "omni-church": {"port": 8083, "cmd": ["python", "server.py"], "dir": "/opt/stt", "langs": None,
+                    "variant": "church", "speak": False,
+                    "env": {"OMNI_CARD": "omniASR_LLM_300M_gc", "STT_SERVE": "listen"}},
     "krama": {"port": 8082, "cmd": ["/opt/krama/venv/bin/python", "server.py"], "dir": "/opt/krama",
               "langs": ("km",)},
-    # "lao": {"port": 8083, "cmd": ["/opt/lao/venv/bin/python", "server.py"], "dir": "/opt/lao", "langs": ("lo",)},
+    # "lao": {"port": 8084, "cmd": ["/opt/lao/venv/bin/python", "server.py"], "dir": "/opt/lao", "langs": ("lo",)},
 }
+VARIANTS = ("stock", "church")
+VARIANT_CLAIM = "omni"
+AUDIENCES = ("omni-stt", "stack")    # the tokens omni-stt and krama-stt accept
+TOKEN_PROTOCOL_PREFIX = "bearer."    # omni-stt's browser form of the token
 
 
 def log(msg):
@@ -85,6 +110,9 @@ def engines_from(env=None):
         raise SystemExit(f"[lowres] unknown engine(s) {','.join(bad)}; this image has {','.join(ENGINE_SPECS)}")
     if len(set(names)) != len(names):
         raise SystemExit("[lowres] ENGINES names an engine twice")
+    variants = [ENGINE_SPECS[n].get("variant") for n in names if ENGINE_SPECS[n]["langs"] is None]
+    if len(set(variants)) != len(variants):
+        raise SystemExit("[lowres] two engines serve the same Omnilingual variant")
     claimed = {}
     for n in names:
         for lang in ENGINE_SPECS[n]["langs"] or ():
@@ -94,37 +122,51 @@ def engines_from(env=None):
     return names
 
 
-def default_engine(names):
-    """The engine that takes every request no lang= claims: the one without langs (omni), else the only one."""
-    for n in names:
-        if ENGINE_SPECS[n]["langs"] is None:
-            return n
-    return names[0] if len(names) == 1 else None
+def default_engine(names, variant=None):
+    """The engine for a request no lang= claims: the Omnilingual engine of `variant` (None: the first one), with
+    a church request falling back to stock; the only engine when there is no Omnilingual one. None: refuse."""
+    omni = [n for n in names if ENGINE_SPECS[n]["langs"] is None]
+    if not omni:
+        return names[0] if len(names) == 1 else None
+    if variant is None:
+        return omni[0]
+    by = {ENGINE_SPECS[n].get("variant", "stock"): n for n in omni}
+    if variant in by:
+        return by[variant]
+    return by.get("stock") if variant == "church" else None
 
 
 def engine_env(name, env=None):
-    """The environment one engine starts with: everything, minus every engine's <ENGINE>__ variables, plus this
-    engine's own without its prefix, and PORT its own."""
+    """The environment one engine starts with: everything, minus every engine's <ENGINE>__ variables, then the
+    engine's own defaults (ENGINE_SPECS env), then its <ENGINE>__ variables without the prefix, and PORT its own."""
     env = dict(os.environ if env is None else env)
-    prefixes = tuple(f"{n.upper()}__" for n in ENGINE_SPECS)
+    prefixes = tuple(prefix(n) for n in ENGINE_SPECS)
     out = {k: v for k, v in env.items() if not k.startswith(prefixes)}
-    mine = f"{name.upper()}__"
+    out.update(ENGINE_SPECS[name].get("env") or {})
+    mine = prefix(name)
     out.update({k[len(mine):]: v for k, v in env.items() if k.startswith(mine) and len(k) > len(mine)})
     out["PORT"] = str(ENGINE_SPECS[name]["port"])
     return out
 
 
+def prefix(name):
+    """omni-church -> OMNI_CHURCH__"""
+    return name.upper().replace("-", "_") + "__"
+
+
 def engine_cmd(name, env=None):
     env = os.environ if env is None else env
     spec = ENGINE_SPECS[name]
-    cmd = env.get(f"{name.upper()}_CMD")
-    return (shlex.split(cmd) if cmd else list(spec["cmd"])), env.get(f"{name.upper()}_DIR") or spec["dir"]
+    key = name.upper().replace("-", "_")
+    cmd = env.get(f"{key}_CMD")
+    return (shlex.split(cmd) if cmd else list(spec["cmd"])), env.get(f"{key}_DIR") or spec["dir"]
 
 
 # ---------------------------------------------------------------- routing
 
-def route(path, names):
-    """A request path (with its query) -> (engine name, None) or (None, reason to close 4400)."""
+def route(path, names, variant="stock"):
+    """A request path (with its query) and the connection's Omnilingual variant -> (engine, None) or
+    (None, (close code, reason))."""
     url = urlparse(path)
     q = parse_qs(url.query, keep_blank_values=True)
     if url.path.rstrip("/") == "/listen" and "lang" in q:
@@ -133,11 +175,59 @@ def route(path, names):
             if lang in (ENGINE_SPECS[n]["langs"] or ()):
                 return n, None
         heard = sorted(lang for n in names for lang in (ENGINE_SPECS[n]["langs"] or ()))
-        return None, f"no engine here hears lang={lang[:16]} (lang= takes {','.join(heard) or 'nothing'})"
-    d = default_engine(names)
+        return None, (CLOSE_BAD_REQUEST,
+                      f"no engine here hears lang={lang[:16]} (lang= takes {','.join(heard) or 'nothing'})")
+    if url.path.rstrip("/") == "/speak":
+        for n in names:
+            if ENGINE_SPECS[n].get("speak"):
+                return n, None
+    d = default_engine(names, variant)
     if d is None:
-        return None, "name a language: /listen?lang=<code>"
+        if any(ENGINE_SPECS[n]["langs"] is None for n in names):
+            return None, (CLOSE_FORBIDDEN, "this service serves church-trained models only")
+        return None, (CLOSE_BAD_REQUEST, "name a language: /listen?lang=<code>")
     return d, None
+
+
+def presented_token(headers, query):
+    """omni-stt's order: the Authorization header, the bearer.<token> subprotocol, ?token= (deprecated)."""
+    auth = (headers.get("Authorization", "") if headers is not None else "") or ""
+    if auth.lower().startswith("bearer "):
+        return auth[7:].strip()
+    for p in offered_protocols(headers):
+        if p.startswith(TOKEN_PROTOCOL_PREFIX) and len(p) > len(TOKEN_PROTOCOL_PREFIX):
+            return p[len(TOKEN_PROTOCOL_PREFIX):]
+    return (query.get("token") or [""])[0]
+
+
+def _stack_auth():
+    for d in (os.environ.get("LOWRES_STACK_AUTH"), "/opt/stt",
+              os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "server")):
+        if d and os.path.isfile(os.path.join(d, "stack_auth.py")):
+            if d not in sys.path:
+                sys.path.insert(0, d)
+            break
+    import stack_auth
+    return stack_auth
+
+
+def default_variant(env=None):
+    env = os.environ if env is None else env
+    v = (env.get("LOWRES_OMNI_DEFAULT") or "stock").strip().lower()
+    if v not in VARIANTS:
+        raise SystemExit(f"[lowres] LOWRES_OMNI_DEFAULT must be stock or church, not {v[:16]!r}")
+    return v
+
+
+def variant_for(headers, query, env=None):
+    """(variant, why): a valid signed token's "omni" claim ("claim"; anything but "church" is stock), else
+    LOWRES_OMNI_DEFAULT ("default"). The engine still checks the token: an invalid one is refused there."""
+    env = os.environ if env is None else env
+    key = (env.get("STT_SIGNING_KEY") or "").strip()
+    claims = _stack_auth().signed_claims(presented_token(headers, query), key, audience=AUDIENCES) if key else None
+    if claims and VARIANT_CLAIM in claims:
+        return ("church" if claims[VARIANT_CLAIM] == "church" else "stock"), "claim"
+    return default_variant(env), "default"
 
 
 def forward_headers(headers):
@@ -261,6 +351,7 @@ class Router:
         self.pids = pids or {}
         self.live = {n: 0 for n in self.names}
         self.default = default_engine(self.names)
+        self.variants = {v: 0 for v in VARIANTS}
         self.mic = None
 
     async def healthy(self):
@@ -284,7 +375,7 @@ class Router:
         out["lowres"] = {
             "service": "lowres-gpu", "engines": self.names, "default": self.default,
             "langs": {n: list(ENGINE_SPECS[n]["langs"] or ()) for n in self.names},
-            "live": dict(self.live), "info": infos,
+            "live": dict(self.live), "omni_connections_by_variant": dict(self.variants), "info": infos,
             "usage": await loop.run_in_executor(None, usage, self.pids)}
         return out
 
@@ -326,10 +417,14 @@ class Router:
 
     async def handle(self, ws):
         import websockets
-        which, why = route(ws.request.path, self.names)
+        url0 = urlparse(ws.request.path)
+        variant, _ = variant_for(ws.request.headers, parse_qs(url0.query))
+        which, why = route(ws.request.path, self.names, variant)
         if which is None:
-            await ws.close(code=CLOSE_BAD_REQUEST, reason=why[:120])
+            await ws.close(code=why[0], reason=why[1][:120])
             return
+        if ENGINE_SPECS[which]["langs"] is None:
+            self.variants[ENGINE_SPECS[which].get("variant", "stock")] += 1
         url = f"ws://{self.backends[which]}{ws.request.path}"
         protos = offered_protocols(ws.request.headers)
         self.live[which] += 1
@@ -432,6 +527,7 @@ class Engines:
 async def main():
     import websockets
     names = engines_from()
+    default_variant()
     wait_s = float(os.environ.get("LOWRES_WAIT_S", "600"))
     t0 = time.time()
     engines = Engines(names)

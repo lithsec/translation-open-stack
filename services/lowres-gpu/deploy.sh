@@ -1,36 +1,38 @@
 #!/usr/bin/env bash
-# Build lowres-gpu (lowres.py: omni-stt and krama-stt on one L4, behind one port) and deploy it to Cloud Run as
-# tagged revisions, scaled to zero.
+# Build lowres-gpu (lowres.py: Omnilingual stock and church-trained, and krama, on one L4 behind one port) and
+# deploy it to Cloud Run as one tagged revision, scaled to zero.
 #
 #   export PROJECT=my-project BASE_IMAGE=<an omni-stt image, by digest>
-#   ./deploy.sh build                 # Cloud Build: BASE_IMAGE + krama + this checkout's servers -> lowres-gpu:TAG
-#   VARIANT=stock  ./deploy.sh deploy # a tagged revision "stock"  (OMNI_CARD=omniASR_LLM_300M)
-#   VARIANT=church ./deploy.sh deploy # a tagged revision "church" (OMNI_CARD=$CHURCH_CARD)
-#   ./deploy.sh teardown              # delete the service (the image stays in the registry)
+#   ./deploy.sh build        # Cloud Build: BASE_IMAGE + krama + this checkout's servers -> lowres-gpu:TAG
+#   ./deploy.sh deploy       # one revision, tagged REVISION_TAG (shared), no traffic, min 0 / max MAX_INSTANCES
+#   ./deploy.sh teardown     # delete the service (the image stays in the registry)
 #
-# BASE_IMAGE: the omni-stt image to layer on (omni-stt's deploy.sh build, build-ft, build-voices). For the church
-# variant it must carry the fine-tuned card CHURCH_CARD (omniASR_LLM_300M_gc); the stock card is in every omni-stt
-# image, so one image built on the fine-tuned base serves both variants and OMNI_CARD picks. The fine-tuned weights
-# never leave the private registry: the build runs in Cloud Build, the image goes to the base's own repository,
-# and a public registry is refused.
+# BASE_IMAGE: the omni-stt image to layer on (omni-stt's deploy.sh build, build-ft, build-voices). With
+# omni-church in ENGINES it must carry the fine-tuned card CHURCH_CARD (omniASR_LLM_300M_gc); the stock card is in
+# every omni-stt image. The fine-tuned weights never leave the private registry: the build runs in Cloud Build,
+# the image goes to the base's own repository, and a public registry is refused. A public or stock-only build:
+# a stock base and ENGINES=omni,krama.
 #
-# deploy: every revision gets NO traffic and its own tag (VARIANT), min 0 / max MAX_INSTANCES (1) on one L4. The
-# first deploy creates the service; Cloud Run sends its main URL to that first revision (a service must route
-# somewhere), so create it with the stock variant. Later deploys are --no-traffic: the main URL stays where it is.
-# Tags are added with --tag, never --set-tags, and traffic is never moved. gcloud run deploy makes the new
-# revision the service's template; on this service that is harmless (each revision is complete), but note it.
+# Which Omnilingual variant hears a connection is the token's call (lowres.py: the signed "omni" claim; without
+# it LOWRES_OMNI_DEFAULT, stock by default), never the URL.
+#
+# deploy: the revision gets NO traffic and the tag REVISION_TAG. The first deploy creates the service; Cloud Run
+# sends its main URL to that first revision (a service must route somewhere). Later deploys are --no-traffic: the
+# main URL stays where it is. Tags are added with --tag, never --set-tags, and traffic is never moved. gcloud run
+# deploy makes the new revision the service's template; on this service that is harmless (each revision is
+# complete), but note it.
 #
 # Credentials: omni-stt's own secrets, so the tokens the app and the managed server already hold open this
 # service: SECRET (omni-stt-token) as STT_TOKEN, SIGNING_SECRET (omni-stt-signing-key) as STT_SIGNING_KEY,
 # NONPROFIT_SECRET (omni-stt-token-nonprofit) as STT_TOKEN_NONPROFIT. RUN_SA (omni-stt-run@PROJECT) reads them.
 #
-# Sizing (README "Sizing"): one L4, CPU (4) vCPU, MEMORY (16Gi). OMNI_STREAMS (8) omni /listen sockets,
-# OMNI_SPEAKERS (8) /speak sockets, KRAMA_STREAMS (16) krama streams, KRAMA_GPU_MEM_GB (6). --concurrency is
-# the sum plus 8, so a full engine answers with its own 4429 rather than Cloud Run's 429.
+# Sizing (README "Sizing"): one L4, CPU (6) vCPU, MEMORY (24Gi). OMNI_STREAMS (12) /listen sockets per Omnilingual
+# engine, OMNI_SPEAKERS (8) /speak sockets, KRAMA_STREAMS (16) krama streams, KRAMA_GPU_MEM_GB (6). --concurrency
+# is the sum plus 8, so a full engine answers with its own 4429 rather than Cloud Run's 429.
 #
 # Optional: SERVICE (lowres-gpu), REGION (us-east4), TAG (default: the git commit), IMAGE (default: lowres-gpu:TAG
-# in BASE_IMAGE's repository), ENGINES (omni,krama), CHURCH_CARD (omniASR_LLM_300M_gc), DEPLOY_FLAGS,
-# DRY_RUN=1 (print, run nothing).
+# in BASE_IMAGE's repository), ENGINES (omni,omni-church,krama), LOWRES_OMNI_DEFAULT (stock), CHURCH_CARD
+# (omniASR_LLM_300M_gc), DEPLOY_FLAGS, DRY_RUN=1 (print, run nothing).
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -50,12 +52,13 @@ SECRET="${SECRET:-omni-stt-token}"
 SIGNING_SECRET="${SIGNING_SECRET:-omni-stt-signing-key}"
 NONPROFIT_SECRET="${NONPROFIT_SECRET:-omni-stt-token-nonprofit}"
 RUN_SA="${RUN_SA:-omni-stt-run@$PROJECT.iam.gserviceaccount.com}"
-ENGINES="${ENGINES:-omni,krama}"
+ENGINES="${ENGINES:-omni,omni-church,krama}"
+LOWRES_OMNI_DEFAULT="${LOWRES_OMNI_DEFAULT:-stock}"
+REVISION_TAG="${REVISION_TAG:-shared}"
 CHURCH_CARD="${CHURCH_CARD:-omniASR_LLM_300M_gc}"
-STOCK_CARD="${STOCK_CARD:-omniASR_LLM_300M}"
-CPU="${CPU:-4}"
-MEMORY="${MEMORY:-16Gi}"
-OMNI_STREAMS="${OMNI_STREAMS:-8}"
+CPU="${CPU:-6}"
+MEMORY="${MEMORY:-24Gi}"
+OMNI_STREAMS="${OMNI_STREAMS:-12}"
 OMNI_SPEAKERS="${OMNI_SPEAKERS:-8}"
 KRAMA_STREAMS="${KRAMA_STREAMS:-16}"
 KRAMA_GPU_MEM_GB="${KRAMA_GPU_MEM_GB:-6}"
@@ -66,10 +69,10 @@ for v in OMNI_STREAMS OMNI_SPEAKERS KRAMA_STREAMS MAX_INSTANCES CPU; do
 done
 [[ "$KRAMA_GPU_MEM_GB" =~ ^[0-9]+(\.[0-9]+)?$ ]] || { echo "refusing: KRAMA_GPU_MEM_GB must be a number" >&2; exit 3; }
 [[ "$MEMORY" =~ ^[0-9]+Gi$ ]] || { echo "refusing: MEMORY must be like 16Gi" >&2; exit 3; }
-[[ "$ENGINES" =~ ^[a-z]+(,[a-z]+)*$ ]] || { echo "refusing: ENGINES must be names like omni,krama" >&2; exit 3; }
-for c in CHURCH_CARD STOCK_CARD; do
-  [[ "${!c}" =~ ^[A-Za-z0-9_]+$ ]] || { echo "refusing: $c must be a card name" >&2; exit 3; }
-done
+[[ "$ENGINES" =~ ^[a-z-]+(,[a-z-]+)*$ ]] || { echo "refusing: ENGINES must be names like omni,omni-church,krama" >&2; exit 3; }
+[[ "$CHURCH_CARD" =~ ^[A-Za-z0-9_]+$ ]] || { echo "refusing: CHURCH_CARD must be a card name" >&2; exit 3; }
+[[ "$LOWRES_OMNI_DEFAULT" =~ ^(stock|church)$ ]] || { echo "refusing: LOWRES_OMNI_DEFAULT must be stock or church" >&2; exit 3; }
+[[ "$REVISION_TAG" =~ ^[a-z][a-z0-9-]{0,40}$ ]] || { echo "refusing: REVISION_TAG must be a plain tag name" >&2; exit 3; }
 
 private_image() {
   # An Artifact Registry image, never a public registry: the base may carry fine-tuned weights, and krama is
@@ -132,40 +135,32 @@ case "${1:-}" in
       "$BASE_IMAGE" "$IMAGE" "$IMAGE" > "$ctx/cloudbuild.yaml"
     run gcloud builds submit "$ctx" --config "$ctx/cloudbuild.yaml" --project "$PROJECT" --region "${host%-docker.pkg.dev}"
     rm -rf "$ctx"
-    echo "built $IMAGE (deploy with IMAGE=<it, by digest> VARIANT=stock|church ./deploy.sh deploy)"
+    echo "built $IMAGE (deploy with IMAGE=<it, by digest> ./deploy.sh deploy)"
     ;;
   deploy)
     [ -n "$IMAGE" ] || IMAGE="$(image_default)"
     private_image "$IMAGE"
-    case "${VARIANT:-}" in
-      stock) card="$STOCK_CARD" ;;
-      church) card="$CHURCH_CARD" ;;
-      *) echo "refusing: set VARIANT=stock or VARIANT=church" >&2; exit 3 ;;
-    esac
     exists=0
     if [ "${DRY_RUN:-0}" != 1 ] && gcloud run services describe "$SERVICE" --project "$PROJECT" --region "$REGION" >/dev/null 2>&1; then
       exists=1
     fi
     traffic=(--no-traffic)
-    if [ "$exists" = 0 ] && [ "${DRY_RUN:-0}" != 1 ]; then
-      [ "$VARIANT" = stock ] || { echo "refusing: create $SERVICE with VARIANT=stock (its main URL goes to the first revision)" >&2; exit 3; }
-      traffic=()
-    fi
+    [ "$exists" = 0 ] && [ "${DRY_RUN:-0}" != 1 ] && traffic=()
     # --no-cpu-throttling: required with a GPU. --no-gpu-zonal-redundancy: cheaper and the smaller quota (as
     # omni-stt). --timeout 3600: Cloud Run's ceiling; clients open a new socket before it. --no-invoker-iam-check:
     # the engines check omni-stt's token themselves (a WebSocket client cannot attach a Google identity token).
     # The startup probe allows 4 minutes: both engines load at once (README "Cold start").
     run gcloud run deploy "$SERVICE" --project "$PROJECT" --region "$REGION" --image "$IMAGE" \
-      "${traffic[@]}" --tag "$VARIANT" \
+      "${traffic[@]}" --tag "$REVISION_TAG" \
       --service-account "$RUN_SA" \
       --gpu 1 --gpu-type nvidia-l4 --no-gpu-zonal-redundancy \
       --cpu "$CPU" --memory "$MEMORY" --no-cpu-throttling --cpu-boost \
       --min-instances 0 --max-instances "$MAX_INSTANCES" \
-      --concurrency $(( OMNI_STREAMS + OMNI_SPEAKERS + KRAMA_STREAMS + 8 )) --timeout 3600 --port 8080 \
+      --concurrency $(( 2 * OMNI_STREAMS + OMNI_SPEAKERS + KRAMA_STREAMS + 8 )) --timeout 3600 --port 8080 \
       --startup-probe "tcpSocket.port=8080,initialDelaySeconds=0,periodSeconds=2,timeoutSeconds=2,failureThreshold=120" \
-      --set-env-vars "^;^ENGINES=$ENGINES;OMNI_CARD=$card;OMNI__EDITION=both;OMNI__HT_VOICE=coqui;OMNI__ENDPOINT_MS=200;OMNI__MAX_UTTERANCE_S=10;OMNI__MIN_SPEECH_MS=1000;OMNI__CUT_ENDPOINT_MS=100;OMNI__STT_BATCH_MAX=8;OMNI__STT_BATCH_WAIT_MS=10;OMNI__STT_MAX_CONNECTIONS=$OMNI_STREAMS;OMNI__STT_MAX_SPEAKERS=$OMNI_SPEAKERS;KRAMA__STT_MAX_CONNECTIONS=$KRAMA_STREAMS;KRAMA__KRAMA_GPU_MEM_GB=$KRAMA_GPU_MEM_GB" \
+      --set-env-vars "^;^ENGINES=$ENGINES;LOWRES_OMNI_DEFAULT=$LOWRES_OMNI_DEFAULT;OMNI_MMAP=1;EDITION=both;HT_VOICE=coqui;ENDPOINT_MS=200;MAX_UTTERANCE_S=10;MIN_SPEECH_MS=1000;CUT_ENDPOINT_MS=100;STT_BATCH_MAX=8;STT_BATCH_WAIT_MS=10;OMNI__STT_MAX_CONNECTIONS=$OMNI_STREAMS;OMNI__STT_MAX_SPEAKERS=$OMNI_SPEAKERS;OMNI_CHURCH__STT_MAX_CONNECTIONS=$OMNI_STREAMS;OMNI_CHURCH__OMNI_CARD=$CHURCH_CARD;KRAMA__STT_MAX_CONNECTIONS=$KRAMA_STREAMS;KRAMA__KRAMA_GPU_MEM_GB=$KRAMA_GPU_MEM_GB" \
       --set-secrets "$(secrets)" \
-      --labels "managed-by=lowres-gpu-deploy,variant=$VARIANT,testing-only=true" \
+      --labels "managed-by=lowres-gpu-deploy,testing-only=true" \
       --no-invoker-iam-check --quiet ${DEPLOY_FLAGS:-}
     ;;
   stage)

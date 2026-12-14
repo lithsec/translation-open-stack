@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """services/lowres-gpu/lowres.py: which engine a connection reaches (lang= to the engine that hears it, the rest to
-omni), that the token, subprotocols and close codes pass through, /health only while every engine is up, /info,
-the per-engine environment, and the supervisor with two stand-in engine processes. deploy.sh's dry run.
+the Omnilingual variant its signed token's "omni" claim names, else LOWRES_OMNI_DEFAULT), that nothing unsigned
+picks the church-trained card, that the token, subprotocols and close codes pass through, /health only while every
+engine is up, /info, the per-engine environment, and the supervisor with stand-in engine processes. deploy.sh's
+dry run.
 
     python -m pytest tests/test_lowres_gpu.py
 
@@ -27,11 +29,15 @@ lowres = support.load("lowres_gpu", os.path.join(SVC, "lowres.py"))
 
 def test_engines_from():
     assert lowres.engines_from({}) == ["omni", "krama"]
+    assert lowres.engines_from({"ENGINES": "omni,omni-church,krama"}) == ["omni", "omni-church", "krama"]
     assert lowres.engines_from({"ENGINES": "krama"}) == ["krama"]
     assert lowres.engines_from({"ENGINES": " Omni + krama "}) == ["omni", "krama"]
     for bad in ("omni,lao2", "omni,omni", ","):
         with pytest.raises(SystemExit):
             lowres.engines_from({"ENGINES": bad})
+
+
+ALL = ["omni", "omni-church", "krama"]
 
 
 def test_route():
@@ -43,7 +49,7 @@ def test_route():
     assert lowres.route("/speak?voice=coqui", both) == ("omni", None)
     assert lowres.route("/listen", both) == ("omni", None)
     who, why = lowres.route("/listen?lang=lo&rate=16000", both)
-    assert who is None and "lang=lo" in why and "km" in why
+    assert who is None and why[0] == 4400 and "lang=lo" in why[1] and "km" in why[1]
     # krama alone: it is the default too (krama-stt's /listen with no query is Khmer).
     assert lowres.route("/listen", ["krama"]) == ("krama", None)
     assert lowres.route("/listen?lang=km", ["krama"]) == ("krama", None)
@@ -53,14 +59,61 @@ def test_route():
     assert lowres.route("/listen?langs=ht", ["omni"]) == ("omni", None)
 
 
+def test_route_by_variant():
+    assert lowres.route("/listen?langs=ht&transcribe=ht", ALL, "stock") == ("omni", None)
+    assert lowres.route("/listen?langs=ht&transcribe=ht", ALL, "church") == ("omni-church", None)
+    assert lowres.route("/listen?lang=km", ALL, "church") == ("krama", None)       # krama has one variant
+    assert lowres.route("/speak", ALL, "church") == ("omni", None)                 # the voices load in omni only
+    # A church connection on a stock-only service gets stock; a stock one on a church-only service is refused.
+    assert lowres.route("/listen?langs=ht", ["omni", "krama"], "church") == ("omni", None)
+    who, why = lowres.route("/listen?langs=ht", ["omni-church", "krama"], "stock")
+    assert who is None and why[0] == 4403
+
+
+def _tok(key, **extra):
+    import stack_auth
+    return stack_auth.sign(key, "lithos:org-1", 600, aud="omni-stt", extra=extra)
+
+
+def test_variant_comes_only_from_a_signed_claim():
+    from websockets.datastructures import Headers
+    env = {"STT_SIGNING_KEY": "k1", "STT_TOKEN": "static"}
+    v = lambda headers, query=None, e=env: lowres.variant_for(Headers(headers), query or {}, e)
+    assert v([("Authorization", "Bearer " + _tok("k1", omni="church"))]) == ("church", "claim")
+    assert v([("Authorization", "Bearer " + _tok("k1", omni="stock"))]) == ("stock", "claim")
+    assert v([("Authorization", "Bearer " + _tok("k1", omni="CHURCH"))]) == ("stock", "claim")   # only "church"
+    assert v([("Authorization", "Bearer " + _tok("k1"))]) == ("stock", "default")
+    assert v([("Sec-WebSocket-Protocol", "omni-stt, bearer." + _tok("k1", omni="church"))]) == ("church", "claim")
+    assert v([], {"token": [_tok("k1", omni="church")]}) == ("church", "claim")
+    # Signed with another key, expired, or not signed at all: never church.
+    assert v([("Authorization", "Bearer " + _tok("other", omni="church"))]) == ("stock", "default")
+    import stack_auth
+    old = stack_auth.sign("k1", "x", 60, now=1000, aud="omni-stt", extra={"omni": "church"})
+    assert v([("Authorization", "Bearer " + old)]) == ("stock", "default")
+    assert v([("Authorization", "Bearer static")]) == ("stock", "default")
+    assert v([("Authorization", "Bearer static")], {"omni": ["church"], "variant": ["church"]}) == ("stock", "default")
+    payload = _tok("k1", omni="stock").split(".")[0]
+    forged = _tok("k1", omni="church").split(".")[1]
+    assert v([("Authorization", f"Bearer {payload}.{forged}")]) == ("stock", "default")
+    # A report token (aud "report") is not a connection token.
+    rep = stack_auth.sign("k1", "pod:1", 600, aud="report", extra={"omni": "church"})
+    assert v([("Authorization", "Bearer " + rep)]) == ("stock", "default")
+    # The deployment's default serves tokens without the claim; a claim still wins.
+    church_env = dict(env, LOWRES_OMNI_DEFAULT="church")
+    assert v([("Authorization", "Bearer static")], e=church_env) == ("church", "default")
+    assert v([("Authorization", "Bearer " + _tok("k1", omni="stock"))], e=church_env) == ("stock", "claim")
+    with pytest.raises(SystemExit):
+        lowres.default_variant({"LOWRES_OMNI_DEFAULT": "gc"})
+
+
 def test_a_third_engine_is_one_entry(monkeypatch):
-    specs = dict(lowres.ENGINE_SPECS, lao={"port": 8083, "cmd": ["python", "server.py"], "dir": "/opt/lao",
+    specs = dict(lowres.ENGINE_SPECS, lao={"port": 8084, "cmd": ["python", "server.py"], "dir": "/opt/lao",
                                            "langs": ("lo",)})
     monkeypatch.setattr(lowres, "ENGINE_SPECS", specs)
-    names = lowres.engines_from({"ENGINES": "omni,krama,lao"})
+    names = lowres.engines_from({"ENGINES": "omni,omni-church,krama,lao"})
     assert lowres.route("/listen?lang=lo&rate=16000", names) == ("lao", None)
     assert lowres.route("/listen?lang=km", names) == ("krama", None)
-    assert lowres.route("/listen?langs=ht", names) == ("omni", None)
+    assert lowres.route("/listen?langs=ht", names, "church") == ("omni-church", None)
     # Two engines that hear one language would make routing a guess: refused.
     monkeypatch.setattr(lowres, "ENGINE_SPECS", dict(specs, lao=dict(specs["lao"], langs=("lo", "km"))))
     with pytest.raises(SystemExit):
@@ -68,14 +121,17 @@ def test_a_third_engine_is_one_entry(monkeypatch):
 
 
 def test_engine_env():
-    env = {"STT_TOKEN": "t", "OMNI_CARD": "c", "KRAMA__STT_MAX_CONNECTIONS": "12", "OMNI__STT_MAX_CONNECTIONS": "6",
-           "OMNI__EDITION": "both", "PORT": "8080"}
+    env = {"STT_TOKEN": "t", "KRAMA__STT_MAX_CONNECTIONS": "12", "OMNI__STT_MAX_CONNECTIONS": "6",
+           "OMNI_CHURCH__OMNI_CARD": "omniASR_LLM_300M_mine", "OMNI_CARD": "ignored", "PORT": "8080"}
     k = lowres.engine_env("krama", env)
     o = lowres.engine_env("omni", env)
+    c = lowres.engine_env("omni-church", env)
     assert k["STT_MAX_CONNECTIONS"] == "12" and k["STT_TOKEN"] == "t" and k["PORT"] == "8082"
-    assert "EDITION" not in k and not any("__" in x for x in k)
-    assert o["STT_MAX_CONNECTIONS"] == "6" and o["EDITION"] == "both" and o["PORT"] == "8081"
-    assert o["OMNI_CARD"] == "c"
+    assert not any("__" in x for x in k)
+    assert o["STT_MAX_CONNECTIONS"] == "6" and o["PORT"] == "8081" and o["OMNI_CARD"] == "omniASR_LLM_300M"
+    assert "STT_SERVE" not in o
+    assert c["OMNI_CARD"] == "omniASR_LLM_300M_mine" and c["STT_SERVE"] == "listen" and c["PORT"] == "8083"
+    assert "STT_MAX_CONNECTIONS" not in c and c["STT_TOKEN"] == "t"
 
 
 def test_forward_headers_carry_only_the_token():
@@ -120,8 +176,10 @@ async def _with_router(fn, close_krama=None, krama_healthy=True):
     import websockets
     seen = []
     o = await _engine("omni", seen)
+    c = await _engine("omni-church", seen)
     k = await _engine("krama", seen, close_krama, krama_healthy)
-    r = lowres.Router({"omni": f"127.0.0.1:{_port(o)}", "krama": f"127.0.0.1:{_port(k)}"})
+    r = lowres.Router({"omni": f"127.0.0.1:{_port(o)}", "omni-church": f"127.0.0.1:{_port(c)}",
+                       "krama": f"127.0.0.1:{_port(k)}"})
     front = await websockets.serve(r.handle, "127.0.0.1", 0, process_request=r.http,
                                    select_subprotocol=lowres.select_subprotocol)
     try:
@@ -129,6 +187,7 @@ async def _with_router(fn, close_krama=None, krama_healthy=True):
     finally:
         front.close()
         o.close()
+        c.close()
         k.close()
 
 
@@ -148,7 +207,7 @@ def test_routes_and_passes_everything_through():
         async with websockets.connect(f"ws://{addr}/listen?lang=km&rate=16000",
                                       additional_headers={"Authorization": "Bearer tok"}) as ws:
             assert json.loads(await ws.recv())["service"] == "krama"
-            assert r.live == {"omni": 0, "krama": 1}
+            assert r.live == {"omni": 0, "omni-church": 0, "krama": 1}
             await ws.send(b"\x01\x02")
             assert await ws.recv() == b"\x01\x02"
         async with websockets.connect(f"ws://{addr}/listen?langs=ht,en&transcribe=ht",
@@ -159,7 +218,23 @@ def test_routes_and_passes_everything_through():
         assert seen[1]["name"] == "omni" and seen[1]["path"] == "/listen?langs=ht,en&transcribe=ht"
         assert seen[1]["proto"] == "omni-stt"
         await asyncio.sleep(0.05)
-        assert r.live == {"omni": 0, "krama": 0}
+        assert r.live == {"omni": 0, "omni-church": 0, "krama": 0}
+
+    asyncio.run(_with_router(go))
+
+
+def test_church_claim_reaches_the_church_engine(monkeypatch):
+    import websockets
+    monkeypatch.setenv("STT_SIGNING_KEY", "k1")
+    monkeypatch.delenv("LOWRES_OMNI_DEFAULT", raising=False)
+
+    async def go(addr, seen, r):
+        for tok, want in ((_tok("k1", omni="church"), "omni-church"), (_tok("k1"), "omni"),
+                          ("static", "omni"), (_tok("k2", omni="church"), "omni")):
+            async with websockets.connect(f"ws://{addr}/listen?langs=ht&transcribe=ht",
+                                          additional_headers={"Authorization": f"Bearer {tok}"}) as ws:
+                assert json.loads(await ws.recv())["service"] == want, tok
+        assert r.variants == {"stock": 3, "church": 1}
 
     asyncio.run(_with_router(go))
 
@@ -190,7 +265,7 @@ def test_health_needs_every_engine_and_info_merges():
         info = json.loads(body)
         assert status == 200 and info["service"] == "omni" and info["auth"] == "Bearer t"   # omni's, as clients read it
         lr = info["lowres"]
-        assert lr["engines"] == ["omni", "krama"] and lr["langs"]["krama"] == ["km"]
+        assert lr["engines"] == ["omni", "omni-church", "krama"] and lr["langs"]["krama"] == ["km"]
         assert lr["info"]["krama"]["service"] == "krama" and "usage" in lr
         status, body = await loop.run_in_executor(None, _get, f"http://{addr}/info?engine=krama")
         assert status == 200 and json.loads(body)["service"] == "krama"
@@ -273,16 +348,13 @@ def test_deploy_dry_run():
     sh = os.path.join(SVC, "deploy.sh")
     out = subprocess.run(["bash", sh, "build"], env=env, capture_output=True, text=True, check=True).stdout
     assert "us-central1-docker.pkg.dev/proj/omni-stt/lowres-gpu:t1" in out and "--region us-central1" in out
-    out = subprocess.run(["bash", sh, "deploy"], env=dict(env, VARIANT="church"), capture_output=True, text=True,
-                         check=True).stdout
-    assert "--no-traffic --tag church" in out and "OMNI_CARD=omniASR_LLM_300M_gc" in out
+    out = subprocess.run(["bash", sh, "deploy"], env=env, capture_output=True, text=True, check=True).stdout
+    assert "--no-traffic --tag shared" in out and "OMNI_CHURCH__OMNI_CARD=omniASR_LLM_300M_gc" in out
+    assert "ENGINES=omni\\,omni-church\\,krama" in out and "LOWRES_OMNI_DEFAULT=stock" in out
     assert "--set-tags" not in out and "update-traffic" not in out
     assert "--max-instances 1" in out and "--min-instances 0" in out
-    out = subprocess.run(["bash", sh, "deploy"], env=dict(env, VARIANT="stock"), capture_output=True, text=True,
-                         check=True).stdout
-    assert "OMNI_CARD=omniASR_LLM_300M\\;" in out
-    for bad in ({"VARIANT": "x"}, {"VARIANT": "stock", "IMAGE": "ghcr.io/x/lowres-gpu:t"},
-                {"VARIANT": "stock", "KRAMA_STREAMS": "lots"}):
+    for bad in ({"IMAGE": "ghcr.io/x/lowres-gpu:t"}, {"KRAMA_STREAMS": "lots"}, {"LOWRES_OMNI_DEFAULT": "gc"},
+                {"REVISION_TAG": "Bad Tag"}):
         r = subprocess.run(["bash", sh, "deploy"], env=dict(env, **bad), capture_output=True, text=True)
         assert r.returncode == 3, bad
     r = subprocess.run(["bash", sh, "build"], env=dict(env, BASE_IMAGE="ghcr.io/x/omni-stt:t"), capture_output=True,

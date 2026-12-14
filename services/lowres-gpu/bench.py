@@ -1,0 +1,193 @@
+#!/usr/bin/env python3
+"""Replay Haitian Creole and Khmer to lowres-gpu together, in real time, and time what comes back.
+
+    STT_TOKEN=... python3 bench.py URL OUT.json --ht HT.16.raw --ht-streams N --km KM.24.raw --km-streams M
+                                   [--secs 120] [--ht-spacing 50] [--km-spacing 100] [--ht-texts TEXTS.json]
+
+URL: the service (https://...). HT: 16 kHz mono PCM16; KM: 24 kHz mono PCM16 (krama-stt's bench.py resamples it).
+Each stream sends 100 ms chunks at real time; stream i starts i * spacing seconds into its clip, so streams don't
+hear the same audio. All streams open together.
+
+  ht   /listen?langs=ht&transcribe=ht (omni-stt's protocol, as Live Translation opens it). Finals only (omni-stt
+       sends a piece's text when the piece ends): lag = arrival minus the piece's end in the audio.
+  km   /listen?lang=km&rate=16000 (krama-stt's protocol): krama-stt's bench.py stream(), committed and final lags
+       as that bench defines them.
+
+/info is polled every 2 s: GPU utilisation and memory, the container's memory, each engine's CPU, krama's
+batches. Writes no text and no audio, only lengths and times, unless --ht-texts names a local file for a hearing
+check (analyze-ready: {"log": {"o_ht": [inputTranscript messages with t in ms on the clip's clock]}}). Church
+audio and text never leave the machine this runs on.
+"""
+import asyncio
+import importlib.util
+import json
+import os
+import sys
+import time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+_spec = importlib.util.spec_from_file_location("krama_bench", os.path.join(HERE, "..", "krama-stt", "bench.py"))
+kb = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(kb)
+q = kb.q
+
+
+def load16(path, start_s, secs):
+    b = open(path, "rb").read()
+    a = int(start_s * 32000) & ~1
+    return b[a:a + int(secs * 32000) & ~1]
+
+
+async def ht_stream(url, token, pcm, keep_text=False):
+    import websockets
+    rec = {"msgs": [], "hello_s": []}
+    t = time.time()
+    try:
+        ws = await websockets.connect(url, additional_headers={"Authorization": f"Bearer {token}"},
+                                      max_size=1 << 20, open_timeout=120, ping_interval=None)
+        hello = json.loads(await ws.recv())
+        assert hello.get("type") == "hello", hello
+    except Exception as e:  # noqa: BLE001
+        rec["error"] = f"connect: {type(e).__name__}: {str(e)[:120]}"
+        rec["audio_s"] = 0
+        return rec
+    rec["hello_s"].append(round(time.time() - t, 3))
+    t0 = time.time()
+
+    async def reader():
+        try:
+            async for m in ws:
+                m = json.loads(m)
+                now = time.time() - t0
+                if m.get("type") == "inputTranscript":
+                    e = {"type": "final", "at": round(now, 3), "start_ms": m["start_ms"], "end_ms": m["end_ms"],
+                         "len": len(m.get("text", "")), "lang": m.get("lang")}
+                    if keep_text:
+                        e["text"] = m.get("text", "")
+                    rec["msgs"].append(e)
+                elif m.get("type") == "flushed":
+                    break
+                elif m.get("type") == "error":
+                    rec.setdefault("server_errors", []).append(str(m.get("detail"))[:80])
+        except Exception as e:  # noqa: BLE001
+            rec.setdefault("reader_errors", []).append(type(e).__name__)
+        if ws.close_code not in (None, 1000):
+            rec.setdefault("closes", []).append(ws.close_code)
+
+    rd = asyncio.ensure_future(reader())
+    sent, chunk = 0, 3200
+    while sent < len(pcm):
+        await asyncio.sleep(max(0, t0 + sent / 32000 - time.time()))
+        try:
+            await ws.send(pcm[sent:sent + chunk])
+        except Exception:  # noqa: BLE001
+            rec.setdefault("closes", []).append(ws.close_code)
+            break
+        sent += chunk
+    try:
+        await ws.send(json.dumps({"type": "flush"}))
+    except Exception:  # noqa: BLE001
+        pass
+    await asyncio.wait([rd], timeout=30)
+    await ws.close()
+    rec["audio_s"] = round(len(pcm) / 32000, 1)
+    return rec
+
+
+def ht_summary(recs):
+    fin = [m["at"] - m["end_ms"] / 1000 for r in recs for m in r["msgs"]]
+    return {"streams": len(recs), "hello_s": [h for r in recs for h in r["hello_s"]],
+            "errors": [r["error"] for r in recs if "error" in r] + [c for r in recs for c in r.get("closes", [])]
+            + [e for r in recs for e in r.get("server_errors", [])],
+            "final_lag_s": {"p50": q(fin, .5), "p90": q(fin, .9), "n": len(fin)}}
+
+
+def info_summary(rows, t_start, t_end):
+    rows = [r for r in rows if t_start <= r["at"] <= t_end and "lowres" in r]
+    if len(rows) < 2:
+        return {}
+    a, b = rows[0]["lowres"], rows[-1]["lowres"]
+    ua, ub = a["usage"], b["usage"]
+    dt = ub["t"] - ua["t"]
+    out = {"samples": len(rows), "live_max": {n: max(r["lowres"]["live"].get(n, 0) for r in rows) for n in b["live"]}}
+    if dt > 0:
+        out["cpu_cores"] = {n: round((ub["engines"][n]["cpu_s"] - ua["engines"][n]["cpu_s"]) / dt, 2)
+                            for n in ub["engines"]}
+        out["cpu_cores"]["all"] = round((ub["cpu_s"] - ua["cpu_s"]) / dt, 2)
+    g = [r["lowres"]["usage"]["gpu_util"] for r in rows if "gpu_util" in r["lowres"]["usage"]]
+    if g:
+        out["gpu_util_mean"] = round(sum(g) / len(g), 1)
+        out["gpu_util_max"] = max(g)
+        out["gpu_mem_mb_max"] = max(r["lowres"]["usage"].get("gpu_mem_mb", 0) for r in rows)
+    out["mem_mb_max"] = max(r["lowres"]["usage"].get("mem_mb", 0) for r in rows)
+    out["rss_mb_max"] = {n: max(r["lowres"]["usage"]["engines"][n]["rss_mb"] for r in rows) for n in ub["engines"]}
+    ka = a["info"].get("krama", {}).get("engine", {}).get("stats")
+    kz = b["info"].get("krama", {}).get("engine", {}).get("stats")
+    if ka and kz and kz["passes"] > ka["passes"]:
+        n = kz["passes"] - ka["passes"]
+        out["krama"] = {"mean_batch": round((kz["decodes"] - ka["decodes"]) / n, 2),
+                        "mean_pass_ms": round((kz["gpu_s"] - ka["gpu_s"]) / n * 1000, 1),
+                        "max_batch_seen": kz.get("max_batch_seen")}
+    return out
+
+
+async def poll_info(base, token, rows, stop):
+    import urllib.request
+    loop = asyncio.get_running_loop()
+    req = lambda: urllib.request.urlopen(urllib.request.Request(base + "/info", headers={"Authorization": f"Bearer {token}"}),
+                                         timeout=5).read()
+    while not stop.is_set():
+        try:
+            r = json.loads(await loop.run_in_executor(None, req))
+            r["at"] = time.time()
+            rows.append(r)
+        except Exception:  # noqa: BLE001
+            pass
+        try:
+            await asyncio.wait_for(stop.wait(), 2)
+        except asyncio.TimeoutError:
+            pass
+
+
+async def main():
+    url, out = sys.argv[1].rstrip("/"), sys.argv[2]
+    args = sys.argv[3:]
+    opt = lambda k, d: args[args.index(k) + 1] if k in args else d
+    secs = float(opt("--secs", 120))
+    nh, nk = int(opt("--ht-streams", 0)), int(opt("--km-streams", 0))
+    hs, ks = float(opt("--ht-spacing", 50)), float(opt("--km-spacing", 100))
+    hfrom, kfrom = float(opt("--ht-from", 0)), float(opt("--km-from", 0))
+    texts = opt("--ht-texts", None)
+    token = os.environ["STT_TOKEN"]
+    base = url.replace("wss://", "https://").replace("ws://", "http://")
+    ws_base = base.replace("https://", "wss://").replace("http://", "ws://")
+    ht_pcm = [load16(opt("--ht", ""), hfrom + i * hs, secs) for i in range(nh)]
+    km_pcm = [kb.load(opt("--km", ""), kfrom + i * ks, secs) for i in range(nk)]
+    rows, stop = [], asyncio.Event()
+    poller = asyncio.ensure_future(poll_info(base, token, rows, stop))
+    t_start = time.time()
+    tasks = [ht_stream(f"{ws_base}/listen?langs=ht&transcribe=ht", token, p, keep_text=bool(texts)) for p in ht_pcm]
+    tasks += [kb.stream(f"{ws_base}/listen?lang=km&rate=16000", token, p) for p in km_pcm]
+    recs = await asyncio.gather(*tasks)
+    t_end = time.time()
+    stop.set()
+    await poller
+    ht, km = recs[:nh], recs[nh:]
+    res = {"summary": {"ht": ht_summary(ht) if nh else None, "km": kb.summary(km) if nk else None,
+                       "info": info_summary(rows, t_start + 5, t_end - 5)},
+           "ht": [{k: v for k, v in r.items() if k != "msgs"} | {"msgs": [{k: v for k, v in m.items() if k != "text"}
+                                                                          for m in r["msgs"]]} for r in ht],
+           "km": km, "info_rows": [{"at": r["at"], "lowres": {k: v for k, v in r["lowres"].items() if k != "info"}
+                                    | {"krama_stats": r["lowres"]["info"].get("krama", {}).get("engine", {}).get("stats")}}
+                                   for r in rows if "lowres" in r]}
+    json.dump(res, open(out, "w"))
+    if texts and nh:
+        log = [{"type": "inputTranscript", "text": m["text"], "start_ms": m["start_ms"] + hfrom * 1000,
+                "end_ms": m["end_ms"] + hfrom * 1000, "t": round(m["at"] * 1000 + hfrom * 1000), "lang": m.get("lang")}
+               for m in ht[0]["msgs"]]
+        json.dump({"log": {"o_ht": log}}, open(texts, "w"), ensure_ascii=False)
+    print(json.dumps(res["summary"]))
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
