@@ -233,6 +233,7 @@ Silero VAD and VoxLingua107 are ✅ in both editions.
 | distil-large-v3 (`server/server.py`'s default `--asr-model`; `scripts/run.sh` overrides it with large-v3) | not used by `scripts/run.sh` | MIT | ✅ | [distil-whisper/distil-large-v3](https://huggingface.co/distil-whisper/distil-large-v3), [Systran/faster-distil-whisper-large-v3](https://huggingface.co/Systran/faster-distil-whisper-large-v3) |
 | **Omnilingual ASR 300M** (`omniASR_LLM_300M`, Meta) | recognition for fa, bn, ur, hi, sw, ht, km, lo | Apache 2.0 (code and models) | ✅ | [facebookresearch/omnilingual-asr](https://github.com/facebookresearch/omnilingual-asr): "Omnilingual ASR code and models are released under the Apache 2.0." Weights: [facebook/omniASR-LLM-300M](https://huggingface.co/facebook/omniASR-LLM-300M) (`apache-2.0`). |
 | **Omnilingual ASR 7B** (`omniASR_LLM_7B`, Meta) | km, lo and ro with `OMNI_LARGE=1` | Apache 2.0 (code and models) | ✅ | The same repository and statement as the 300M. |
+| **FastConformer Lao streaming** (`LuoYiSULIXAY/fastconformer-streaming-lao`, revision `58801301`) | live Lao in `services/lao-stt` (TEST ONLY, outside the stack) | CC-BY 4.0 | ⚠️ | Model card: `cc-by-4.0`; the repo is gated (accept its terms to download). Credit the author and the licence; the service converts it to ONNX (a format change) and carries the credit in its image (`LICENSE.model.txt`) and in [services/lao-stt/README.md](../services/lao-stt/README.md#licence). |
 
 ## 5. Translation
 

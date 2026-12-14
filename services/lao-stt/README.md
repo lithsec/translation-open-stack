@@ -1,0 +1,112 @@
+# lao-stt: live Lao speech recognition (TEST ONLY)
+
+A small CPU service that hears Lao as it is spoken. It runs the FastConformer Lao streaming model and speaks
+krama-stt's WebSocket protocol, so Live Translation's KramaStream drives it unchanged. It sits behind Live
+Translation's developer option **"Lao live test service (FastConformer Lao, testing only)"**, with Google Chirp 3
+behind it (Live Translation docs/decisions.md#lao-live-test-only).
+
+It is a test service. It is not in any preset or managed room, and it is off unless a room sets its address.
+
+## Method: F-stream
+
+The model is cache-aware: it hears audio in 1120 ms chunks with 1040 ms look-ahead, and keeps its state between
+chunks. The service feeds each chunk once and appends the new tokens. Nothing is decoded again. This is the method
+that won the 12-11 eval (lithos-evals eval/lo-km-batch-asr-1211, "F-stream + Pieces"): Lao lag p90 went from 25 s to
+5.6 s at a meaning tie, with CER +5 against the batch decode.
+
+- `fc_stream.py`: the stream. The log-mel is NeMo's own, in NumPy. The encoder runs as ONNX, with its caches carried
+  between chunks, and greedy RNNT decoding runs on the joint and decoder graphs. The last 3 output frames wait one
+  chunk, because their mel frames are not final yet.
+- `endpointer.py`: Silero VAD cuts, copied from krama-stt. An utterance ends at a 500 ms pause or at 12 s.
+- `server.py`: the socket. Each committed stretch of text is sent as it is decoded (`committed`), with the utterance
+  so far (`partial`), and a `final` at the end. Words in the last second before the 12 s cap are held until the cut,
+  so a cap never repeats words. At a pause or a cap, the stream is rewound to the snapshot at the cut and finished
+  there, so the final is the text of exactly the audio up to the cut.
+
+**Fidelity.** The ONNX port gives the same text as NeMo's own streaming code (the model card's `streaming.py`) on
+100 of 100 FLEURS Lao clips: finals, every partial and the cut ends. The encoder matches NeMo's to 5e-6. The image
+build checks both again (`export_onnx.py` check).
+
+## Protocol
+
+As krama-stt's. `GET /listen?lang=lo&rate=16000` as a WebSocket, with `Authorization: Bearer <token>` (omni-stt's
+tokens, `stack_auth.py`). The client sends PCM16 mono 16 kHz as binary frames, `{"type":"flush"}` to finish what is
+heard so far, and `{"type":"end"}` to finish and close.
+
+The server sends:
+- `hello`: service, langs, rate, chunk_ms, lookahead_ms, max_utterance_s, hold_from_s;
+- `committed`: utt, text, start_ms, end_ms;
+- `partial`: utt, text (the utterance so far), start_ms, end_ms, heard_ms;
+- `final`: utt, text, start_ms, end_ms, reason (`pause`, `cap` or `flush`);
+- `flushed`.
+
+Close codes: 4400 for a bad query, 4401 for a bad token, 4429 when the instance is full.
+
+`/health` and `/info` are plain HTTP.
+
+## Deploy
+
+```
+export PROJECT=lithos-talk
+FC_LAO_DIR=/path/to/fc-lao TAG=<tag> ./deploy.sh build
+TAG=<tag> SIGNING_SECRET=omni-stt-signing-key NONPROFIT_SECRET=omni-stt-token-nonprofit ./deploy.sh deploy
+./deploy.sh teardown
+```
+
+The model repo is gated, so the build does not download it. `FC_LAO_DIR` is a folder with the pinned
+`fastconformer-streaming-lao.nemo` and the card's `streaming.py`, downloaded once by a Hugging Face login that has
+accepted the repo's terms. Both are checked by hash here and again in the image. The image's first stage exports the
+ONNX graphs; the runtime stage holds only onnxruntime, NumPy and websockets.
+
+The service uses omni-stt's secrets through `--set-secrets`, so the token Live Translation already holds for the
+Omnilingual service opens it too.
+
+## Sizing and cost
+
+Cloud Run, us-east4: CPU only, 1 vCPU, 2 GiB, `--concurrency 4` (and `STT_MAX_CONNECTIONS=4`), min 0, max 2
+instances, 60-minute requests, CPU boost at start, request-based billing.
+
+Measured on 2026-12-11 with `bench.py`, replaying 100 FLEURS Lao test clips (public audio) joined with 1 s gaps, in
+real time from a Mac to the service:
+
+| | 1 vCPU, 1 stream | 1 vCPU, 4 streams | 2 vCPU, 1 stream | 2 vCPU, 4 streams |
+|---|---|---|---|---|
+| first words after speech starts, p50 / p90 | 1.19 / 1.24 s | 1.27 / 1.63 s | 1.15 / 1.20 s | 1.18 / 1.29 s |
+| committed text behind its audio, p50 / p90 | 0.29 / 0.57 s | 0.45 / 0.85 s | 0.26 / 0.53 s | 0.29 / 0.59 s |
+| final after the utterance's end, p50 | 0.57 s | 0.83 s | 0.57 s | 0.58 s |
+| CPU per stream (the service's `core/s` line) | 0.13 | 0.14-0.15 | 0.10 | 0.10 |
+
+"First words" includes the 1040 ms look-ahead the model needs; it is the floor of this method. A final waits for the
+0.5 s pause that ends an utterance. Connect to `hello` on a warm instance: 0.1-0.15 s.
+
+A dropped socket, reconnected at once and replayed from the last final (as Live Translation does), lost nothing.
+
+**Why 1 vCPU.** One stream is as fast on 1 vCPU as on 2. Four streams on one instance cost about 0.3 s at p90. A
+church room has one Lao stream, so 1 vCPU with room for four is the default (`CPU=2` for more headroom).
+
+**Cost** (request-based billing, us-east4 tier 1: $0.000024 per vCPU-second, $0.0000025 per GiB-second):
+- 1 vCPU / 2 GiB: about **$0.10 an hour** while any socket to the instance is open, for up to four streams.
+- 2 vCPU / 2 GiB: about $0.19 an hour.
+- Idle: **$0**. With min-instances 0 the service scales to zero, and with request-based billing an idle instance is
+  not billed before it does.
+- Requests and network are negligible: one socket a stream, about 115 MB of audio in an hour.
+
+When three or four streams are open, Cloud Run may start a second instance in advance (its scaling target is below
+the concurrency cap). It is billed only while it carries a socket, plus its start.
+
+**Cold start.** After the service had scaled to zero (Cloud Monitoring showed no instance for two minutes), a
+connection got its `hello` in **12.9 s**: the instance started, the model loaded in 9.6 s, and it was ready in
+11.4 s. That is under Live Translation's 15 s cold timeout, so the app holds the audio and sends it once `hello`
+arrives; nothing is lost, and words then appear as usual (1.1 s p50 on that run). The first sentence after a long
+idle is about 13 s late. A slower start hands the room to Chirp 3 until the service answers.
+
+## Licence
+
+The service code is this repository's licence.
+
+The model is **FastConformer Lao streaming** by LuoYiSULIXAY (`LuoYiSULIXAY/fastconformer-streaming-lao`, revision
+`588013019e5315d5fab95d6f1442ec0b57edd824`), licensed **CC-BY-4.0**
+(https://creativecommons.org/licenses/by/4.0/). The image converts it to ONNX (a format change only) and carries the
+attribution in `/opt/models/fc-lao/LICENSE.model.txt`. The model is built on NVIDIA NeMo's FastConformer.
+
+Silero VAD v6.2 (MIT) is fetched at build time and checked by hash.

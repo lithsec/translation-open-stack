@@ -73,6 +73,7 @@ your LAN.
 | Write a client | [docs/dev/protocol.md](docs/dev/protocol.md) |
 | Understand the server, or add a recogniser, translator or voice | [docs/dev/architecture.md](docs/dev/architecture.md), [docs/dev/adding-an-engine.md](docs/dev/adding-an-engine.md) |
 | Run the Omnilingual hearing services on Google Cloud Run | [services/omni-stt/README.md](services/omni-stt/README.md#one-click-setup-open-in-cloud-shell) |
+| Run the live Lao test recogniser (FastConformer Lao, CC-BY 4.0) on Cloud Run | [services/lao-stt/README.md](services/lao-stt/README.md) |
 | See what was tested and why it won | [docs/dev/model-evaluation.md](docs/dev/model-evaluation.md) (raw data in [eval/](eval/README.md)) |
 | Learn from what broke | [docs/dev/lessons-learned.md](docs/dev/lessons-learned.md) |
 
