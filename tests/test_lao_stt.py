@@ -13,6 +13,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SVC = os.path.join(HERE, "..", "services", "lao-stt")
 sys.path.insert(0, os.path.abspath(SVC))
 import endpointer as ep  # noqa: E402
+import fc_batch as fb  # noqa: E402
 import fc_stream as fs  # noqa: E402
 
 import importlib.util  # noqa: E402
@@ -379,6 +380,77 @@ def test_committed_text_survives_a_finish_that_would_rewrite_it():
     assert first and final.startswith(first)
 
 
+# ---------------------------------------------------------------- the batch engine (fc_batch.py)
+
+class _BatchJoint:
+    """A batched decoder+joint over tokens {0, 1, 2, blank 3}: each row's logits depend on its encoder frame's
+    value v and its last token, and the state carries a count of tokens emitted. v % 3 == 0: blank; 1: token 1
+    once (then blank); 2: token 2 runner-up behind blank by 2 nats (so a 3-nat penalty lets it through), then 0
+    after it. The state (1, n, 1) counts each row's tokens."""
+
+    def __init__(self):
+        self.calls = []
+
+    def run(self, _, feeds):
+        n = feeds["targets"].shape[0]
+        self.calls.append(n)
+        out = np.full((n, 4), -20.0, np.float32)
+        st = feeds["input_states_1"].copy()
+        for i in range(n):
+            v = int(feeds["encoder_outputs"][i, 0, 0])
+            last = int(feeds["targets"][i, 0])
+            out[i, 3] = 0.0
+            if last == 3 and v % 3 == 1:
+                out[i, 1] = 5.0
+            elif last == 3 and v % 3 == 2:
+                out[i, 2] = -2.0
+            elif last == 2:
+                out[i, 0] = 4.0
+            st[0, i, 0] += 1
+        return out.reshape(n, 1, 1, 4), None, st, st
+
+
+def _joint_model(penalty):
+    m = object.__new__(fs.Model)
+    m.blank, m.dec, m.blank_penalty = 3, _BatchJoint(), penalty
+    return m
+
+
+@pytest.mark.parametrize("penalty", [(0.0, 0.0, 0), (1.0, 3.0, 14)])
+def test_batched_greedy_gives_each_stream_what_greedy_gives_it_alone(penalty):
+    rng = np.random.default_rng(5)
+    encs = [np.repeat(rng.integers(0, 6, size=(1, t)).astype(np.float32), 512, 0) for t in (14, 9, 14, 1, 0)]
+    firsts = [0, 10, 28, 13, 3]
+    zero = np.zeros((1, 1, 1), np.float32)
+    lasts = [3, 1, 3, 2, 3]
+    m = _joint_model(penalty)
+    got = fs.Model.greedy_batch(m, encs, firsts, lasts, [(zero, zero)] * 5)
+    m1 = _joint_model(penalty)
+    for e, f, last, (out, last_b, st_b) in zip(encs, firsts, lasts, got):
+        out1, last1, st1 = fs.Model.greedy(m1, e, f, last, (zero, zero))
+        assert out == out1 and last_b == last1
+        np.testing.assert_array_equal(st_b[0], st1[0])
+    # Batched: one joint call per frame (and symbol step) for all rows, not one per row.
+    assert max(m.dec.calls) > 1 and len(m.dec.calls) < len(m1.dec.calls)
+
+
+def test_batch_engine_settings():
+    s = fb.settings({})
+    assert s["max_batch"] == 32 and s["batch_buckets"] == (1, 2, 4, 8, 16, 32)
+    assert s["decoder_device"] == "cuda" and not s["tf32"] and s["mem_gb"] == 0 and s["wait_ms"] == 0
+    s = fb.settings({"LAO_MAX_BATCH": "24", "LAO_DECODER_DEVICE": "cpu", "LAO_GPU_MEM_GB": "4", "LAO_TF32": "1"})
+    assert s["batch_buckets"] == (1, 2, 4, 8, 16, 24) and s["decoder_device"] == "cpu" and s["mem_gb"] == 4 and s["tf32"]
+    with pytest.raises(SystemExit):
+        fb.settings({"LAO_DECODER_DEVICE": "tpu"})
+    assert fb.bucket_of(3, (1, 2, 4, 8)) == 4 and fb.bucket_of(9, (1, 2, 4, 8)) == 9
+
+
+def test_engine_is_cpu_unless_batch_is_asked_for():
+    assert ls.engine_name({}) == "cpu" and ls.engine_name({"LAO_ENGINE": " Batch "}) == "batch"
+    with pytest.raises(SystemExit):
+        ls.engine_name({"LAO_ENGINE": "gpu"})
+
+
 # ---------------------------------------------------------------- the real stream, when an export is at hand
 
 @pytest.mark.skipif(not os.environ.get("LAO_STT_MODEL_DIR"), reason="set LAO_STT_MODEL_DIR to an export_onnx.py output")
@@ -418,6 +490,37 @@ def test_a_final_beam_keeps_the_live_text_greedy_and_re_decodes_only_the_final()
     s2.finish(len(a), beam=True)
     assert sum(e.shape[1] for e in s2.encs) == s2.out_frames
     assert isinstance(greedy, str) and all(0 <= k < m.blank for k in s2.ids)
+
+
+@pytest.mark.skipif(not os.environ.get("LAO_STT_MODEL_DIR"), reason="set LAO_STT_MODEL_DIR to an export_onnx.py output")
+def test_the_batch_engine_hears_what_the_cpu_stream_hears():
+    """Five streams at different points (first chunks beside later ones, an utterance's short last chunk), run
+    through one BatchEngine (on the CPU here: the same batches as on CUDA) with a gather window so their chunks
+    share passes: the same tokens as each stream alone on fc_stream, and the passes really were batched."""
+    m = fs.Model(os.environ["LAO_STT_MODEL_DIR"])
+    m.blank_penalty = (1.0, 3.0, 14)
+    eng = fb.BatchEngine(os.environ["LAO_STT_MODEL_DIR"], env={"LAO_BATCH_WAIT_MS": "50", "LAO_MAX_BATCH": "8"},
+                         log=lambda *_: None)
+    eng.m.blank_penalty = m.blank_penalty
+    rng = np.random.default_rng(11)
+    t = np.arange(16000 * 7) / 16000
+    clips = [(0.1 * np.sin(2 * np.pi * (150 + 40 * k) * t) * (np.sin(2 * np.pi * (0.9 + 0.2 * k) * t) > 0)
+              + 0.01 * rng.standard_normal(len(t))).astype(np.float32)[k * 8000:] for k in range(5)]
+    from concurrent.futures import ThreadPoolExecutor
+
+    def run(stream, a, end):
+        for i in range(0, len(a), 4000):
+            stream.push(a[i:i + 4000])
+            stream.advance()
+        stream.finish(end)
+        return stream.ids
+
+    ends = [len(a) - 3000 * k for k, a in enumerate(clips)]
+    with ThreadPoolExecutor(5) as pool:
+        got = list(pool.map(lambda k: run(fb.BatchStream(eng.m, eng), clips[k], ends[k]), range(5)))
+    want = [run(fs.Stream(m), a, e) for a, e in zip(clips, ends)]
+    assert got == want
+    assert eng.stats["max_batch_seen"] > 1
 
 
 # ---------------------------------------------------------------- tokens (omni-stt's)
@@ -479,6 +582,24 @@ def test_deploy_passes_the_decoding_settings_for_stock_fixed():
     for k, v in (("LAO_FINAL_BEAM", "8; rm"), ("LAO_BLANK_PENALTY", "1,3"), ("LAO_ONSET_RESET", "yes")):
         r = subprocess.run(["bash", os.path.join(SVC, "deploy.sh"), "deploy"], env=dict(env, **{k: v}), capture_output=True, text=True)
         assert r.returncode == 3
+
+
+def test_deploy_gpu_is_its_own_l4_service_on_the_batch_engine():
+    env = dict(os.environ, PROJECT="p-test", DRY_RUN="1", GPU="1", LAO_BLANK_PENALTY="1,3,14")
+    env.pop("TAG", None)
+    out = subprocess.run(["bash", os.path.join(SVC, "deploy.sh"), "deploy"], env=env, capture_output=True, text=True, check=True).stdout
+    assert out.startswith("+ gcloud run deploy lao-stt-gpu ")
+    assert "--gpu 1 --gpu-type nvidia-l4 --no-gpu-zonal-redundancy" in out and "--no-cpu-throttling" in out
+    assert "--min-instances 0 --max-instances 1 " in out and "--concurrency 40 " in out
+    assert "STT_MAX_CONNECTIONS=32@LAO_ENGINE=batch@LAO_GPU_MEM_GB=4@LAO_BLANK_PENALTY=1\\,3\\,14 " in out
+    assert "DECODE_THREADS" not in out and "-gpu --service-account" in out and "engine=batch" in out
+    out = subprocess.run(["bash", os.path.join(SVC, "deploy.sh"), "build"], env=dict(env, FC_LAO_DIR="/nonexistent"),
+                         capture_output=True, text=True)
+    assert out.returncode == 3   # the model must be staged first, GPU or not
+    # Never onto the CPU service live rooms use.
+    r = subprocess.run(["bash", os.path.join(SVC, "deploy.sh"), "deploy"], env=dict(env, SERVICE="lao-stt"),
+                       capture_output=True, text=True)
+    assert r.returncode == 3 and "lao-stt is the CPU service" in r.stderr
 
 
 def test_deploy_refuses_a_public_registry():
