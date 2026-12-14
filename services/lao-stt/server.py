@@ -54,7 +54,14 @@ import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
 
-import numpy as np
+# One BLAS/OpenMP thread, set before NumPy loads: the features' small matrix products gain nothing from more, and
+# OpenBLAS's spinning workers (one per visible core: 8 on Cloud Run's 4 vCPU GPU instance) cost the batch engine
+# ~0.6 of a core for one stream and ~2.8 cores for 8, enough for Cloud Run to refuse sockets past 8 (README, "GPU
+# engine"). The CPU engine (1 vCPU) is unchanged by it.
+for _v in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
+    os.environ.setdefault(_v, "1")
+
+import numpy as np  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 # stack_auth.py: beside this file in the image (deploy.sh stages it), ../../server in a checkout.
