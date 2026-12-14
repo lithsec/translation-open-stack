@@ -1,0 +1,51 @@
+# lowres-gpu without Omnilingual: the engines that need no omni-stt base (krama today; FastConformer Lao once its
+# GPU rework lands), on a plain Python image with PyPI's CUDA torch, built and kept in the service's own region.
+#
+#   ./deploy.sh build-slim    # Cloud Build in REGION: -> <REGION>-docker.pkg.dev/<PROJECT>/<REPO>/lowres-gpu:<TAG>-slim
+#
+# Why a second image: a cold start reads the image's files as the engines import and load. The Omnilingual base
+# is ~15 GB in us-central1; krama alone needs a few GB of it, and reading them from the service's own region,
+# from a smaller image, is most of what a cold start waits for (README "Cold start"). An engine list with omni
+# or omni-church needs the omni-based Dockerfile (deploy.sh build). Nothing private is in this image: the krama
+# checkpoint is a published one, cleared for everyone by the owner on 2026-12-14; it is still built only into a
+# private Artifact Registry repository, like every image here.
+#
+# Layout matches the omni-based image, so ENGINE_SPECS' paths serve both: krama in its own virtual environment at
+# /opt/krama/venv, its models under /opt/models/krama, the router at /opt/lowres/lowres.py on the system Python
+# (its only package is websockets), stack_auth.py beside krama's server (LOWRES_STACK_AUTH).
+#
+# A third engine (README "A third engine"): its venv, files and models here the same way, its name in ENGINES.
+ARG BASE_IMAGE=python:3.12-slim-bookworm@sha256:34386ef0cb081344d7ec1c103ba398e6e9f64e9ab3a1509accc92a4e24a07258
+FROM ${BASE_IMAGE}
+
+ENV PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1
+
+RUN useradd --uid 10001 --create-home stt && mkdir -p /opt/models/krama && chown stt /opt/models/krama
+
+# The router's one package, on the system Python.
+RUN pip install websockets==17.1
+
+# krama's packages (requirements.txt pins torch 2.8.0: PyPI's Linux wheel is the CUDA 12.8 build). Its own step,
+# before any code, so a code change reuses it.
+COPY krama/requirements.txt /opt/krama/requirements.txt
+RUN python -m venv /opt/krama/venv \
+ && /opt/krama/venv/bin/pip install -r /opt/krama/requirements.txt \
+ && /opt/krama/venv/bin/pip check
+
+COPY krama/ /opt/krama/
+USER stt
+ENV KRAMA_PT_DIR=/opt/models/krama/pt \
+    SILERO_PATH=/opt/models/krama/silero_vad.onnx
+RUN cd /opt/krama && HF_HUB_OFFLINE=0 HF_HOME=/opt/models/krama/hf /opt/krama/venv/bin/python server.py --fetch \
+ && du -sh /opt/models/krama/*
+
+COPY lowres.py /opt/lowres/lowres.py
+
+ENV PORT=8080 \
+    ENGINES=krama \
+    HF_HUB_OFFLINE=1 \
+    LOWRES_STACK_AUTH=/opt/krama
+EXPOSE 8080
+CMD ["python", "/opt/lowres/lowres.py"]

@@ -20,6 +20,10 @@ this engine answers them together.
   a few launches instead of ~2,000 Python-issued kernels. Capture needs a pass without host syncs: `encode` below
   is krama_asr.KramaKhmerASR.encode with the attention mask built from tensors (HF's create_bidirectional_mask
   checks values on the host). The graphs share one memory pool.
+- KRAMA_GRAPH_LAZY=1 (default): the graphs are captured AFTER the engine is ready, by the scheduler thread, one at
+  a time whenever no decode is waiting (largest first, as before), and a bucket without its graph yet runs eager
+  (exact either way). This takes the ~7 s of capture out of the cold start; a decode that arrives during a
+  capture waits for it (~0.35 s), only in the first seconds of an instance's life. 0: all captured before ready.
 - bf16: torch.autocast, as the eval measured (krama_asr.py keeps log-mel, the CTC head and the decoder in fp32).
 - Memory: KRAMA_GPU_MEM_GB caps this process's CUDA allocations (torch.cuda.set_per_process_memory_fraction), so
   krama can share an L4 with another model. The cap holds the graphs' pool and the largest bucket's activations.
@@ -86,6 +90,7 @@ def settings(env=None):
         "batch_buckets": tuple(buckets),
         "len_buckets": lens,
         "cuda_graph": (env.get("KRAMA_CUDA_GRAPH") or "1").strip() != "0",
+        "graph_lazy": (env.get("KRAMA_GRAPH_LAZY") or "1").strip() != "0",
         "bf16": (env.get("KRAMA_BF16") or "1").strip() != "0",
         "mem_gb": _env_float(env, "KRAMA_GPU_MEM_GB", 0.0),
     }
@@ -153,18 +158,23 @@ class KramaBatch:
     name = "batch"
 
     def __init__(self, model_dir=PT_DIR, device=None, env=None, log=print):
+        t0 = time.time()
+        phases = {}
         import torch
         self.torch = torch
         self.log = log
         self.cfg = settings(env)
         self.device = device or ("cuda" if torch.cuda.is_available() else "cpu")
-        t0 = time.time()
+        phases["torch"] = time.time() - t0
         k = load_krama_asr(model_dir)
+        phases["import"] = time.time() - t0 - sum(phases.values())
         if self.device == "cuda" and self.cfg["mem_gb"]:
             total = torch.cuda.get_device_properties(0).total_memory
             torch.cuda.set_per_process_memory_fraction(min(1.0, self.cfg["mem_gb"] * 2**30 / total))
+        phases["cuda"] = time.time() - t0 - sum(phases.values())
         self.model, self.tokens = k.load_model(model_dir, device=self.device)
         self.model.eval()
+        phases["model"] = time.time() - t0 - sum(phases.values())
         self.bf16 = self.cfg["bf16"] and self.device == "cuda"
         self.graphs = {}
         self.static = {}
@@ -172,15 +182,23 @@ class KramaBatch:
         self.q = queue.Queue()
         self.stats = {"passes": 0, "decodes": 0, "rows": 0, "padded_rows": 0, "gpu_s": 0.0, "eager": 0, "max_batch_seen": 0,
                       "wait_ms_sum": 0.0}
+        self.pending_graphs = []
+        self.graphs_s = 0.0
         self._warm()
+        phases["warm"] = time.time() - t0 - sum(phases.values())
         if self.device == "cuda" and self.cfg["cuda_graph"]:
-            self._capture()
+            self.pending_graphs = self._graph_keys()
+            if not self.cfg["graph_lazy"]:
+                self._capture()
         self.load_s = time.time() - t0
+        self.phases = {k_: round(v, 1) for k_, v in phases.items()}
+        log("start: " + ", ".join(f"{k_} {v:.1f}s" for k_, v in self.phases.items()))
         self.thread = threading.Thread(target=self._loop, name="krama-batch", daemon=True)
         self.thread.start()
         mem = torch.cuda.memory_reserved() / 2**30 if self.device == "cuda" else 0
+        lazy = f", {len(self.pending_graphs)} more captured once serving" if self.pending_graphs else ""
         log(f"{PT_REPO}@{PT_REVISION[:8]} on {self.device} ({'bf16' if self.bf16 else 'fp32'}) in {self.load_s:.1f}s; "
-            f"{len(self.graphs)} CUDA graphs; batch <= {self.cfg['max_batch']}; reserved {mem:.2f} GB")
+            f"{len(self.graphs)} CUDA graphs{lazy}; batch <= {self.cfg['max_batch']}; reserved {mem:.2f} GB")
 
     # ------------------------------------------------------------ passes
 
@@ -203,30 +221,52 @@ class KramaBatch:
         if self.device == "cuda":
             torch.cuda.synchronize()
 
-    def _capture(self):
-        """One graph per (batch bucket, length bucket), largest first, all in one memory pool."""
+    def _graph_keys(self):
+        """Every (batch bucket, length bucket), largest first: the first capture sizes the shared pool."""
+        return [(B, sec) for B in sorted(self.cfg["batch_buckets"], reverse=True)
+                for sec in sorted(self.cfg["len_buckets"], reverse=True)]
+
+    def _capture_one(self, B, sec):
         torch = self.torch
-        t0 = time.time()
+        L = int(sec * kl.SR)
         s = torch.cuda.Stream()
         s.wait_stream(torch.cuda.current_stream())
-        for B in sorted(self.cfg["batch_buckets"], reverse=True):
-            for sec in sorted(self.cfg["len_buckets"], reverse=True):
-                L = int(sec * kl.SR)
-                wav = torch.zeros(B, L, device=self.device)
-                lens = torch.full((B,), L, dtype=torch.long, device=self.device)
-                with torch.cuda.stream(s):
-                    for _ in range(2):   # warm-up on the side stream, as torch.cuda.graphs asks
-                        self._pass(wav, lens)
-                torch.cuda.current_stream().wait_stream(s)
-                g = torch.cuda.CUDAGraph()
-                with torch.cuda.graph(g, pool=self.pool):
-                    out = self._pass(wav, lens)
-                if self.pool is None:
-                    self.pool = g.pool()
-                self.graphs[(B, L)] = g
-                self.static[(B, L)] = (wav, lens, out)
-        torch.cuda.synchronize()
-        self.log(f"captured {len(self.graphs)} CUDA graphs in {time.time() - t0:.1f}s")
+        wav = torch.zeros(B, L, device=self.device)
+        lens = torch.full((B,), L, dtype=torch.long, device=self.device)
+        with torch.cuda.stream(s):
+            for _ in range(2):   # warm-up on the side stream, as torch.cuda.graphs asks
+                self._pass(wav, lens)
+        torch.cuda.current_stream().wait_stream(s)
+        g = torch.cuda.CUDAGraph()
+        # thread_local: another thread's CUDA call (the event loop's /info) can't invalidate this capture.
+        with torch.cuda.graph(g, pool=self.pool, capture_error_mode="thread_local"):
+            out = self._pass(wav, lens)
+        if self.pool is None:
+            self.pool = g.pool()
+        self.static[(B, L)] = (wav, lens, out)
+        self.graphs[(B, L)] = g
+
+    def _capture(self):
+        """Every pending graph now (KRAMA_GRAPH_LAZY=0: before the engine is ready)."""
+        t0 = time.time()
+        while self.pending_graphs:
+            self._capture_one(*self.pending_graphs.pop(0))
+        self.torch.cuda.synchronize()
+        self.graphs_s = time.time() - t0
+        self.log(f"captured {len(self.graphs)} CUDA graphs in {self.graphs_s:.1f}s")
+
+    def _capture_next(self):
+        """One pending graph, from the scheduler thread while no decode waits (KRAMA_GRAPH_LAZY=1)."""
+        t = time.time()
+        B, sec = self.pending_graphs.pop(0)
+        try:
+            self._capture_one(B, sec)
+            self.torch.cuda.synchronize()
+        except Exception as e:   # that bucket stays eager; the others still get theirs
+            self.log(f"graph ({B}, {sec}s) not captured: {type(e).__name__}: {str(e)[:120]}")
+        self.graphs_s += time.time() - t
+        if not self.pending_graphs:
+            self.log(f"captured {len(self.graphs)} CUDA graphs in {self.graphs_s:.1f}s, while serving")
 
     def run_batch(self, pcms):
         """Greedy CTC argmax of each float32 16 kHz array: a list of (argmax int32 array, valid frames)."""
@@ -268,7 +308,14 @@ class KramaBatch:
 
     def _loop(self):
         while True:
-            first = self.q.get()
+            if self.pending_graphs:
+                try:
+                    first = self.q.get_nowait()
+                except queue.Empty:
+                    self._capture_next()
+                    continue
+            else:
+                first = self.q.get()
             batch = [first]
             while len(batch) < self.cfg["max_batch"]:
                 try:
@@ -315,6 +362,8 @@ class KramaBatch:
         st["mean_wait_ms"] = round(st.pop("wait_ms_sum") / st["decodes"], 1) if st["decodes"] else 0
         st["queued"] = self.q.qsize()
         out = {"engine": "batch", "device": self.device, "bf16": self.bf16, "graphs": len(self.graphs),
+               "graphs_pending": len(self.pending_graphs), "graphs_s": round(self.graphs_s, 1),
+               "start_phases_s": getattr(self, "phases", {}),
                "max_batch": self.cfg["max_batch"], "len_buckets": list(self.cfg["len_buckets"]),
                "load_s": round(self.load_s, 1), "stats": st}
         if self.device == "cuda":

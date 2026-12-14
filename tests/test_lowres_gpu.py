@@ -2,8 +2,8 @@
 """services/lowres-gpu/lowres.py: which engine a connection reaches (lang= to the engine that hears it, the rest to
 the Omnilingual variant its signed token's "omni" claim names, else LOWRES_OMNI_DEFAULT), that nothing unsigned
 picks the church-trained card, that the token, subprotocols and close codes pass through, /health only while every
-engine is up, /info, the per-engine environment, and the supervisor with stand-in engine processes. deploy.sh's
-dry run.
+engine is up, per-engine readiness (the port opens at once, a loading engine's requests are held, the others
+served), /info, the per-engine environment, and the supervisor with stand-in engine processes. deploy.sh's dry run.
 
     python -m pytest tests/test_lowres_gpu.py
 
@@ -172,14 +172,14 @@ def _port(server):
     return server.sockets[0].getsockname()[1]
 
 
-async def _with_router(fn, close_krama=None, krama_healthy=True):
+async def _with_router(fn, close_krama=None, krama_healthy=True, warming=False, hold=None):
     import websockets
     seen = []
     o = await _engine("omni", seen)
     c = await _engine("omni-church", seen)
     k = await _engine("krama", seen, close_krama, krama_healthy)
     r = lowres.Router({"omni": f"127.0.0.1:{_port(o)}", "omni-church": f"127.0.0.1:{_port(c)}",
-                       "krama": f"127.0.0.1:{_port(k)}"})
+                       "krama": f"127.0.0.1:{_port(k)}"}, warming=warming, hold=hold)
     front = await websockets.serve(r.handle, "127.0.0.1", 0, process_request=r.http,
                                    select_subprotocol=lowres.select_subprotocol)
     try:
@@ -275,6 +275,68 @@ def test_health_needs_every_engine_and_info_merges():
     asyncio.run(_with_router(go, krama_healthy=False))
 
 
+def test_health_target():
+    names = ["omni", "krama"]
+    assert lowres.health_target("/health", names) is None
+    assert lowres.health_target("/health?engine=krama", names) == "krama"
+    assert lowres.health_target("/health/krama", names) == "krama"
+    assert lowres.health_target("/health/krama/?wait=0", names) == "krama"
+    assert lowres.health_target("/health?lang=km", names) == "krama"
+    assert lowres.health_target("/health?lang=KM&wait=0", names) == "krama"
+    assert lowres.health_target("/health?engine=lao", names) == ""
+    assert lowres.health_target("/health?lang=lo", names) == ""
+    assert lowres.health_target("/health?engine=omni-church", names) == ""
+    assert lowres.hold_s({}) == 90.0 and lowres.hold_s({"LOWRES_HOLD_S": "5"}) == 5.0
+    assert lowres.hold_s({"LOWRES_HOLD_S": "x"}) == 90.0
+
+
+def test_a_loading_engine_is_held_and_the_others_served():
+    import websockets
+
+    async def go(addr, seen, r):
+        loop = asyncio.get_running_loop()
+        get = lambda path: loop.run_in_executor(None, _get, f"http://{addr}{path}")   # noqa: E731
+        # Nothing ready: every probe that doesn't wait says what is loading; /info is never held.
+        assert await get("/health?wait=0") == (503, "warming: omni,omni-church,krama\n")
+        assert await get("/health?engine=krama&wait=0") == (503, "warming: krama\n")
+        status, body = await get("/info")
+        lr = json.loads(body)["lowres"]
+        assert status == 200 and lr["ready"] == {"omni": False, "omni-church": False, "krama": False}
+        assert lr["info"]["krama"] == {"warming": True}
+        # Held past LOWRES_HOLD_S (0.3 s here): 503 for a probe, 1013 for a socket, nothing reaches the engine.
+        assert await get("/health/krama") == (503, "warming: krama\n")
+        async with websockets.connect(f"ws://{addr}/listen?lang=km") as ws:
+            with pytest.raises(websockets.ConnectionClosed):
+                await ws.recv()
+            assert ws.close_code == 1013 and "loading" in ws.close_reason
+        assert seen == []
+        # krama ready, Omnilingual still loading: krama is served and probes as ready; the whole service doesn't.
+        r.ready("krama")
+        assert await get("/health?engine=krama&wait=0") == (200, "ok\n")
+        assert await get("/health?lang=km") == (200, "ok\n")
+        assert (await get("/health?wait=0"))[0] == 503
+        async with websockets.connect(f"ws://{addr}/listen?lang=km&rate=16000") as ws:
+            assert json.loads(await ws.recv())["service"] == "krama"
+        assert json.loads((await get("/info"))[1])["lowres"]["ready"]["krama"] is True
+        # A socket that arrives while its engine loads waits for it (open, no hello), then reaches it.
+        r.hold = 5
+
+        async def late():
+            async with websockets.connect(f"ws://{addr}/listen?langs=ht&transcribe=ht") as ws:
+                return json.loads(await ws.recv())["service"]
+
+        held = asyncio.ensure_future(late())
+        probe = asyncio.ensure_future(get("/health"))
+        await asyncio.sleep(0.3)
+        assert not held.done() and not probe.done()
+        r.ready("omni")
+        r.ready("omni-church")
+        assert await held == "omni"
+        assert await probe == (200, "ok\n")
+
+    asyncio.run(_with_router(go, warming=True, hold=0.3))
+
+
 # ---------------------------------------------------------------- the supervisor, end to end
 
 STAND_IN = textwrap.dedent("""
@@ -322,7 +384,7 @@ def test_supervisor_starts_both_and_routes(tmp_path):
         lines = []
         for line in p.stdout:
             lines.append(line)
-            if "ready on" in line:
+            if "all up" in line:
                 break
         assert any("[lowres] omni up" in x for x in lines) and any("[lowres] krama up" in x for x in lines)
 
@@ -331,6 +393,32 @@ def test_supervisor_starts_both_and_routes(tmp_path):
                 return json.loads(await ws.recv())
 
         assert asyncio.run(go()) == {"service": "krama", "max": "12"}
+    finally:
+        p.terminate()
+        p.wait(10)
+
+
+def test_supervisor_opens_the_port_at_once_and_serves_each_engine_when_ready(tmp_path):
+    """krama loads in 0.3 s, omni in 4 s: the port is open before either, krama is served (and probes ready) while
+    omni still loads, and the whole-service /health answers once omni is up too."""
+    import websockets
+    port, p = _supervise(tmp_path, {"OMNI__LOAD_S": "4"})
+    try:
+        for line in p.stdout:
+            if "listening on" in line:
+                break
+        base = f"http://127.0.0.1:{port}"
+        assert _get(f"{base}/health?wait=0")[0] == 503
+        assert _get(f"{base}/health?engine=krama")[0] == 200    # held the ~0.3 s krama takes, then ready
+
+        async def go():
+            async with websockets.connect(f"ws://127.0.0.1:{port}/listen?lang=km") as ws:
+                return json.loads(await ws.recv())
+
+        assert asyncio.run(go())["service"] == "krama"
+        assert _get(f"{base}/health?wait=0") == (503, "warming: omni\n")
+        assert json.loads(_get(f"{base}/info")[1])["lowres"]["ready"] == {"omni": False, "krama": True}
+        assert _get(f"{base}/health")[0] == 200                  # held until omni is up
     finally:
         p.terminate()
         p.wait(10)
@@ -348,11 +436,23 @@ def test_deploy_dry_run():
     sh = os.path.join(SVC, "deploy.sh")
     out = subprocess.run(["bash", sh, "build"], env=env, capture_output=True, text=True, check=True).stdout
     assert "us-central1-docker.pkg.dev/proj/omni-stt/lowres-gpu:t1" in out and "--region us-central1" in out
-    out = subprocess.run(["bash", sh, "deploy"], env=env, capture_output=True, text=True, check=True).stdout
+    out = subprocess.run(["bash", sh, "deploy"], env=dict(env, ENGINES="omni,omni-church,krama"), capture_output=True,
+                         text=True, check=True).stdout
     assert "--no-traffic --tag shared" in out and "OMNI_CHURCH__OMNI_CARD=omniASR_LLM_300M_gc" in out
     assert "ENGINES=omni\\,omni-church\\,krama" in out and "LOWRES_OMNI_DEFAULT=stock" in out
+    assert "--cpu 6 --memory 24Gi" in out and "--concurrency 64" in out
     assert "--set-tags" not in out and "update-traffic" not in out
     assert "--max-instances 1" in out and "--min-instances 0" in out
+    # The default (owner, 2026-12-14): krama only, on the instance size the managed server's price assumes.
+    out = subprocess.run(["bash", sh, "deploy"], env=env, capture_output=True, text=True, check=True).stdout
+    assert "ENGINES=krama\\;KRAMA__STT_MAX_CONNECTIONS=24" in out and "OMNI" not in out
+    assert "--cpu 4 --memory 16Gi" in out and "--concurrency 32" in out and "--no-traffic --tag shared" in out
+    out = subprocess.run(["bash", sh, "build-slim"], env=dict(env, REGION="us-east4"), capture_output=True, text=True,
+                         check=True).stdout
+    assert "us-east4-docker.pkg.dev/proj/omni-stt/lowres-gpu:t1-slim" in out and "--region us-east4" in out
+    r = subprocess.run(["bash", sh, "deploy"], capture_output=True, text=True,
+                       env=dict(env, ENGINES="omni,krama", IMAGE="us-east4-docker.pkg.dev/proj/omni-stt/lowres-gpu:t1-slim"))
+    assert r.returncode == 3 and "slim" in r.stderr
     for bad in ({"IMAGE": "ghcr.io/x/lowres-gpu:t"}, {"KRAMA_STREAMS": "lots"}, {"LOWRES_OMNI_DEFAULT": "gc"},
                 {"REVISION_TAG": "Bad Tag"}):
         r = subprocess.run(["bash", sh, "deploy"], env=dict(env, **bad), capture_output=True, text=True)

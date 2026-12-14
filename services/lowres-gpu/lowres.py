@@ -33,14 +33,27 @@ subprotocols reach the engine unchanged, so each engine checks the token itself 
 STT_SIGNING_KEY, STT_TOKEN_NONPROFIT), and its close code and reason come back to the client as sent (4401,
 4429, ...). Frames are relayed both ways as they arrive.
 
-    GET /health   200 only while every engine answers its own /health
-    GET /info     the default engine's /info (what omni's clients read), plus "lowres": the engines, their own
-                  /info, live connections per engine, and the container's GPU, CPU and memory use.
-                  /info?engine=<name> is that engine's own /info, unchanged.
+COLD START: the port opens at once, before any engine is up, and each engine is served as soon as IT is ready
+(its own /health answers), not when every engine is. A request for an engine that is still loading is HELD
+until it is ready (LOWRES_HOLD_S, 90 s; the clients' own waits are shorter: the managed server's 45 s, the
+app's 40 s), then answered as if the engine had been up all along: Cloud Run held requests the same way while
+the port was closed, so a client that waited for a cold service before waits the same way now, just not for
+the engines it doesn't use. Past LOWRES_HOLD_S a held /health answers 503 "warming" and a held WebSocket is
+closed 1013 (try again later); the clients fall back to their other hearer for both.
+
+    GET /health                200 once every engine in ENGINES is ready and answers its own /health (held
+                               while any is loading)
+    GET /health?engine=krama   that engine only (also /health/krama, and /health?lang=km for the engine that
+                               hears km): what a client of one engine should ask, so another engine's load
+                               never delays it. ?wait=0: answer at once (503 "warming: krama" while loading).
+    GET /info     the default engine's /info (what omni's clients read), plus "lowres": the engines, which are
+                  ready (and when they came up), their own /info, live connections per engine, and the
+                  container's GPU, CPU and memory use. Never held. /info?engine=<name> is that engine's own
+                  /info, unchanged (held while it loads).
     GET /mic      omni's test page
 
-The port opens only once every engine is up (each opens its own port only once its models are warm), so Cloud
-Run's startup probe passes when the whole service can hear. If any engine exits, the others are stopped and the
+Cloud Run's startup probe (a TCP check on the port) passes at once, so the instance takes requests from its
+first second. If any engine exits, or is not ready within LOWRES_WAIT_S, the others are stopped and the
 container exits non-zero; Cloud Run starts a new one.
 
 Per-engine settings: a variable named <ENGINE>__<NAME> (two underscores; omni-church is OMNI_CHURCH__) reaches
@@ -52,8 +65,8 @@ Adding an engine (README.md, "A third engine"): one entry in ENGINE_SPECS (its c
 and the lang= codes it hears), its files and models in the image (Dockerfile), and its name in ENGINES.
 
 Environment: PORT (8080), ENGINES, LOWRES_OMNI_DEFAULT (stock), LOWRES_WAIT_S (600: how long the engines may
-take to come up), <ENGINE>_CMD / <ENGINE>_DIR (override an engine's command and directory: tests and a laptop
-run), LOWRES_STACK_AUTH (the directory holding stack_auth.py, default /opt/stt).
+take to come up), LOWRES_HOLD_S (90: how long a request waits for a loading engine), <ENGINE>_CMD /
+<ENGINE>_DIR (override an engine's command and directory: tests and a laptop run), LOWRES_STACK_AUTH (the directory holding stack_auth.py, default /opt/stt).
 """
 import asyncio
 import json
@@ -71,6 +84,8 @@ AUTH_PROTOCOL = "omni-stt"          # omni's: picked when a browser offers it
 CLOSE_BAD_REQUEST = 4400
 CLOSE_FORBIDDEN = 4403              # omni-stt's code for a token this server will not serve
 CLOSE_UPSTREAM = 1011               # the chosen engine refused the handshake or is gone
+CLOSE_WARMING = 1013                # the chosen engine is still loading after LOWRES_HOLD_S: try again later
+DEFAULT_HOLD_S = 90.0
 MAX_FRAME_BYTES = 1 << 20           # each engine enforces its own (lower) limit
 
 # The engines this image can run. port: the engine's own, on localhost. langs: the lang= codes of krama-stt's
@@ -187,6 +202,33 @@ def route(path, names, variant="stock"):
             return None, (CLOSE_FORBIDDEN, "this service serves church-trained models only")
         return None, (CLOSE_BAD_REQUEST, "name a language: /listen?lang=<code>")
     return d, None
+
+
+def health_target(path, names):
+    """A /health request -> (engine name, or None for every engine, or "" for a request naming no engine here).
+    /health?engine=<name>, /health/<name> and /health?lang=<code> (the engine that hears it) name one."""
+    url = urlparse(path)
+    q = parse_qs(url.query, keep_blank_values=True)
+    rest = url.path[len("/health"):].strip("/")
+    want = (rest or (q.get("engine") or [""])[0] or "").strip().lower()
+    if want:
+        return want if want in names else ""
+    lang = ((q.get("lang") or [""])[0] or "").strip().lower()
+    if lang:
+        for n in names:
+            if lang in (ENGINE_SPECS[n]["langs"] or ()):
+                return n
+        return ""
+    return None
+
+
+def hold_s(env=None):
+    env = os.environ if env is None else env
+    try:
+        v = float((env.get("LOWRES_HOLD_S") or "").strip())
+        return v if v >= 0 else DEFAULT_HOLD_S
+    except ValueError:
+        return DEFAULT_HOLD_S
 
 
 def presented_token(headers, query):
@@ -344,8 +386,10 @@ def usage(pids):
 # ---------------------------------------------------------------- the router
 
 class Router:
-    def __init__(self, backends, pids=None):
-        """backends: {engine name: "host:port"}, in ENGINES order."""
+    def __init__(self, backends, pids=None, warming=False, hold=None):
+        """backends: {engine name: "host:port"}, in ENGINES order. warming: the engines are still loading (main()
+        marks each ready() as its /health first answers); otherwise they are taken as up. hold: seconds a request
+        waits for a loading engine (LOWRES_HOLD_S)."""
         self.backends = dict(backends)
         self.names = list(backends)
         self.pids = pids or {}
@@ -353,10 +397,44 @@ class Router:
         self.default = default_engine(self.names)
         self.variants = {v: 0 for v in VARIANTS}
         self.mic = None
+        self.hold = hold_s() if hold is None else hold
+        self.t0 = time.time()
+        self.up_s = {}
+        self._ready = {n: asyncio.Event() for n in self.names}
+        if not warming:
+            for n in self.names:
+                self.ready(n)
 
-    async def healthy(self):
+    def ready(self, name):
+        """Engine `name` answers its /health: serve it from now on."""
+        if not self._ready[name].is_set():
+            self.up_s[name] = round(time.time() - self.t0, 1)
+            self._ready[name].set()
+
+    def is_ready(self, name):
+        return self._ready[name].is_set()
+
+    async def wait_ready(self, names, hold=None):
+        """True once every engine in `names` is ready; False if that takes longer than `hold` seconds."""
+        hold = self.hold if hold is None else hold
+        pending = [n for n in names if not self._ready[n].is_set()]
+        if not pending:
+            return True
+        if hold <= 0:
+            return False
+        try:
+            await asyncio.wait_for(asyncio.gather(*(self._ready[n].wait() for n in pending)), hold)
+            return True
+        except asyncio.TimeoutError:
+            return False
+
+    def warming(self, names=None):
+        return [n for n in (names or self.names) if not self._ready[n].is_set()]
+
+    async def healthy(self, names=None):
         loop = asyncio.get_running_loop()
-        oks = await asyncio.gather(*(loop.run_in_executor(None, http_ok, a) for a in self.backends.values()))
+        names = names or self.names
+        oks = await asyncio.gather(*(loop.run_in_executor(None, http_ok, self.backends[n]) for n in names))
         return all(oks)
 
     async def info(self, headers):
@@ -370,11 +448,15 @@ class Router:
             except Exception as e:  # noqa: BLE001 (an engine that cannot answer is reported, not fatal)
                 return {"error": type(e).__name__}
 
-        infos = dict(zip(self.names, await asyncio.gather(*(one(n) for n in self.names))))
+        up = [n for n in self.names if self.is_ready(n)]
+        got = dict(zip(up, await asyncio.gather(*(one(n) for n in up))))
+        infos = {n: got.get(n, {"warming": True}) for n in self.names}
         out = dict(infos.get(self.default) or {}) if self.default else {}
         out["lowres"] = {
             "service": "lowres-gpu", "engines": self.names, "default": self.default,
             "langs": {n: list(ENGINE_SPECS[n]["langs"] or ()) for n in self.names},
+            "ready": {n: self.is_ready(n) for n in self.names}, "up_s": dict(self.up_s),
+            "since_start_s": round(time.time() - self.t0, 1),
             "live": dict(self.live), "omni_connections_by_variant": dict(self.variants), "info": infos,
             "usage": await loop.run_in_executor(None, usage, self.pids)}
         return out
@@ -382,8 +464,15 @@ class Router:
     async def http(self, connection, request):
         url = urlparse(request.path)
         path = url.path
-        if path == "/health":
-            if await self.healthy():
+        if path == "/health" or path.startswith("/health/"):
+            which = health_target(request.path, self.names)
+            if which == "":
+                return connection.respond(HTTPStatus.NOT_FOUND, "no such engine here\n")
+            names = [which] if which else self.names
+            wait = (parse_qs(url.query).get("wait") or [""])[0].strip()
+            if not await self.wait_ready(names, 0 if wait == "0" else None):
+                return connection.respond(HTTPStatus.SERVICE_UNAVAILABLE, f"warming: {','.join(self.warming(names))}\n")
+            if await self.healthy(names):
                 return connection.respond(HTTPStatus.OK, "ok\n")
             return connection.respond(HTTPStatus.SERVICE_UNAVAILABLE, "an engine is down\n")
         if path == "/info":
@@ -391,6 +480,8 @@ class Router:
             if want:
                 if want not in self.backends:
                     return connection.respond(HTTPStatus.NOT_FOUND, f"no engine {want[:16]} here\n")
+                if not await self.wait_ready([want]):
+                    return connection.respond(HTTPStatus.SERVICE_UNAVAILABLE, f"warming: {want}\n")
                 try:
                     status, body = await asyncio.get_running_loop().run_in_executor(
                         None, http_get, self.backends[want], "/info", forward_headers(request.headers))
@@ -403,6 +494,8 @@ class Router:
             resp.headers["Cache-Control"] = "no-store"
             return resp
         if path == "/mic" and "omni" in self.backends:
+            if self.mic is None and not await self.wait_ready(["omni"]):
+                return connection.respond(HTTPStatus.SERVICE_UNAVAILABLE, "warming: omni\n")
             if self.mic is None:
                 try:
                     _, self.mic = await asyncio.get_running_loop().run_in_executor(
@@ -429,6 +522,11 @@ class Router:
         protos = offered_protocols(ws.request.headers)
         self.live[which] += 1
         try:
+            # A loading engine: the socket waits (open, no hello yet) until it is ready, as it would have waited
+            # for Cloud Run to open the port.
+            if not await self.wait_ready([which]):
+                await ws.close(code=CLOSE_WARMING, reason=f"the {which} engine is still loading")
+                return
             try:
                 up = await websockets.connect(url, additional_headers=forward_headers(ws.request.headers),
                                               subprotocols=protos or None, max_size=None,
@@ -524,6 +622,25 @@ class Engines:
                     p.kill()
 
 
+async def watch_up(router, names, exited, wait_s, t0):
+    """Marks each engine ready as its own /health first answers (each opens its port only once its models are
+    warm). Returns None when all are up, or (why, exit code) when an engine exits first or LOWRES_WAIT_S passes."""
+    loop = asyncio.get_running_loop()
+    while router.warming():
+        if exited.done():
+            n, code = exited.result()
+            return f"{n} exited ({code}) {time.time() - t0:.0f} s after start, before it was up", code or 1
+        if time.time() - t0 > wait_s:
+            return f"not ready after {wait_s:.0f} s: {','.join(router.warming())}", 1
+        for n in router.warming():
+            if await loop.run_in_executor(None, http_ok, router.backends[n]):
+                router.ready(n)
+                log(f"{n} up {time.time() - t0:.1f} s after start: serving it")
+        await asyncio.sleep(0.25)
+    log(f"all up {time.time() - t0:.1f} s after start ({', '.join(f'{n} {router.up_s[n]} s' for n in names)})")
+    return None
+
+
 async def main():
     import websockets
     names = engines_from()
@@ -532,38 +649,33 @@ async def main():
     t0 = time.time()
     engines = Engines(names)
     await engines.start()
-    router = Router({n: f"127.0.0.1:{ENGINE_SPECS[n]['port']}" for n in names}, engines.pids())
+    router = Router({n: f"127.0.0.1:{ENGINE_SPECS[n]['port']}" for n in names}, engines.pids(), warming=True)
+    router.t0 = t0
     exited = asyncio.ensure_future(engines.first_exit())
     loop = asyncio.get_running_loop()
     stopping = asyncio.Event()
     for sig in (signal.SIGTERM, signal.SIGINT):
         loop.add_signal_handler(sig, stopping.set)
 
-    # Every engine up before the port opens (Cloud Run's startup probe is a TCP check on it).
-    up = {}
-    while len(up) < len(names):
-        if exited.done():
-            n, code = exited.result()
-            log(f"{n} exited ({code}) {time.time() - t0:.0f} s after start, before it was up")
-            await engines.stop()
-            raise SystemExit(code or 1)
-        if time.time() - t0 > wait_s:
-            await engines.stop()
-            raise SystemExit(f"[lowres] not every engine was up after {wait_s:.0f} s")
-        for n in names:
-            if n not in up and await loop.run_in_executor(None, http_ok, router.backends[n]):
-                up[n] = time.time() - t0
-                log(f"{n} up {up[n]:.1f} s after start")
-        await asyncio.sleep(0.25)
-
+    # The port opens now, before any engine is up: Cloud Run's startup probe (TCP) passes at once, and each
+    # engine is served as soon as it is ready; requests for one still loading are held (Router.wait_ready).
     port = int(os.environ.get("PORT", "8080"))
     async with websockets.serve(router.handle, "0.0.0.0", port, max_size=MAX_FRAME_BYTES, ping_interval=None,
                                 process_request=router.http, select_subprotocol=select_subprotocol,
                                 compression=None):
-        log(f"ready on :{port} ({', '.join(f'{n} {up[n]:.1f} s' for n in names)}; "
-            f"all up {time.time() - t0:.1f} s after start)")
+        log(f"listening on :{port} {time.time() - t0:.1f} s after start; engines loading: {', '.join(names)}")
+        watch = asyncio.ensure_future(watch_up(router, names, exited, wait_s, t0))
         stop = asyncio.ensure_future(stopping.wait())
-        done, _ = await asyncio.wait({exited, stop}, return_when=asyncio.FIRST_COMPLETED)
+        done, _ = await asyncio.wait({watch, stop}, return_when=asyncio.FIRST_COMPLETED)
+        if watch in done and watch.result() is not None:
+            why, code = watch.result()
+            log(why)
+            stop.cancel()
+            await engines.stop()
+            raise SystemExit(code)
+        if stop not in done:
+            done, _ = await asyncio.wait({exited, stop}, return_when=asyncio.FIRST_COMPLETED)
+        watch.cancel()
     if exited in done:
         n, code = exited.result()
         log(f"{n} exited ({code}) {time.time() - t0:.0f} s after start; stopping the others")

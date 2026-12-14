@@ -1,11 +1,18 @@
 #!/usr/bin/env bash
-# Build lowres-gpu (lowres.py: Omnilingual stock and church-trained, and krama, on one L4 behind one port) and
-# deploy it to Cloud Run as one tagged revision, scaled to zero.
+# Build lowres-gpu (lowres.py: the low-resource languages' hearing engines on one L4 behind one port) and deploy
+# it to Cloud Run as one tagged revision, scaled to zero.
 #
-#   export PROJECT=my-project BASE_IMAGE=<an omni-stt image, by digest>
-#   ./deploy.sh build        # Cloud Build: BASE_IMAGE + krama + this checkout's servers -> lowres-gpu:TAG
-#   ./deploy.sh deploy       # one revision, tagged REVISION_TAG (shared), no traffic, min 0 / max MAX_INSTANCES
+#   export PROJECT=my-project
+#   ./deploy.sh build-slim   # Cloud Build in REGION: Dockerfile.slim (no Omnilingual: krama) -> lowres-gpu:TAG-slim
+#   BASE_IMAGE=<an omni-stt image, by digest> ./deploy.sh build
+#                            # Cloud Build: BASE_IMAGE + krama + this checkout's servers -> lowres-gpu:TAG
+#   IMAGE=<by digest> ./deploy.sh deploy
+#                            # one revision, tagged REVISION_TAG (shared), no traffic, min 0 / max MAX_INSTANCES
 #   ./deploy.sh teardown     # delete the service (the image stays in the registry)
+#
+# ENGINES (krama: the owner's 2026-12-14 decision; Omnilingual stays on omni-stt for now, Lao joins after its GPU
+# rework) picks the engines; an engine list with omni or omni-church needs the omni-based image (build), krama
+# alone the slim one (build-slim: same region as the service, a fraction of the size, the faster cold start).
 #
 # BASE_IMAGE: the omni-stt image to layer on (omni-stt's deploy.sh build, build-ft, build-voices). With
 # omni-church in ENGINES it must carry the fine-tuned card CHURCH_CARD (omniASR_LLM_300M_gc); the stock card is in
@@ -26,13 +33,18 @@
 # service: SECRET (omni-stt-token) as STT_TOKEN, SIGNING_SECRET (omni-stt-signing-key) as STT_SIGNING_KEY,
 # NONPROFIT_SECRET (omni-stt-token-nonprofit) as STT_TOKEN_NONPROFIT. RUN_SA (omni-stt-run@PROJECT) reads them.
 #
-# Sizing (README "Sizing"): one L4, CPU (6) vCPU, MEMORY (24Gi). OMNI_STREAMS (12) /listen sockets per Omnilingual
-# engine, OMNI_SPEAKERS (8) /speak sockets, KRAMA_STREAMS (16) krama streams, KRAMA_GPU_MEM_GB (6). --concurrency
-# is the sum plus 8, so a full engine answers with its own 4429 rather than Cloud Run's 429.
+# Sizing (README "Sizing"): one L4; CPU and MEMORY 4 / 16Gi without Omnilingual (the instance the managed
+# server's price assumes: $1.0465 an hour), 6 / 24Gi with it. OMNI_STREAMS (12) /listen sockets per Omnilingual
+# engine, OMNI_SPEAKERS (8) /speak sockets, KRAMA_STREAMS (24, the measured capacity at unchanged lag) krama
+# streams, KRAMA_GPU_MEM_GB (6). --concurrency is the sum over ENGINES plus 8, so a full engine answers with its
+# own 4429 rather than Cloud Run's 429.
+#
+# Cold start (README "Cold start"): the router opens the port at once and serves each engine as soon as it is up;
+# a request for one still loading waits for it (LOWRES_HOLD_S, 90 s). Probe one engine with /health?engine=krama.
 #
 # Optional: SERVICE (lowres-gpu), REGION (us-east4), TAG (default: the git commit), IMAGE (default: lowres-gpu:TAG
-# in BASE_IMAGE's repository), ENGINES (omni,omni-church,krama), LOWRES_OMNI_DEFAULT (stock), CHURCH_CARD
-# (omniASR_LLM_300M_gc), DEPLOY_FLAGS, DRY_RUN=1 (print, run nothing).
+# in BASE_IMAGE's repository; build-slim: lowres-gpu:TAG-slim in REGION's REPO, omni-stt), ENGINES (krama),
+# LOWRES_OMNI_DEFAULT (stock), CHURCH_CARD (omniASR_LLM_300M_gc), DEPLOY_FLAGS, DRY_RUN=1 (print, run nothing).
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -52,15 +64,20 @@ SECRET="${SECRET:-omni-stt-token}"
 SIGNING_SECRET="${SIGNING_SECRET:-omni-stt-signing-key}"
 NONPROFIT_SECRET="${NONPROFIT_SECRET:-omni-stt-token-nonprofit}"
 RUN_SA="${RUN_SA:-omni-stt-run@$PROJECT.iam.gserviceaccount.com}"
-ENGINES="${ENGINES:-omni,omni-church,krama}"
+ENGINES="${ENGINES:-krama}"
+REPO="${REPO:-omni-stt}"
 LOWRES_OMNI_DEFAULT="${LOWRES_OMNI_DEFAULT:-stock}"
 REVISION_TAG="${REVISION_TAG:-shared}"
 CHURCH_CARD="${CHURCH_CARD:-omniASR_LLM_300M_gc}"
-CPU="${CPU:-6}"
-MEMORY="${MEMORY:-24Gi}"
+has_engine() { [[ ",$ENGINES," == *",$1,"* ]]; }
+if has_engine omni || has_engine omni-church; then
+  CPU="${CPU:-6}"; MEMORY="${MEMORY:-24Gi}"
+else
+  CPU="${CPU:-4}"; MEMORY="${MEMORY:-16Gi}"
+fi
 OMNI_STREAMS="${OMNI_STREAMS:-12}"
 OMNI_SPEAKERS="${OMNI_SPEAKERS:-8}"
-KRAMA_STREAMS="${KRAMA_STREAMS:-16}"
+KRAMA_STREAMS="${KRAMA_STREAMS:-24}"
 KRAMA_GPU_MEM_GB="${KRAMA_GPU_MEM_GB:-6}"
 MAX_INSTANCES="${MAX_INSTANCES:-1}"
 
@@ -73,6 +90,8 @@ done
 [[ "$CHURCH_CARD" =~ ^[A-Za-z0-9_]+$ ]] || { echo "refusing: CHURCH_CARD must be a card name" >&2; exit 3; }
 [[ "$LOWRES_OMNI_DEFAULT" =~ ^(stock|church)$ ]] || { echo "refusing: LOWRES_OMNI_DEFAULT must be stock or church" >&2; exit 3; }
 [[ "$REVISION_TAG" =~ ^[a-z][a-z0-9-]{0,40}$ ]] || { echo "refusing: REVISION_TAG must be a plain tag name" >&2; exit 3; }
+[[ "$REPO" =~ ^[a-z0-9-]+$ ]] || { echo "refusing: REPO must be an Artifact Registry repository name" >&2; exit 3; }
+[[ "$REGION" =~ ^[a-z]+-[a-z]+[0-9]+$ ]] || { echo "refusing: REGION must be like us-east4" >&2; exit 3; }
 
 private_image() {
   # An Artifact Registry image, never a public registry: the base may carry fine-tuned weights, and krama is
@@ -110,18 +129,57 @@ secrets() {
 stage() {
   local dir
   dir="$(mktemp -d)"
-  mkdir -p "$dir/omni/engines" "$dir/krama"
+  mkdir -p "$dir/krama"
+  cp "$KRAMA/server.py" "$KRAMA/krama_live.py" "$KRAMA/krama_batch.py" "$KRAMA/requirements.txt" "$dir/krama/"
+  cp "$ROOT/server/stack_auth.py" "$dir/krama/"
+  cp "$HERE/lowres.py" "$dir/"
+  if [ "${1:-}" = slim ]; then
+    cp "$HERE/Dockerfile.slim" "$dir/Dockerfile"
+    printf '%s' "$dir"
+    return
+  fi
+  cp "$HERE/Dockerfile" "$dir/"
+  mkdir -p "$dir/omni/engines"
   cp "$OMNI/server.py" "$OMNI/omni_batch.py" "$OMNI/denoise.py" "$OMNI/partials.py" "$OMNI/ctc_stream.py" "$OMNI/dips.py" \
      "$OMNI/voices.py" "$OMNI/ht_numbers.py" "$OMNI/mic.html" "$dir/omni/"
   cp "$ROOT/server/audio_in.py" "$ROOT/server/stack_auth.py" "$ROOT/server/licences.py" "$dir/omni/"
   cp "$ROOT/server/engines/"{__init__,base,common,omnilingual,mms,coqui}.py "$dir/omni/engines/"
-  cp "$KRAMA/server.py" "$KRAMA/krama_live.py" "$KRAMA/krama_batch.py" "$KRAMA/requirements.txt" "$dir/krama/"
-  cp "$ROOT/server/stack_auth.py" "$dir/krama/"
-  cp "$HERE/lowres.py" "$HERE/Dockerfile" "$dir/"
   printf '%s' "$dir"
 }
 
+# The engine settings for ENGINES only, and the sockets they take (for --concurrency).
+engine_env() {
+  local out="ENGINES=$ENGINES" conc=8
+  if has_engine omni || has_engine omni-church; then
+    out="$out;LOWRES_OMNI_DEFAULT=$LOWRES_OMNI_DEFAULT;OMNI_MMAP=1;EDITION=both;HT_VOICE=coqui;ENDPOINT_MS=200;MAX_UTTERANCE_S=10;MIN_SPEECH_MS=1000;CUT_ENDPOINT_MS=100;STT_BATCH_MAX=8;STT_BATCH_WAIT_MS=10"
+  fi
+  if has_engine omni; then
+    out="$out;OMNI__STT_MAX_CONNECTIONS=$OMNI_STREAMS;OMNI__STT_MAX_SPEAKERS=$OMNI_SPEAKERS"
+    conc=$(( conc + OMNI_STREAMS + OMNI_SPEAKERS ))
+  fi
+  if has_engine omni-church; then
+    out="$out;OMNI_CHURCH__STT_MAX_CONNECTIONS=$OMNI_STREAMS;OMNI_CHURCH__OMNI_CARD=$CHURCH_CARD"
+    conc=$(( conc + OMNI_STREAMS ))
+  fi
+  if has_engine krama; then
+    out="$out;KRAMA__STT_MAX_CONNECTIONS=$KRAMA_STREAMS;KRAMA__KRAMA_GPU_MEM_GB=$KRAMA_GPU_MEM_GB"
+    conc=$(( conc + KRAMA_STREAMS ))
+  fi
+  printf '%s|%s' "$out" "$conc"
+}
+
 case "${1:-}" in
+  build-slim)
+    IMAGE="${IMAGE:-$REGION-docker.pkg.dev/$PROJECT/$REPO/lowres-gpu:$TAG-slim}"
+    private_image "$IMAGE"
+    host="${IMAGE%%/*}"
+    ctx="$(stage slim)"
+    printf 'steps:\n- name: gcr.io/cloud-builders/docker\n  args: [build, -t, "%s", .]\nimages: ["%s"]\noptions:\n  machineType: E2_HIGHCPU_8\n  diskSizeGb: 100\ntimeout: 3600s\n' \
+      "$IMAGE" "$IMAGE" > "$ctx/cloudbuild.yaml"
+    run gcloud builds submit "$ctx" --config "$ctx/cloudbuild.yaml" --project "$PROJECT" --region "${host%-docker.pkg.dev}"
+    rm -rf "$ctx"
+    echo "built $IMAGE (deploy with IMAGE=<it, by digest> ./deploy.sh deploy)"
+    ;;
   build)
     : "${BASE_IMAGE:?set BASE_IMAGE to the omni-stt image to layer on (by digest)}"
     private_image "$BASE_IMAGE"
@@ -149,22 +207,29 @@ case "${1:-}" in
     # --no-cpu-throttling: required with a GPU. --no-gpu-zonal-redundancy: cheaper and the smaller quota (as
     # omni-stt). --timeout 3600: Cloud Run's ceiling; clients open a new socket before it. --no-invoker-iam-check:
     # the engines check omni-stt's token themselves (a WebSocket client cannot attach a Google identity token).
-    # The startup probe allows 4 minutes: both engines load at once (README "Cold start").
+    # The startup probe is a TCP check: the router opens the port at once (README "Cold start"); it still allows 4
+    # minutes, for an image whose router itself is slow to start.
+    for e in ${ENGINES//,/ }; do
+      if [ "$e" != krama ] && [[ "$IMAGE" == *-slim ]]; then
+        echo "refusing: the slim image has krama only; $e needs the omni-based image (./deploy.sh build)" >&2; exit 3
+      fi
+    done
+    ec="$(engine_env)"
     run gcloud run deploy "$SERVICE" --project "$PROJECT" --region "$REGION" --image "$IMAGE" \
       ${traffic[@]+"${traffic[@]}"} --tag "$REVISION_TAG" \
       --service-account "$RUN_SA" \
       --gpu 1 --gpu-type nvidia-l4 --no-gpu-zonal-redundancy \
       --cpu "$CPU" --memory "$MEMORY" --no-cpu-throttling --cpu-boost \
       --min-instances 0 --max-instances "$MAX_INSTANCES" \
-      --concurrency $(( 2 * OMNI_STREAMS + OMNI_SPEAKERS + KRAMA_STREAMS + 8 )) --timeout 3600 --port 8080 \
+      --concurrency "${ec#*|}" --timeout 3600 --port 8080 \
       --startup-probe "tcpSocket.port=8080,initialDelaySeconds=0,periodSeconds=2,timeoutSeconds=2,failureThreshold=120" \
-      --set-env-vars "^;^ENGINES=$ENGINES;LOWRES_OMNI_DEFAULT=$LOWRES_OMNI_DEFAULT;OMNI_MMAP=1;EDITION=both;HT_VOICE=coqui;ENDPOINT_MS=200;MAX_UTTERANCE_S=10;MIN_SPEECH_MS=1000;CUT_ENDPOINT_MS=100;STT_BATCH_MAX=8;STT_BATCH_WAIT_MS=10;OMNI__STT_MAX_CONNECTIONS=$OMNI_STREAMS;OMNI__STT_MAX_SPEAKERS=$OMNI_SPEAKERS;OMNI_CHURCH__STT_MAX_CONNECTIONS=$OMNI_STREAMS;OMNI_CHURCH__OMNI_CARD=$CHURCH_CARD;KRAMA__STT_MAX_CONNECTIONS=$KRAMA_STREAMS;KRAMA__KRAMA_GPU_MEM_GB=$KRAMA_GPU_MEM_GB" \
+      --set-env-vars "^;^${ec%|*}" \
       --set-secrets "$(secrets)" \
       --labels "managed-by=lowres-gpu-deploy,testing-only=true" \
       --no-invoker-iam-check --quiet ${DEPLOY_FLAGS:-}
     ;;
   stage)
-    stage
+    stage "${2:-}"
     ;;
   teardown)
     run gcloud run services delete "$SERVICE" --project "$PROJECT" --region "$REGION" --quiet
