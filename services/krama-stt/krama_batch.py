@@ -193,12 +193,13 @@ class KramaBatch:
         self.load_s = time.time() - t0
         self.phases = {k_: round(v, 1) for k_, v in phases.items()}
         log("start: " + ", ".join(f"{k_} {v:.1f}s" for k_, v in self.phases.items()))
-        self.thread = threading.Thread(target=self._loop, name="krama-batch", daemon=True)
-        self.thread.start()
         mem = torch.cuda.memory_reserved() / 2**30 if self.device == "cuda" else 0
         lazy = f", {len(self.pending_graphs)} more captured once serving" if self.pending_graphs else ""
         log(f"{PT_REPO}@{PT_REVISION[:8]} on {self.device} ({'bf16' if self.bf16 else 'fp32'}) in {self.load_s:.1f}s; "
             f"{len(self.graphs)} CUDA graphs{lazy}; batch <= {self.cfg['max_batch']}; reserved {mem:.2f} GB")
+        # Started last: it captures the pending graphs from here on.
+        self.thread = threading.Thread(target=self._loop, name="krama-batch", daemon=True)
+        self.thread.start()
 
     # ------------------------------------------------------------ passes
 

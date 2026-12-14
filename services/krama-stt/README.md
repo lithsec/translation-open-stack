@@ -49,8 +49,11 @@ decodes, mean decode time and ticks skipped.
   Padding is exact: log-mel zeroes frames past each row's length, the Conformer's attention and its causal
   convolution never look ahead, and the reader masks keys past each row's length. `tests/test_krama_stt.py` checks a
   padded batch against one decode per row on the real checkpoint (argmax identical, logits within 2e-5 in fp32).
-- `KRAMA_CUDA_GRAPH=1` (default on CUDA): each of the 20 (batch, length) buckets is a captured CUDA graph (6.9 s to
-  capture at start). The audio tower's attention mask is built from tensors (krama_asr's own path checks values on
+- `KRAMA_CUDA_GRAPH=1` (default on CUDA): each of the 20 (batch, length) buckets is a captured CUDA graph (6.5-6.9 s
+  to capture). With `KRAMA_GRAPH_LAZY=1` (the default) they are captured after the engine is ready, by the
+  scheduler thread, one at a time while no decode waits (largest first); a bucket without its graph yet runs eager,
+  exact either way. That takes the capture out of the cold start; a decode that arrives during one capture waits
+  for it (~0.35 s), only in an instance's first seconds. The audio tower's attention mask is built from tensors (krama_asr's own path checks values on
   the host, which a graph can't capture); it gives bit-identical logits to krama_asr's `encode`.
 - `KRAMA_GPU_MEM_GB` caps this process's CUDA memory, so krama can share an L4.
 
@@ -60,6 +63,7 @@ decodes, mean decode time and ticks skipped.
 | `KRAMA_MAX_BATCH` | 16 | decodes per pass |
 | `KRAMA_LEN_BUCKETS` | 3,6,9,12.5 | seconds; a longer decode runs eager at its own length |
 | `KRAMA_CUDA_GRAPH` | 1 | 0: eager passes |
+| `KRAMA_GRAPH_LAZY` | 1 | 0: capture every graph before the engine is ready (the start before 2026-12-14) |
 | `KRAMA_BF16` | 1 | 0: fp32 |
 | `KRAMA_GPU_MEM_GB` | none (6 in `deploy.sh`) | the process's CUDA memory cap |
 | `STT_MAX_CONNECTIONS` | 4 (24 in `deploy.sh`) | live streams; past it, close 4429 |
