@@ -30,8 +30,9 @@
 # Optional: REGION (us-east4, beside omni-stt and krama-stt), REPO (omni-stt), REPO_REGION (REGION), SERVICE
 # (lao-stt), TAG (default: the git commit), LAO_PREROLL_MS (the onset pre-roll, server.py's default when unset),
 # LAO_ONSET_RESET, LAO_BLANK_PENALTY and LAO_FINAL_BEAM (server.py's settings; its defaults when unset: stock-fixed,
-# the stock weights with the decoding fixes, is VARIANT=stock with LAO_BLANK_PENALTY=1,3,14 and LAO_FINAL_BEAM=8; see
-# README "Stock with the fixes"), DEPLOY_FLAGS, DRY_RUN=1 (print, run nothing).
+# the stock weights with the decoding fixes, is VARIANT=stock with LAO_BLANK_PENALTY=1,3,14 and LAO_FINAL_BEAM=0, the
+# beam off: owner 2026-12-14, its ~1.1 s on finals is too much; see README "Stock with the fixes"), DEPLOY_FLAGS,
+# DRY_RUN=1 (print, run nothing).
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"

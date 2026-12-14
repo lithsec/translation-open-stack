@@ -316,9 +316,11 @@ no more than 0.3 s behind; stutters in at most 2 FLEURS clips.
 
 The owner asked (2026-12-14) to offer the **stock** model (never trained on Church audio or text) to other churches as
 an opt-in "Faster Lao hearing", after trying on it the decoding fixes measured on church-b. It is the revision tagged
-`stock-fixed`: the stock image's weights with two settings.
+`stock-fixed`: the stock image's weights with the blank penalty. **The final beam was tried and dropped** (owner
+2026-12-14: "1.1 s is too much, do not do the wider search"); its code stays, off by default, and `stock-fixed` runs
+`LAO_FINAL_BEAM=0` (see "Beam dropped" below).
 
-- **`LAO_FINAL_BEAM=8`** (new): an utterance's final is re-decoded by an RNN-T beam search of width 8 over the
+- **`LAO_FINAL_BEAM`** (new; tried at 8, now 0 on `stock-fixed`): an utterance's final is re-decoded by an RNN-T beam search of width 8 over the
   encoder frames the stream already has (`fc_stream.Model.beam_search`). The hypotheses run as one batch through the
   decoder+joint, at most 3 tokens a frame, and same-token hypotheses merge. The live text (committed, partial) stays
   greedy; only the final changes. With the onset reset on, every segment of the utterance is re-decoded at its end.
@@ -377,6 +379,42 @@ Deployed 2026-12-14 as `lao-stt-00012-cez`, tag `stock-fixed` (image `lao-stt:st
 traffic, 1 vCPU / 2 GiB, min 0, max 2, as the stock revision. Main traffic and the `stock` tag didn't move. Remove the
 tag with `gcloud run services update-traffic lao-stt --project lithos-talk --region us-east4 --remove-tags stock-fixed`.
 lithos-server's `LAO_STT_STOCK_URL` points at it (Faster Lao hearing, a per-church admin switch, off by default).
+
+#### Beam dropped (2026-12-14): `stock-fixed` = penalty only
+
+The owner judged the beam's ~1.1 s on finals too high for 0.6 CER points. `lao-stt-00013-sun` (the same image
+`lao-stt:stock-fixed-1`, `LAO_BLANK_PENALTY=1,3,14`, `LAO_FINAL_BEAM=0`; `/info` shows `final_beam: null`) now carries
+the tag `stock-fixed`, no traffic. The beam revision `lao-stt-00012-cez` is tagged `stock-fixed-beam8` (no traffic, for
+comparison; remove with `--remove-tags stock-fixed-beam8`). Re-measured live the same way (one FLEURS stream and one
+held-out-clip stream on one 1 vCPU instance, warm):
+
+| | `stock` | **`stock-fixed` (penalty, no beam)** | beam 8 (`00012-cez`) |
+|---|---|---|---|
+| FLEURS first 100: CER norm2 | 17.94 | **17.64** (offline: 17.64) | 16.84 |
+| held-out clip: CER norm2 | 19.68 | **19.48** (offline: 19.48) | 19.15 |
+| FLEURS: first words p50 / p90 | 1.24 / 1.31 s | **1.28 / 1.45 s** | 1.29 / 2.40 s |
+| FLEURS: final after the utterance's end p50 / p90 | 0.65 / 2.10 s | **0.70 / 2.17 s** | 1.69 / 2.52 s |
+| held-out clip: final after the end p50 / p90 | 0.59 / 0.70 s | **0.68 / 1.00 s** | 1.84 / 2.91 s |
+
+So finals are back to stock's timing and CER is the penalty column's, to the digit.
+
+**Streams per instance** (a no-traffic `cap-test` revision of the same image with concurrency 10 and max 1 instance,
+removed afterwards; N FLEURS streams 37 s apart, 150 s each, real time):
+
+| streams | 1 | 2 | 4 | 6 |
+|---|---|---|---|---|
+| final p50 / p90 | 0.65 / 0.79 s | 0.67 / 1.03 s | 1.08 / 1.52 s | 16.6 / 23.6 s |
+| first words p90 | 1.30 s | 1.49 s | 1.74 s | 25.8 s |
+| instance CPU (Cloud Monitoring p50) | ~0.2 | ~0.55 | ~0.97 | 1.0 |
+
+Four streams is the most one 1 vCPU instance carries in real time (it is then saturated); six fall behind for good.
+That is the deployed `--concurrency 4` / `STT_MAX_CONNECTIONS=4`. With max 2 instances on the revision, `stock-fixed`
+serves 8 streams at once (the service's own max of 10 instances is shared with the church route).
+
+The service template: deploying `stock-fixed` with partial flags left the service's template on the stock image. A
+no-traffic, untagged revision `lao-stt-00011-rgm` (church-b-bp14's exact image digest and env) put it back, so the
+template again matches what main traffic serves. `deploy.sh deploy` sets every setting explicitly and never depended
+on it; an ad-hoc `gcloud run services update` does.
 
 ## Sizing and cost
 
