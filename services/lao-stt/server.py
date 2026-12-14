@@ -156,11 +156,13 @@ class Models:
         self.name = self.fc.cfg.get("model", "fastconformer-streaming-lao")
         self.onset = onset_settings(self.name)
         self.fc.blank_penalty = blank_penalty(self.name)
+        self.fc.beam = final_beam()
         self.threads = threads or decode_threads()
         self.pool = ThreadPoolExecutor(max_workers=self.threads, thread_name_prefix="decode")
         log(f"{self.name} loaded in {time.time() - t0:.1f}s; {self.threads} decode threads; onset reset "
             + (f"on (pre-roll {self.onset[0]} ms, gap {self.onset[1]} ms)" if self.onset else "off")
-            + "; blank penalty " + ("{} / {} over {} frames".format(*self.fc.blank_penalty) if any(self.fc.blank_penalty) else "off"))
+            + "; blank penalty " + ("{} / {} over {} frames".format(*self.fc.blank_penalty) if any(self.fc.blank_penalty) else "off")
+            + "; final beam " + (str(self.fc.beam) if self.fc.beam > 1 else "off"))
 
     def new_stream(self):
         return fc_stream.Stream(self.fc)
@@ -215,6 +217,15 @@ def blank_penalty(model_name, env=None):
         return (0.0, 0.0, 0)
 
 
+def final_beam(env=None):
+    """Beam width for an utterance's final (LAO_FINAL_BEAM; 0 or unset: greedy, as the live text). A beam of 8 over
+    the finished utterance's encoder frames took about 1.3 CER points off everyday Lao (FLEURS) for the church
+    fine-tune (lithos-training RESULTS-fc-lao-lm.md); stock's gain is in README, "Stock with the fixes"."""
+    env = os.environ if env is None else env
+    v = (env.get("LAO_FINAL_BEAM") or "0").strip()
+    return max(0, min(16, int(v))) if v.isdigit() else 0
+
+
 def decode_threads(env=None):
     env = os.environ if env is None else env
     v = (env.get("DECODE_THREADS") or "").strip()
@@ -240,6 +251,7 @@ class Utt:
         self.fed = int(round(self.base_ms / 1000 * SR))   # connection sample the stream has up to
         self.done_ids: list[int] = []                 # finished segments' tokens
         self.done_end: list[float] = []               # their frame ends, connection ms
+        self.done_segs: list = []                     # finished segments' (encoder frames, base_ms), final beam only
         self.n_committed = 0                          # tokens committed (done_ids + stream.ids)
         self.committed = ""                           # their text, as sent
         self.shown = ""                               # the last partial's text
@@ -426,7 +438,7 @@ class Conn:
             await self.send({"type": "partial", "utt": u.n, "text": whole, "start_ms": round(u.start_ms),
                              "end_ms": round(ends[-1]), "heard_ms": round(u.base_ms + st.idx * 10)})
 
-    def _finish_segment(self, u, end_s, keep_committed):
+    def _finish_segment(self, u, end_s, keep_committed, beam=False):
         """Finish the utterance's current stream on its audio up to connection sample end_s (end_s at or before
         its start: no tokens; the audio must have been fed). Returns (ids, frame ends in ms). With keep_committed
         (a reset: the text goes on), tokens already committed never change: if the finish would rewrite one
@@ -435,12 +447,21 @@ class Conn:
         st = u.stream
         base_s = int(round(u.base_ms / 1000 * SR))
         ids0, frames0 = list(st.ids), list(st.frames)
-        st.finish(max(0, end_s - base_s))
+        st.finish(max(0, end_s - base_s), beam=beam)
         ids, frames = list(st.ids), list(st.frames)
         held = max(0, u.n_committed - len(u.done_ids))   # this stream's tokens already committed
         if keep_committed and ids[:held] != ids0[:held]:
             ids, frames = ids0, frames0
         return ids, [u.base_ms + (f + 1) * fc_stream.OUT_FRAME_MS for f in frames]
+
+    def _beam_segments(self, segs):
+        """An utterance's finished segments re-decoded by the final beam: (ids, frame ends in connection ms)."""
+        ids, ends = [], []
+        for enc, base_ms in segs:
+            for k, f in self.models.fc.beam_search(enc, self.models.fc.beam):
+                ids.append(k)
+                ends.append(base_ms + (f + 1) * fc_stream.OUT_FRAME_MS)
+        return ids, ends
 
     async def _reset(self, onset_ms):
         """Speech starts again after a pause inside the utterance: finish its stream up to the new stream's start,
@@ -455,6 +476,10 @@ class Conn:
         ids, ends = await self._run(self._finish_segment, u, cut, True)
         u.done_ids += ids
         u.done_end += ends
+        encs = getattr(u.stream, "encs", None)
+        if encs and getattr(getattr(self.models, "fc", None), "beam", 0) > 1:
+            # Kept for the utterance's final, which re-decodes every segment (live text stays greedy).
+            u.done_segs.append((np.concatenate(encs, 1), u.base_ms))
         u.stream = self.new_stream()
         u.base_ms = new_base
         u.fed = int(round(new_base / 1000 * SR))
@@ -471,9 +496,13 @@ class Conn:
         end_s = int(round(end_ms / 1000 * SR))
         if u.fed < end_s:
             self._feed(u, end_s)
-        ids, ends = await self._run(self._finish_segment, u, end_s, False)
+        ids, ends = await self._run(self._finish_segment, u, end_s, False, True)
+        done_ids, done_end = u.done_ids, u.done_end
+        if u.done_segs:
+            # The final beam (LAO_FINAL_BEAM) re-decodes the earlier segments too: the final is the text of record.
+            done_ids, done_end = await self._run(self._beam_segments, u.done_segs)
         # A cap can cut before a later segment began: tokens past the cut are heard again in the next utterance.
-        done = [i for i, e in zip(u.done_ids, u.done_end) if e - fc_stream.OUT_FRAME_MS < end_ms]
+        done = [i for i, e in zip(done_ids, done_end) if e - fc_stream.OUT_FRAME_MS < end_ms]
         text = u.stream.text_of(done + ids).strip()
         self.stats["finals"] += 1
         if text:
@@ -599,7 +628,8 @@ async def main():
                 "decode_threads": models.threads,
                 "onset_reset": ({"preroll_ms": models.onset[0], "gap_ms": models.onset[1]} if models.onset else None),
                 "blank_penalty": ({"every": models.fc.blank_penalty[0], "first": models.fc.blank_penalty[1],
-                                   "first_frames": models.fc.blank_penalty[2]} if any(models.fc.blank_penalty) else None)})
+                                   "first_frames": models.fc.blank_penalty[2]} if any(models.fc.blank_penalty) else None),
+                "final_beam": models.fc.beam if models.fc.beam > 1 else None})
                 + "\n")
             resp.headers["Content-Type"] = "application/json"
             resp.headers["Cache-Control"] = "no-store"

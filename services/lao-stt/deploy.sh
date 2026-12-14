@@ -29,7 +29,10 @@
 #
 # Optional: REGION (us-east4, beside omni-stt and krama-stt), REPO (omni-stt), REPO_REGION (REGION), SERVICE
 # (lao-stt), TAG (default: the git commit), LAO_PREROLL_MS (the onset pre-roll, server.py's default when unset),
-# DEPLOY_FLAGS, DRY_RUN=1 (print, run nothing).
+# LAO_ONSET_RESET, LAO_BLANK_PENALTY and LAO_FINAL_BEAM (server.py's settings; its defaults when unset: stock-fixed,
+# the stock weights with the decoding fixes, is VARIANT=stock with LAO_BLANK_PENALTY=1,3,14 and LAO_FINAL_BEAM=0, the
+# beam off: owner 2026-12-14, its ~1.1 s on finals is too much; see README "Stock with the fixes"), DEPLOY_FLAGS,
+# DRY_RUN=1 (print, run nothing).
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -57,6 +60,14 @@ VARIANT="${VARIANT:-stock}"
 NO_TRAFFIC_TAG="${NO_TRAFFIC_TAG:-}"
 LAO_PREROLL_MS="${LAO_PREROLL_MS:-}"
 [[ -z "$LAO_PREROLL_MS" || "$LAO_PREROLL_MS" =~ ^[0-9]+$ ]] || { echo "refusing: LAO_PREROLL_MS must be a number" >&2; exit 3; }
+LAO_ONSET_RESET="${LAO_ONSET_RESET:-}"
+LAO_BLANK_PENALTY="${LAO_BLANK_PENALTY:-}"
+LAO_FINAL_BEAM="${LAO_FINAL_BEAM:-}"
+[[ -z "$LAO_ONSET_RESET" || "$LAO_ONSET_RESET" =~ ^(auto|0|1)$ ]] || { echo "refusing: LAO_ONSET_RESET must be auto, 0 or 1" >&2; exit 3; }
+[[ -z "$LAO_BLANK_PENALTY" || "$LAO_BLANK_PENALTY" =~ ^(auto|0|1|[0-9.]+,[0-9.]+,[0-9]+)$ ]] || { echo "refusing: LAO_BLANK_PENALTY must be auto, 0, 1 or <every>,<first>,<frames>" >&2; exit 3; }
+[[ -z "$LAO_FINAL_BEAM" || "$LAO_FINAL_BEAM" =~ ^[0-9]+$ ]] || { echo "refusing: LAO_FINAL_BEAM must be a number" >&2; exit 3; }
+# gcloud's --set-env-vars takes ^@^ as a custom separator, so a value may hold commas (LAO_BLANK_PENALTY).
+ENV_VARS="^@^STT_MAX_CONNECTIONS=$MAX_STREAMS@DECODE_THREADS=$CPU${LAO_PREROLL_MS:+@LAO_PREROLL_MS=$LAO_PREROLL_MS}${LAO_ONSET_RESET:+@LAO_ONSET_RESET=$LAO_ONSET_RESET}${LAO_BLANK_PENALTY:+@LAO_BLANK_PENALTY=$LAO_BLANK_PENALTY}${LAO_FINAL_BEAM:+@LAO_FINAL_BEAM=$LAO_FINAL_BEAM}"
 [[ "$VARIANT" =~ ^[a-z0-9-]+$ ]] || { echo "refusing: VARIANT must be a plain name" >&2; exit 3; }
 [[ -z "$NO_TRAFFIC_TAG" || "$NO_TRAFFIC_TAG" =~ ^[a-z][a-z0-9-]{0,40}$ ]] || { echo "refusing: NO_TRAFFIC_TAG must be a revision tag" >&2; exit 3; }
 IMAGE="$REPO_REGION-docker.pkg.dev/$PROJECT/$REPO/lao-stt:$TAG"
@@ -137,7 +148,7 @@ case "${1:-}" in
       --min-instances 0 --max-instances "$MAX_INSTANCES" \
       --concurrency "$MAX_STREAMS" --timeout 3600 --port 8080 \
       --startup-probe "tcpSocket.port=8080,initialDelaySeconds=0,periodSeconds=2,timeoutSeconds=2,failureThreshold=90" \
-      --set-env-vars "STT_MAX_CONNECTIONS=$MAX_STREAMS,DECODE_THREADS=$CPU${LAO_PREROLL_MS:+,LAO_PREROLL_MS=$LAO_PREROLL_MS}" \
+      --set-env-vars "$ENV_VARS" \
       --set-secrets "$SECRETS" \
       --labels "managed-by=lao-stt-deploy,testing-only=true,variant=$VARIANT" \
       ${NO_TRAFFIC_TAG:+--no-traffic --tag "$NO_TRAFFIC_TAG"} \

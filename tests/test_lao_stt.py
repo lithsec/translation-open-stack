@@ -93,7 +93,7 @@ class FakeStream:
     def text(self):
         return self.text_of(self.ids)
 
-    def finish(self, end_samples):
+    def finish(self, end_samples, beam=False):
         self.advance()
         keep = [(i, f) for i, f in zip(self.ids, self.frames) if f * 1280 < end_samples]
         self.ids, self.frames = [i for i, _ in keep], [f for _, f in keep]
@@ -269,6 +269,43 @@ def test_the_blank_penalty_leaves_the_joints_logits_alone():
     assert m.dec.last.reshape(-1)[2] == 0.0   # penalised on a copy, not in the joint's own buffer
 
 
+def test_final_beam_setting():
+    assert ls.final_beam({}) == 0
+    assert ls.final_beam({"LAO_FINAL_BEAM": "8"}) == 8
+    assert ls.final_beam({"LAO_FINAL_BEAM": "99"}) == 16
+    for v in ("", "0", "-3", "eight", "8.5"):
+        assert ls.final_beam({"LAO_FINAL_BEAM": v}) == 0
+
+
+class _FrameJoint:
+    """A batched decoder+joint over tokens {0, 1, blank 2} whose logits depend on the frame (the encoder frame's
+    value) and the hypothesis' last token. Frame 0: token 1 a little less likely than blank. Frame 1: with no token
+    yet, blank a little more likely than token 1; after token 1, blank. Greedy takes blank twice; the best path
+    (summed over where token 1 falls) has token 1."""
+
+    def run(self, _, feeds):
+        n = feeds["targets"].shape[0]
+        out = np.full((n, 3), -20.0, np.float32)
+        for i in range(n):
+            t = int(feeds["encoder_outputs"][i, 0, 0])
+            last = int(feeds["targets"][i, 0])
+            out[i, 2] = 0.0
+            if last == 2:
+                out[i, 1] = -0.3 if t == 0 else -0.1
+        st = feeds["input_states_1"]
+        return out.reshape(n, 1, 1, 3), None, st, st
+
+
+def test_the_final_beam_finds_a_path_greedy_misses():
+    m = object.__new__(fs.Model)
+    m.blank, m.dec, m.blank_penalty, m.pred_hidden = 2, _FrameJoint(), (0.0, 0.0, 0), 1
+    enc = np.stack([np.zeros(512, np.float32), np.ones(512, np.float32)], 1)
+    st = (np.zeros((1, 1, 1), np.float32), np.zeros((1, 1, 1), np.float32))
+    out, _, _ = fs.Model.greedy(m, enc, 0, 2, st)
+    assert out == []
+    assert [k for k, _ in fs.Model.beam_search(m, enc, 4)] == [1]
+
+
 def test_a_stream_hears_the_pre_roll_before_the_onset():
     quiet = [pcm(100, False)] * 20
     talk = [pcm(100, True)] * 30
@@ -326,7 +363,7 @@ def test_a_cap_cut_start_takes_no_pre_roll():
 
 def test_committed_text_survives_a_finish_that_would_rewrite_it():
     class Rewriter(RecordingStream):
-        def finish(self, end_samples):
+        def finish(self, end_samples, beam=False):
             self.ids = [25] * len(self.ids)   # a finish that changes tokens already committed
             return self.text
 
@@ -362,6 +399,25 @@ def test_finish_equals_a_stream_fed_exactly_the_utterance():
         s2.advance(final=True)
         assert s1.finish(end) == s2.text.strip()
         assert s1.ids == s2.ids and s1.step == s2.step
+
+
+@pytest.mark.skipif(not os.environ.get("LAO_STT_MODEL_DIR"), reason="set LAO_STT_MODEL_DIR to an export_onnx.py output")
+def test_a_final_beam_keeps_the_live_text_greedy_and_re_decodes_only_the_final():
+    m = fs.Model(os.environ["LAO_STT_MODEL_DIR"])
+    m.beam = 8
+    rng = np.random.default_rng(11)
+    t = np.arange(16000 * 6) / 16000
+    a = (0.1 * np.sin(2 * np.pi * 200 * t) * (np.sin(2 * np.pi * 1.3 * t) > 0) + 0.01 * rng.standard_normal(len(t))).astype(np.float32)
+    s1, s2 = fs.Stream(m), fs.Stream(m)
+    for s in (s1, s2):
+        for i in range(0, len(a), 1600):
+            s.push(a[i:i + 1600])
+            s.advance()
+    assert s1.ids == s2.ids                       # the live text is greedy either way
+    greedy = s1.finish(len(a))
+    s2.finish(len(a), beam=True)
+    assert sum(e.shape[1] for e in s2.encs) == s2.out_frames
+    assert isinstance(greedy, str) and all(0 <= k < m.blank for k in s2.ids)
 
 
 # ---------------------------------------------------------------- tokens (omni-stt's)
@@ -406,11 +462,23 @@ def test_deploy_is_cpu_only_scaled_to_zero_with_omni_stt_secrets():
     out = subprocess.run(["bash", os.path.join(SVC, "deploy.sh"), "deploy"], env=env, capture_output=True, text=True, check=True).stdout
     assert "--min-instances 0" in out and "--max-instances 2" in out and "--concurrency 4 " in out
     assert "--cpu 1 " in out and "--memory 2Gi" in out
-    assert "STT_MAX_CONNECTIONS=4\\,DECODE_THREADS=1" in out  # %q quoting
+    assert "\\^@\\^STT_MAX_CONNECTIONS=4@DECODE_THREADS=1 " in out  # %q quoting; ^@^: gcloud's custom separator
+    assert "LAO_" not in out
     assert "gpu" not in out and "--no-cpu-throttling" not in out
     assert "STT_TOKEN=omni-stt-token:latest" in out and "STT_SIGNING_KEY=omni-stt-signing-key:latest" in out
     assert "us-east4-docker.pkg.dev/p-test/omni-stt/lao-stt:t1" in out
     assert "--timeout 3600" in out and "testing-only=true" in out
+
+
+def test_deploy_passes_the_decoding_settings_for_stock_fixed():
+    env = dict(os.environ, PROJECT="p-test", DRY_RUN="1", TAG="t1", NO_TRAFFIC_TAG="stock-fixed",
+               LAO_BLANK_PENALTY="1,3,14", LAO_FINAL_BEAM="8", LAO_ONSET_RESET="1")
+    out = subprocess.run(["bash", os.path.join(SVC, "deploy.sh"), "deploy"], env=env, capture_output=True, text=True, check=True).stdout
+    assert "@LAO_ONSET_RESET=1@LAO_BLANK_PENALTY=1\\,3\\,14@LAO_FINAL_BEAM=8 " in out
+    assert "--no-traffic --tag stock-fixed" in out
+    for k, v in (("LAO_FINAL_BEAM", "8; rm"), ("LAO_BLANK_PENALTY", "1,3"), ("LAO_ONSET_RESET", "yes")):
+        r = subprocess.run(["bash", os.path.join(SVC, "deploy.sh"), "deploy"], env=dict(env, **{k: v}), capture_output=True, text=True)
+        assert r.returncode == 3
 
 
 def test_deploy_refuses_a_public_registry():
