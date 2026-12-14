@@ -151,7 +151,7 @@ case "${1:-}" in
     # the engines check omni-stt's token themselves (a WebSocket client cannot attach a Google identity token).
     # The startup probe allows 4 minutes: both engines load at once (README "Cold start").
     run gcloud run deploy "$SERVICE" --project "$PROJECT" --region "$REGION" --image "$IMAGE" \
-      "${traffic[@]}" --tag "$REVISION_TAG" \
+      ${traffic[@]+"${traffic[@]}"} --tag "$REVISION_TAG" \
       --service-account "$RUN_SA" \
       --gpu 1 --gpu-type nvidia-l4 --no-gpu-zonal-redundancy \
       --cpu "$CPU" --memory "$MEMORY" --no-cpu-throttling --cpu-boost \
