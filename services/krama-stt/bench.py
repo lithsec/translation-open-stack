@@ -2,12 +2,17 @@
 """Replay a clip to krama-stt in real time and time what comes back.
 
     KRAMA_TOKEN=... python3 bench.py URL CLIP.24.raw OUT.json [--from S] [--secs S] [--streams N] [--drop-at S]
+                                   [--spacing S] [--stagger S] [--info]
 
 CLIP: 24 kHz mono PCM16 (resampled here to 16 kHz). Each stream sends 100 ms
 chunks at real time from second --from (streams after the first start further
 in, so they don't hear the same audio). --drop-at closes the socket at that
 second and reconnects at once, replaying the audio since the last final (as
-Live Translation's krama.ts does), to check nothing is lost.
+Live Translation's krama.ts does), to check nothing is lost. --spacing (default
+37) is how far into the clip each next stream starts; --stagger opens the
+streams that many seconds apart (default 0: all together). --info polls the
+service's /info every 2 s during the run (live streams, the engine's batches,
+CPU seconds, GPU utilisation and memory) and adds their summary.
 
 Writes, per stream: connect-to-hello time, and for every message its arrival
 (s since the stream's first sample was sent) with its times. No text is
@@ -76,10 +81,17 @@ async def stream(url, token, pcm, drop_at=None):
                     rec["msgs"].append(e)
                     if m["type"] == "final":
                         last_final_end = max(last_final_end, e["end_ms"])
-        except Exception:
-            pass
+        except Exception as e:
+            rec.setdefault("reader_errors", []).append(type(e).__name__)
+        if ws.close_code not in (None, 1000):
+            rec.setdefault("closes", []).append(ws.close_code)
 
-    ws = await connect(0.0)
+    try:
+        ws = await connect(0.0)
+    except Exception as e:   # refused (4429 or a full Cloud Run instance) or cold past the timeout
+        rec["error"] = f"connect: {type(e).__name__}: {str(e)[:120]}"
+        rec["audio_s"] = 0
+        return rec
     t0 = time.time()
     readers = [asyncio.ensure_future(reader(ws, 0.0))]
     dropped = False
@@ -112,11 +124,57 @@ def q(xs, p):
     return round(s[min(len(s) - 1, int(p * len(s)))], 3) if s else None
 
 
+def info_summary(rows, t_start, t_end):
+    """Mean GPU utilisation and memory, CPU cores used and the engine's batching, over the run's /info samples."""
+    rows = [r for r in rows if t_start <= r["at"] <= t_end]
+    if len(rows) < 2:
+        return {}
+    a, b = rows[0], rows[-1]
+    out = {"samples": len(rows), "live_max": max(r.get("live", 0) for r in rows)}
+    ua, ub = a.get("usage", {}), b.get("usage", {})
+    if ub.get("t") and ua.get("t") and ub["t"] > ua["t"]:
+        out["cpu_cores"] = round((ub["cpu_s"] - ua["cpu_s"]) / (ub["t"] - ua["t"]), 2)
+    g = [r["usage"]["gpu_util"] for r in rows if "gpu_util" in r.get("usage", {})]
+    if g:
+        out["gpu_util_mean"] = round(sum(g) / len(g), 1)
+        out["gpu_util_max"] = max(g)
+        out["gpu_mem_mb_max"] = max(r["usage"]["gpu_mem_mb"] for r in rows if "gpu_mem_mb" in r.get("usage", {}))
+    ea, eb = a.get("engine", {}).get("stats"), b.get("engine", {}).get("stats")
+    if ea and eb and eb["passes"] > ea["passes"]:
+        n = eb["passes"] - ea["passes"]
+        out["passes_per_s"] = round(n / (ub["t"] - ua["t"]), 1)
+        out["mean_batch"] = round((eb["decodes"] - ea["decodes"]) / n, 2)
+        out["mean_pass_ms"] = round((eb["gpu_s"] - ea["gpu_s"]) / n * 1000, 1)
+        out["max_batch_seen"] = eb.get("max_batch_seen")
+        out["eager_passes"] = eb.get("eager", 0) - ea.get("eager", 0)
+        out["torch_reserved_mb"] = b["engine"].get("torch_reserved_mb")
+    return out
+
+
+async def poll_info(url, rows, stop):
+    import urllib.request
+    base = url.replace("wss://", "https://").replace("ws://", "http://").split("/listen")[0]
+    loop = asyncio.get_running_loop()
+    while not stop.is_set():
+        try:
+            body = await loop.run_in_executor(None, lambda: urllib.request.urlopen(base + "/info", timeout=5).read())
+            r = json.loads(body)
+            r["at"] = time.time()
+            rows.append(r)
+        except Exception:
+            pass
+        try:
+            await asyncio.wait_for(stop.wait(), 2)
+        except asyncio.TimeoutError:
+            pass
+
+
 def summary(recs):
     part = [m["at"] - m["end_ms"] / 1000 for r in recs for m in r["msgs"] if m["type"] == "committed"]
     edge = [m["at"] - m["heard_ms"] / 1000 for r in recs for m in r["msgs"] if m["type"] == "partial"]
     fin = [m["at"] - m["end_ms"] / 1000 for r in recs for m in r["msgs"] if m["type"] == "final"]
     return {"streams": len(recs), "hello_s": [h for r in recs for h in r["hello_s"]],
+            "errors": [r["error"] for r in recs if "error" in r] + [c for r in recs for c in r.get("closes", [])],
             "committed_lag_s": {"p50": q(part, .5), "p90": q(part, .9), "n": len(part)},
             "partial_after_tick_s": {"p50": q(edge, .5), "p90": q(edge, .9), "n": len(edge)},
             "final_lag_s": {"p50": q(fin, .5), "p90": q(fin, .9), "n": len(fin)}}
@@ -127,10 +185,26 @@ async def main():
     args = sys.argv[4:]
     opt = lambda k, d: float(args[args.index(k) + 1]) if k in args else d
     start, secs, n, drop = opt("--from", 0), opt("--secs", 120), int(opt("--streams", 1)), opt("--drop-at", None)
+    spacing, stagger = opt("--spacing", 37), opt("--stagger", 0)
     token = os.environ["KRAMA_TOKEN"]
-    pcms = [load(clip, start + i * 37, secs) for i in range(n)]
-    recs = await asyncio.gather(*[stream(url, token, p, drop if i == 0 else None) for i, p in enumerate(pcms)])
+    pcms = [load(clip, start + i * spacing, secs) for i in range(n)]
+    rows, stop = [], asyncio.Event()
+    poller = asyncio.ensure_future(poll_info(url, rows, stop)) if "--info" in args else None
+
+    async def later(i, p):
+        await asyncio.sleep(i * stagger)
+        return await stream(url, token, p, drop if i == 0 else None)
+
+    t_start = time.time()
+    recs = await asyncio.gather(*[later(i, p) for i, p in enumerate(pcms)])
+    t_end = time.time()
+    stop.set()
+    if poller:
+        await poller
     res = {"summary": summary(recs), "streams": recs}
+    if poller:
+        res["summary"]["info"] = info_summary(rows, t_start + n * stagger + 5, t_end - 5)
+        res["info_rows"] = rows
     json.dump(res, open(out, "w"))
     print(json.dumps(res["summary"]))
 
