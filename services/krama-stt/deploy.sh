@@ -13,8 +13,8 @@
 # is the service account that may read them.
 #
 # Sizing (README "Sizing"): CPU (4) vCPU, MEMORY (4Gi), MAX_STREAMS (1) connections an instance takes
-# (--concurrency and STT_MAX_CONNECTIONS), MAX_INSTANCES (2), INTRA_THREADS (2: onnxruntime threads per
-# decode). Request-based billing (CPU only while a socket is open): an idle instance costs nothing before
+# (--concurrency and STT_MAX_CONNECTIONS), MAX_INSTANCES (2), INTRA_THREADS (1: onnxruntime threads per
+# decode; DECODE_THREADS = CPU / INTRA_THREADS decodes at once, so 4x1 on 4 vCPU). Request-based billing (CPU only while a socket is open): an idle instance costs nothing before
 # it scales to zero.
 #
 # Optional: REGION (us-east4, beside omni-stt), REPO (omni-stt), REPO_REGION (REGION), SERVICE
@@ -42,7 +42,7 @@ CPU="${CPU:-4}"
 MEMORY="${MEMORY:-4Gi}"
 MAX_STREAMS="${MAX_STREAMS:-1}"
 MAX_INSTANCES="${MAX_INSTANCES:-2}"
-INTRA_THREADS="${INTRA_THREADS:-2}"
+INTRA_THREADS="${INTRA_THREADS:-1}"
 IMAGE="$REPO_REGION-docker.pkg.dev/$PROJECT/$REPO/krama-stt:$TAG"
 
 for v in CPU MAX_STREAMS MAX_INSTANCES INTRA_THREADS; do
