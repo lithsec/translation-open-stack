@@ -1,6 +1,7 @@
 # lao-stt: live Lao speech recognition (TEST ONLY)
 
-A small CPU service that hears Lao as it is spoken. It runs the FastConformer Lao streaming model and speaks
+A small CPU service that hears Lao as it is spoken (or, with `LAO_ENGINE=batch`, many rooms' Lao on one GPU:
+"GPU engine" below). It runs the FastConformer Lao streaming model and speaks
 krama-stt's WebSocket protocol, so Live Translation's KramaStream drives it unchanged. It sits behind Live
 Translation's developer option **"Lao live test service (FastConformer Lao, testing only)"**, with Google Chirp 3
 behind it (Live Translation docs/decisions.md#lao-live-test-only).
@@ -454,6 +455,87 @@ connection got its `hello` in **12.9 s**: the instance started, the model loaded
 11.4 s. That is under Live Translation's 15 s cold timeout, so the app holds the audio and sends it once `hello`
 arrives; nothing is lost, and words then appear as usual (1.1 s p50 on that run). The first sentence after a long
 idle is about 13 s late. A slower start hands the room to Chirp 3 until the service answers.
+
+## GPU engine (`LAO_ENGINE=batch`, 2026-12-14; CPU stays the default)
+
+`fc_batch.py` runs the same graphs on an NVIDIA L4 for many streams at once, the way krama-stt's batch engine does.
+The CPU engine is unchanged and stays the default (`LAO_ENGINE=cpu`, or unset), for churches without a GPU.
+
+- **Batching.** Each stream's chunk step (encoder on one 1.12 s chunk, then greedy RNN-T over its new frames) is a
+  request to one scheduler thread. A pass takes whatever is queued (up to `LAO_MAX_BATCH`, 32), runs one encoder call
+  for first chunks and one for later chunks, then one batched greedy over every row. Nothing waits on a timer
+  (`LAO_BATCH_WAIT_MS`, 0, exists for the tests).
+- **No re-export.** The exported graphs already take a batch dimension, and each row's `cache_last_channel_len` masks
+  its own cache, so streams at different points share a call. The image build now checks this (rows at cache lengths
+  14-56 against each row alone: exact on stock).
+- **Tails.** An utterance's last, shorter chunk is zero-padded to a full chunk, with its true length in `length`. That
+  gives the same frames (within 5e-6). The caches that come out are wrong, but nothing reads them: it is the stream's
+  last chunk. Run at its own length, each tail was one more ~40 ms encoder call per pass.
+- **Why onnxruntime-gpu, not PyTorch/NeMo.** The same graphs give parity by construction, and the image stays without
+  torch or NeMo (onnxruntime-gpu 1.26, the last CUDA 12 release, with pip's CUDA 12 wheels; 19 s start). The cost: a
+  pass is bound by kernel launches and the host, not the GPU (18% busy at 64 streams). CUDA graphs or a PyTorch port
+  would raise the ceiling, but no deployment needs more than 64 Lao streams.
+- **Pinned BLAS threads.** `server.py` sets one OpenBLAS/OpenMP thread before NumPy loads. Without it, OpenBLAS's
+  spinning workers (8 on the 4 vCPU instance) burned 0.66 of a core for one stream and 2.8 for eight. Cloud Run then
+  refused sockets past 8 with 429.
+- **Settings:** `LAO_MAX_BATCH` (32), `LAO_DECODER_DEVICE` (cuda), `LAO_GPU_MEM_GB` (deploy 4: onnxruntime's arena
+  cap), `LAO_TF32` (0).
+
+**Parity.**
+
+- FLEURS Lao (100 test clips, public), cut at 8 clip gaps and replayed as 8 concurrent streams through the GPU
+  service: **173 of 173 finals and every committed message identical** to the CPU engine. CER is the same on both
+  (plain 20.16, norm2 18.26).
+- church-b on the GPU against the CPU tag `church-b-bp` (same penalty 1/3/20, onset reset on), on the 6 pieces both
+  heard: 129 of 129 finals identical.
+- Locally with the CPU provider, batches averaging 4.6 (max 8) also gave identical text.
+- Tests: batched greedy equals greedy per stream, and five streams through the engine equal `fc_stream`.
+
+**Lag and capacity** (2026-12-14, `bench.py --info`):
+
+- Method: real-time replays of ten local Lao church talks (100 min, never committed), from a Mac.
+- Each stream is a different 120 s stretch, 100 s apart (90 s at N=64, 60 s at N=96), all opened together.
+- GPU: 1x L4, 4 vCPU, 16 GiB, instance-based, $1.0465/h.
+- CPU: `stock-fixed` (00013-sun, 1 vCPU), measured the same way the same day.
+
+| Streams | First words p50 / p90 (s) | Committed p50 / p90 (s) | Finals p50 / p90 (s) | GPU util mean (max) | CPU cores | Mean batch | Pass | Errors | $ / stream-hour |
+|---|---|---|---|---|---|---|---|---|---|
+| CPU, 1 | 1.19 / 1.27 | 0.34 / 0.69 | 0.59 / 0.71 | – | – | – | – | 0 | $0.104 |
+| CPU, 4 | 1.30 / 1.49 | 0.53 / 0.87 | 0.88 / 1.11 | – | – | – | – | 0 | $0.026 |
+| GPU, 1 | 1.01 / 1.05 | 0.16 / 0.49 | 0.41 / 0.49 | 1% (9) | 0.05 | 1.0 | 26 ms | 0 | $1.05 |
+| 4 | 1.01 / 1.05 | 0.17 / 0.55 | 0.41 / 0.47 | 3% (17) | 0.17 | 1.0 | 27 ms | 0 | $0.26 |
+| 8 | 1.01 / 1.06 | 0.17 / 0.53 | 0.43 / 0.56 | 6% (27) | 0.37 | 1.05 | 32 ms | 0 | $0.13 |
+| 16 | 1.05 / 1.16 | 0.19 / 0.51 | 0.46 / 0.67 | 12% (26) | 0.85 | 1.3 | 51 ms | 0 | $0.065 |
+| 24 | 1.16 / 1.29 | 0.26 / 0.58 | 0.56 / 0.80 | 13% (30) | 1.28 | 2.1 | 83 ms | 0 | $0.044 |
+| 32 | 1.21 / 1.33 | 0.30 / 0.61 | 0.59 / 0.92 | 13% (34) | 1.50 | 3.3 | 108 ms | 0 | $0.033 |
+| 40 | 1.24 / 1.40 | 0.33 / 0.66 | 0.64 / 1.01 | 15% (35) | 1.64 | 4.8 | 127 ms | 0 | $0.026 |
+| **48** | **1.26 / 1.41** | **0.35 / 0.68** | **0.66 / 1.05** | 15% (36) | 1.75 | 6.0 | 134 ms | 0 | **$0.022** |
+| 64 (edge) | 1.32 / 1.52 | 0.44 / 0.79 | 0.77 / 1.19 | 18% (41) | 1.99 | 10.7 | 180 ms | 0 | $0.016 |
+| 96 | 19.6 / 38.8 | 6.5 / 27.2 | 18.3 / 33.9 | 20% (44) | 1.92 | 14.1 | 188 ms | 0 | (falls behind) |
+
+- GPU memory (nvidia-smi, whole device) was 3.1 GB idle and 4.2 GB at 32 streams and above.
+- 96 streams fall behind: the scheduler thread runs about 5 passes a second, while the GPU is 20% busy. The deploy
+  default is therefore **48** (`STREAMS`), with 64 as the edge.
+- **Against the CPU:** a lone stream on the GPU is 0.20 s sooner at the committed p90 (0.49 against 0.69 s) and 0.22 s
+  sooner for finals (0.49 against 0.71 s). Against a full 1 vCPU instance (4 streams) it is 0.32 s and 0.64 s sooner.
+- **Cost:** the GPU costs less per stream than the CPU from about 10 concurrent streams up, and only while it is
+  awake. A lone stream costs $1.05/h on the GPU against $0.10/h on the CPU.
+
+**Cold start** (after scaling to zero, 2026-12-14 22:48 UTC): **23.0 s** from the Mac to the first `/info` answer.
+The engine loaded in 17.6 s on a fresh node, and in 7.6 s when the node already had the image. Warm `/info` answers in
+0.12 s. CPU `stock-fixed`'s cold start is 14 s, and the app waits 15 s before Chirp 3 takes over.
+
+**Deploy (test):**
+
+```
+FC_LAO_DIR=... GPU=1 ./deploy.sh build
+GPU=1 LAO_BLANK_PENALTY=1,3,14 LAO_FINAL_BEAM=0 ./deploy.sh deploy
+GPU=1 ./deploy.sh teardown
+```
+
+- `GPU=1 ./deploy.sh deploy` makes the service `lao-stt-gpu`: min 0, max 1, `LAO_ENGINE=batch`. It refuses
+  `SERVICE=lao-stt`, the CPU service live rooms use.
+- church-b builds the same way, with `VARIANT=church-b` and its own `TAG`. Its weights stay in the private registry.
 
 ## Licence
 

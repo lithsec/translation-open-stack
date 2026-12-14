@@ -37,7 +37,9 @@ SNAPSHOTS = 4         # chunk states kept for finish(): 4 x 1.12 s covers a 1 s 
 class Model:
     """The ONNX graphs, the tokens and the feature constants (model_dir, as export_onnx.py writes it)."""
 
-    def __init__(self, model_dir, threads=1):
+    def __init__(self, model_dir, threads=1, providers=None, dec_providers=None):
+        """providers: onnxruntime's for the encoder graphs (default the CPU); dec_providers: for the decoder+joint
+        (default the encoder's). fc_batch.py passes CUDA's."""
         import onnxruntime as ort
         so = ort.SessionOptions()
         so.intra_op_num_threads = threads
@@ -45,10 +47,10 @@ class Model:
         # The arena keeps the largest shapes it has seen for good: off, memory stays at the weights plus one chunk.
         so.enable_cpu_mem_arena = False
         so.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
-        p = ["CPUExecutionProvider"]
+        p = providers or ["CPUExecutionProvider"]
         self.enc = ort.InferenceSession(os.path.join(model_dir, "encoder.onnx"), so, providers=p)
         self.enc_first = ort.InferenceSession(os.path.join(model_dir, "encoder-first.onnx"), so, providers=p)
-        self.dec = ort.InferenceSession(os.path.join(model_dir, "decoder_joint.onnx"), so, providers=p)
+        self.dec = ort.InferenceSession(os.path.join(model_dir, "decoder_joint.onnx"), so, providers=dec_providers or p)
         with open(os.path.join(model_dir, "stream.json"), encoding="utf-8") as fh:
             cfg = json.load(fh)
         self.cfg = cfg
@@ -133,6 +135,53 @@ class Model:
                 out.append((k, first_frame + t))
                 last, state = k, (s1, s2)
         return out, last, state
+
+    def greedy_batch(self, encs, first_frames, lasts, states):
+        """greedy() for several streams at once: frame t of every stream that has one goes through the decoder+joint
+        as one batch, and each symbol step after it as one batch of the streams still emitting. The same rule per
+        stream (argmax after the blank penalty at its own frame number, at most MAX_SYMBOLS a frame, the state moves
+        only on a token), so each stream gets what greedy() gives it alone, up to the batch's float rounding.
+        encs: [(512, t_i)], first_frames: [int], lasts: [int], states: [((1,1,h), (1,1,h))].
+        Returns [(tokens, last, state)] in the same order."""
+        n_rows = len(encs)
+        outs = [[] for _ in range(n_rows)]
+        lasts = list(lasts)
+        s1 = [s[0] for s in states]
+        s2 = [s[1] for s in states]
+        every, onset, onset_frames = self.blank_penalty
+        lens = [e.shape[1] for e in encs]
+        for t in range(max(lens, default=0)):
+            active = [i for i in range(n_rows) if t < lens[i]]
+            frames = {i: encs[i][:, t] for i in active}
+            pens = {i: np.float32(max(onset, every) if first_frames[i] + t < onset_frames else every) for i in active}
+            for _ in range(MAX_SYMBOLS):
+                if not active:
+                    break
+                n = len(active)
+                logits, _, o1, o2 = self.dec.run(None, {
+                    "encoder_outputs": np.ascontiguousarray(np.stack([frames[i] for i in active])[:, :, None]),
+                    "targets": np.array([[lasts[i]] for i in active], np.int32),
+                    "target_length": np.ones(n, np.int32),
+                    "input_states_1": np.concatenate([s1[i] for i in active], 1),
+                    "input_states_2": np.concatenate([s2[i] for i in active], 1)})
+                lg = logits.reshape(n, -1)
+                pen = np.array([pens[i] for i in active], np.float32)
+                if pen.any():
+                    lg = lg.copy()
+                    lg[:, self.blank] -= pen
+                ks = lg.argmax(1)
+                still = []
+                for j, i in enumerate(active):
+                    k = int(ks[j])
+                    if k == self.blank:
+                        continue
+                    outs[i].append((k, first_frames[i] + t))
+                    lasts[i] = k
+                    s1[i] = np.ascontiguousarray(o1[:, j:j + 1])
+                    s2[i] = np.ascontiguousarray(o2[:, j:j + 1])
+                    still.append(i)
+                active = still
+        return [(outs[i], lasts[i], (s1[i], s2[i])) for i in range(n_rows)]
 
     def beam_search(self, enc, beam):
         """RNN-T beam search over a whole stream's encoder frames `enc` (512, t), from a fresh decoder state.
@@ -259,16 +308,10 @@ class Stream:
             if pre.shape[1] < pre_n:
                 pre = np.concatenate([np.zeros((feats.shape[0], pre_n - pre.shape[1]), np.float32), pre], 1)
             x = np.ascontiguousarray(np.concatenate([pre, chunk], 1)[None])
-            sess = m.enc_first if first else m.enc
-            enc, enc_len, c1, c2, c3 = sess.run(None, {
-                "audio_signal": x, "length": np.array([x.shape[2]], np.int64),
-                "cache_last_channel": self.cache[0], "cache_last_time": self.cache[1],
-                "cache_last_channel_len": self.cache[2]})
-            self.cache = (c1, c2, c3)
-            n = int(enc_len[0])
+            enc, self.cache, new, self.last, self.pred = self._run_chunk(first, x)
+            n = enc.shape[1]
             if m.beam > 1:
-                self.encs.append(enc[0, :, :n])
-            new, self.last, self.pred = m.greedy(enc[0, :, :n], self.out_frames, self.last, self.pred)
+                self.encs.append(enc)
             self.out_frames += n
             for k, fr in new:
                 self.ids.append(k)
@@ -280,6 +323,20 @@ class Stream:
             if len(self.snaps) > SNAPSHOTS + 1:
                 del self.snaps[1:-SNAPSHOTS]   # keep the start (an utterance shorter than the look-back)
         return len(self.ids) > n0
+
+    def _run_chunk(self, first, x):
+        """One chunk's mel frames x (1, 80, t) through the encoder (its first-chunk graph if first) and greedy:
+        (encoder frames (512, n), the next caches, [(token id, output frame)], last token, decoder state).
+        fc_batch.BatchStream runs the same step batched with other streams'."""
+        m = self.m
+        sess = m.enc_first if first else m.enc
+        enc, enc_len, c1, c2, c3 = sess.run(None, {
+            "audio_signal": x, "length": np.array([x.shape[2]], np.int64),
+            "cache_last_channel": self.cache[0], "cache_last_time": self.cache[1],
+            "cache_last_channel_len": self.cache[2]})
+        n = int(enc_len[0])
+        new, last, pred = m.greedy(enc[0, :, :n], self.out_frames, self.last, self.pred)
+        return enc[0, :, :n], (c1, c2, c3), new, last, pred
 
     def finish(self, end_samples, beam=False):
         """The utterance ended at `end_samples` (from its first sample): back to the state after the last chunk

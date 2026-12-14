@@ -1,0 +1,18 @@
+# lao-stt's runtime packages for the GPU engine (LAO_ENGINE=batch, fc_batch.py; the image built with LAO_GPU=1).
+# onnxruntime-gpu 1.26 is the last release built for CUDA 12 (1.27 on are CUDA 13, past the driver Cloud Run's L4s
+# are known to run with torch's CUDA 12.8). The CUDA and cuDNN libraries are pip's nvidia-* wheels, loaded by
+# onnxruntime.preload_dlls(), so the base image needs no CUDA; the host gives the driver. The CPU EP inside it runs
+# Silero VAD and the CPU engine as before. Resolved for linux x86_64 / Python 3.12 (pip --dry-run --report, 2026-12-14).
+onnxruntime-gpu==1.26.0
+nvidia-cuda-runtime-cu12==12.9.79
+nvidia-cuda-nvrtc-cu12==12.9.86
+nvidia-cublas-cu12==12.9.3.13
+nvidia-cudnn-cu12==9.29.0.40
+nvidia-cufft-cu12==11.4.1.4
+nvidia-curand-cu12==10.3.10.19
+nvidia-nvjitlink-cu12==12.9.86
+flatbuffers==26.12.11
+packaging==26.4
+protobuf==7.37.0
+numpy==1.26.4
+websockets==17.1

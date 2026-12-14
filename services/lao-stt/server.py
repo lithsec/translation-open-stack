@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""lao-stt: live Lao text from the FastConformer Lao streaming model on CPU, for Live Translation's TEST-ONLY
-"Lao live test service" developer option.
+"""lao-stt: live Lao text from the FastConformer Lao streaming model on CPU (or, LAO_ENGINE=batch, many streams
+batched on one GPU), for Live Translation's TEST-ONLY "Lao live test service" developer option.
 
     STT_TOKEN=... python3 services/lao-stt/server.py      # port $PORT, default 8080
     python3 services/lao-stt/server.py --fetch            # image build: Silero VAD v6.2 (by hash) to $SILERO_PATH
@@ -54,7 +54,14 @@ import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
 
-import numpy as np
+# One BLAS/OpenMP thread, set before NumPy loads: the features' small matrix products gain nothing from more, and
+# OpenBLAS's spinning workers (one per visible core: 8 on Cloud Run's 4 vCPU GPU instance) cost the batch engine
+# ~0.6 of a core for one stream and ~2.8 cores for 8, enough for Cloud Run to refuse sockets past 8 (README, "GPU
+# engine"). The CPU engine (1 vCPU) is unchanged by it.
+for _v in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
+    os.environ.setdefault(_v, "1")
+
+import numpy as np  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 # stack_auth.py: beside this file in the image (deploy.sh stages it), ../../server in a checkout.
@@ -142,13 +149,23 @@ def parse_query(query):
 # ---------------------------------------------------------------- models
 
 class Models:
-    """The Lao stream's ONNX graphs (one onnxruntime thread per run: a chunk is small) and Silero VAD; streams
-    run DECODE_THREADS at a time."""
+    """The Lao stream's ONNX graphs and Silero VAD. The CPU engine (the default): one onnxruntime thread per run (a
+    chunk is small), streams run DECODE_THREADS at a time. The batch engine (LAO_ENGINE=batch, fc_batch.py): the
+    graphs on a GPU, every stream's chunk steps batched by one scheduler; a worker thread per connection waits on
+    it, so the pool is as large as the connections allowed."""
 
-    def __init__(self, model_dir=MODEL_DIR, silero_path=SILERO_PATH, threads=None):
+    def __init__(self, model_dir=MODEL_DIR, silero_path=SILERO_PATH, threads=None, engine=None, env=None):
         import onnxruntime as ort
         t0 = time.time()
-        self.fc = fc_stream.Model(model_dir, threads=1)
+        self.engine_name = engine or engine_name(env)
+        self.engine = None
+        if self.engine_name == "batch":
+            import fc_batch
+            self.engine = fc_batch.BatchEngine(model_dir, env=env, log=log)
+            self.fc = self.engine.m
+            threads = threads or max_connections(env) + 2
+        else:
+            self.fc = fc_stream.Model(model_dir, threads=1)
         so = ort.SessionOptions()
         so.intra_op_num_threads = 1
         so.inter_op_num_threads = 1
@@ -159,16 +176,33 @@ class Models:
         self.fc.beam = final_beam()
         self.threads = threads or decode_threads()
         self.pool = ThreadPoolExecutor(max_workers=self.threads, thread_name_prefix="decode")
-        log(f"{self.name} loaded in {time.time() - t0:.1f}s; {self.threads} decode threads; onset reset "
+        log(f"{self.name} loaded in {time.time() - t0:.1f}s; {self.engine_name} engine; {self.threads} decode threads; onset reset "
             + (f"on (pre-roll {self.onset[0]} ms, gap {self.onset[1]} ms)" if self.onset else "off")
             + "; blank penalty " + ("{} / {} over {} frames".format(*self.fc.blank_penalty) if any(self.fc.blank_penalty) else "off")
             + "; final beam " + (str(self.fc.beam) if self.fc.beam > 1 else "off"))
 
     def new_stream(self):
+        if self.engine is not None:
+            import fc_batch
+            return fc_batch.BatchStream(self.fc, self.engine)
         return fc_stream.Stream(self.fc)
+
+    def info(self):
+        return self.engine.info() if self.engine is not None else {"engine": "cpu"}
+
 
     def new_vad(self):
         return ep_mod.Vad(self.vad)
+
+
+def engine_name(env=None):
+    """LAO_ENGINE: "cpu" (the default: one stream's chunks at a time per decode thread) or "batch" (fc_batch.py:
+    every stream's chunks batched on a GPU, for one L4 carrying many rooms)."""
+    env = os.environ if env is None else env
+    v = (env.get("LAO_ENGINE") or "cpu").strip().lower() or "cpu"
+    if v not in ("cpu", "batch"):
+        raise SystemExit(f"[lao-stt] LAO_ENGINE must be cpu or batch, not {v!r}")
+    return v
 
 
 def onset_settings(model_name, env=None):
@@ -625,7 +659,7 @@ async def main():
             resp = connection.respond(HTTPStatus.OK, json.dumps({
                 "service": "lao-stt", "model": models.name, "langs": ["lo"], "testing_only": True,
                 "licence": "CC-BY-4.0 (model); see README", "max_connections": max_connections(),
-                "decode_threads": models.threads,
+                "decode_threads": models.threads, "live": LIVE["n"], "engine": models.info(), "usage": usage(),
                 "onset_reset": ({"preroll_ms": models.onset[0], "gap_ms": models.onset[1]} if models.onset else None),
                 "blank_penalty": ({"every": models.fc.blank_penalty[0], "first": models.fc.blank_penalty[1],
                                    "first_frames": models.fc.blank_penalty[2]} if any(models.fc.blank_penalty) else None),
@@ -651,6 +685,32 @@ def check():
     warmup(models)
     rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024
     log(f"check ok: loaded and ran in {time.time() - t0:.1f}s, max RSS {rss} MB")
+
+
+def _cpu_seconds(pid="self"):
+    try:
+        with open(f"/proc/{pid}/stat") as fh:
+            f = fh.read().rsplit(")", 1)[1].split()
+        return (int(f[11]) + int(f[12])) / os.sysconf("SC_CLK_TCK")
+    except (OSError, ValueError, IndexError):
+        return 0.0
+
+
+def usage():
+    """For benchmarks (bench.py --info): CPU seconds used by this process, and the GPU's own counters (krama-stt's)."""
+    import subprocess
+    out = {"cpu_s": round(_cpu_seconds(), 2), "t": round(time.time(), 2), "cpus": os.cpu_count()}
+    for exe in ("nvidia-smi", "/usr/local/nvidia/bin/nvidia-smi"):
+        try:
+            r = subprocess.run([exe, "--query-gpu=utilization.gpu,memory.used,memory.total", "--format=csv,noheader,nounits"],
+                               capture_output=True, text=True, timeout=3)
+            if r.returncode == 0 and r.stdout.strip():
+                g = [x.strip() for x in r.stdout.strip().splitlines()[0].split(",")]
+                out.update(gpu_util=int(g[0]), gpu_mem_mb=int(g[1]), gpu_mem_total_mb=int(g[2]))
+                break
+        except (OSError, ValueError, subprocess.TimeoutExpired):
+            continue
+    return out
 
 
 SILERO_URL = "https://raw.githubusercontent.com/snakers4/silero-vad/v6.2/"

@@ -194,6 +194,7 @@ def check(m, out, src=None):
     first = ort.InferenceSession(os.path.join(out, "encoder-first.onnx"), so, providers=["CPUExecutionProvider"])
     cache = enc.get_initial_cache_state(batch_size=1)
     worst = 0.0
+    states = []   # (cache_last_channel, cache_last_time, cache_last_channel_len) before each later chunk, batch first
     with torch.inference_mode():
         for i in range(4):
             n = sc.chunk_size[0] if i == 0 else sc.chunk_size[1] + sc.pre_encode_cache_size[1]
@@ -209,9 +210,11 @@ def check(m, out, src=None):
             assert got[0].shape == tuple(ref[0].shape), (got[0].shape, ref[0].shape)
             worst = max(worst, float(np.abs(got[0] - ref[0].numpy()).max()))
             cache = (ref[2], ref[3], ref[4])
+            states.append(tuple(c.transpose(0, 1).numpy() if j < 2 else c.numpy() for j, c in enumerate(cache)))
     print(f"[export] encoder ONNX v NeMo stream step, 4 chunks: max |diff| {worst:.2e}", flush=True)
     if worst > 1e-3:
         raise SystemExit("[export] the ONNX encoder does not match NeMo's stream step")
+    check_batch(main, states, sc.chunk_size[1] + sc.pre_encode_cache_size[1], rng)
 
     import importlib.util
     spec = importlib.util.spec_from_file_location("card_streaming", pinned(CARD_FILE, CARD_SHA256, src))
@@ -236,6 +239,26 @@ def check(m, out, src=None):
         raise SystemExit("[export] fc_stream does not follow the model card's Streamer")
     print(f"[export] fc_stream v the card's Streamer on 6 s of tones: {got.step} chunks, same text at every push "
           f"({len(got.ids)} tokens)", flush=True)
+
+
+def check_batch(sess, states, n, rng):
+    """The batch engine (fc_batch.py) runs streams at different points in one call: rows whose caches hold different
+    lengths (cache_last_channel_len) must each get what they get alone."""
+    import numpy as np
+    rows = [(rng.standard_normal((1, 80, n)).astype(np.float32) * 3 - 8, s) for s in states]
+    alone = [sess.run(None, {"audio_signal": x, "length": np.array([n], np.int64), "cache_last_channel": s[0],
+                             "cache_last_time": s[1], "cache_last_channel_len": s[2]}) for x, s in rows]
+    got = sess.run(None, {"audio_signal": np.concatenate([x for x, _ in rows]),
+                          "length": np.full(len(rows), n, np.int64),
+                          "cache_last_channel": np.concatenate([s[0] for _, s in rows]),
+                          "cache_last_time": np.concatenate([s[1] for _, s in rows]),
+                          "cache_last_channel_len": np.concatenate([s[2] for _, s in rows])})
+    worst = max(float(np.abs(got[j][i] - alone[i][j][0]).max()) for i in range(len(rows)) for j in (0, 2, 3))
+    lens = [int(s[2][0]) for _, s in rows]
+    print(f"[export] encoder batch of {len(rows)} (cache lengths {lens}) v each row alone: max |diff| {worst:.2e}",
+          flush=True)
+    if worst > 1e-3 or len(set(lens)) < 2:
+        raise SystemExit("[export] the encoder's batch rows do not each match a one-row run")
 
 
 def main():
