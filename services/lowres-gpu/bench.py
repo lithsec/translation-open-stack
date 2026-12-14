@@ -1,15 +1,19 @@
 #!/usr/bin/env python3
 """Replay Haitian Creole and Khmer to lowres-gpu together, in real time, and time what comes back.
 
-    STT_TOKEN=... python3 bench.py URL OUT.json --ht HT.16.raw --ht-streams N --km KM.24.raw --km-streams M
-                                   [--secs 120] [--ht-spacing 50] [--km-spacing 100] [--ht-texts TEXTS.json]
+    STT_TOKEN=... [STT_SIGNING_KEY=...] python3 bench.py URL OUT.json --ht HT.16.raw --ht-streams N
+        [--htc-streams C] --km KM.24.raw --km-streams M [--secs 120] [--ht-spacing 50] [--km-spacing 100]
+        [--ht-texts TEXTS.json] [--htc-texts TEXTS.json]
 
 URL: the service (https://...). HT: 16 kHz mono PCM16; KM: 24 kHz mono PCM16 (krama-stt's bench.py resamples it).
 Each stream sends 100 ms chunks at real time; stream i starts i * spacing seconds into its clip, so streams don't
 hear the same audio. All streams open together.
 
-  ht   /listen?langs=ht&transcribe=ht (omni-stt's protocol, as Live Translation opens it). Finals only (omni-stt
-       sends a piece's text when the piece ends): lag = arrival minus the piece's end in the audio.
+  ht   /listen?langs=ht&transcribe=ht (omni-stt's protocol, as Live Translation opens it), with STT_TOKEN (no
+       claim: the service's default variant, stock). Finals only (omni-stt sends a piece's text when the piece
+       ends): lag = arrival minus the piece's end in the audio.
+  htc  the same, church-trained: a token signed here with STT_SIGNING_KEY carrying "omni": "church" (lowres.py).
+       Its streams start after the ht streams' in the clip (offset by N * spacing), so no two hear the same audio.
   km   /listen?lang=km&rate=16000 (krama-stt's protocol): krama-stt's bench.py stream(), committed and final lags
        as that bench defines them.
 
@@ -33,9 +37,12 @@ q = kb.q
 
 
 def load16(path, start_s, secs):
+    """secs of 16 kHz PCM16 from start_s, wrapping past the clip's end (a short clip still feeds many streams)."""
     b = open(path, "rb").read()
-    a = int(start_s * 32000) & ~1
-    return b[a:a + int(secs * 32000) & ~1]
+    n = int(secs * 32000) & ~1
+    span = max(2, len(b) - n) & ~1
+    a = (int(start_s * 32000) & ~1) % span
+    return b[a:a + n]
 
 
 async def ht_stream(url, token, pcm, keep_text=False):
@@ -154,38 +161,50 @@ async def main():
     args = sys.argv[3:]
     opt = lambda k, d: args[args.index(k) + 1] if k in args else d
     secs = float(opt("--secs", 120))
-    nh, nk = int(opt("--ht-streams", 0)), int(opt("--km-streams", 0))
+    nh, nk, nc = int(opt("--ht-streams", 0)), int(opt("--km-streams", 0)), int(opt("--htc-streams", 0))
     hs, ks = float(opt("--ht-spacing", 50)), float(opt("--km-spacing", 100))
     hfrom, kfrom = float(opt("--ht-from", 0)), float(opt("--km-from", 0))
-    texts = opt("--ht-texts", None)
+    texts, ctexts = opt("--ht-texts", None), opt("--htc-texts", None)
     token = os.environ["STT_TOKEN"]
+    ctoken = None
+    if nc:
+        sys.path.insert(0, os.path.join(HERE, "..", "..", "server"))
+        import stack_auth
+        ctoken = stack_auth.sign(os.environ["STT_SIGNING_KEY"], "bench:lowres-gpu", 3600, aud="omni-stt",
+                                 extra={"omni": "church"})
     base = url.replace("wss://", "https://").replace("ws://", "http://")
     ws_base = base.replace("https://", "wss://").replace("http://", "ws://")
     ht_pcm = [load16(opt("--ht", ""), hfrom + i * hs, secs) for i in range(nh)]
+    cfrom = float(opt("--htc-from", hfrom + nh * hs))
+    htc_pcm = [load16(opt("--ht", ""), cfrom + i * hs, secs) for i in range(nc)]
     km_pcm = [kb.load(opt("--km", ""), kfrom + i * ks, secs) for i in range(nk)]
     rows, stop = [], asyncio.Event()
     poller = asyncio.ensure_future(poll_info(base, token, rows, stop))
     t_start = time.time()
     tasks = [ht_stream(f"{ws_base}/listen?langs=ht&transcribe=ht", token, p, keep_text=bool(texts)) for p in ht_pcm]
+    tasks += [ht_stream(f"{ws_base}/listen?langs=ht&transcribe=ht", ctoken, p, keep_text=bool(ctexts))
+              for p in htc_pcm]
     tasks += [kb.stream(f"{ws_base}/listen?lang=km&rate=16000", token, p) for p in km_pcm]
     recs = await asyncio.gather(*tasks)
     t_end = time.time()
     stop.set()
     await poller
-    ht, km = recs[:nh], recs[nh:]
-    res = {"summary": {"ht": ht_summary(ht) if nh else None, "km": kb.summary(km) if nk else None,
-                       "info": info_summary(rows, t_start + 5, t_end - 5)},
-           "ht": [{k: v for k, v in r.items() if k != "msgs"} | {"msgs": [{k: v for k, v in m.items() if k != "text"}
-                                                                          for m in r["msgs"]]} for r in ht],
+    ht, htc, km = recs[:nh], recs[nh:nh + nc], recs[nh + nc:]
+    strip = lambda rs: [{k: v for k, v in r.items() if k != "msgs"}
+                        | {"msgs": [{k: v for k, v in m.items() if k != "text"} for m in r["msgs"]]} for r in rs]
+    res = {"summary": {"ht": ht_summary(ht) if nh else None, "htc": ht_summary(htc) if nc else None,
+                       "km": kb.summary(km) if nk else None, "info": info_summary(rows, t_start + 5, t_end - 5)},
+           "ht": strip(ht), "htc": strip(htc),
            "km": km, "info_rows": [{"at": r["at"], "lowres": {k: v for k, v in r["lowres"].items() if k != "info"}
                                     | {"krama_stats": r["lowres"]["info"].get("krama", {}).get("engine", {}).get("stats")}}
                                    for r in rows if "lowres" in r]}
     json.dump(res, open(out, "w"))
-    if texts and nh:
-        log = [{"type": "inputTranscript", "text": m["text"], "start_ms": m["start_ms"] + hfrom * 1000,
-                "end_ms": m["end_ms"] + hfrom * 1000, "t": round(m["at"] * 1000 + hfrom * 1000), "lang": m.get("lang")}
-               for m in ht[0]["msgs"]]
-        json.dump({"log": {"o_ht": log}}, open(texts, "w"), ensure_ascii=False)
+    for path, rs, start in ((texts, ht, hfrom), (ctexts, htc, cfrom)):
+        if path and rs:
+            log = [{"type": "inputTranscript", "text": m["text"], "start_ms": m["start_ms"] + start * 1000,
+                    "end_ms": m["end_ms"] + start * 1000, "t": round(m["at"] * 1000 + start * 1000),
+                    "lang": m.get("lang")} for m in rs[0]["msgs"]]
+            json.dump({"log": {"o_ht": log}}, open(path, "w"), ensure_ascii=False)
     print(json.dumps(res["summary"]))
 
 
