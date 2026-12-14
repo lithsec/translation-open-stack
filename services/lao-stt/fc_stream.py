@@ -29,6 +29,8 @@ import numpy as np
 STABLE = 3            # mel frames held back at the live edge (streaming.py)
 MAX_SYMBOLS = 10      # the model's greedy max_symbols_per_step
 OUT_FRAME_MS = 80     # one encoder output frame (8x subsampling of 10 ms mel frames)
+BEAM_SYMBOLS = 3      # tokens a frame the final's beam search may emit
+BEAM_PRUNE = 10.0     # nats behind the frame's best finished hypothesis: dropped
 SNAPSHOTS = 4         # chunk states kept for finish(): 4 x 1.12 s covers a 1 s cap look-back
 
 
@@ -67,6 +69,12 @@ class Model:
         self.n_fft, self.hop = n_fft, int(lm["hop"])
         self.preemph = float(lm["preemph"])
         self.guard = float(lm["guard"])
+        # Blank penalty (nats taken off the blank logit before greedy's argmax): (every frame, a stream's first
+        # `frames` encoder frames, frames). Off by default; server.blank_penalty sets it for a fine-tune.
+        self.blank_penalty = (0.0, 0.0, 0)
+        # Beam width for an utterance's final (Stream.finish(beam=True)): 0 or 1 keeps greedy. The live text (commits,
+        # partials) stays greedy; only the final is re-decoded, over the encoder frames the stream already has.
+        self.beam = 0
 
     @property
     def chunk_ms(self):
@@ -104,19 +112,69 @@ class Model:
         out = []
         tgt = np.zeros((1, 1), np.int32)
         one = np.ones(1, np.int32)
+        every, onset, onset_frames = self.blank_penalty
         for t in range(enc.shape[1]):
             f = np.ascontiguousarray(enc[None, :, t:t + 1])
+            # A fine-tune's blank wins too often, most of all over the first second of a stream (an opening's first
+            # syllables): a smaller blank there (README, "Openings").
+            pen = max(onset, every) if first_frame + t < onset_frames else every
             for _ in range(MAX_SYMBOLS):
                 tgt[0, 0] = last
                 logits, _, s1, s2 = self.dec.run(None, {
                     "encoder_outputs": f, "targets": tgt, "target_length": one,
                     "input_states_1": state[0], "input_states_2": state[1]})
-                k = int(np.argmax(logits.reshape(-1)))
+                logits = logits.reshape(-1)
+                if pen:
+                    logits = logits.copy()
+                    logits[self.blank] -= pen
+                k = int(np.argmax(logits))
                 if k == self.blank:
                     break
                 out.append((k, first_frame + t))
                 last, state = k, (s1, s2)
         return out, last, state
+
+    def beam_search(self, enc, beam):
+        """RNN-T beam search over a whole stream's encoder frames `enc` (512, t), from a fresh decoder state.
+        The hypotheses run as one batch through the decoder+joint. At most BEAM_SYMBOLS tokens a frame; hypotheses
+        with the same tokens merge (log-sum). No blank penalty: every finished hypothesis takes exactly one blank a
+        frame, so a per-frame penalty could not change which one wins. Returns [(token id, output frame)] of the best."""
+        h = self.pred_hidden
+        zero = np.zeros((1, 1, h), np.float32)
+        # a hypothesis: (score, ids, frames, last token, state 1 (1,1,h), state 2 (1,1,h))
+        hyps = [(0.0, (), (), self.blank, zero, zero)]
+        for t in range(enc.shape[1]):
+            f = enc[:, t:t + 1]
+            ended = {}
+            cur = hyps
+            for sym in range(BEAM_SYMBOLS + 1):
+                if not cur:
+                    break
+                n = len(cur)
+                logits, _, s1, s2 = self.dec.run(None, {
+                    "encoder_outputs": np.ascontiguousarray(np.broadcast_to(f[None], (n, f.shape[0], 1))),
+                    "targets": np.array([[c[3]] for c in cur], np.int32),
+                    "target_length": np.ones(n, np.int32),
+                    "input_states_1": np.concatenate([c[4] for c in cur], 1),
+                    "input_states_2": np.concatenate([c[5] for c in cur], 1)})
+                lg = logits.reshape(n, -1).astype(np.float64)
+                lp = lg - np.logaddexp.reduce(lg, axis=1, keepdims=True)
+                nxt = []
+                for i, (sc, ids, frs, last, st1, st2) in enumerate(cur):
+                    b = sc + lp[i, self.blank]
+                    old = ended.get(ids)
+                    ended[ids] = (b if old is None else float(np.logaddexp(old[0], b)), ids, frs, last, st1, st2)
+                    if sym < BEAM_SYMBOLS:
+                        row = lp[i, :self.blank]
+                        top = min(beam, len(row))
+                        for k in np.argpartition(row, -top)[-top:]:
+                            k = int(k)
+                            nxt.append((sc + row[k], ids + (k,), frs + (t,), k, s1[:, i:i + 1], s2[:, i:i + 1]))
+                best = max(v[0] for v in ended.values())
+                cur = [c for c in sorted(nxt, key=lambda c: -c[0])[:beam] if c[0] > best - BEAM_PRUNE]
+            hyps = sorted(ended.values(), key=lambda c: -c[0])[:beam]
+        best = hyps[0]
+        return list(zip(best[1], best[2]))
 
     def text(self, ids):
         """SentencePiece pieces joined, word marks as spaces, no leading space (NeMo's ids_to_text)."""
@@ -132,6 +190,7 @@ class _State:
     last: int
     pred: tuple
     n_ids: int
+    n_enc: int
     chunk_end: int      # the mel frame the chunk that led here read up to (exclusive)
 
 
@@ -151,6 +210,7 @@ class Stream:
         self.pred = (np.zeros((1, 1, model.pred_hidden), np.float32), np.zeros((1, 1, model.pred_hidden), np.float32))
         self.ids: list[int] = []
         self.frames: list[int] = []   # each token's encoder output frame
+        self.encs: list = []          # each chunk's encoder output (512, n), for a final's beam search
         self.snaps: list[_State] = [self._snap(0)]
         self.cpu = 0.0
 
@@ -167,7 +227,8 @@ class Stream:
             self.audio = np.concatenate([self.audio, samples]) if len(self.audio) else samples.copy()
 
     def _snap(self, chunk_end):
-        return _State(self.idx, self.step, self.out_frames, self.cache, self.last, self.pred, len(self.ids), chunk_end)
+        return _State(self.idx, self.step, self.out_frames, self.cache, self.last, self.pred, len(self.ids),
+                      len(self.encs), chunk_end)
 
     def _next_size(self):
         first = self.idx == 0
@@ -205,6 +266,8 @@ class Stream:
                 "cache_last_channel_len": self.cache[2]})
             self.cache = (c1, c2, c3)
             n = int(enc_len[0])
+            if m.beam > 1:
+                self.encs.append(enc[0, :, :n])
             new, self.last, self.pred = m.greedy(enc[0, :, :n], self.out_frames, self.last, self.pred)
             self.out_frames += n
             for k, fr in new:
@@ -218,9 +281,11 @@ class Stream:
                 del self.snaps[1:-SNAPSHOTS]   # keep the start (an utterance shorter than the look-back)
         return len(self.ids) > n0
 
-    def finish(self, end_samples):
+    def finish(self, end_samples, beam=False):
         """The utterance ended at `end_samples` (from its first sample): back to the state after the last chunk
-        that read only frames a stream fed exactly this audio would have read, then the tail. Returns the text."""
+        that read only frames a stream fed exactly this audio would have read, then the tail. With beam (and the
+        model's beam > 1) the tokens are then re-decoded by beam search over all the stream's encoder frames.
+        Returns the text."""
         end_samples = max(0, min(int(end_samples), len(self.audio)))
         usable = end_samples // self.m.hop + 1 - STABLE
         keep = self.snaps[0]
@@ -232,6 +297,11 @@ class Stream:
             self.cache, self.last, self.pred = keep.cache, keep.last, keep.pred
             del self.ids[keep.n_ids:]
             del self.frames[keep.n_ids:]
+            del self.encs[keep.n_enc:]
         self.audio = self.audio[:end_samples]
         self.advance(final=True)
+        if beam and self.m.beam > 1 and self.encs:
+            out = self.m.beam_search(np.concatenate(self.encs, 1), self.m.beam)
+            self.ids = [k for k, _ in out]
+            self.frames = [fr for _, fr in out]
         return self.text.strip()

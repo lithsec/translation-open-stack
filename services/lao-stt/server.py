@@ -77,6 +77,8 @@ MAX_FRAME_BYTES = 1 << 20
 HOLD_FROM_MS = ep_mod.MAX_S * 1000 - ep_mod.CAP_BACK_MS - fc_stream.OUT_FRAME_MS
 # Audio kept before the oldest utterance still to be heard.
 KEEP_MS = 1000
+# Onset reset (onset_settings): the most audio a stream may hear before a speech onset (it must lie inside KEEP_MS).
+MAX_PREROLL_MS = 900
 
 AUDIENCES = ("omni-stt", "stack")
 CREDENTIALS = ("STT_TOKEN", "STT_TOKEN_NONPROFIT", "STT_SIGNING_KEY")
@@ -152,15 +154,76 @@ class Models:
         so.inter_op_num_threads = 1
         self.vad = ort.InferenceSession(silero_path, so, providers=["CPUExecutionProvider"])
         self.name = self.fc.cfg.get("model", "fastconformer-streaming-lao")
+        self.onset = onset_settings(self.name)
+        self.fc.blank_penalty = blank_penalty(self.name)
+        self.fc.beam = final_beam()
         self.threads = threads or decode_threads()
         self.pool = ThreadPoolExecutor(max_workers=self.threads, thread_name_prefix="decode")
-        log(f"{self.name} loaded in {time.time() - t0:.1f}s; {self.threads} decode threads")
+        log(f"{self.name} loaded in {time.time() - t0:.1f}s; {self.threads} decode threads; onset reset "
+            + (f"on (pre-roll {self.onset[0]} ms, gap {self.onset[1]} ms)" if self.onset else "off")
+            + "; blank penalty " + ("{} / {} over {} frames".format(*self.fc.blank_penalty) if any(self.fc.blank_penalty) else "off")
+            + "; final beam " + (str(self.fc.beam) if self.fc.beam > 1 else "off"))
 
     def new_stream(self):
         return fc_stream.Stream(self.fc)
 
     def new_vad(self):
         return ep_mod.Vad(self.vad)
+
+
+def onset_settings(model_name, env=None):
+    """(pre-roll ms, gap ms), or None for off: how a stream starts at a speech onset.
+
+    Off (stock's default): a stream starts PAD_MS (100) before the endpointer's first speech frame, and the
+    utterance's stream runs on through any pause inside it. On (a fine-tune's default, LAO_ONSET_RESET=auto): a
+    stream starts LAO_PREROLL_MS before the first speech frame, and when speech starts again inside an open
+    utterance after at least LAO_RESET_GAP_MS of non-speech, the stream so far is finished (its text kept, in the
+    same utterance) and a fresh stream starts LAO_PREROLL_MS before the new onset. A fine-tune trained on clips
+    that start right at speech then always hears an onset the way it was trained (README, "Onset reset").
+    LAO_ONSET_RESET=1 / 0 forces it on / off."""
+    env = os.environ if env is None else env
+    mode = (env.get("LAO_ONSET_RESET") or "auto").strip().lower()
+    if mode in ("0", "off", "false", "no"):
+        return None
+    if mode not in ("1", "on", "true", "yes") and "+" not in (model_name or ""):
+        return None   # auto: on for a fine-tune (its model name carries "+<variant>"), off for stock
+
+    def ms(key, default, lo, hi):
+        v = (env.get(key) or "").strip()
+        return max(lo, min(hi, int(v))) if v.isdigit() else default
+    return ms("LAO_PREROLL_MS", 500, 0, MAX_PREROLL_MS), ms("LAO_RESET_GAP_MS", 800, 100, 60000)
+
+
+def blank_penalty(model_name, env=None):
+    """(every frame, first frames, frames) for fc_stream.Model.blank_penalty: nats off the blank logit in greedy.
+
+    A fine-tune (its model name carries "+<variant>") drops the first syllables of an utterance: the right token is
+    the runner-up behind blank over a stream's first second (lithos-training RESULTS-fc-lao-openings.md). Its default
+    (LAO_BLANK_PENALTY=auto) is 1 nat on every frame and 3 over a stream's first 14 frames (1.12 s, its first chunk);
+    stock's is off. (3 over 20 frames also restored the openings but stuttered on spoken years: README, "Openings".)
+    LAO_BLANK_PENALTY=0 turns it off; LAO_BLANK_PENALTY=<every>,<first>,<frames> sets it."""
+    env = os.environ if env is None else env
+    v = (env.get("LAO_BLANK_PENALTY") or "auto").strip().lower()
+    if v in ("0", "off", "false", "no"):
+        return (0.0, 0.0, 0)
+    if v in ("auto", "1", "on", "true", "yes"):
+        if v == "auto" and "+" not in (model_name or ""):
+            return (0.0, 0.0, 0)
+        return (1.0, 3.0, 14)
+    try:
+        a, b, n = v.split(",")
+        return (max(0.0, min(10.0, float(a))), max(0.0, min(10.0, float(b))), max(0, min(1000, int(n))))
+    except ValueError:
+        return (0.0, 0.0, 0)
+
+
+def final_beam(env=None):
+    """Beam width for an utterance's final (LAO_FINAL_BEAM; 0 or unset: greedy, as the live text). A beam of 8 over
+    the finished utterance's encoder frames took about 1.3 CER points off everyday Lao (FLEURS) for the church
+    fine-tune (lithos-training RESULTS-fc-lao-lm.md); stock's gain is in README, "Stock with the fixes"."""
+    env = os.environ if env is None else env
+    v = (env.get("LAO_FINAL_BEAM") or "0").strip()
+    return max(0, min(16, int(v))) if v.isdigit() else 0
 
 
 def decode_threads(env=None):
@@ -177,29 +240,43 @@ def decode_threads(env=None):
 # ---------------------------------------------------------------- one connection
 
 class Utt:
-    """One utterance being heard: its stream and what has been sent."""
+    """One utterance being heard: its stream and what has been sent. With the onset reset an utterance may be heard
+    by several streams in turn (segments): the finished ones' tokens are kept in done_ids, each with its end time."""
 
-    def __init__(self, n, start_ms, stream):
+    def __init__(self, n, start_ms, stream, base_ms=None):
         self.n = n
-        self.start_ms = start_ms
+        self.start_ms = start_ms                      # the endpointer's start: what messages report
         self.stream = stream
-        self.fed = int(round(start_ms / 1000 * SR))   # connection sample the stream has up to
-        self.n_committed = 0                          # tokens committed
+        self.base_ms = start_ms if base_ms is None else base_ms   # the stream's first sample, connection ms
+        self.fed = int(round(self.base_ms / 1000 * SR))   # connection sample the stream has up to
+        self.done_ids: list[int] = []                 # finished segments' tokens
+        self.done_end: list[float] = []               # their frame ends, connection ms
+        self.done_segs: list = []                     # finished segments' (encoder frames, base_ms), final beam only
+        self.n_committed = 0                          # tokens committed (done_ids + stream.ids)
         self.committed = ""                           # their text, as sent
         self.shown = ""                               # the last partial's text
+
+    def tokens(self):
+        """Every token of the utterance so far and each one's frame end in connection ms."""
+        st = self.stream
+        return (self.done_ids + list(st.ids),
+                self.done_end + [self.base_ms + (f + 1) * fc_stream.OUT_FRAME_MS for f in st.frames])
 
 
 class Conn:
     """One connection's hearing: audio in, messages out (send). The VAD and the endpointer run as audio arrives;
     the stream's work runs on the shared pool, one job at a time per connection, in order (a queue)."""
 
-    def __init__(self, models, send, new_stream=None, vad=None, pool=None):
+    def __init__(self, models, send, new_stream=None, vad=None, pool=None, onset="model"):
         self.models = models
         self.send = send
         self.new_stream = new_stream or models.new_stream
         self.vad = vad or models.new_vad()
         self.pool = pool if pool is not None else (models.pool if models else None)
         self.ep = ep_mod.Endpointer()
+        # (pre-roll ms, gap ms) or None: onset_settings; "model" takes the loaded model's.
+        self.onset = (models.onset if models is not None else None) if onset == "model" else onset
+        self.quiet_ms = 0.0        # non-speech run before the current VAD frame
         self.pcm = np.zeros(0, np.float32)
         self.pcm_from = 0          # sample index of self.pcm[0]
         self.samples = 0           # samples received
@@ -214,7 +291,7 @@ class Conn:
         self.idle.set()
         self.utt: Utt | None = None
         self.worker = asyncio.ensure_future(self._work())
-        self.stats = dict(utts=0, chunks=0, cpu=0.0, finals=0)
+        self.stats = dict(utts=0, chunks=0, cpu=0.0, finals=0, resets=0)
 
     @property
     def heard_ms(self):
@@ -234,10 +311,21 @@ class Conn:
         self.samples += len(x)
         while self.samples - self.vad_at >= ep_mod.FRAME:
             a = self.vad_at - self.pcm_from
+            frame_ms = self.vad_at / SR * 1000
             p = self.vad.prob(self.pcm[a:a + ep_mod.FRAME])
             self.vad_at += ep_mod.FRAME
-            for ev in self.ep.feed(p):
-                self.on_event(ev)
+            evs = self.ep.feed(p)
+            cap = any(ev[0] == "end" and ev[3] == "cap" for ev in evs)
+            for ev in evs:
+                self.on_event(ev, cap=cap)
+            if self.ep.on:
+                # Speech again inside an open utterance after a long enough pause: a fresh stream from here.
+                if (self.onset and self.open_start is not None and not evs
+                        and self.quiet_ms >= self.onset[1]):
+                    self.put(("reset", frame_ms))
+                self.quiet_ms = 0.0
+            else:
+                self.quiet_ms += ep_mod.FRAME_MS
         if self.open_start is not None:
             # Only the newest mark of an utterance matters: replace a "hear" still waiting at the queue's end.
             if self.jobs and self.jobs[-1][0] == "hear":
@@ -250,13 +338,17 @@ class Conn:
         self.idle.clear()
         self.wake.set()
 
-    def on_event(self, ev):
+    def on_event(self, ev, cap=False):
         if ev[0] == "start":
             self.n += 1
             self.open_start = ev[1]
             self.unfinished.append(ev[1])
             self.stats["utts"] += 1
-            self.put(("start", self.n, ev[1]))
+            base = ev[1]
+            if self.onset and not cap:
+                # The endpointer's start is PAD_MS before the first speech frame; hear the pre-roll instead.
+                base = max(0.0, ev[1] + ep_mod.PAD_MS - self.onset[0]) if ev[1] > 0 else 0.0
+            self.put(("start", self.n, ev[1], base))
             return
         _, start, end, reason = ev
         self.open_start = None
@@ -296,7 +388,9 @@ class Conn:
                 if job[0] == "hear":
                     await self._hear(job[1])
                 elif job[0] == "start":
-                    self.utt = Utt(job[1], job[2], self.new_stream())
+                    self.utt = Utt(job[1], job[2], self.new_stream(), job[3])
+                elif job[0] == "reset":
+                    await self._reset(job[1])
                 elif job[0] == "end":
                     await self._end(*job[1:])
             except asyncio.CancelledError:
@@ -317,29 +411,80 @@ class Conn:
         before = u.stream.step
         added = await self._run(u.stream.advance)
         self.stats["chunks"] += u.stream.step - before
-        if not added:
-            return
+        if added:
+            await self._emit(u)
+
+    async def _emit(self, u):
         st = u.stream
-        base = u.start_ms
+        ids, ends = u.tokens()
+        if not ids:
+            return
         # Commit every token whose frame ends before the hold line; hold the rest for the final.
         k = u.n_committed
-        while k < len(st.ids) and (st.frames[k] + 1) * fc_stream.OUT_FRAME_MS <= HOLD_FROM_MS:
+        while k < len(ids) and ends[k] <= u.start_ms + HOLD_FROM_MS:
             k += 1
         if k > u.n_committed:
-            text = st.text_of(st.ids[:k])
+            text = st.text_of(ids[:k])
             fresh = text[len(u.committed):] if text.startswith(u.committed) else ""
             if fresh:
                 await self.send({"type": "committed", "utt": u.n, "text": fresh,
-                                 "start_ms": round(base + st.frames[u.n_committed] * fc_stream.OUT_FRAME_MS),
-                                 "end_ms": round(base + (st.frames[k - 1] + 1) * fc_stream.OUT_FRAME_MS)})
+                                 "start_ms": round(ends[u.n_committed] - fc_stream.OUT_FRAME_MS),
+                                 "end_ms": round(ends[k - 1])})
                 u.committed = text
             u.n_committed = k
-        whole = st.text
+        whole = st.text_of(ids)
         if whole != u.shown:
             u.shown = whole
-            await self.send({"type": "partial", "utt": u.n, "text": whole, "start_ms": round(base),
-                             "end_ms": round(base + (st.frames[-1] + 1) * fc_stream.OUT_FRAME_MS),
-                             "heard_ms": round(base + st.idx * 10)})
+            await self.send({"type": "partial", "utt": u.n, "text": whole, "start_ms": round(u.start_ms),
+                             "end_ms": round(ends[-1]), "heard_ms": round(u.base_ms + st.idx * 10)})
+
+    def _finish_segment(self, u, end_s, keep_committed, beam=False):
+        """Finish the utterance's current stream on its audio up to connection sample end_s (end_s at or before
+        its start: no tokens; the audio must have been fed). Returns (ids, frame ends in ms). With keep_committed
+        (a reset: the text goes on), tokens already committed never change: if the finish would rewrite one
+        (rare), the tokens the stream had are kept instead. At an utterance's end the finish is the text of record,
+        as it always was."""
+        st = u.stream
+        base_s = int(round(u.base_ms / 1000 * SR))
+        ids0, frames0 = list(st.ids), list(st.frames)
+        st.finish(max(0, end_s - base_s), beam=beam)
+        ids, frames = list(st.ids), list(st.frames)
+        held = max(0, u.n_committed - len(u.done_ids))   # this stream's tokens already committed
+        if keep_committed and ids[:held] != ids0[:held]:
+            ids, frames = ids0, frames0
+        return ids, [u.base_ms + (f + 1) * fc_stream.OUT_FRAME_MS for f in frames]
+
+    def _beam_segments(self, segs):
+        """An utterance's finished segments re-decoded by the final beam: (ids, frame ends in connection ms)."""
+        ids, ends = [], []
+        for enc, base_ms in segs:
+            for k, f in self.models.fc.beam_search(enc, self.models.fc.beam):
+                ids.append(k)
+                ends.append(base_ms + (f + 1) * fc_stream.OUT_FRAME_MS)
+        return ids, ends
+
+    async def _reset(self, onset_ms):
+        """Speech starts again after a pause inside the utterance: finish its stream up to the new stream's start,
+        keep that text in the utterance, and hear on with a fresh stream from the pre-roll before the onset."""
+        u = self.utt
+        if u is None or not self.onset:
+            return
+        new_base = max(u.base_ms, onset_ms - self.onset[0])
+        cut = int(round(new_base / 1000 * SR))
+        if u.fed < cut:
+            self._feed(u, cut)
+        ids, ends = await self._run(self._finish_segment, u, cut, True)
+        u.done_ids += ids
+        u.done_end += ends
+        encs = getattr(u.stream, "encs", None)
+        if encs and getattr(getattr(self.models, "fc", None), "beam", 0) > 1:
+            # Kept for the utterance's final, which re-decodes every segment (live text stays greedy).
+            u.done_segs.append((np.concatenate(encs, 1), u.base_ms))
+        u.stream = self.new_stream()
+        u.base_ms = new_base
+        u.fed = int(round(new_base / 1000 * SR))
+        self.stats["resets"] += 1
+        await self._emit(u)
 
     async def _end(self, start_ms, end_ms, reason):
         u = self.utt
@@ -351,7 +496,14 @@ class Conn:
         end_s = int(round(end_ms / 1000 * SR))
         if u.fed < end_s:
             self._feed(u, end_s)
-        text = await self._run(u.stream.finish, end_s - int(round(u.start_ms / 1000 * SR)))
+        ids, ends = await self._run(self._finish_segment, u, end_s, False, True)
+        done_ids, done_end = u.done_ids, u.done_end
+        if u.done_segs:
+            # The final beam (LAO_FINAL_BEAM) re-decodes the earlier segments too: the final is the text of record.
+            done_ids, done_end = await self._run(self._beam_segments, u.done_segs)
+        # A cap can cut before a later segment began: tokens past the cut are heard again in the next utterance.
+        done = [i for i, e in zip(done_ids, done_end) if e - fc_stream.OUT_FRAME_MS < end_ms]
+        text = u.stream.text_of(done + ids).strip()
         self.stats["finals"] += 1
         if text:
             await self.send({"type": "final", "utt": u.n, "text": text, "start_ms": round(start_ms),
@@ -372,7 +524,7 @@ class Conn:
     def summary(self):
         s = self.stats
         secs = max(1e-9, self.heard_ms / 1000)
-        return (f"{secs:.0f}s audio, {s['utts']} utterances, {s['chunks']} chunks, "
+        return (f"{secs:.0f}s audio, {s['utts']} utterances, {s['resets']} onset resets, {s['chunks']} chunks, "
                 f"{s['cpu'] / secs:.3f} core/s")
 
 
@@ -473,7 +625,12 @@ async def main():
             resp = connection.respond(HTTPStatus.OK, json.dumps({
                 "service": "lao-stt", "model": models.name, "langs": ["lo"], "testing_only": True,
                 "licence": "CC-BY-4.0 (model); see README", "max_connections": max_connections(),
-                "decode_threads": models.threads}) + "\n")
+                "decode_threads": models.threads,
+                "onset_reset": ({"preroll_ms": models.onset[0], "gap_ms": models.onset[1]} if models.onset else None),
+                "blank_penalty": ({"every": models.fc.blank_penalty[0], "first": models.fc.blank_penalty[1],
+                                   "first_frames": models.fc.blank_penalty[2]} if any(models.fc.blank_penalty) else None),
+                "final_beam": models.fc.beam if models.fc.beam > 1 else None})
+                + "\n")
             resp.headers["Content-Type"] = "application/json"
             resp.headers["Cache-Control"] = "no-store"
             return resp
