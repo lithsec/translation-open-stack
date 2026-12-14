@@ -136,8 +136,8 @@ stage() {
     [ "$(sha_of "$f")" = "${pair#*:}" ] || { echo "refusing: $f is not the pinned file" >&2; exit 3; }
   done
   dir="$(mktemp -d)"
-  cp "$HERE/server.py" "$HERE/fc_stream.py" "$HERE/endpointer.py" "$HERE/export_onnx.py" \
-     "$HERE/requirements.txt" "$HERE/requirements-export.txt" "$HERE/Dockerfile" "$dir/"
+  cp "$HERE/server.py" "$HERE/fc_stream.py" "$HERE/fc_batch.py" "$HERE/endpointer.py" "$HERE/export_onnx.py" \
+     "$HERE/requirements.txt" "$HERE/requirements-gpu.txt" "$HERE/requirements-export.txt" "$HERE/Dockerfile" "$dir/"
   cp "$ROOT/server/stack_auth.py" "$dir/"
   mkdir "$dir/model"
   cp "$FC_LAO_DIR/${model%%:*}" "$FC_LAO_DIR/streaming.py" "$dir/model/"
