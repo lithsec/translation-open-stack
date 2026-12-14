@@ -312,6 +312,72 @@ no more than 0.3 s behind; stutters in at most 2 FLEURS clips.
 - **Since 2026-12-12 18:26 UTC church-b-bp14 serves 100%** (`--to-tags church-b-bp14=100`). Back to the previous
   setting: `--to-tags church-b-reset=100`; to stock: `--to-tags stock=100`.
 
+### Stock with the fixes (`stock-fixed`, 2026-12-14): Faster Lao hearing for other churches
+
+The owner asked (2026-12-14) to offer the **stock** model (never trained on Church audio or text) to other churches as
+an opt-in "Faster Lao hearing", after trying on it the decoding fixes measured on church-b. It is the revision tagged
+`stock-fixed`: the stock image's weights with two settings.
+
+- **`LAO_FINAL_BEAM=8`** (new): an utterance's final is re-decoded by an RNN-T beam search of width 8 over the
+  encoder frames the stream already has (`fc_stream.Model.beam_search`). The hypotheses run as one batch through the
+  decoder+joint, at most 3 tokens a frame, and same-token hypotheses merge. The live text (committed, partial) stays
+  greedy; only the final changes. With the onset reset on, every segment of the utterance is re-decoded at its end.
+  `0` or unset is off (every other revision). `/info` shows `final_beam`.
+- **`LAO_BLANK_PENALTY=1,3,14`**: the fine-tune's opening fix, forced on. Stock has no blank bias (1 opening of 100
+  dropped), so it changes little; it is kept for the live text. It cannot change the beam's choice: every finished
+  hypothesis takes exactly one blank per frame, so the beam doesn't use it.
+- **Not the onset reset.** On stock it brings first words 0.4 s sooner. With the beam, though, it keeps less than half
+  the beam's gain on FLEURS (17.94 → 17.48, against 16.84 for the beam alone; reset + beam is +0.64 [+0.12, +1.14]
+  worse than the beam alone).
+
+**Measured offline** (the in-process harness, stock weights). CER norm2 with a 95% paired bootstrap against stock as
+it is. "First words" is algorithmic (audio time):
+
+| | stock (as `stock`) | onset reset | penalty 1/3/14 | reset + penalty | **beam 8** | reset + penalty + beam 8 |
+|---|---|---|---|---|---|---|
+| FLEURS first 100: CER norm2 | 17.94 | 17.86 | 17.64 (−0.3 [−0.7, +0.1]) | 17.89 | **16.84 (−1.1 [−1.7, −0.5])** | 17.48 (−0.5 [−1.1, +0.1]) |
+| FLEURS first 100: openings dropped ≥ 3 / ≥ 10 | 1 / 0 | 2 / 0 | 1 / 0 | 1 / 0 | 1 / 0 | 1 / 0 |
+| FLEURS first 100: first words p50 / p90 | 1.04 / 1.08 s | 0.63 / 1.69 s | 1.04 / 1.08 s | 0.63 / 0.99 s | 1.04 / 1.08 s | 0.63 / 0.99 s |
+| FLEURS held-out 305: CER norm2 | 15.45 | | | | **14.98 (−0.47 [−0.74, −0.19])** | |
+| FLEURS held-out 305: openings ≥ 3 / ≥ 10 | 10 / 2 | | | | 8 / 1 | |
+| **FLEURS all 405: CER norm2** | **16.06** | | | | **15.44 (−0.62 [−0.89, −0.37])** | |
+| private held-out church clip: CER norm2 | 19.68 | 19.72 | 19.48 | 19.29 | 19.15 (−0.5 [−1.3, +0.2]) | 19.55 |
+| stutters (clips) | 0 | 0 | 0 | 0 | 0 | 0 |
+
+- `stock-fixed` = penalty + beam 8 without the reset. Its finals are the beam-8 column (the beam doesn't depend on
+  the greedy path); its committed text is the penalty column's.
+- Beam cost: about 0.03 core-seconds per second of audio on an M-series Mac core, roughly 170 ms of CPU at the end
+  of a 5 s utterance, in the final's latency (the live text doesn't wait for it). On Cloud Run's 1 vCPU it costs much more: see the live table.
+- Chirp 3 for comparison (Live Translation's evals; not re-run): FLEURS 99 CER norm2 7.7 against stock's 15.9, and
+  23 of 99 sentences lost in translation against stock's 47. On the church clip both lose about as much meaning, and
+  stock's heard lag p90 is about 7 s against Chirp 3's 31 s. So stock-fixed is still about twice Chirp 3's error on
+  everyday Lao. The beam narrows the gap a little; it is a speed option, not an accuracy one.
+
+**Live 2026-12-14** (a copy of `bench.py` that keeps the text, real time from a Mac, warm, both tags at once, each with
+two streams (FLEURS 100 and the private held-out clip) on one 1 vCPU instance). CER matched offline to the digit.
+
+| | `stock` | **`stock-fixed`** |
+|---|---|---|
+| FLEURS first 100: CER norm2 | 17.94 | **16.84** (−1.1 [−1.7, −0.5]) |
+| held-out clip: CER norm2 | 19.68 | 19.15 (−0.5 [−1.3, +0.2]) |
+| FLEURS: first words p50 / p90 | 1.24 / 1.31 s | 1.29 / **2.40 s** |
+| FLEURS: committed text behind its audio p50 / p90 | 0.33 / 0.64 s | 0.38 / 0.97 s |
+| FLEURS: final after the utterance's end p50 / p90 | 0.65 / 2.10 s | **1.69 / 2.52 s** |
+| held-out clip: first words p50 / p90 | 1.20 / 1.27 s | 1.56 / **2.93 s** |
+| held-out clip: final after the end p50 / p90 | 0.59 / 0.70 s | **1.84 / 2.91 s** |
+
+- **The beam is not free on 1 vCPU.** A final arrives about 1.1 s later at the median. A connection's work runs in
+  order, so the next utterance's first words wait behind the beam too (p90 +1.1 to +1.7 s).
+- That is still far ahead of Chirp 3 (heard lag p90 about 31 s on the church clip, against about 7 s for stock), but
+  it is a real cost against a gain of about 0.6 CER points.
+- `LAO_FINAL_BEAM=0` on a new revision gives stock's latency with the penalty alone (a tiny change from stock). A
+  smaller beam, or 2 vCPU, are untried middles.
+
+Deployed 2026-12-14 as `lao-stt-00012-cez`, tag `stock-fixed` (image `lao-stt:stock-fixed-1`, `VARIANT=stock`), no
+traffic, 1 vCPU / 2 GiB, min 0, max 2, as the stock revision. Main traffic and the `stock` tag didn't move. Remove the
+tag with `gcloud run services update-traffic lao-stt --project lithos-talk --region us-east4 --remove-tags stock-fixed`.
+lithos-server's `LAO_STT_STOCK_URL` points at it (Faster Lao hearing, a per-church admin switch, off by default).
+
 ## Sizing and cost
 
 Cloud Run, us-east4: CPU only, 1 vCPU, 2 GiB, `--concurrency 4` (and `STT_MAX_CONNECTIONS=4`), min 0, max 2
