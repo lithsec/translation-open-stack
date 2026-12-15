@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Replay Haitian Creole and Khmer to lowres-gpu together, in real time, and time what comes back.
+"""Replay Haitian Creole, Khmer and Lao to lowres-gpu together, in real time, have Fatiman speak at the same time,
+and time what comes back.
 
     STT_TOKEN=... [STT_SIGNING_KEY=...] python3 bench.py URL OUT.json --ht HT.16.raw --ht-streams N
-        [--htc-streams C] --km KM.24.raw --km-streams M [--secs 120] [--ht-spacing 50] [--km-spacing 100]
-        [--ht-texts TEXTS.json] [--htc-texts TEXTS.json]
+        [--htc-streams C] --km KM.24.raw --km-streams M [--lo LO.24.raw --lo-streams L] [--tts-streams T]
+        [--tts-sentences S.json] [--secs 120] [--ht-spacing 50] [--km-spacing 100] [--lo-spacing 100]
+        [--ht-texts TEXTS.json] [--htc-texts TEXTS.json] [--tts-wav DIR]
 
 URL: the service (https://...). HT: 16 kHz mono PCM16; KM: 24 kHz mono PCM16 (krama-stt's bench.py resamples it).
 Each stream sends 100 ms chunks at real time; stream i starts i * spacing seconds into its clip, so streams don't
@@ -16,6 +18,10 @@ hear the same audio. All streams open together.
        Its streams start after the ht streams' in the clip (offset by N * spacing), so no two hear the same audio.
   km   /listen?lang=km&rate=16000 (krama-stt's protocol): krama-stt's bench.py stream(), committed and final lags
        as that bench defines them.
+  lo   /listen?lang=lo&rate=16000, the same protocol and bench (stock Lao: no claim).
+  tts  /speak (Fatiman): each socket speaks the made-up Kreyol sentences of --tts-sentences in turn, voices female6 and
+       man2 alternating, until --secs is up; per sentence first audio, total time and audio length (RTF = time /
+       audio). --tts-wav DIR keeps stream 0's audio (made-up text only) to compare with another run.
 
 /info is polled every 2 s: GPU utilisation and memory, the container's memory, each engine's CPU, krama's
 batches. Writes no text and no audio, only lengths and times, unless --ht-texts names a local file for a hearing
@@ -109,6 +115,72 @@ def ht_summary(recs):
             "final_lag_s": {"p50": q(fin, .5), "p90": q(fin, .9), "n": len(fin)}}
 
 
+async def tts_stream(url, token, sentences, secs, k, wav_dir=None):
+    import websockets
+    voice = ("female6", "man2")[k % 2]
+    rec = {"voice": voice, "rows": [], "hello_s": None}
+    t = time.time()
+    try:
+        ws = await websockets.connect(url, additional_headers={"Authorization": f"Bearer {token}"}, max_size=None,
+                                      open_timeout=120, ping_interval=None)
+        hello = json.loads(await ws.recv())
+        assert hello.get("type") == "hello", hello
+    except Exception as e:  # noqa: BLE001
+        rec["error"] = f"connect: {type(e).__name__}: {str(e)[:120]}"
+        return rec
+    rec["hello_s"] = round(time.time() - t, 3)
+    rate = hello["rate"]
+    t_end = time.time() + secs
+    i = 0
+    try:
+        while time.time() < t_end:
+            s = sentences[(i + k) % len(sentences)]
+            t = time.time()
+            first, pcm = None, bytearray()
+            await ws.send(json.dumps({"type": "speak", "text": s, "voice": voice, "id": str(i)}))
+            while True:
+                m = await ws.recv()
+                if isinstance(m, bytes):
+                    first = first if first is not None else time.time() - t
+                    pcm += m
+                    continue
+                j = json.loads(m)
+                if j["type"] == "error":
+                    rec.setdefault("server_errors", []).append(str(j.get("detail"))[:80])
+                if j["type"] == "done":
+                    break
+            total, dur = time.time() - t, len(pcm) / 2 / rate
+            rec["rows"].append({"si": (i + k) % len(sentences), "chars": len(s), "first_s": round(first or 0, 3),
+                                "total_s": round(total, 3), "audio_s": round(dur, 3),
+                                "rtf": round(total / dur, 3) if dur else None})
+            if wav_dir and k < 2 and i < len(sentences):
+                import wave
+                os.makedirs(wav_dir, exist_ok=True)
+                with wave.open(os.path.join(wav_dir, f"{voice}-s{(i + k) % len(sentences)}.wav"), "wb") as w:
+                    w.setnchannels(1)
+                    w.setsampwidth(2)
+                    w.setframerate(rate)
+                    w.writeframes(bytes(pcm))
+            i += 1
+    except Exception as e:  # noqa: BLE001
+        rec["error"] = f"{type(e).__name__}: {str(e)[:120]}"
+    await ws.close()
+    return rec
+
+
+def tts_summary(recs):
+    rows = [r for rec in recs for r in rec["rows"]]
+    first = [r["first_s"] for r in rows]
+    per = [sum(r["total_s"] for r in rec["rows"]) / max(1e-9, sum(r["audio_s"] for r in rec["rows"]))
+           for rec in recs if rec["rows"]]
+    return {"streams": len(recs), "sentences": len(rows), "hello_s": [r["hello_s"] for r in recs],
+            "errors": [r["error"] for r in recs if "error" in r] + [e for r in recs for e in r.get("server_errors", [])],
+            "first_audio_s": {"p50": q(first, .5), "p90": q(first, .9), "max": max(first) if first else None},
+            "rtf": {"overall": round(sum(r["total_s"] for r in rows) / max(1e-9, sum(r["audio_s"] for r in rows)), 3)
+                    if rows else None, "worst_stream": round(max(per), 3) if per else None,
+                    "worst_sentence": max((r["rtf"] for r in rows if r["rtf"]), default=None)}}
+
+
 def info_summary(rows, t_start, t_end):
     rows = [r for r in rows if t_start <= r["at"] <= t_end and "lowres" in r]
     if len(rows) < 2:
@@ -128,6 +200,11 @@ def info_summary(rows, t_start, t_end):
         out["gpu_mem_mb_max"] = max(r["lowres"]["usage"].get("gpu_mem_mb", 0) for r in rows)
     out["mem_mb_max"] = max(r["lowres"]["usage"].get("mem_mb", 0) for r in rows)
     out["rss_mb_max"] = {n: max(r["lowres"]["usage"]["engines"][n]["rss_mb"] for r in rows) for n in ub["engines"]}
+    fa = a["info"].get("fatiman", {}).get("engine") or {}
+    fz = b["info"].get("fatiman", {}).get("engine") or {}
+    if fz.get("steps", 0) > fa.get("steps", 0):
+        n = fz["steps"] - fa["steps"]
+        out["fatiman"] = {"mean_rows": round((fz["rows"] - fa["rows"]) / n, 2), "step_ms": fz.get("step_ms")}
     ka = a["info"].get("krama", {}).get("engine", {}).get("stats")
     kz = b["info"].get("krama", {}).get("engine", {}).get("stats")
     if ka and kz and kz["passes"] > ka["passes"]:
@@ -162,6 +239,9 @@ async def main():
     opt = lambda k, d: args[args.index(k) + 1] if k in args else d
     secs = float(opt("--secs", 120))
     nh, nk, nc = int(opt("--ht-streams", 0)), int(opt("--km-streams", 0)), int(opt("--htc-streams", 0))
+    nl, nt = int(opt("--lo-streams", 0)), int(opt("--tts-streams", 0))
+    ls, lfrom = float(opt("--lo-spacing", 100)), float(opt("--lo-from", 0))
+    sentences = json.load(open(opt("--tts-sentences", os.path.join(HERE, "..", "fatiman-tts", "sentences.json"))))
     hs, ks = float(opt("--ht-spacing", 50)), float(opt("--km-spacing", 100))
     hfrom, kfrom = float(opt("--ht-from", 0)), float(opt("--km-from", 0))
     texts, ctexts = opt("--ht-texts", None), opt("--htc-texts", None)
@@ -178,6 +258,7 @@ async def main():
     cfrom = float(opt("--htc-from", hfrom + nh * hs))
     htc_pcm = [load16(opt("--ht", ""), cfrom + i * hs, secs) for i in range(nc)]
     km_pcm = [kb.load(opt("--km", ""), kfrom + i * ks, secs) for i in range(nk)]
+    lo_pcm = [kb.load(opt("--lo", ""), lfrom + i * ls, secs) for i in range(nl)]
     rows, stop = [], asyncio.Event()
     poller = asyncio.ensure_future(poll_info(base, token, rows, stop))
     t_start = time.time()
@@ -185,17 +266,21 @@ async def main():
     tasks += [ht_stream(f"{ws_base}/listen?langs=ht&transcribe=ht", ctoken, p, keep_text=bool(ctexts))
               for p in htc_pcm]
     tasks += [kb.stream(f"{ws_base}/listen?lang=km&rate=16000", token, p) for p in km_pcm]
+    tasks += [kb.stream(f"{ws_base}/listen?lang=lo&rate=16000", token, p) for p in lo_pcm]
+    tasks += [tts_stream(f"{ws_base}/speak", token, sentences, secs, k, opt("--tts-wav", None)) for k in range(nt)]
     recs = await asyncio.gather(*tasks)
     t_end = time.time()
     stop.set()
     await poller
-    ht, htc, km = recs[:nh], recs[nh:nh + nc], recs[nh + nc:]
+    ht, htc, km = recs[:nh], recs[nh:nh + nc], recs[nh + nc:nh + nc + nk]
+    lo, tts = recs[nh + nc + nk:nh + nc + nk + nl], recs[nh + nc + nk + nl:]
     strip = lambda rs: [{k: v for k, v in r.items() if k != "msgs"}
                         | {"msgs": [{k: v for k, v in m.items() if k != "text"} for m in r["msgs"]]} for r in rs]
     res = {"summary": {"ht": ht_summary(ht) if nh else None, "htc": ht_summary(htc) if nc else None,
-                       "km": kb.summary(km) if nk else None, "info": info_summary(rows, t_start + 5, t_end - 5)},
+                       "km": kb.summary(km) if nk else None, "lo": kb.summary(lo) if nl else None,
+                       "tts": tts_summary(tts) if nt else None, "info": info_summary(rows, t_start + 5, t_end - 5)},
            "ht": strip(ht), "htc": strip(htc),
-           "km": km, "info_rows": [{"at": r["at"], "lowres": {k: v for k, v in r["lowres"].items() if k != "info"}
+           "km": km, "lo": lo, "tts": tts, "info_rows": [{"at": r["at"], "lowres": {k: v for k, v in r["lowres"].items() if k != "info"}
                                     | {"krama_stats": r["lowres"]["info"].get("krama", {}).get("engine", {}).get("stats")}}
                                    for r in rows if "lowres" in r]}
     json.dump(res, open(out, "w"))

@@ -17,11 +17,13 @@ so that one L4 serves all of a church's low-resource languages until one of them
                                                with stock-fixed's decoding (/listen?lang=lo)
     lao-church   services/lao-stt/server.py    the same on the church-trained weights (church-b, with church-b-bp14's
                                                decoding; private image only), /listen?lang=lo for a "lao" claim
+    fatiman      services/fatiman-tts/server.py  Fatiman-TTS-v2 (Pocket TTS), batched + CUDA graphs: a Haitian Creole
+                                               voice (/speak), stock voices female6 and man2 only
 
 Clients point here unchanged. A WebSocket is routed by what it asks for:
 
     /listen?lang=<code>       the engine that hears <code> (krama-stt's protocol: krama km, FastConformer lo)
-    /speak                    omni (the voices load there only)
+    /speak                    the first engine in ENGINES that speaks: fatiman, or omni (its own voices)
     anything else             an Omnilingual variant, per connection (below)
 
 The variant: a signed token's "omni" claim ("church" or "stock"), checked here with the same key the engines use
@@ -65,6 +67,11 @@ Cloud Run's startup probe (a TCP check on the port) passes at once, so the insta
 first second. If any engine exits, or is not ready within LOWRES_WAIT_S, the others are stopped and the
 container exits non-zero; Cloud Run starts a new one.
 
+LAZY ENGINES: LOWRES_AFTER names engines started only once every other engine is ready (default: none), so their
+model loads never compete with the others' cold start. A request for one of them is held as for any loading engine.
+fatiman is a voice the managed server only uses when the GPU is already awake (it never waits for it), so it can
+come up last without anyone noticing (README "Cold start").
+
 Per-engine settings: a variable named <ENGINE>__<NAME> (two underscores; omni-church is OMNI_CHURCH__) reaches
 only that engine, as <NAME>: KRAMA__STT_MAX_CONNECTIONS=12 caps krama at 12 streams. Everything else in the
 environment reaches every engine (the credentials, HF_HUB_OFFLINE, ...); an engine's own defaults (its card)
@@ -73,7 +80,7 @@ come between the two.
 Adding an engine (README.md, "A third engine"): one entry in ENGINE_SPECS (its command, working directory, port,
 and the lang= codes it hears), its files and models in the image (Dockerfile), and its name in ENGINES.
 
-Environment: PORT (8080), ENGINES, LOWRES_OMNI_DEFAULT (stock), LOWRES_WAIT_S (600: how long the engines may
+Environment: PORT (8080), ENGINES, LOWRES_AFTER, LOWRES_OMNI_DEFAULT (stock), LOWRES_WAIT_S (600: how long the engines may
 take to come up), LOWRES_HOLD_S (90: how long a request waits for a loading engine), <ENGINE>_CMD /
 <ENGINE>_DIR (override an engine's command and directory: tests and a laptop run), LOWRES_STACK_AUTH (the directory holding stack_auth.py, default /opt/stt).
 """
@@ -122,6 +129,13 @@ ENGINE_SPECS = {
                    "env": {"LAO_ENGINE": "batch", "MODEL_DIR": "/opt/models/fc-lao-church",
                            "SILERO_PATH": "/opt/models/lao/silero_vad.onnx", "LAO_BLANK_PENALTY": "1,3,14",
                            "STT_MAX_CONNECTIONS": "24"}},
+    # Fatiman-TTS-v2: no lang= (it hears nothing), /speak only. Its own venv (Pocket TTS needs numpy 2, krama numpy
+    # 1). 16 slots: the 2026-12-13 L4 measurement's capacity alone (RTF <= 0.49); TTS_MAX_CONNECTIONS caps the
+    # sockets (past it 4429: the client's other voice speaks).
+    "fatiman": {"port": 8086, "cmd": ["/opt/fatiman/venv/bin/python", "server.py"], "dir": "/opt/fatiman", "langs": (),
+                "speak": True,
+                "env": {"TTS_ENGINE": "batch", "TTS_SLOTS": "16", "TTS_MAX_CONNECTIONS": "16",
+                        "TTS_VOICES": "female6,man2", "FATIMAN_DIR": "/opt/models/fatiman"}},
 }
 VARIANTS = ("stock", "church")
 VARIANT_CLAIM = "omni"
@@ -161,6 +175,18 @@ def engines_from(env=None):
                 raise SystemExit(f"[lowres] {lang} is heard by both {other} and {n}: run one")
             claimed.setdefault(lang, n)
     return names
+
+
+def after_from(names, env=None):
+    """LOWRES_AFTER -> the engines of `names` started only once the others are ready (never all of them)."""
+    env = os.environ if env is None else env
+    late = [n.strip().lower() for n in (env.get("LOWRES_AFTER") or "").replace("+", ",").split(",") if n.strip()]
+    bad = [n for n in late if n not in names]
+    if bad:
+        raise SystemExit(f"[lowres] LOWRES_AFTER names {','.join(bad)}, not in ENGINES")
+    if late and set(late) >= set(names):
+        raise SystemExit("[lowres] LOWRES_AFTER names every engine: nothing would start first")
+    return [n for n in names if n in late]
 
 
 def lang_engine(lang, names, claims=None):
@@ -644,9 +670,11 @@ class Engines:
         self.names = names
         self.env = os.environ if env is None else env
         self.procs = {}
+        self.added = asyncio.Event()
 
-    async def start(self):
-        for n in self.names:
+    async def start(self, names=None):
+        """Start `names` (default: every engine); a later call starts more (LOWRES_AFTER)."""
+        for n in (self.names if names is None else names):
             cmd, cwd = engine_cmd(n, self.env)
             p = await asyncio.create_subprocess_exec(*cmd, cwd=cwd, env=engine_env(n, self.env),
                                                      stdout=asyncio.subprocess.PIPE,
@@ -654,6 +682,7 @@ class Engines:
             self.procs[n] = p
             asyncio.ensure_future(self._echo(n, p))
             log(f"started {n} (pid {p.pid}) on :{ENGINE_SPECS[n]['port']}")
+        self.added.set()
 
     @staticmethod
     async def _echo(name, p):
@@ -668,10 +697,20 @@ class Engines:
         return {n: p.pid for n, p in self.procs.items()}
 
     async def first_exit(self):
-        waits = {asyncio.ensure_future(p.wait()): n for n, p in self.procs.items()}
-        done, _ = await asyncio.wait(waits, return_when=asyncio.FIRST_COMPLETED)
-        t = next(iter(done))
-        return waits[t], t.result()
+        """(name, exit code) of the first engine to exit, engines started later included."""
+        while True:
+            self.added.clear()
+            waits = {asyncio.ensure_future(p.wait()): n for n, p in self.procs.items()}
+            more = asyncio.ensure_future(self.added.wait())
+            done, _ = await asyncio.wait(set(waits) | {more}, return_when=asyncio.FIRST_COMPLETED)
+            for t in done:
+                if t in waits:
+                    for o in list(waits) + [more]:
+                        if o is not t:
+                            o.cancel()
+                    return waits[t], t.result()
+            for o in waits:
+                o.cancel()
 
     async def stop(self):
         for p in self.procs.values():
@@ -718,11 +757,12 @@ async def watch_up(router, names, exited, wait_s, t0):
 async def main():
     import websockets
     names = engines_from()
+    late = after_from(names)
     default_variant()
     wait_s = float(os.environ.get("LOWRES_WAIT_S", "600"))
     t0 = time.time()
     engines = Engines(names)
-    await engines.start()
+    await engines.start([n for n in names if n not in late])
     router = Router({n: f"127.0.0.1:{ENGINE_SPECS[n]['port']}" for n in names}, engines.pids(), warming=True)
     router.t0 = t0
     exited = asyncio.ensure_future(engines.first_exit())
@@ -737,6 +777,13 @@ async def main():
     async with websockets.serve(router.handle, "0.0.0.0", port, **serve_options(router)):
         log(f"listening on :{port} {time.time() - t0:.1f} s after start; engines loading: {', '.join(names)}")
         watch = asyncio.ensure_future(watch_up(router, names, exited, wait_s, t0))
+        if late:
+            async def start_late():
+                await router.wait_ready([n for n in names if n not in late], hold=wait_s)
+                log(f"the others are up {time.time() - t0:.1f} s after start: starting {', '.join(late)}")
+                await engines.start(late)
+                router.pids.update(engines.pids())
+            router.starter = asyncio.ensure_future(start_late())  # held: a bare task may be collected
         stop = asyncio.ensure_future(stopping.wait())
         done, _ = await asyncio.wait({watch, stop}, return_when=asyncio.FIRST_COMPLETED)
         if watch in done and watch.result() is not None:

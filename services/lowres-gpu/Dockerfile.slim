@@ -1,5 +1,6 @@
-# lowres-gpu without Omnilingual: the engines that need no omni-stt base (krama, and FastConformer Lao on both its
-# weights), on a plain Python image with PyPI's CUDA torch, built and kept in the service's own region.
+# lowres-gpu without Omnilingual: the engines that need no omni-stt base (krama, FastConformer Lao on both its
+# weights, and Fatiman-TTS-v2 for a Haitian voice), on a plain Python image with PyPI's CUDA torch, built and kept
+# in the service's own region.
 #
 #   LAO_IMAGE=<lao-stt GPU image, stock weights, by digest> LAO_CHURCH_IMAGE=<the church-b one, by digest> \
 #     ./deploy.sh build-slim  # Cloud Build in REGION: -> <REGION>-docker.pkg.dev/<PROJECT>/<REPO>/lowres-gpu:<TAG>-slim
@@ -69,10 +70,24 @@ RUN cd /opt/lao && for m in fc-lao fc-lao-church; do \
       /opt/lao/venv/bin/python server.py --check || exit 1; done \
  && du -sh /opt/models/fc-lao /opt/models/fc-lao-church
 
+# Fatiman-TTS-v2 (the /speak voice): its own venv (Pocket TTS needs numpy 2; torch is PyPI's CUDA 12.8 build, as
+# krama's), the pinned snapshot with the model's stock voices only, loaded and run once on the CPU at build.
+USER root
+COPY fatiman/requirements.txt /opt/fatiman/requirements.txt
+RUN python -m venv /opt/fatiman/venv \
+ && /opt/fatiman/venv/bin/pip install -r /opt/fatiman/requirements.txt \
+ && /opt/fatiman/venv/bin/pip check \
+ && mkdir -p /opt/models/fatiman && chown stt /opt/models/fatiman
+COPY fatiman/ /opt/fatiman/
+USER stt
+RUN cd /opt/fatiman && HF_HUB_OFFLINE=0 HF_HOME=/opt/models/fatiman/hf FATIMAN_DIR=/opt/models/fatiman \
+      /opt/fatiman/venv/bin/python server.py --fetch \
+ && rm -rf /opt/models/fatiman/hf && du -sh /opt/models/fatiman
+
 COPY lowres.py /opt/lowres/lowres.py
 
 ENV PORT=8080 \
-    ENGINES=krama,lao,lao-church \
+    ENGINES=krama,lao,lao-church,fatiman \
     HF_HUB_OFFLINE=1 \
     LOWRES_STACK_AUTH=/opt/krama
 EXPOSE 8080

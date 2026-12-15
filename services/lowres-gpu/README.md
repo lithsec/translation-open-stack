@@ -10,6 +10,7 @@ low-resource languages, each in its own process behind one port (`lowres.py`):
 | `krama` | `services/krama-stt/server.py` (batched bf16) | Khmer | `/listen?lang=km` |
 | `lao` | `services/lao-stt/server.py`, `LAO_ENGINE=batch` (onnxruntime-gpu), stock weights | Lao | `/listen?lang=lo` |
 | `lao-church` | the same, church-trained weights (church-b; private image only) | Lao | `/listen?lang=lo` |
+| `fatiman` | `services/fatiman-tts/server.py`, batched + CUDA graphs, stock voices `female6` and `man2` only | speaks Haitian Creole | `/speak` |
 
 Why one GPU: at today's volume one L4 (about $1.05 an hour while up) carries all of them, where one L4 per
 language would idle most of the time. Throughput is shared, so an engine that regularly carries about 15 or more
@@ -24,13 +25,18 @@ Lao rides along: the managed server keeps lao-stt's CPU service as Lao's first p
 when this GPU is already up for krama or the CPU would have to scale out (lithos-server `laogpu.ts`); Lao alone does
 not wake it.
 
+**Fatiman (proposed, revision with tag `fatiman`): `ENGINES=krama,lao,lao-church,fatiman`.** Fatiman-TTS-v2 speaks
+managed rooms' Haitian Creole only while this GPU is already awake for krama or Lao (lithos-server `fatimangpu.ts`);
+a voice never wakes it, and otherwise Haitian keeps ElevenLabs. It starts with the others: measured, that costs
+krama's and Lao's cold start nothing (`LOWRES_AFTER=fatiman` would start it late). Measurements: "Fatiman" below.
+
 ## Clients point here unchanged
 
 The router reads what a WebSocket asks for:
 
 - `/listen?lang=<code>` (krama-stt's protocol): the engine that hears `<code>`: `km` krama, `lo` one of the two Lao
   engines (below). A `lang=` nobody here hears is closed 4400.
-- `/speak`: `omni` (the voices load there only).
+- `/speak`: the first engine in `ENGINES` that speaks: `fatiman` when it runs, else `omni`.
 - Anything else (`/listen?langs=ht&transcribe=ht`, ...): an Omnilingual variant, chosen per connection.
 
 The token, the subprotocols and the close codes pass through unchanged: each engine checks the token itself with
@@ -174,6 +180,52 @@ committed message; through `lao-church` (the signed claim) it matches the live C
 and the committed text of every utterance (the CPU groups some into fewer messages). With Omnilingual: 6 vCPU, 24 GiB, 12 streams per Omnilingual engine, 8 `/speak` sockets. `--concurrency` is
 the sum over `ENGINES` plus 8, so a full engine answers with its own 4429 and not Cloud Run's 429. The measurements are in the audit (live-translation
 `~/dev/audits/2026-12-14-shared-gpu.md`).
+
+## Fatiman
+
+Engine `fatiman`: `services/fatiman-tts` (its README), in its own venv (numpy 2, beside krama's numpy 1). The batched
+engine uses `FATIMAN_STREAMS` (12, in `deploy.sh`) for both its slots and its socket cap. Past the cap, a `/speak`
+socket is closed with 4429 and the managed server's ElevenLabs speaks.
+
+Licence: Fatiman-TTS-v2 by jsbeaudry, based on Pocket TTS by Kyutai, both CC-BY-4.0. The credit is in
+[services/fatiman-tts/README.md](../fatiman-tts/README.md#licence), in the image (`/opt/fatiman/LICENSE.model.txt`) and in
+`/info`.
+
+The 4 vCPU / 16 GiB above did not need to change: all four engines loaded take 13.1 GB of GPU memory (of 22.5) and
+about 9 GB of RAM. Revision 00008 (2026-12-15) was measured from a Mac with 120 s real-time replays (as above) plus
+`--tts-streams`. Each TTS stream speaks the 9 made-up sentences back to back for the whole run, voices alternating,
+which is far busier than a room. Lag is p50/p90 in seconds:
+
+| Streams km + lo + TTS | krama committed | krama finals | Lao committed | Lao finals | TTS first audio p50/p90/max | TTS RTF worst stream (sentence) | CPU cores | GPU util mean |
+|---|---|---|---|---|---|---|---|---|
+| 8 + 8 + 0 | 0.59/0.76 | 0.46/0.92 | 0.16/0.50 | 0.48/1.02 | – | – | 0.9 | 27% |
+| 4 + 4 + 4 | 0.62/0.82 | 0.48/0.96 | 0.19/0.55 | 0.46/1.05 | 0.10/0.14/0.20 | 0.23 (0.26) | 1.8 | 97% |
+| 8 + 8 + 8 | 0.62/0.80 | 0.49/0.95 | 0.26/0.57 | 0.59/1.07 | 0.14/0.20/0.34 | 0.43 (0.48) | 2.6 | 98% |
+| 8 + 8 + 12 | 0.62/0.80 | 0.49/0.93 | 0.27/0.61 | 0.63/1.10 | 0.19/0.28/0.49 | 0.57 (0.66) | 2.6 | 97% |
+
+- krama barely notices Fatiman: committed lag is +0.03-0.04 s. Lao's is +0.1 s: its batch shares the GPU with
+  Fatiman's steps, which run whenever a sentence is being spoken. No errors at any load.
+- Fatiman runs about 1.5x slower than alone on an L4 (#130's `fatiman-batch`: RTF 0.28 at 8 streams and 0.36 at
+  12; first audio p90 126 and 199 ms). It stays far inside real time at 12. Its pace is unchanged by load: female6
+  76 and man2 94 ms per character, including pauses, at 4, 8 and 12 streams. The sampled audio has no clipping
+  (peaks 18-26k of 32k).
+- 12 is the cap. 16 would also stay inside real time (#130: 0.49 alone), but at 12 continuous streams the GPU is
+  already ~97% busy, and krama and Lao come first.
+
+Cold start, each engine from the first request after the revision scaled to zero, with `LOWRES_AFTER=fatiman`
+(lazy) and without it (eager):
+
+| Revision | Fatiman starts | Lao ready | krama ready | Fatiman first audio |
+|---|---|---|---|---|
+| 00008 | after the others (lazy) | 12.9 s, 14.4 s | 20.5 s, 22.2 s | 35.6 s, 37.4 s |
+| 00009 | with the others (eager) | 14.3 s, 14.3 s | 22.4 s, 21.9 s | 21.0 s, 20.8 s |
+| 00006 (no Fatiman, above) | – | 11.1 s | 18.9 s | – |
+
+Two runs each, from zero after 16 idle minutes. Eager costs krama and Lao nothing measurable: the router's own
+`up_s` has krama at 17.2-17.5 s both ways. Both are well inside the managed server's 45 s and the app's 40 s
+waits. Eager makes Fatiman ready about 15 s sooner, so it is the default. Against 00006, krama and Lao start about
+2-3 s later with Fatiman's image: a bigger image, and a fourth process at start. `/speak` on a cold instance waits
+for Fatiman like any engine, but the managed server never sends it there cold.
 
 ## Splitting an engine out
 
