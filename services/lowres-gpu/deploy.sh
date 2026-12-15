@@ -4,7 +4,8 @@
 #
 #   export PROJECT=my-project
 #   LAO_IMAGE=<lao-stt GPU image, stock, by digest> LAO_CHURCH_IMAGE=<lao-stt GPU image, church-b, by digest> \
-#     ./deploy.sh build-slim # Cloud Build in REGION: Dockerfile.slim (no Omnilingual: krama, lao, lao-church)
+#     ./deploy.sh build-slim # Cloud Build in REGION: Dockerfile.slim (no Omnilingual: krama, lao, lao-church,
+#                            # fatiman)
 #                            # -> lowres-gpu:TAG-slim
 #   BASE_IMAGE=<an omni-stt image, by digest> ./deploy.sh build
 #                            # Cloud Build: BASE_IMAGE + krama + this checkout's servers -> lowres-gpu:TAG
@@ -12,7 +13,8 @@
 #                            # one revision, tagged REVISION_TAG (shared), no traffic, min 0 / max MAX_INSTANCES
 #   ./deploy.sh teardown     # delete the service (the image stays in the registry)
 #
-# ENGINES (krama,lao,lao-church: the owner's 2026-12-14 decisions; Omnilingual stays on omni-stt for now) picks the
+# ENGINES (krama,lao,lao-church,fatiman: the owner's 2026-12-14 decisions; Omnilingual stays on omni-stt for now;
+# fatiman is a Haitian voice the managed server uses only while the GPU is awake for the others) picks the
 # engines; an engine list with omni or omni-church needs the omni-based image (build), krama and Lao the slim one
 # (build-slim: same region as the service, a fraction of the size, the faster cold start). Lao's weights come from
 # lao-stt's GPU images (LAO_IMAGE, LAO_CHURCH_IMAGE), private, like the church-trained ones they carry.
@@ -40,11 +42,14 @@
 # server's price assumes: $1.0465 an hour), 6 / 24Gi with it. OMNI_STREAMS (12) /listen sockets per Omnilingual
 # engine, OMNI_SPEAKERS (8) /speak sockets, KRAMA_STREAMS (24, the measured capacity at unchanged lag) krama
 # streams, KRAMA_GPU_MEM_GB (6), LAO_STREAMS (24: both Lao engines together; one alone carries 48, but the CPU is
-# shared with krama) Lao streams. --concurrency is the sum over ENGINES plus 8, so a full engine answers with its
+# shared with krama) Lao streams, FATIMAN_STREAMS (12: /speak sockets, one per Haitian room; the batch engine's slots)
+# Fatiman voices. --concurrency is the sum over ENGINES plus 8, so a full engine answers with its
 # own 4429 rather than Cloud Run's 429.
 #
 # Cold start (README "Cold start"): the router opens the port at once and serves each engine as soon as it is up;
 # a request for one still loading waits for it (LOWRES_HOLD_S, 90 s). Probe one engine with /health?engine=krama.
+# LOWRES_AFTER (fatiman) starts those engines only once the others are up, so they never slow krama's or Lao's cold
+# start (README "Cold start"); empty: every engine at once.
 #
 # Optional: SERVICE (lowres-gpu), REGION (us-east4), TAG (default: the git commit), IMAGE (default: lowres-gpu:TAG
 # in BASE_IMAGE's repository; build-slim: lowres-gpu:TAG-slim in REGION's REPO, omni-stt), ENGINES (krama),
@@ -69,7 +74,8 @@ SECRET="${SECRET:-omni-stt-token}"
 SIGNING_SECRET="${SIGNING_SECRET:-omni-stt-signing-key}"
 NONPROFIT_SECRET="${NONPROFIT_SECRET:-omni-stt-token-nonprofit}"
 RUN_SA="${RUN_SA:-omni-stt-run@$PROJECT.iam.gserviceaccount.com}"
-ENGINES="${ENGINES:-krama,lao,lao-church}"
+ENGINES="${ENGINES:-krama,lao,lao-church,fatiman}"
+LOWRES_AFTER="${LOWRES_AFTER-fatiman}"
 REPO="${REPO:-omni-stt}"
 LOWRES_OMNI_DEFAULT="${LOWRES_OMNI_DEFAULT:-stock}"
 REVISION_TAG="${REVISION_TAG:-shared}"
@@ -84,15 +90,20 @@ OMNI_STREAMS="${OMNI_STREAMS:-12}"
 OMNI_SPEAKERS="${OMNI_SPEAKERS:-8}"
 KRAMA_STREAMS="${KRAMA_STREAMS:-24}"
 LAO_STREAMS="${LAO_STREAMS:-24}"
+FATIMAN_STREAMS="${FATIMAN_STREAMS:-12}"
 KRAMA_GPU_MEM_GB="${KRAMA_GPU_MEM_GB:-6}"
 MAX_INSTANCES="${MAX_INSTANCES:-1}"
 
-for v in OMNI_STREAMS OMNI_SPEAKERS KRAMA_STREAMS LAO_STREAMS MAX_INSTANCES CPU; do
+for v in OMNI_STREAMS OMNI_SPEAKERS KRAMA_STREAMS LAO_STREAMS FATIMAN_STREAMS MAX_INSTANCES CPU; do
   [[ "${!v}" =~ ^[0-9]+$ ]] || { echo "refusing: $v must be a number" >&2; exit 3; }
 done
 [[ "$KRAMA_GPU_MEM_GB" =~ ^[0-9]+(\.[0-9]+)?$ ]] || { echo "refusing: KRAMA_GPU_MEM_GB must be a number" >&2; exit 3; }
 [[ "$MEMORY" =~ ^[0-9]+Gi$ ]] || { echo "refusing: MEMORY must be like 16Gi" >&2; exit 3; }
 [[ "$ENGINES" =~ ^[a-z-]+(,[a-z-]+)*$ ]] || { echo "refusing: ENGINES must be names like omni,omni-church,krama" >&2; exit 3; }
+[[ "$LOWRES_AFTER" =~ ^([a-z-]+(,[a-z-]+)*)?$ ]] || { echo "refusing: LOWRES_AFTER must be engine names" >&2; exit 3; }
+late=""
+for e in ${LOWRES_AFTER//,/ }; do has_engine "$e" && late="${late:+$late,}$e"; done
+LOWRES_AFTER="$late"   # only engines this revision runs (the default, fatiman, drops out without it)
 [[ "$CHURCH_CARD" =~ ^[A-Za-z0-9_]+$ ]] || { echo "refusing: CHURCH_CARD must be a card name" >&2; exit 3; }
 [[ "$LOWRES_OMNI_DEFAULT" =~ ^(stock|church)$ ]] || { echo "refusing: LOWRES_OMNI_DEFAULT must be stock or church" >&2; exit 3; }
 [[ "$REVISION_TAG" =~ ^[a-z][a-z0-9-]{0,40}$ ]] || { echo "refusing: REVISION_TAG must be a plain tag name" >&2; exit 3; }
@@ -143,6 +154,10 @@ stage() {
     mkdir -p "$dir/lao"
     cp "$LAO/server.py" "$LAO/fc_stream.py" "$LAO/fc_batch.py" "$LAO/endpointer.py" "$LAO/requirements-gpu.txt" "$dir/lao/"
     cp "$ROOT/server/stack_auth.py" "$dir/lao/"
+    mkdir -p "$dir/fatiman"
+    cp "$ROOT/services/fatiman-tts/server.py" "$ROOT/services/fatiman-tts/fatiman_tts.py" \
+       "$ROOT/services/fatiman-tts/fatiman_batch.py" "$ROOT/services/fatiman-tts/requirements.txt" \
+       "$ROOT/server/stack_auth.py" "$OMNI/ht_numbers.py" "$dir/fatiman/"
     cp "$HERE/Dockerfile.slim" "$dir/Dockerfile"
     printf '%s' "$dir"
     return
@@ -178,6 +193,11 @@ engine_env() {
     out="$out;LOWRES_LAO_STREAMS=$LAO_STREAMS"
     conc=$(( conc + LAO_STREAMS ))
   fi
+  if has_engine fatiman; then
+    out="$out;FATIMAN__TTS_SLOTS=$FATIMAN_STREAMS;FATIMAN__TTS_MAX_CONNECTIONS=$FATIMAN_STREAMS"
+    conc=$(( conc + FATIMAN_STREAMS ))
+  fi
+  [ -n "$LOWRES_AFTER" ] && out="$out;LOWRES_AFTER=$LOWRES_AFTER"
   printf '%s|%s' "$out" "$conc"
 }
 

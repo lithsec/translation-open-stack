@@ -60,6 +60,35 @@ def test_route():
     assert lowres.route("/listen?langs=ht", ["omni"]) == ("omni", None)
 
 
+def test_speak_goes_to_fatiman():
+    names = ["krama", "lao", "lao-church", "fatiman"]
+    assert lowres.engines_from({"ENGINES": ",".join(names)}) == names
+    assert lowres.route("/speak", names) == ("fatiman", None)
+    assert lowres.route("/speak?voice=man2", names) == ("fatiman", None)
+    assert lowres.route("/listen?lang=km", names) == ("krama", None)
+    assert lowres.route("/listen?lang=lo", names) == ("lao", None)
+    # fatiman hears nothing: a /listen without lang= is not its.
+    assert lowres.route("/listen", names)[0] is None
+    assert lowres.route("/listen?lang=ht", names)[0] is None
+    # The first engine in ENGINES that speaks takes /speak.
+    assert lowres.route("/speak", ["fatiman", "omni"]) == ("fatiman", None)
+    assert lowres.route("/speak", ["omni", "fatiman"]) == ("omni", None)
+    assert lowres.health_target("/health?engine=fatiman", names) == "fatiman"
+    env = lowres.engine_env("fatiman", {"FATIMAN__TTS_SLOTS": "8", "KRAMA__X": "1", "STT_TOKEN": "t"})
+    assert env["TTS_SLOTS"] == "8" and env["TTS_ENGINE"] == "batch" and env["TTS_VOICES"] == "female6,man2"
+    assert env["PORT"] == "8086" and env["STT_TOKEN"] == "t" and "X" not in env
+
+
+def test_after_from():
+    names = ["krama", "lao", "fatiman"]
+    assert lowres.after_from(names, {}) == []
+    assert lowres.after_from(names, {"LOWRES_AFTER": "fatiman"}) == ["fatiman"]
+    assert lowres.after_from(names, {"LOWRES_AFTER": " Fatiman, lao "}) == ["lao", "fatiman"]
+    for bad in ("omni", "krama,lao,fatiman"):
+        with pytest.raises(SystemExit):
+            lowres.after_from(names, {"LOWRES_AFTER": bad})
+
+
 def test_route_by_variant():
     assert lowres.route("/listen?langs=ht&transcribe=ht", ALL, "stock") == ("omni", None)
     assert lowres.route("/listen?langs=ht&transcribe=ht", ALL, "church") == ("omni-church", None)
@@ -518,6 +547,40 @@ def test_supervisor_opens_the_port_at_once_and_serves_each_engine_when_ready(tmp
         p.wait(10)
 
 
+def test_supervisor_starts_a_late_engine_after_the_others(tmp_path):
+    """LOWRES_AFTER=krama: krama's process starts only once omni is up; a krama socket that arrives first is held
+    and served; an exit of the late engine still stops the service."""
+    import websockets
+    port, p = _supervise(tmp_path, {"LOWRES_AFTER": "krama", "OMNI__LOAD_S": "1"})
+    try:
+        lines = []
+        for line in p.stdout:
+            lines.append(line)
+            if "listening on" in line:
+                break
+
+        async def go():
+            async with websockets.connect(f"ws://127.0.0.1:{port}/listen?lang=km") as ws:
+                return json.loads(await ws.recv())
+
+        assert asyncio.run(go())["service"] == "krama"
+        for line in p.stdout:
+            lines.append(line)
+            if "all up" in line:
+                break
+        text = "".join(lines)
+        assert text.index("[lowres] omni up") < text.index("starting krama") < text.index("started krama")
+        assert "started omni" in text.split("listening on")[0] and "started krama" not in text.split("listening on")[0]
+        info = json.loads(_get(f"http://127.0.0.1:{port}/info")[1])["lowres"]
+        assert set(info["usage"]["engines"]) == {"omni", "krama"}
+    finally:
+        p.terminate()
+        p.wait(10)
+    port, p = _supervise(tmp_path, {"LOWRES_AFTER": "krama", "DIE": "krama"})
+    out, _ = p.communicate(timeout=30)
+    assert p.returncode != 0 and "krama exited (3)" in out
+
+
 def test_supervisor_exits_when_an_engine_dies(tmp_path):
     port, p = _supervise(tmp_path, {"DIE": "krama"})
     out, _ = p.communicate(timeout=30)
@@ -537,12 +600,17 @@ def test_deploy_dry_run():
     assert "--cpu 6 --memory 24Gi" in out and "--concurrency 64" in out
     assert "--set-tags" not in out and "update-traffic" not in out
     assert "--max-instances 1" in out and "--min-instances 0" in out
-    # The default (owner, 2026-12-14): krama and both Lao engines, on the instance size the managed server's price
-    # assumes; Lao's two engines share one cap.
+    # The default (owner, 2026-12-14): krama, both Lao engines and Fatiman (started after the others), on the
+    # instance size the managed server's price assumes; Lao's two engines share one cap.
     out = subprocess.run(["bash", sh, "deploy"], env=env, capture_output=True, text=True, check=True).stdout
-    assert "ENGINES=krama\\,lao\\,lao-church\\;KRAMA__STT_MAX_CONNECTIONS=24" in out and "OMNI" not in out
+    assert "ENGINES=krama\\,lao\\,lao-church\\,fatiman\\;KRAMA__STT_MAX_CONNECTIONS=24" in out and "OMNI" not in out
     assert "LOWRES_LAO_STREAMS=24" in out
-    assert "--cpu 4 --memory 16Gi" in out and "--concurrency 56" in out and "--no-traffic --tag shared" in out
+    assert "FATIMAN__TTS_SLOTS=12\\;FATIMAN__TTS_MAX_CONNECTIONS=12" in out and "LOWRES_AFTER=fatiman" in out
+    assert "--cpu 4 --memory 16Gi" in out and "--concurrency 68" in out and "--no-traffic --tag shared" in out
+    # Without fatiman, nothing starts late.
+    out = subprocess.run(["bash", sh, "deploy"], env=dict(env, ENGINES="krama,lao"), capture_output=True, text=True,
+                         check=True).stdout
+    assert "LOWRES_AFTER" not in out and "FATIMAN" not in out
     # build-slim takes Lao's weights from lao-stt's private GPU images, both by name, never a public one.
     lao = "us-east4-docker.pkg.dev/proj/omni-stt/lao-stt@sha256:" + "b" * 64
     church = "us-east4-docker.pkg.dev/proj/omni-stt/lao-stt@sha256:" + "c" * 64
@@ -556,6 +624,8 @@ def test_deploy_dry_run():
     try:
         assert sorted(os.listdir(os.path.join(ctx, "lao"))) == [
             "endpointer.py", "fc_batch.py", "fc_stream.py", "requirements-gpu.txt", "server.py", "stack_auth.py"]
+        assert sorted(os.listdir(os.path.join(ctx, "fatiman"))) == [
+            "fatiman_batch.py", "fatiman_tts.py", "ht_numbers.py", "requirements.txt", "server.py", "stack_auth.py"]
     finally:
         shutil.rmtree(ctx)
     r = subprocess.run(["bash", sh, "deploy"], capture_output=True, text=True,

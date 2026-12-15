@@ -1,0 +1,9 @@
+# fatiman-tts's Python packages (Python 3.12), its own virtual environment in lowres-gpu's image (krama pins numpy 1,
+# Pocket TTS needs numpy 2). PyPI's torch 2.8.0 for Linux is the CUDA 12.8 build (as krama's); the 2026-12-13 L4
+# measurements (16 streams per L4) ran on exactly these pins. huggingface_hub only fetches the pinned snapshot at
+# build time.
+torch==2.8.0
+pocket-tts==3.3.0
+numpy==2.5.5
+websockets==17.1
+huggingface_hub==0.36.2
