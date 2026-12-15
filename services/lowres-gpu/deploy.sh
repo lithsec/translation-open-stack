@@ -48,8 +48,8 @@
 #
 # Cold start (README "Cold start"): the router opens the port at once and serves each engine as soon as it is up;
 # a request for one still loading waits for it (LOWRES_HOLD_S, 90 s). Probe one engine with /health?engine=krama.
-# LOWRES_AFTER (fatiman) starts those engines only once the others are up, so they never slow krama's or Lao's cold
-# start (README "Cold start"); empty: every engine at once.
+# LOWRES_AFTER (default empty: every engine at once) names engines to start only once the others are up. Measured
+# 2026-12-15 (README "Fatiman"): starting fatiman with the others cost krama and Lao nothing, so it is off.
 #
 # Optional: SERVICE (lowres-gpu), REGION (us-east4), TAG (default: the git commit), IMAGE (default: lowres-gpu:TAG
 # in BASE_IMAGE's repository; build-slim: lowres-gpu:TAG-slim in REGION's REPO, omni-stt), ENGINES (krama),
@@ -75,7 +75,7 @@ SIGNING_SECRET="${SIGNING_SECRET:-omni-stt-signing-key}"
 NONPROFIT_SECRET="${NONPROFIT_SECRET:-omni-stt-token-nonprofit}"
 RUN_SA="${RUN_SA:-omni-stt-run@$PROJECT.iam.gserviceaccount.com}"
 ENGINES="${ENGINES:-krama,lao,lao-church,fatiman}"
-LOWRES_AFTER="${LOWRES_AFTER-fatiman}"
+LOWRES_AFTER="${LOWRES_AFTER-}"
 REPO="${REPO:-omni-stt}"
 LOWRES_OMNI_DEFAULT="${LOWRES_OMNI_DEFAULT:-stock}"
 REVISION_TAG="${REVISION_TAG:-shared}"
@@ -103,7 +103,7 @@ done
 [[ "$LOWRES_AFTER" =~ ^([a-z-]+(,[a-z-]+)*)?$ ]] || { echo "refusing: LOWRES_AFTER must be engine names" >&2; exit 3; }
 late=""
 for e in ${LOWRES_AFTER//,/ }; do has_engine "$e" && late="${late:+$late,}$e"; done
-LOWRES_AFTER="$late"   # only engines this revision runs (the default, fatiman, drops out without it)
+LOWRES_AFTER="$late"   # only engines this revision runs
 [[ "$CHURCH_CARD" =~ ^[A-Za-z0-9_]+$ ]] || { echo "refusing: CHURCH_CARD must be a card name" >&2; exit 3; }
 [[ "$LOWRES_OMNI_DEFAULT" =~ ^(stock|church)$ ]] || { echo "refusing: LOWRES_OMNI_DEFAULT must be stock or church" >&2; exit 3; }
 [[ "$REVISION_TAG" =~ ^[a-z][a-z0-9-]{0,40}$ ]] || { echo "refusing: REVISION_TAG must be a plain tag name" >&2; exit 3; }
@@ -157,6 +157,7 @@ stage() {
     mkdir -p "$dir/fatiman"
     cp "$ROOT/services/fatiman-tts/server.py" "$ROOT/services/fatiman-tts/fatiman_tts.py" \
        "$ROOT/services/fatiman-tts/fatiman_batch.py" "$ROOT/services/fatiman-tts/requirements.txt" \
+       "$ROOT/services/fatiman-tts/LICENSE.model.txt" \
        "$ROOT/server/stack_auth.py" "$OMNI/ht_numbers.py" "$dir/fatiman/"
     cp "$HERE/Dockerfile.slim" "$dir/Dockerfile"
     printf '%s' "$dir"

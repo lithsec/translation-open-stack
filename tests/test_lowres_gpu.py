@@ -600,16 +600,19 @@ def test_deploy_dry_run():
     assert "--cpu 6 --memory 24Gi" in out and "--concurrency 64" in out
     assert "--set-tags" not in out and "update-traffic" not in out
     assert "--max-instances 1" in out and "--min-instances 0" in out
-    # The default (owner, 2026-12-14): krama, both Lao engines and Fatiman (started after the others), on the
+    # The default (owner, 2026-12-14): krama, both Lao engines and Fatiman (all at once: measured no slower), on the
     # instance size the managed server's price assumes; Lao's two engines share one cap.
     out = subprocess.run(["bash", sh, "deploy"], env=env, capture_output=True, text=True, check=True).stdout
     assert "ENGINES=krama\\,lao\\,lao-church\\,fatiman\\;KRAMA__STT_MAX_CONNECTIONS=24" in out and "OMNI" not in out
     assert "LOWRES_LAO_STREAMS=24" in out
-    assert "FATIMAN__TTS_SLOTS=12\\;FATIMAN__TTS_MAX_CONNECTIONS=12" in out and "LOWRES_AFTER=fatiman" in out
+    assert "FATIMAN__TTS_SLOTS=12\\;FATIMAN__TTS_MAX_CONNECTIONS=12" in out and "LOWRES_AFTER" not in out
     assert "--cpu 4 --memory 16Gi" in out and "--concurrency 68" in out and "--no-traffic --tag shared" in out
-    # Without fatiman, nothing starts late.
-    out = subprocess.run(["bash", sh, "deploy"], env=dict(env, ENGINES="krama,lao"), capture_output=True, text=True,
-                         check=True).stdout
+    # LOWRES_AFTER=fatiman starts it late; without fatiman in ENGINES it drops out.
+    out = subprocess.run(["bash", sh, "deploy"], env=dict(env, LOWRES_AFTER="fatiman"), capture_output=True,
+                         text=True, check=True).stdout
+    assert "LOWRES_AFTER=fatiman" in out
+    out = subprocess.run(["bash", sh, "deploy"], env=dict(env, ENGINES="krama,lao", LOWRES_AFTER="fatiman"),
+                         capture_output=True, text=True, check=True).stdout
     assert "LOWRES_AFTER" not in out and "FATIMAN" not in out
     # build-slim takes Lao's weights from lao-stt's private GPU images, both by name, never a public one.
     lao = "us-east4-docker.pkg.dev/proj/omni-stt/lao-stt@sha256:" + "b" * 64
@@ -625,7 +628,8 @@ def test_deploy_dry_run():
         assert sorted(os.listdir(os.path.join(ctx, "lao"))) == [
             "endpointer.py", "fc_batch.py", "fc_stream.py", "requirements-gpu.txt", "server.py", "stack_auth.py"]
         assert sorted(os.listdir(os.path.join(ctx, "fatiman"))) == [
-            "fatiman_batch.py", "fatiman_tts.py", "ht_numbers.py", "requirements.txt", "server.py", "stack_auth.py"]
+            "LICENSE.model.txt", "fatiman_batch.py", "fatiman_tts.py", "ht_numbers.py", "requirements.txt", "server.py",
+            "stack_auth.py"]
     finally:
         shutil.rmtree(ctx)
     r = subprocess.run(["bash", sh, "deploy"], capture_output=True, text=True,
