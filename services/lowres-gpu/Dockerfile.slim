@@ -1,0 +1,79 @@
+# lowres-gpu without Omnilingual: the engines that need no omni-stt base (krama, and FastConformer Lao on both its
+# weights), on a plain Python image with PyPI's CUDA torch, built and kept in the service's own region.
+#
+#   LAO_IMAGE=<lao-stt GPU image, stock weights, by digest> LAO_CHURCH_IMAGE=<the church-b one, by digest> \
+#     ./deploy.sh build-slim  # Cloud Build in REGION: -> <REGION>-docker.pkg.dev/<PROJECT>/<REPO>/lowres-gpu:<TAG>-slim
+#
+# Lao's weights come from lao-stt's own GPU images (services/lao-stt, GPU=1 ./deploy.sh build, VARIANT=church-b for the
+# church-trained one): their exported ONNX model directories and Silero, nothing else; the code is this checkout's.
+# THE CHURCH-TRAINED WEIGHTS (LAO_CHURCH_IMAGE) ARE PRIVATE: both images must be in a private Artifact Registry
+# repository, and so is this one (deploy.sh refuses a public one).
+#
+# Why a second image: a cold start reads the image's files as the engines import and load. The Omnilingual base
+# is ~15 GB in us-central1; krama alone needs a few GB of it, and reading them from the service's own region,
+# from a smaller image, is most of what a cold start waits for (README "Cold start"). An engine list with omni
+# or omni-church needs the omni-based Dockerfile (deploy.sh build). The krama checkpoint is a published one, cleared
+# for everyone by the owner on 2026-12-14; the church-trained Lao weights are not (above).
+#
+# Layout matches the omni-based image, so ENGINE_SPECS' paths serve both: krama in its own virtual environment at
+# /opt/krama/venv, its models under /opt/models/krama, the router at /opt/lowres/lowres.py on the system Python
+# (its only package is websockets), stack_auth.py beside krama's server (LOWRES_STACK_AUTH).
+#
+# A third engine (README "A third engine"): its venv, files and models here the same way, its name in ENGINES.
+ARG BASE_IMAGE=python:3.12-slim-bookworm@sha256:34386ef0cb081344d7ec1c103ba398e6e9f64e9ab3a1509accc92a4e24a07258
+ARG LAO_IMAGE
+ARG LAO_CHURCH_IMAGE
+FROM ${LAO_IMAGE} AS lao
+FROM ${LAO_CHURCH_IMAGE} AS lao_church
+
+FROM ${BASE_IMAGE}
+
+ENV PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1
+
+RUN useradd --uid 10001 --create-home stt && mkdir -p /opt/models/krama && chown stt /opt/models/krama
+
+# The router's one package, on the system Python.
+RUN pip install websockets==17.1
+
+# krama's packages (requirements.txt pins torch 2.8.0: PyPI's Linux wheel is the CUDA 12.8 build). Its own step,
+# before any code, so a code change reuses it.
+COPY krama/requirements.txt /opt/krama/requirements.txt
+RUN python -m venv /opt/krama/venv \
+ && /opt/krama/venv/bin/pip install -r /opt/krama/requirements.txt \
+ && /opt/krama/venv/bin/pip check
+
+COPY krama/ /opt/krama/
+USER stt
+ENV KRAMA_PT_DIR=/opt/models/krama/pt \
+    SILERO_PATH=/opt/models/krama/silero_vad.onnx
+RUN cd /opt/krama && HF_HUB_OFFLINE=0 HF_HOME=/opt/models/krama/hf /opt/krama/venv/bin/python server.py --fetch \
+ && du -sh /opt/models/krama/*
+
+# FastConformer Lao: onnxruntime-gpu with pip's CUDA 12 libraries in its own venv (requirements-gpu.txt), this
+# checkout's server, and the two exported models. --check loads each and runs it once on the CPU (the build has no
+# GPU; the batch engine warms its CUDA shapes when it starts).
+USER root
+COPY lao/requirements-gpu.txt /opt/lao/requirements-gpu.txt
+RUN python -m venv /opt/lao/venv \
+ && /opt/lao/venv/bin/pip install -r /opt/lao/requirements-gpu.txt \
+ && /opt/lao/venv/bin/pip check
+COPY lao/ /opt/lao/
+COPY --from=lao /opt/models/fc-lao /opt/models/fc-lao
+COPY --from=lao /opt/models/silero_vad.onnx /opt/models/lao/silero_vad.onnx
+COPY --from=lao_church /opt/models/fc-lao /opt/models/fc-lao-church
+USER stt
+RUN cd /opt/lao && for m in fc-lao fc-lao-church; do \
+      STT_OPEN=1 MODEL_DIR=/opt/models/$m SILERO_PATH=/opt/models/lao/silero_vad.onnx \
+      /opt/lao/venv/bin/python server.py --check || exit 1; done \
+ && du -sh /opt/models/fc-lao /opt/models/fc-lao-church
+
+COPY lowres.py /opt/lowres/lowres.py
+
+ENV PORT=8080 \
+    ENGINES=krama,lao,lao-church \
+    HF_HUB_OFFLINE=1 \
+    LOWRES_STACK_AUTH=/opt/krama
+EXPOSE 8080
+CMD ["python", "/opt/lowres/lowres.py"]

@@ -80,15 +80,17 @@ def connection_edition(served, claim):
     return "commercial" if claim == "nonprofit" and "commercial" in served else None
 
 
-def sign(key, sub, ttl_s, now=None, aud=AUD_STACK, ed=None):
+def sign(key, sub, ttl_s, now=None, aud=AUD_STACK, ed=None, extra=None):
     """A token for `sub`, valid for ttl_s seconds (tests and tools; the Lithos server signs its own).
-    aud=None leaves the audience out (the pre-audience format, for tests); ed names the edition."""
+    aud=None leaves the audience out (the pre-audience format, for tests); ed names the edition; extra adds other
+    claims (lowres-gpu's "omni")."""
     now = int(now if now is not None else time.time())
     claims = {"sub": sub, "iat": now, "exp": now + ttl_s}
     if aud is not None:
         claims["aud"] = aud
     if ed is not None:
         claims["ed"] = ed
+    claims.update(extra or {})
     payload = base64.urlsafe_b64encode(json.dumps(claims).encode()).rstrip(b"=").decode()
     sig = base64.urlsafe_b64encode(hmac.new(key.encode(), payload.encode(), hashlib.sha256).digest()).rstrip(b"=").decode()
     return f"{payload}.{sig}"
@@ -168,6 +170,19 @@ def verify_claims(token, signing_key="", static_token="", now=None, audience=AUD
     if static_token and hmac.compare_digest(token.encode(), static_token.encode()):
         return "static", None
     return None, None
+
+
+def signed_claims(token, signing_key, now=None, audience=AUD_STACK, legacy=None):
+    """Every claim of a signed token that is valid now for `audience` (verify_claims' rules), else None. For a
+    claim other than "ed": services/lowres-gpu reads "omni" (which Omnilingual variant hears the connection).
+    Only a signed token has claims: the static token, a bad signature or an expired token give None."""
+    if not token or not signing_key or token.count(".") != 1:
+        return None
+    now = now if now is not None else time.time()
+    if legacy is None:
+        legacy = accept_legacy_tokens()
+    sig_ok, claims = _signed_claims(token, signing_key, now, audience, legacy)
+    return dict(claims) if sig_ok and claims else None
 
 
 def verify(token, signing_key="", static_token="", now=None, audience=AUD_STACK, legacy=None):

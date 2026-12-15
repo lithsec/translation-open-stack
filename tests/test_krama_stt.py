@@ -342,23 +342,44 @@ def test_batch_settings_and_buckets():
     s = kb.settings({})
     assert s["max_batch"] == 16 and s["batch_buckets"] == (1, 2, 4, 8, 16)
     assert s["len_buckets"] == kb.DEFAULT_LEN_BUCKETS and s["cuda_graph"] and s["bf16"] and s["mem_gb"] == 0
-    s = kb.settings({"KRAMA_MAX_BATCH": "24", "KRAMA_LEN_BUCKETS": "12.5, 4", "KRAMA_CUDA_GRAPH": "0", "KRAMA_GPU_MEM_GB": "6"})
+    assert s["graph_lazy"]
+    s = kb.settings({"KRAMA_MAX_BATCH": "24", "KRAMA_LEN_BUCKETS": "12.5, 4", "KRAMA_CUDA_GRAPH": "0", "KRAMA_GPU_MEM_GB": "6",
+                     "KRAMA_GRAPH_LAZY": "0"})
     assert s["batch_buckets"] == (1, 2, 4, 8, 16, 24) and s["len_buckets"] == (4.0, 12.5)
-    assert not s["cuda_graph"] and s["mem_gb"] == 6.0
+    assert not s["cuda_graph"] and s["mem_gb"] == 6.0 and not s["graph_lazy"]
     with pytest.raises(SystemExit):
         kb.settings({"KRAMA_LEN_BUCKETS": "a,b"})
     assert kb.bucket_of(3, (1, 2, 4, 8)) == 4 and kb.bucket_of(9, (1, 2, 4, 8)) is None
     assert kb.bucket_of(6.0, (3.0, 6.0)) == 6.0
 
 
-def _fake_engine(pass_s=0.05):
-    """A KramaBatch with its scheduler but no model: run_batch gives each row a known argmax."""
+def _fake_engine(pass_s=0.05, pending=(), capture_s=0.0):
+    """A KramaBatch with its scheduler but no model: run_batch gives each row a known argmax. pending: graph keys
+    left to capture lazily (a stand-in capture that takes capture_s and records the key)."""
     import queue
     import threading
     import krama_batch as kb
     e = kb.KramaBatch.__new__(kb.KramaBatch)
     e.cfg = kb.settings({})
     e.device, e.bf16, e.graphs, e.load_s = "cpu", False, {}, 0.0
+    e.pending_graphs, e.graphs_s, e.log = list(pending), 0.0, lambda m: None
+
+    class _Cuda:
+        @staticmethod
+        def synchronize():
+            pass
+
+    class _Torch:
+        cuda = _Cuda
+
+    e.torch = _Torch
+
+    def capture_one(B, sec):
+        import time
+        time.sleep(capture_s)
+        e.graphs[(B, sec)] = "graph"
+
+    e._capture_one = capture_one
     e.q = queue.Queue()
     e.stats = {"passes": 0, "decodes": 0, "rows": 0, "padded_rows": 0, "gpu_s": 0.0, "eager": 0, "max_batch_seen": 0,
                "wait_ms_sum": 0.0}
@@ -399,6 +420,26 @@ def test_batch_scheduler_reports_a_failed_pass_to_its_callers_and_carries_on():
     e.run_batch = good
     chars, _ = e.decode(np.ones(8000, np.float32), 0)
     assert kl.text_of(chars) == e.tokens[6]
+
+
+def test_graphs_are_captured_lazily_while_idle_and_decodes_go_first():
+    """KRAMA_GRAPH_LAZY: the scheduler captures one pending graph at a time when no decode waits; a decode that
+    arrives meanwhile is answered (eager) before the next capture, and the order stays largest first."""
+    import time
+    import krama_batch as kb
+    e = kb.KramaBatch.__new__(kb.KramaBatch)
+    e.cfg = kb.settings({})
+    keys = kb.KramaBatch._graph_keys(e)
+    assert keys[0] == (16, 12.5) and keys[-1] == (1, 3.0) and len(keys) == 20
+    e, seen = _fake_engine(pass_s=0, pending=keys, capture_s=0.05)
+    chars, waited = e.decode(np.ones(8000, np.float32), 0)
+    assert kl.text_of(chars) == e.tokens[6] and waited < 0.5      # at most one capture ahead of it
+    assert 0 < len(e.graphs) < 20                                  # it did not wait for all of them
+    deadline = time.time() + 5
+    while e.pending_graphs and time.time() < deadline:
+        time.sleep(0.02)
+    time.sleep(0.1)
+    assert list(e.graphs) == keys and e.info()["graphs_pending"] == 0
 
 
 def test_batch_engine_skips_a_decode_of_almost_no_audio():
