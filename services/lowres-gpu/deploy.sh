@@ -185,8 +185,8 @@ case "${1:-}" in
   build-slim)
     IMAGE="${IMAGE:-$REGION-docker.pkg.dev/$PROJECT/$REPO/lowres-gpu:$TAG-slim}"
     private_image "$IMAGE"
-    : "${LAO_IMAGE:?set LAO_IMAGE to lao-stt's GPU image with the stock weights (by digest)}"
-    : "${LAO_CHURCH_IMAGE:?set LAO_CHURCH_IMAGE to lao-stt's GPU image with the church-b weights (by digest)}"
+    : "${LAO_IMAGE:?set LAO_IMAGE to the lao-stt GPU image with the stock weights (by digest)}"
+    : "${LAO_CHURCH_IMAGE:?set LAO_CHURCH_IMAGE to the lao-stt GPU image with the church-b weights (by digest)}"
     private_image "$LAO_IMAGE"
     private_image "$LAO_CHURCH_IMAGE"
     host="${IMAGE%%/*}"
