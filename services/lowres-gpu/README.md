@@ -8,17 +8,28 @@ low-resource languages, each in its own process behind one port (`lowres.py`):
 | `omni` | `services/omni-stt/server.py`, card `omniASR_LLM_300M` (stock) | Haitian Creole (and omni-stt's other languages) | `/listen?langs=...`, `/speak`, `/mic` |
 | `omni-church` | the same server, card `omniASR_LLM_300M_gc` (church-trained; private image only) | the same | `/listen?langs=...` |
 | `krama` | `services/krama-stt/server.py` (batched bf16) | Khmer | `/listen?lang=km` |
+| `lao` | `services/lao-stt/server.py`, `LAO_ENGINE=batch` (onnxruntime-gpu), stock weights | Lao | `/listen?lang=lo` |
+| `lao-church` | the same, church-trained weights (church-b; private image only) | Lao | `/listen?lang=lo` |
 
 Why one GPU: at today's volume one L4 (about $1.05 an hour while up) carries all of them, where one L4 per
 language would idle most of the time. Throughput is shared, so an engine that regularly carries about 15 or more
 streams gets its own service ("Splitting an engine out").
 
+**Deployed (owner, 2026-12-14): `ENGINES=krama,lao,lao-church`**, from the slim image (`Dockerfile.slim`).
+Omnilingual stays on omni-stt for now: two Omnilingual processes on one L4 time-slice rather than batch (Haitian lag
+3.8-4.7 s p50 at 4+4 streams against 1.15 s alone; live-translation `~/dev/audits/2026-12-14-shared-gpu.md`). It
+remains available here behind `ENGINES` on the omni-based image.
+
+Lao rides along: the managed server keeps lao-stt's CPU service as Lao's first path and sends a Lao stream here only
+when this GPU is already up for krama or the CPU would have to scale out (lithos-server `laogpu.ts`); Lao alone does
+not wake it.
+
 ## Clients point here unchanged
 
 The router reads what a WebSocket asks for:
 
-- `/listen?lang=<code>` (krama-stt's protocol): the engine that hears `<code>`. Today `km` goes to krama. A
-  `lang=` nobody here hears is closed 4400.
+- `/listen?lang=<code>` (krama-stt's protocol): the engine that hears `<code>`: `km` krama, `lo` one of the two Lao
+  engines (below). A `lang=` nobody here hears is closed 4400.
 - `/speak`: `omni` (the voices load there only).
 - Anything else (`/listen?langs=ht&transcribe=ht`, ...): an Omnilingual variant, chosen per connection.
 
@@ -39,33 +50,95 @@ client as sent.
 - With only stock loaded, a church claim gets stock. With only `omni-church` loaded, a stock connection is closed
   4403.
 
+### Which Lao weights
+
+The same rule with the claim `"lao"`: `"lao": "church"` in a valid signed token reaches `lao-church` (church-b,
+with church-b-bp14's decoding: blank penalty 1,3,14); anything else, or no claim, reaches `lao` (stock weights with
+stock-fixed's decoding: penalty 1,3,14, greedy final), exactly lao-stt's two CPU revisions. The managed server sets
+the claim from the church's `church_models` switch. Both Lao engines together take `LOWRES_LAO_STREAMS` (24)
+streams; past that a Lao socket is closed 4429, as a full engine closes it, and the client hears elsewhere.
+
 ## Endpoints
 
-- `GET /health`: 200 only while every engine answers its own `/health`. The port opens only once every engine is
-  up, so Cloud Run's startup probe passes when the whole service can hear.
-- `GET /info`: `omni`'s own `/info` (what omni's clients read), plus a `lowres` block: the engines, their own
-  `/info`, live connections per engine, Omnilingual connections per variant, and the container's GPU, CPU and
-  memory use. `/info?engine=krama` is one engine's own `/info`, unchanged.
+- `GET /health?engine=krama` (also `/health/krama`, and `/health?lang=km` for the engine that hears `km`): 200 once
+  that engine can hear. **What a client of one engine should probe**: another engine still loading never delays
+  it. A plain krama-stt ignores the query, so the same probe works against an engine's own service.
+- `GET /health`: 200 once every engine in `ENGINES` is up and answers its own `/health`.
+- Either, while an engine it waits for is loading, is held until it is ready (`LOWRES_HOLD_S`, 90 s), then 503
+  `warming: <engines>`. `?wait=0` answers at once instead.
+- `GET /info`: `omni`'s own `/info` (what omni's clients read), plus a `lowres` block: the engines, which are
+  ready (`ready`, `up_s`), their own `/info`, live connections per engine, Omnilingual connections per variant,
+  and the container's GPU, CPU and memory use. Never held. `/info?engine=krama` is one engine's own `/info`,
+  unchanged (held while it loads).
 - `GET /mic`: omni's microphone test page.
 
-If any engine exits, the others are stopped and the container exits non-zero, and Cloud Run starts a new one.
+If any engine exits, or is not up within `LOWRES_WAIT_S`, the others are stopped and the container exits
+non-zero, and Cloud Run starts a new one.
+
+## Cold start
+
+The router opens port 8080 as soon as it starts (0.1 s), so Cloud Run's TCP startup probe passes at once and
+requests reach the instance from its first second. Each engine is served as soon as **it** answers its own
+`/health`; a request (a probe or a WebSocket) for an engine still loading is held until it is ready, as Cloud Run
+held requests while the port was closed. A held WebSocket is open but gets no hello until its engine is up; past
+`LOWRES_HOLD_S` it is closed 1013 (try again later). The clients' own waits (the managed server's 45 s, the
+app's 40 s) end first, and both fall back to Google Chirp 3 for Khmer meanwhile.
+
+krama's start is also shorter: its 20 CUDA graphs are captured after it is ready (`KRAMA_GRAPH_LAZY`, krama-stt's
+README), and the slim image is a fraction of the omni-based one and sits in the service's own region.
+
+Measured from a Mac (2026-12-14), time from the first request:
+
+| Revision | Engines | Situation | Lao ready | krama ready |
+|---|---|---|---|---|
+| 00001 (old router) | omni, omni-church, krama | scaled to zero | – | 46.2 s (every engine) |
+| 00002 (old image) | krama | scaled to zero, image cached | – | 22.6 s |
+| 00003 (slim) | krama | scaled to zero | – | 18.8 s (WebSocket hello) |
+| 00006 (slim) | krama, lao, lao-church | a deploy's first start | 17.7 s* | 27.0 s* |
+| 00006 (slim) | krama, lao, lao-church | scaled to zero | **11.1 s** | **18.9 s** |
+
+\* from the router's start. The port answers at about 2.6 s; `/health?engine=lao` answers at 11.1 s while krama is
+still loading (`/health?engine=krama&wait=0` at 8 s: 503 "warming: krama"). An uncached host (the image streamed
+from the registry for the first time) adds about 15 s: krama alone took 32.5 s on 00003 that way.
 
 ## Configuration
 
-- `ENGINES`: `omni,krama` by default (stock only: a public image). `deploy.sh` deploys
-  `omni,omni-church,krama`.
+- `ENGINES`: `omni,krama` by default in `lowres.py` (stock only: a public image), `krama,lao,lao-church` in
+  `Dockerfile.slim` and `deploy.sh`.
 - `<ENGINE>__<NAME>` (two underscores; `omni-church` is `OMNI_CHURCH__`) reaches one engine only, as `<NAME>`:
   `KRAMA__STT_MAX_CONNECTIONS=16`, `OMNI_CHURCH__OMNI_CARD=omniASR_LLM_300M_gc`. Everything else reaches every
   engine. An engine's own defaults (its card; `STT_SERVE=listen` for `omni-church`) sit between the two.
-- `LOWRES_OMNI_DEFAULT` (`stock`), `LOWRES_WAIT_S` (600), `PORT` (8080).
+- `LOWRES_OMNI_DEFAULT` (`stock`), `LOWRES_LAO_STREAMS` (24), `LOWRES_WAIT_S` (600), `LOWRES_HOLD_S` (90),
+  `PORT` (8080).
 
 ## Build and deploy
+
+Without Omnilingual (today: `ENGINES=krama,lao,lao-church`):
+
+```sh
+export PROJECT=lithos-talk
+export LAO_IMAGE=<lao-stt's GPU image, stock weights, by digest>             # services/lao-stt: GPU=1 ./deploy.sh build
+export LAO_CHURCH_IMAGE=<lao-stt's GPU image, church-b weights, by digest>  # GPU=1 VARIANT=church-b ./deploy.sh build
+./deploy.sh build-slim   # Cloud Build in us-east4 -> us-east4-docker.pkg.dev/lithos-talk/omni-stt/lowres-gpu:<commit>-slim
+IMAGE=<the built image, by digest> ./deploy.sh deploy
+```
+
+The slim build takes only the two Lao images' exported ONNX model directories and Silero; the Lao code is this
+checkout's. The church-b weights stay in the private registry: both Lao images and the result must be Artifact
+Registry images (a public registry is refused).
+
+With Omnilingual (`ENGINES=omni,omni-church,krama` or a subset):
 
 ```sh
 export PROJECT=lithos-talk BASE_IMAGE=<an omni-stt image with the church card, by digest>
 ./deploy.sh build     # Cloud Build -> lowres-gpu:<commit> in BASE_IMAGE's own (private) registry
-IMAGE=<the built image, by digest> ./deploy.sh deploy
+ENGINES=omni,omni-church,krama IMAGE=<the built image, by digest> ./deploy.sh deploy
 ```
+
+- Clients use the service's **main URL** (`https://lowres-gpu-989259374398.us-east4.run.app`), which serves the
+  revision traffic is pinned to. `deploy` moves the `shared` tag to each new revision with no traffic, for
+  testing; once it passes, move the main URL with `gcloud run services update-traffic lowres-gpu
+  --to-revisions <revision>=100` (never `--set-tags`).
 
 - The image is layered on an omni-stt image, as omni-stt's `Dockerfile.voices` is. The church card's weights
   stay in the private registry they are already in. A public registry is refused. A public, stock-only build is
@@ -78,9 +151,28 @@ IMAGE=<the built image, by digest> ./deploy.sh deploy
 
 ## Sizing
 
-The defaults are 6 vCPU, 24 GiB, 12 streams per Omnilingual engine, 8 `/speak` sockets, 16 krama streams and
-krama's CUDA memory capped at 6 GB. `--concurrency` is their sum plus 8, so a full engine answers with its own
-4429 and not Cloud Run's 429. The measurements are in the audit (live-translation
+Without Omnilingual: 4 vCPU, 16 GiB (the instance the managed server's `krama-gpu` and `lao-gpu` prices assume,
+$1.0465 an hour), 24 krama streams (measured alone: committed lag 0.58/0.75 s p50/p90 at 24), krama's CUDA memory
+capped at 6 GB, and 24 Lao streams over both Lao engines.
+
+krama and Lao together on 4 vCPU / 16 GiB (revision 00006, 2026-12-14; 120 s real-time replays of local church
+talks from a Mac, both languages at once; lag p50/p90 in seconds; CPU is the whole container's):
+
+| Streams | krama committed | krama finals | Lao committed | Lao finals | CPU cores | GPU util mean (max) | GPU memory |
+|---|---|---|---|---|---|---|---|
+| krama 1 alone | 0.56/0.74 | 0.42/0.92 | – | – | – | – | – |
+| 4 + 4 | 0.59/0.77 | 0.44/0.86 | 0.19/0.57 | 0.44/0.52 | 0.4 | 11% (62) | 9.9 GB |
+| 8 + 8 | 0.60/0.77 | 0.44/0.91 | 0.23/0.61 | 0.48/0.59 | 0.8 | 29% (76) | 9.9 GB |
+| 16 + 16 | 0.59/0.77 | 0.44/0.96 | 0.27/0.66 | 0.51/0.66 | 1.8 | 56% (99) | 10.0 GB |
+
+Neither language slows the other: krama's lag at 16+16 is its lag alone, and Lao's stays at the batch engine's own
+(0.68/1.05 s at 48 alone). CPU is the limit to watch: at 1.8 cores for 16+16 the full 24+24 should sit near 2.7 of
+the 4. GPU memory with all three engines loaded: about 9.3 GB idle, 10 GB loaded, of 22.5.
+
+Lao text is unchanged by the move: FLEURS lo through `lao` matches lao-stt's CPU engine 173/173 finals and every
+committed message; through `lao-church` (the signed claim) it matches the live CPU church-b revision 172/172 finals
+and the committed text of every utterance (the CPU groups some into fewer messages). With Omnilingual: 6 vCPU, 24 GiB, 12 streams per Omnilingual engine, 8 `/speak` sockets. `--concurrency` is
+the sum over `ENGINES` plus 8, so a full engine answers with its own 4429 and not Cloud Run's 429. The measurements are in the audit (live-translation
 `~/dev/audits/2026-12-14-shared-gpu.md`).
 
 ## Splitting an engine out
@@ -93,19 +185,18 @@ When one engine regularly carries about 15 or more streams, give it its own serv
 
 No code changes.
 
-## A third engine (FastConformer Lao)
+## Another engine
 
-`services/lao-stt` already speaks krama-stt's protocol (`/listen?lang=lo&rate=16000`) and the same tokens. To
-add it:
+FastConformer Lao was added this way:
 
-1. Add `"lao": {"port": 8084, "cmd": [...], "dir": "/opt/lao", "langs": ("lo",)}` to `ENGINE_SPECS` in
-   `lowres.py`.
-2. Install its server, packages and models in the `Dockerfile` (its own venv if its packages clash), and stage
-   them in `deploy.sh`.
-3. Add `lao` to `ENGINES`, with `LAO__STT_MAX_CONNECTIONS` for its cap.
+1. Entries in `ENGINE_SPECS` (`lowres.py`): its command, directory, port and `lang=` codes; for a variant pair, a
+   `variant` on each and the `claim` that picks one; a `group` for one cap over several engines.
+2. Its server, packages and models in `Dockerfile.slim` (its own venv: onnxruntime-gpu's CUDA libraries beside
+   krama's torch), staged by `deploy.sh`.
+3. Its name in `ENGINES`; its cap in `deploy.sh` (and `--concurrency`).
 
-A Lao variant pair (stock and church-trained) would follow `omni-church`'s pattern: a `variant` on the spec and
-a claim to choose it.
+Its clients probe `/health?engine=<name>`. The managed server books every stream on this GPU as a share of it (one
+count for all engines; lithos-server `sharedgpu.ts`).
 
 ## Bench
 

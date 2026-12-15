@@ -20,6 +20,7 @@ import urllib.request
 from http import HTTPStatus
 
 import pytest
+import shutil
 
 import support
 
@@ -118,6 +119,63 @@ def test_a_third_engine_is_one_entry(monkeypatch):
     monkeypatch.setattr(lowres, "ENGINE_SPECS", dict(specs, lao=dict(specs["lao"], langs=("lo", "km"))))
     with pytest.raises(SystemExit):
         lowres.engines_from({"ENGINES": "omni,krama,lao"})
+
+
+def test_lao_sockets_pick_their_weights_and_share_one_cap(monkeypatch):
+    """Through the router: the signed claim reaches lao-church, everything else lao; past LOWRES_LAO_STREAMS Lao
+    sockets (both engines together) a new one is closed 4429 while krama still opens."""
+    import websockets
+    monkeypatch.setenv("STT_SIGNING_KEY", "k1")
+    monkeypatch.setenv("LOWRES_LAO_STREAMS", "2")
+
+    async def go():
+        seen = []
+        engines = {n: await _engine(n, seen) for n in ("krama", "lao", "lao-church")}
+        r = lowres.Router({n: f"127.0.0.1:{_port(e)}" for n, e in engines.items()})
+        front = await websockets.serve(r.handle, "127.0.0.1", 0, **lowres.serve_options(r))
+        base = f"ws://127.0.0.1:{_port(front)}"
+        church = {"Authorization": "Bearer " + _tok("k1", lao="church")}
+        try:
+            a = await websockets.connect(f"{base}/listen?lang=lo", additional_headers=church)
+            assert json.loads(await a.recv())["service"] == "lao-church"
+            b = await websockets.connect(f"{base}/listen?lang=lo", additional_headers={"Authorization": "Bearer static"})
+            assert json.loads(await b.recv())["service"] == "lao"
+            c = await websockets.connect(f"{base}/listen?lang=lo", additional_headers=church)
+            with pytest.raises(websockets.exceptions.ConnectionClosed):
+                await c.recv()
+            assert c.close_code == 4429
+            k = await websockets.connect(f"{base}/listen?lang=km")
+            assert json.loads(await k.recv())["service"] == "krama"
+            for w in (a, b, k):
+                await w.close()
+        finally:
+            front.close()
+            for e in engines.values():
+                e.close()
+
+    asyncio.run(go())
+
+
+def test_lao_variants_by_the_signed_claim(monkeypatch):
+    """Both Lao weights hear lo: the token's signed "lao" claim picks church-b, anything else the stock weights."""
+    from websockets.datastructures import Headers
+    names = lowres.engines_from({"ENGINES": "krama,lao,lao-church"})
+    r = lambda claims=None, n=names: lowres.route("/listen?lang=lo&rate=16000", n, "stock", claims)
+    assert r() == ("lao", None)
+    assert r({"lao": "church"}) == ("lao-church", None)
+    assert r({"lao": "stock"}) == ("lao", None) and r({"omni": "church"}) == ("lao", None)
+    assert lowres.route("/listen?lang=km", names, "stock", {"lao": "church"}) == ("krama", None)
+    # A church claim on a service without lao-church: stock. Stock on a service with only lao-church: refused.
+    assert r({"lao": "church"}, lowres.engines_from({"ENGINES": "krama,lao"})) == ("lao", None)
+    only = lowres.engines_from({"ENGINES": "lao-church"})
+    assert r(n=only)[1][0] == lowres.CLOSE_FORBIDDEN and r({"lao": "church"}, only) == ("lao-church", None)
+    # The claim comes from a valid signature only.
+    env = {"STT_SIGNING_KEY": "k1"}
+    good = lowres.signed_claims(Headers([("Authorization", "Bearer " + _tok("k1", lao="church"))]), {}, env)
+    assert good and good["lao"] == "church"
+    assert lowres.signed_claims(Headers([("Authorization", "Bearer " + _tok("k2", lao="church"))]), {}, env) is None
+    assert lowres.group_streams("lao", {}) == 24 and lowres.group_streams("lao", {"LOWRES_LAO_STREAMS": "6"}) == 6
+    assert lowres.group_streams("lao", {"LOWRES_LAO_STREAMS": "x"}) == 24
 
 
 def test_engine_env():
@@ -479,13 +537,27 @@ def test_deploy_dry_run():
     assert "--cpu 6 --memory 24Gi" in out and "--concurrency 64" in out
     assert "--set-tags" not in out and "update-traffic" not in out
     assert "--max-instances 1" in out and "--min-instances 0" in out
-    # The default (owner, 2026-12-14): krama only, on the instance size the managed server's price assumes.
+    # The default (owner, 2026-12-14): krama and both Lao engines, on the instance size the managed server's price
+    # assumes; Lao's two engines share one cap.
     out = subprocess.run(["bash", sh, "deploy"], env=env, capture_output=True, text=True, check=True).stdout
-    assert "ENGINES=krama\\;KRAMA__STT_MAX_CONNECTIONS=24" in out and "OMNI" not in out
-    assert "--cpu 4 --memory 16Gi" in out and "--concurrency 32" in out and "--no-traffic --tag shared" in out
-    out = subprocess.run(["bash", sh, "build-slim"], env=dict(env, REGION="us-east4"), capture_output=True, text=True,
-                         check=True).stdout
+    assert "ENGINES=krama\\,lao\\,lao-church\\;KRAMA__STT_MAX_CONNECTIONS=24" in out and "OMNI" not in out
+    assert "LOWRES_LAO_STREAMS=24" in out
+    assert "--cpu 4 --memory 16Gi" in out and "--concurrency 56" in out and "--no-traffic --tag shared" in out
+    # build-slim takes Lao's weights from lao-stt's private GPU images, both by name, never a public one.
+    lao = "us-east4-docker.pkg.dev/proj/omni-stt/lao-stt@sha256:" + "b" * 64
+    church = "us-east4-docker.pkg.dev/proj/omni-stt/lao-stt@sha256:" + "c" * 64
+    slim_env = dict(env, REGION="us-east4", LAO_IMAGE=lao, LAO_CHURCH_IMAGE=church)
+    out = subprocess.run(["bash", sh, "build-slim"], env=slim_env, capture_output=True, text=True, check=True).stdout
     assert "us-east4-docker.pkg.dev/proj/omni-stt/lowres-gpu:t1-slim" in out and "--region us-east4" in out
+    for bad in ({"LAO_IMAGE": ""}, {"LAO_CHURCH_IMAGE": "docker.io/x/lao:1"}):
+        r = subprocess.run(["bash", sh, "build-slim"], env=dict(slim_env, **bad), capture_output=True, text=True)
+        assert r.returncode != 0, bad
+    ctx = subprocess.run(["bash", sh, "stage", "slim"], env=env, capture_output=True, text=True, check=True).stdout
+    try:
+        assert sorted(os.listdir(os.path.join(ctx, "lao"))) == [
+            "endpointer.py", "fc_batch.py", "fc_stream.py", "requirements-gpu.txt", "server.py", "stack_auth.py"]
+    finally:
+        shutil.rmtree(ctx)
     r = subprocess.run(["bash", sh, "deploy"], capture_output=True, text=True,
                        env=dict(env, ENGINES="omni,krama", IMAGE="us-east4-docker.pkg.dev/proj/omni-stt/lowres-gpu:t1-slim"))
     assert r.returncode == 3 and "slim" in r.stderr

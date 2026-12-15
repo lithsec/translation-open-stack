@@ -13,10 +13,14 @@ so that one L4 serves all of a church's low-resource languages until one of them
     omni-church  services/omni-stt/server.py   the same server on the church-trained card (OMNI_CARD, default
                                                omniASR_LLM_300M_gc; private image only), /listen only
     krama        services/krama-stt/server.py  krama, batched on the GPU: live Khmer (/listen?lang=km)
+    lao          services/lao-stt/server.py    FastConformer Lao, batched on the GPU (LAO_ENGINE=batch), stock weights
+                                               with stock-fixed's decoding (/listen?lang=lo)
+    lao-church   services/lao-stt/server.py    the same on the church-trained weights (church-b, with church-b-bp14's
+                                               decoding; private image only), /listen?lang=lo for a "lao" claim
 
 Clients point here unchanged. A WebSocket is routed by what it asks for:
 
-    /listen?lang=<code>       the engine that hears <code> (krama-stt's protocol: krama km; later FastConformer lo)
+    /listen?lang=<code>       the engine that hears <code> (krama-stt's protocol: krama km, FastConformer lo)
     /speak                    omni (the voices load there only)
     anything else             an Omnilingual variant, per connection (below)
 
@@ -27,6 +31,11 @@ LOWRES_OMNI_DEFAULT (stock unless set: the setting that keeps a deployment that 
 behind its own URL working). Nothing else picks it: not the URL, not a query, not an unsigned value. A claim
 of anything but "church" is stock. A church claim on a service without omni-church gets stock; a connection
 that should get stock on a service with only omni-church is closed 4403.
+
+FastConformer Lao has the same two variants, picked the same way by the token's "lao" claim ("church": lao-church;
+anything else, or no claim: lao, the stock weights). A church claim on a service without lao-church gets stock; a
+connection that should get stock on a service with only lao-church is closed 4403. Both Lao engines together take at
+most LOWRES_LAO_STREAMS (24) streams: past that a Lao socket is closed 4429 (full), as an engine closes it.
 
 /listen with a lang= nobody here hears is closed 4400. Path, query, the Authorization header and the offered
 subprotocols reach the engine unchanged, so each engine checks the token itself (the same secrets: STT_TOKEN,
@@ -100,10 +109,24 @@ ENGINE_SPECS = {
                     "env": {"OMNI_CARD": "omniASR_LLM_300M_gc", "STT_SERVE": "listen"}},
     "krama": {"port": 8082, "cmd": ["/opt/krama/venv/bin/python", "server.py"], "dir": "/opt/krama",
               "langs": ("km",)},
-    # "lao": {"port": 8084, "cmd": ["/opt/lao/venv/bin/python", "server.py"], "dir": "/opt/lao", "langs": ("lo",)},
+    # FastConformer Lao, both weights on the batched GPU engine. claim: the signed token's claim that picks the variant
+    # where two engines hear one language. group: engines whose streams count together against LOWRES_<GROUP>_STREAMS.
+    # The decoding settings are those of lao-stt's CPU revisions the managed server uses today: stock-fixed (stock
+    # weights, penalty 1,3,14, greedy final) and church-b-bp14 (church-b, penalty 1,3,14, its default final).
+    "lao": {"port": 8084, "cmd": ["/opt/lao/venv/bin/python", "server.py"], "dir": "/opt/lao", "langs": ("lo",),
+            "variant": "stock", "claim": "lao", "group": "lao",
+            "env": {"LAO_ENGINE": "batch", "MODEL_DIR": "/opt/models/fc-lao", "SILERO_PATH": "/opt/models/lao/silero_vad.onnx",
+                    "LAO_BLANK_PENALTY": "1,3,14", "LAO_FINAL_BEAM": "0", "STT_MAX_CONNECTIONS": "24"}},
+    "lao-church": {"port": 8085, "cmd": ["/opt/lao/venv/bin/python", "server.py"], "dir": "/opt/lao", "langs": ("lo",),
+                   "variant": "church", "claim": "lao", "group": "lao",
+                   "env": {"LAO_ENGINE": "batch", "MODEL_DIR": "/opt/models/fc-lao-church",
+                           "SILERO_PATH": "/opt/models/lao/silero_vad.onnx", "LAO_BLANK_PENALTY": "1,3,14",
+                           "STT_MAX_CONNECTIONS": "24"}},
 }
 VARIANTS = ("stock", "church")
 VARIANT_CLAIM = "omni"
+GROUP_STREAMS = {"lao": 24}         # LOWRES_<GROUP>_STREAMS overrides
+CLOSE_BUSY = 4429
 AUDIENCES = ("omni-stt", "stack")    # the tokens omni-stt and krama-stt accept
 TOKEN_PROTOCOL_PREFIX = "bearer."    # omni-stt's browser form of the token
 
@@ -130,11 +153,40 @@ def engines_from(env=None):
         raise SystemExit("[lowres] two engines serve the same Omnilingual variant")
     claimed = {}
     for n in names:
-        for lang in ENGINE_SPECS[n]["langs"] or ():
-            if lang in claimed:
-                raise SystemExit(f"[lowres] {lang} is heard by both {claimed[lang]} and {n}: run one")
-            claimed[lang] = n
+        spec = ENGINE_SPECS[n]
+        for lang in spec["langs"] or ():
+            other = claimed.get(lang)
+            if other and not (spec.get("claim") and ENGINE_SPECS[other].get("claim") == spec["claim"]
+                              and ENGINE_SPECS[other].get("variant") != spec.get("variant")):
+                raise SystemExit(f"[lowres] {lang} is heard by both {other} and {n}: run one")
+            claimed.setdefault(lang, n)
     return names
+
+
+def lang_engine(lang, names, claims=None):
+    """The engine for /listen?lang=<lang>: the one that hears it; where two variants do (lao, lao-church), the one
+    the token's claim names ("church"), else stock, a church claim falling back to stock. (engine, None) or
+    (None, (close code, reason)); (None, None): nobody here hears it."""
+    hear = [n for n in names if lang in (ENGINE_SPECS[n]["langs"] or ())]
+    if len(hear) <= 1 and not any(ENGINE_SPECS[n].get("claim") for n in hear):
+        return (hear[0] if hear else None), None
+    claim = ENGINE_SPECS[hear[0]].get("claim")
+    want = "church" if claims and claims.get(claim) == "church" else "stock"
+    by = {ENGINE_SPECS[n].get("variant", "stock"): n for n in hear}
+    if want in by:
+        return by[want], None
+    if want == "church" and "stock" in by:
+        return by["stock"], None
+    return None, (CLOSE_FORBIDDEN, "this service serves church-trained models only")
+
+
+def group_streams(group, env=None):
+    env = os.environ if env is None else env
+    try:
+        v = int((env.get(f"LOWRES_{group.upper()}_STREAMS") or "").strip())
+        return v if v > 0 else GROUP_STREAMS[group]
+    except ValueError:
+        return GROUP_STREAMS[group]
 
 
 def default_engine(names, variant=None):
@@ -179,16 +231,16 @@ def engine_cmd(name, env=None):
 
 # ---------------------------------------------------------------- routing
 
-def route(path, names, variant="stock"):
-    """A request path (with its query) and the connection's Omnilingual variant -> (engine, None) or
-    (None, (close code, reason))."""
+def route(path, names, variant="stock", claims=None):
+    """A request path (with its query), the connection's Omnilingual variant and its token's signed claims (the
+    Lao variant) -> (engine, None) or (None, (close code, reason))."""
     url = urlparse(path)
     q = parse_qs(url.query, keep_blank_values=True)
     if url.path.rstrip("/") == "/listen" and "lang" in q:
         lang = (q["lang"][0] or "").strip().lower()
-        for n in names:
-            if lang in (ENGINE_SPECS[n]["langs"] or ()):
-                return n, None
+        n, why = lang_engine(lang, names, claims)
+        if n or why:
+            return n, why
         heard = sorted(lang for n in names for lang in (ENGINE_SPECS[n]["langs"] or ()))
         return None, (CLOSE_BAD_REQUEST,
                       f"no engine here hears lang={lang[:16]} (lang= takes {','.join(heard) or 'nothing'})")
@@ -261,12 +313,19 @@ def default_variant(env=None):
     return v
 
 
-def variant_for(headers, query, env=None):
+def signed_claims(headers, query, env=None):
+    """A valid signed token's claims, or None (no key here, a static token, a bad signature: the engine judges)."""
+    env = os.environ if env is None else env
+    key = (env.get("STT_SIGNING_KEY") or "").strip()
+    return _stack_auth().signed_claims(presented_token(headers, query), key, audience=AUDIENCES) if key else None
+
+
+def variant_for(headers, query, env=None, claims=None):
     """(variant, why): a valid signed token's "omni" claim ("claim"; anything but "church" is stock), else
     LOWRES_OMNI_DEFAULT ("default"). The engine still checks the token: an invalid one is refused there."""
     env = os.environ if env is None else env
-    key = (env.get("STT_SIGNING_KEY") or "").strip()
-    claims = _stack_auth().signed_claims(presented_token(headers, query), key, audience=AUDIENCES) if key else None
+    if claims is None:
+        claims = signed_claims(headers, query, env)
     if claims and VARIANT_CLAIM in claims:
         return ("church" if claims[VARIANT_CLAIM] == "church" else "stock"), "claim"
     return default_variant(env), "default"
@@ -396,6 +455,7 @@ class Router:
         self.live = {n: 0 for n in self.names}
         self.default = default_engine(self.names)
         self.variants = {v: 0 for v in VARIANTS}
+        self.caps = {g: group_streams(g) for g in {ENGINE_SPECS[n].get("group") for n in self.names} if g}
         self.mic = None
         self.hold = hold_s() if hold is None else hold
         self.t0 = time.time()
@@ -457,7 +517,8 @@ class Router:
             "langs": {n: list(ENGINE_SPECS[n]["langs"] or ()) for n in self.names},
             "ready": {n: self.is_ready(n) for n in self.names}, "up_s": dict(self.up_s),
             "since_start_s": round(time.time() - self.t0, 1),
-            "live": dict(self.live), "omni_connections_by_variant": dict(self.variants), "info": infos,
+            "live": dict(self.live), "omni_connections_by_variant": dict(self.variants), "caps": dict(self.caps),
+            "info": infos,
             "usage": await loop.run_in_executor(None, usage, self.pids)}
         return out
 
@@ -511,13 +572,18 @@ class Router:
     async def handle(self, ws):
         import websockets
         url0 = urlparse(ws.request.path)
-        variant, _ = variant_for(ws.request.headers, parse_qs(url0.query))
-        which, why = route(ws.request.path, self.names, variant)
+        claims = signed_claims(ws.request.headers, parse_qs(url0.query))
+        variant, _ = variant_for(ws.request.headers, parse_qs(url0.query), claims=claims or {})
+        which, why = route(ws.request.path, self.names, variant, claims)
         if which is None:
             await ws.close(code=why[0], reason=why[1][:120])
             return
         if ENGINE_SPECS[which]["langs"] is None:
             self.variants[ENGINE_SPECS[which].get("variant", "stock")] += 1
+        group = ENGINE_SPECS[which].get("group")
+        if group and sum(self.live[n] for n in self.names if ENGINE_SPECS[n].get("group") == group) >= self.caps[group]:
+            await ws.close(code=CLOSE_BUSY, reason=f"the {group} engines are full")
+            return
         url = f"ws://{self.backends[which]}{ws.request.path}"
         protos = offered_protocols(ws.request.headers)
         self.live[which] += 1
