@@ -602,3 +602,21 @@ def test_abbreviations_do_not_end_sentences():
     assert split_sentences("The bridge is 15 meters. It opened in March 2017. Nobody came.") == \
         ["The bridge is 15 meters.", "It opened in March 2017. Nobody came."]
 
+
+def test_other_scripts_sentence_ends():
+    """The dandas, Urdu's full stop, Arabic's question mark and Khmer's full stop end a sentence
+    (Live Translation's sentence-stops list): before, a Hindi, Urdu or Khmer utterance reached MADLAD
+    and the voices as one piece."""
+    from engines.common import voice_sentences
+    hi = "मैं ठीक हूँ। आप कैसे हैं? चलिए अब शुरू करते हैं।"
+    assert split_sentences(hi) == ["मैं ठीक हूँ।", "आप कैसे हैं?", "चलिए अब शुरू करते हैं।"]
+    ur = "میں ٹھیک ہوں۔ آپ کیسے ہیں؟ چلیں اب شروع کرتے ہیں۔"
+    assert split_sentences(ur) == ["میں ٹھیک ہوں۔", "آپ کیسے ہیں؟", "چلیں اب شروع کرتے ہیں۔"]
+    km = "ខ្ញុំសុខសប្បាយ។ អ្នកសុខសប្បាយទេ? យើងចាប់ផ្ដើមឥឡូវនេះ។"
+    assert len(split_sentences(km)) == 3 and voice_sentences(km) == split_sentences(km)
+    # Chinese and Japanese: split for the voice only, never before a closing quote
+    zh = "我很好。你呢？我们开始吧。"
+    assert split_sentences(zh) == [zh]
+    assert voice_sentences(zh) == ["我很好。", "你呢？", "我们开始吧。"]
+    assert voice_sentences("「行こう。」と彼は言った。そうだね。") == ["「行こう。」と彼は言った。", "そうだね。"]
+

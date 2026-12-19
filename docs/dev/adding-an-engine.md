@@ -286,7 +286,9 @@ connections run at once. So:
   can't know its peak, so it can't normalise; VoxCPM2 uses a fixed gain and a
   soft limiter in its service (`server/voxcpm_service.py`). If `stream()`
   cannot start, call `fallback()` and yield its bytes.
-- **Text**: a voice gets one sentence at a time, split on `. ! ? ; :`. Watch
+- **Text**: a voice gets one sentence at a time, split after `; :` and every
+  sentence end in `engines.common.SENTENCE_STOPS` (the dandas, Urdu `۔`, Khmer
+  `។`, `؟` ...; Chinese and Japanese `。！？` with no space after them). Watch
   for characters outside the model's script (MMS crashed on Latin digits in
   Khmer text) and for case (Piper's letter-trained voices drop capitals;
   `engines/piper.py` lowercases for them).

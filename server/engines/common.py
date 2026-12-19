@@ -206,7 +206,20 @@ def trim_silence(pcm, rate, lead_ms=TRIM_LEAD_MS, tail_ms=TRIM_TAIL_MS):
 
 # Scripts written without spaces between sentences.
 NO_SPACE_JOIN = {"zh", "ja"}
-_SENTENCE_END = re.compile(r"(?<=[.!?。！？])\s+")
+# Every sentence end a recogniser or a translator writes in the languages served
+# here: . ! ? and the ellipsis; Chinese and Japanese 。！？｡; Arabic, Persian and
+# Urdu ؟ and Urdu's ۔; the Devanagari and Bengali dandas । ॥; Khmer ។ ៕; Burmese
+# ။; Armenian ։; Ethiopic ። ፧. Live Translation's list (src/main/providers/
+# sentence-stops.ts, 2026-12-18). Before it, only . ! ? 。！？ ended a sentence, so
+# a Hindi, Urdu, Bengali or Khmer utterance reached MADLAD (which drops sentences
+# when given several at once) and the voices as one long piece.
+SENTENCE_STOPS = ".!?…‼⁇⁈⁉。！？｡؟۔।॥។៕။։።፧"
+_SENTENCE_END = re.compile(rf"(?<=[{SENTENCE_STOPS}])\s+")
+# Chinese and Japanese end a sentence with no space after it. For the voice only:
+# the translators keep getting a Chinese or Japanese utterance as they always
+# have (measured that way). Not before a closing quote or bracket, which belongs
+# to the sentence it closes.
+_VOICE_END = re.compile(rf"(?<=[{SENTENCE_STOPS};:])\s+|(?<=[。！？｡])(?![\s」』）〕】》〉”’\"')])")
 
 
 # A full stop that ends an abbreviation, not a sentence: initials ("U.S.", "J.")
@@ -236,7 +249,7 @@ def split_sentences(text):
     out, carry = [], ""
     for p in parts:
         p = f"{carry} {p}".strip() if carry else p
-        if len(p.split()) < 3:
+        if content_units(p) < 3:          # a Khmer sentence is one or two space-separated runs
             carry = p
         else:
             out.append(p)
@@ -257,7 +270,7 @@ def join_sentences(parts, lang):
 
 def voice_sentences(text):
     """An utterance split for synthesis, one piece per pool task."""
-    sentences = _rejoin_abbreviations([t.strip() for t in re.split(r"(?<=[.!?;:])\s+", text) if t.strip()])
+    sentences = _rejoin_abbreviations([t.strip() for t in _VOICE_END.split(text) if t and t.strip()])
     return sentences or [text]
 
 
