@@ -220,7 +220,8 @@ fi
 if [ "${LIVE_STT:-1}" = 1 ] && [ "${FCLAO:-1}" = 1 ] && [[ ",$SRCS," == *,lo,* || ",$LANGS," == *,lo,* ]]; then
   if [ -f "${FCLAO_DIR:-$W/models/fc-lao}/stream.json" ]; then
     start_live "FastConformer Lao" "${FCLAO_PORT:-8798}" python3 "$ROOT/services/lao-stt" "${FCLAO_LOG:-$W/fclao.log}" \
-      MODEL_DIR="${FCLAO_DIR:-$W/models/fc-lao}"
+      MODEL_DIR="${FCLAO_DIR:-$W/models/fc-lao}" LAO_BLANK_PENALTY="${LAO_BLANK_PENALTY:-1,3,14}" LAO_FINAL_BEAM=0 \
+      STT_MAX_CONNECTIONS="${FCLAO_STREAMS:-8}"     # Live Translation's stock-fixed decoding
     export FCLAO_URL="http://127.0.0.1:${FCLAO_PORT:-8798}"
   else
     echo "note: FastConformer Lao not exported (bash scripts/prepare-live-stt.sh, HF_TOKEN) — Lao streams with Omnilingual's turns"
