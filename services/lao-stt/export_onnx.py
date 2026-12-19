@@ -23,6 +23,7 @@ import hashlib
 import json
 import logging
 import os
+import shutil
 import sys
 
 MODEL_REPO = "LuoYiSULIXAY/fastconformer-streaming-lao"
@@ -123,7 +124,9 @@ def export(m, out, tmp):
     enc.setup_streaming_params = orig
     enc.setup_streaming_params()
     pack(os.path.join(tmp, "encoder-main.onnx"), os.path.join(tmp, "encoder-first.onnx"), out)
-    os.replace(os.path.join(tmp, "decoder_joint-main.onnx"), os.path.join(out, "decoder_joint.onnx"))
+    # shutil.move, not os.replace: tmp (the system temp dir) and out are often on different filesystems (a pod's
+    # container disk and its /workspace volume), where a rename fails with EXDEV.
+    shutil.move(os.path.join(tmp, "decoder_joint-main.onnx"), os.path.join(out, "decoder_joint.onnx"))
 
     f = m.preprocessor.featurizer
     guard = f.log_zero_guard_value_fn(torch.zeros(1)) if callable(f.log_zero_guard_value_fn) else f.log_zero_guard_value
