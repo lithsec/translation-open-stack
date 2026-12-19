@@ -421,9 +421,12 @@ omni = "large-only"
 translator = "madlad"
 madlad = "ro"
 
-# Haitian Creole has no Piper or Kokoro voice. Coqui's OpenBible VITS (CC-BY-SA)
-# with EDITION=commercial; MMS (CC-BY-NC, the clearer of the two) with nonprofit.
+# Haitian Creole has no Piper or Kokoro voice. Fatiman-TTS-v2 (CC-BY-4.0, Pocket TTS
+# fine-tuned on 40 h of Kreyol; services/fatiman-tts, run by scripts/run.sh) first in
+# both editions, "female6" or "man2" (its stock voices; Live Translation's picks); then
+# Coqui's OpenBible VITS (CC-BY-SA), and MMS (CC-BY-NC) with nonprofit.
 [ht]
+fatiman = "female6"
 coqui = "multilingual-tts/VITS-OpenBible-Haitian-Creole"
 mms = "facebook/mms-tts-hat"
 asr = "omni:hat_Latn"
@@ -445,17 +448,25 @@ madlad = "ht"
 # Hearing them: Omnilingual's 7B card where it is loaded (omni = "large"), and
 # longer turns (see [ja]). Short pieces cost these two languages most
 # (eval/2026-10-omni-sizes, eval/2026-10-lao-khmer-7b, eval/2026-10-pauses).
+# Live hearing (simultaneous rooms, ?stream=1, with the speaker's language set to km or lo):
+# krama (Khmer) and FastConformer Lao (Lao), services beside the stack (server/engines/live_stt.py,
+# scripts/prepare-live-stt.sh). Each piece is translated at its pause instead of the turn's end:
+# Live Translation's evals cut Khmer lag p90 from 21 s to 6.4 s and Lao from 25 s to 5.6 s at the
+# same meaning. Whole utterances stay on Omnilingual, which hears a whole sentence as well or better.
 [km]
 voxcpm = true
 mms = "facebook/mms-tts-khm"
 asr = "omni:khm_Khmr"
+krama = true
 omni = "large"
 endpoint_ms = 900
 long_utterance_s = 8
 long_endpoint_ms = 500
 max_utterance_s = 15
 min_speech_ms = 2500
-translator = ["llmmt", "hymt"]
+# Out of English Hy-MT2 (MADLAD if it fails), not Gemma: Gemma 4 left English phrases untranslated and slipped Burmese letters into Khmer
+# (blind adequacy 4.04, 60% major errors, against Hy-MT2's 4.52 and 4%; eval/2026-12-open-new-models).
+translator = "hymt"
 llmmt = "chat http://127.0.0.1:8101/v1 google/gemma-4-31B-it-qat-w4a16-ct"
 translator_to_en = "hymt"
 madlad = "km"
@@ -464,6 +475,7 @@ madlad = "km"
 voxcpm = true
 mms = "facebook/mms-tts-lao"
 asr = "omni:lao_Laoo"
+fclao = true
 omni = "large"
 endpoint_ms = 900
 long_utterance_s = 8

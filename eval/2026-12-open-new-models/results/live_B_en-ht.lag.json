@@ -1,0 +1,33 @@
+{
+ "attribution": "arrival",
+ "attribution_note": "by arrival: per-piece lag is under-reported when the voice is backlogged",
+ "speech_start_s": 13.38,
+ "speech_end_s": 94.02,
+ "first_audio_s": -6.8,
+ "final_lag_s": 17.4,
+ "pieces": 13,
+ "pieces_with_times": 0,
+ "pieces_without_audio": 0,
+ "pieces_without_translation": 0,
+ "piece_s_p50": null,
+ "piece_s_p90": null,
+ "piece_s_max": null,
+ "piece_words_p50": 16,
+ "piece_words_p90": 20,
+ "piece_words_max": 33,
+ "piece_lag_p50_s": null,
+ "piece_lag_p90_s": null,
+ "piece_end_lag_p50_s": null,
+ "piece_end_lag_p90_s": null,
+ "input_to_audio_p50_s": 1.5,
+ "input_to_audio_p90_s": 4.5,
+ "piece_lag_note": "no piece times in the log: input_to_audio is from the input's arrival",
+ "backlog_max_s": 6.8,
+ "backlog_max_by_minute_s": [
+  4.3,
+  6.8
+ ],
+ "voiced_output_s": 75.7,
+ "audio_chunks": 74,
+ "errors": []
+}

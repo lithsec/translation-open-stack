@@ -396,7 +396,7 @@ def test_commercial_outcome_per_language():
         "zh": [("kokoro", "z:zf_xiaobei")], "ja": [("kokoro", "j:jf_alpha")], "ko": vox, "vi": vox, "ar": vox,
         "fa": [], "id": vox, "tr": vox, "bn": [("piper", "bn_BD-google-medium")],
         "ur": [("piper", "ur_PK-aegis_female-medium")], "hi": [("kokoro", "h:hf_alpha")], "sw": vox, "ro": [],
-        "ht": [("coqui", "multilingual-tts/VITS-OpenBible-Haitian-Creole")], "km": vox, "lo": vox, "tl": vox}
+        "ht": [("fatiman", "female6"), ("coqui", "multilingual-tts/VITS-OpenBible-Haitian-Creole")], "km": vox, "lo": vox, "tl": vox}
 
 
 def test_nonprofit_is_unchanged():

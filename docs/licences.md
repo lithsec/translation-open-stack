@@ -211,8 +211,8 @@ shows yours.
 | hi | Omnilingual | Gemma 4 (llmmt) › Hy-MT2 | Kokoro `hf_alpha` ✅ › Piper `rohan` ❓ › eSpeak NG ⚠️ | Kokoro `hf_alpha` ✅ › eSpeak NG ⚠️ | not loaded: Piper `rohan` ❓ |
 | sw | Omnilingual | Gemma 4 (llmmt) › MADLAD | Piper `lanfrica` ❓ › eSpeak NG ⚠️ | VoxCPM2 ✅ › eSpeak NG ⚠️ | new: VoxCPM2 (shared GPU capacity, §2); replaced: Piper `lanfrica` ❓ |
 | ro | Omnilingual | MADLAD | Piper `mihai` ❓ › eSpeak NG ⚠️ | eSpeak NG ⚠️ | **eSpeak NG only** (robotic; was text only); not loaded: Piper `mihai` ❓ |
-| ht | Omnilingual | Gemma 4 (llmmt) › MADLAD | MMS `mms-tts-hat` ⛔ › eSpeak NG ⚠️ | Coqui `VITS-OpenBible-Haitian-Creole` ⚠️ › eSpeak NG ⚠️ | ⚠️ CC-BY-SA 4.0: credit multilingual-tts / Open Bible; share adaptations of the model under CC-BY-SA; not loaded: MMS `mms-tts-hat` ⛔ |
-| km | Omnilingual | Gemma 4 (llmmt) › Hy-MT2 | VoxCPM2 ✅ › MMS `mms-tts-khm` ⛔ | VoxCPM2 ✅ | not loaded: MMS `mms-tts-khm` ⛔ |
+| ht | Omnilingual | Gemma 4 (llmmt) › MADLAD | Fatiman `female6` ⚠️ › MMS `mms-tts-hat` ⛔ › eSpeak NG ⚠️ | Fatiman `female6` ⚠️ › Coqui `VITS-OpenBible-Haitian-Creole` ⚠️ › eSpeak NG ⚠️ | ⚠️ CC-BY 4.0: credit "Fatiman-TTS-v2 by jsbeaudry (CC-BY-4.0), based on Pocket TTS by Kyutai (CC-BY-4.0)"; ⚠️ CC-BY-SA 4.0: credit multilingual-tts / Open Bible; share adaptations of the model under CC-BY-SA; not loaded: MMS `mms-tts-hat` ⛔ |
+| km | Omnilingual | Hy-MT2 | VoxCPM2 ✅ › MMS `mms-tts-khm` ⛔ | VoxCPM2 ✅ | not loaded: MMS `mms-tts-khm` ⛔ |
 | lo | Omnilingual | MiLMMT (llmmt) › Gemma 4 (llmmt) › MADLAD | VoxCPM2 ✅ › MMS `mms-tts-lao` ⛔ | VoxCPM2 ✅ | translation: Gemma 4 (llmmt) › MADLAD, not MiLMMT ❓ Gemma Terms of Use (restricted); not loaded: MMS `mms-tts-lao` ⛔ |
 | tl | Whisper | Gemma 4 (llmmt) › Hy-MT2 | VoxCPM2 ✅ › MMS `mms-tts-tgl` ⛔ | VoxCPM2 ✅ | not loaded: MMS `mms-tts-tgl` ⛔ |
 <!-- end generated: languages -->
@@ -233,7 +233,9 @@ Silero VAD and VoxLingua107 are ✅ in both editions.
 | distil-large-v3 (`server/server.py`'s default `--asr-model`; `scripts/run.sh` overrides it with large-v3) | not used by `scripts/run.sh` | MIT | ✅ | [distil-whisper/distil-large-v3](https://huggingface.co/distil-whisper/distil-large-v3), [Systran/faster-distil-whisper-large-v3](https://huggingface.co/Systran/faster-distil-whisper-large-v3) |
 | **Omnilingual ASR 300M** (`omniASR_LLM_300M`, Meta) | recognition for fa, bn, ur, hi, sw, ht, km, lo | Apache 2.0 (code and models) | ✅ | [facebookresearch/omnilingual-asr](https://github.com/facebookresearch/omnilingual-asr): "Omnilingual ASR code and models are released under the Apache 2.0." Weights: [facebook/omniASR-LLM-300M](https://huggingface.co/facebook/omniASR-LLM-300M) (`apache-2.0`). |
 | **Omnilingual ASR 7B** (`omniASR_LLM_7B`, Meta) | km, lo and ro with `OMNI_LARGE=1` | Apache 2.0 (code and models) | ✅ | The same repository and statement as the 300M. |
-| **FastConformer Lao streaming** (`LuoYiSULIXAY/fastconformer-streaming-lao`, revision `58801301`) | live Lao in `services/lao-stt` (TEST ONLY, outside the stack) | CC-BY 4.0 | ⚠️ | Model card: `cc-by-4.0`; the repo is gated (accept its terms to download). Credit the author and the licence; the service converts it to ONNX (a format change) and carries the credit in its image (`LICENSE.model.txt`) and in [services/lao-stt/README.md](../services/lao-stt/README.md#licence). |
+| **FastConformer Lao streaming** (`LuoYiSULIXAY/fastconformer-streaming-lao`, revision `58801301`) | live Lao in simultaneous rooms (`fclao = true` in `[lo]`; `services/lao-stt` beside the stack, `server/engines/live_stt.py`) | CC-BY 4.0 | ⚠️ | Model card: `cc-by-4.0`; the repo is gated (accept its terms to download). Credit the author and the licence; the service converts it to ONNX (a format change) and carries the credit in its image (`LICENSE.model.txt`) and in [services/lao-stt/README.md](../services/lao-stt/README.md#licence). |
+
+| **krama** (`Nukthean/krama-asr-khmer`, bf16, revision `1813eb4d`) | live Khmer in simultaneous rooms (`krama = true` in `[km]`; `services/krama-stt` beside the stack) | Apache 2.0 as stated | ❓ | Model card: `apache-2.0`, and its base (embeddinggemma-2) is Apache-2.0, but two of its training sets carry "research purposes only" notes and two could not be read ([services/krama-stt/README.md](../services/krama-stt/README.md)). Nonprofit loads it; `EDITION=commercial` only after your own review (`"krama"` in `[licence_review]`, and `KRAMA=1`), else Khmer streams with Omnilingual's turns. |
 
 ## 5. Translation
 
@@ -608,7 +610,8 @@ listened to except the ones the stack now runs):
 
 | Language | Model | Licence | Note |
 |---|---|---|---|
-| ht | `multilingual-tts/VITS-OpenBible-Haitian-Creole` | **CC-BY-SA-4.0** | VITS, same family as Piper/MMS; share-alike, so attribution and licence propagation. The commercial edition's ht voice. |
+| ht | `jsbeaudry/Fatiman-TTS-v2` | **CC-BY-4.0** | Pocket TTS (Kyutai) fine-tuned on 40 h of Kreyòl; stock voices only. Haitian Creole's first voice in both editions since 2026-12-19 (services/fatiman-tts, its own venv). |
+| ht | `multilingual-tts/VITS-OpenBible-Haitian-Creole` | **CC-BY-SA-4.0** | VITS, same family as Piper/MMS; share-alike, so attribution and licence propagation. The commercial edition's ht voice behind Fatiman. |
 | ht | `multilingual-tts/F5-TTS-OpenBible-Haitian-Creole` | **CC-BY-SA-4.0** | F5-TTS, heavier |
 | ht | `idajikuu/SpeechT5_TTS_Haitian` | **none declared** | avoid: an unlicensed model is worse than MMS's explicit CC-BY-NC |
 | km | `sengtha/khmer-tts-female-v2` | **CC-BY-SA-4.0** | the only permissive Khmer TTS found; 35 downloads, unproven |

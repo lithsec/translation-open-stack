@@ -31,9 +31,10 @@ FIXTURE = os.path.join(HERE, "engines_fixture")
 
 def test_builtin_engines_registered():
     reg = engines.registry()
-    assert set(reg["recognizer"]) == {"whisper", "omni"}
+    assert set(reg["recognizer"]) == {"whisper", "omni", "krama", "fclao"}
     assert {"madlad", "hymt", "echo"} <= set(reg["translator"])
-    assert set(reg["voice"]) == {"kokoro", "voxcpm", "coqui", "piper", "mms", "cosyvoice", "espeak"}
+    assert set(reg["voice"]) == {"kokoro", "voxcpm", "fatiman", "coqui", "piper", "mms", "cosyvoice",
+                                  "espeak"}
     for kind, r in reg.items():
         for name, cls in r.items():
             assert cls.kind == kind and cls.name == name
@@ -47,11 +48,14 @@ def test_builtin_keys_are_the_old_keys():
     ever takes the last-resort voice out with `espeak = false`; and since
     2026-10-22 `omni`, the Omnilingual card, the per-language turn rules, and
     `llmmt`, the LLM translator server a language uses; and since 2026-10-23
-    a translator may be a list, and `translator_to_en` names the into-English one)."""
+    a translator may be a list, and `translator_to_en` names the into-English one; and since
+    2026-12-19 `fatiman`, Haitian Creole's Fatiman-TTS-v2 voice, and `krama` / `fclao`, the live
+    recognisers of Khmer and Lao)."""
     assert c.keys() == {"kokoro": str, "voxcpm": bool, "coqui": str, "piper": str, "mms": str, "asr": str,
                         "translator": (str, list), "translator_to_en": (str, list), "madlad": str, "voice": list, "commercial": dict, "espeak": bool,
                         "omni": str, "endpoint_ms": int, "max_utterance_s": int, "long_utterance_s": int,
-                        "long_endpoint_ms": int, "min_speech_ms": int, "llmmt": (str, list)}
+                        "long_endpoint_ms": int, "min_speech_ms": int, "llmmt": (str, list),
+                        "fatiman": str, "krama": bool, "fclao": bool}
 
 
 def test_default_voice_order():
@@ -412,10 +416,13 @@ def direction_set(up):
 def test_translators_are_chosen_per_direction():
     """The shipped choices (eval/2026-10-full-stack), with the LLM servers up:
     Gemma/MiLMMT out of English and for ja/ht/lo into English; Hy-MT2 into
-    English from es and km; [de], which names nothing new, stays on Hy-MT2."""
+    English from es and km, and out of English into km (Gemma left English
+    untranslated there, eval/2026-12-open-new-models); [de], which names
+    nothing new, stays on Hy-MT2."""
     es = direction_set(up={"es", "ja", "ht", "lo", "km"})
-    for tgt in ("es", "ja", "ht", "lo", "km"):
+    for tgt in ("es", "ja", "ht", "lo"):
         assert es.translator_for(tgt, "en").name == "llmmt", tgt
+    assert es.translator_for("km", "en").name == "hymt"
     assert es.translator_for("de", "en").name == "hymt"
     for src in ("ja", "ht", "lo"):
         assert es.translator_for("en", src).name == "llmmt", src
@@ -601,4 +608,22 @@ def test_abbreviations_do_not_end_sentences():
     # real sentence ends still split, numbers included
     assert split_sentences("The bridge is 15 meters. It opened in March 2017. Nobody came.") == \
         ["The bridge is 15 meters.", "It opened in March 2017. Nobody came."]
+
+
+def test_other_scripts_sentence_ends():
+    """The dandas, Urdu's full stop, Arabic's question mark and Khmer's full stop end a sentence
+    (Live Translation's sentence-stops list): before, a Hindi, Urdu or Khmer utterance reached MADLAD
+    and the voices as one piece."""
+    from engines.common import voice_sentences
+    hi = "मैं ठीक हूँ। आप कैसे हैं? चलिए अब शुरू करते हैं।"
+    assert split_sentences(hi) == ["मैं ठीक हूँ।", "आप कैसे हैं?", "चलिए अब शुरू करते हैं।"]
+    ur = "میں ٹھیک ہوں۔ آپ کیسے ہیں؟ چلیں اب شروع کرتے ہیں۔"
+    assert split_sentences(ur) == ["میں ٹھیک ہوں۔", "آپ کیسے ہیں؟", "چلیں اب شروع کرتے ہیں۔"]
+    km = "ខ្ញុំសុខសប្បាយ។ អ្នកសុខសប្បាយទេ? យើងចាប់ផ្ដើមឥឡូវនេះ។"
+    assert len(split_sentences(km)) == 3 and voice_sentences(km) == split_sentences(km)
+    # Chinese and Japanese: split for the voice only, never before a closing quote
+    zh = "我很好。你呢？我们开始吧。"
+    assert split_sentences(zh) == [zh]
+    assert voice_sentences(zh) == ["我很好。", "你呢？", "我们开始吧。"]
+    assert voice_sentences("「行こう。」と彼は言った。そうだね。") == ["「行こう。」と彼は言った。", "そうだね。"]
 

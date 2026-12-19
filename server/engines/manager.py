@@ -299,6 +299,14 @@ class EngineSet:
     def transcribe(self, pcm16k, src="en", want_segments=False):
         return self.recognizer_for(src).transcribe(pcm16k, src, want_segments=want_segments)
 
+    def live_for(self, src):
+        """The running live recogniser for `src` (engines/live_stt.py: `krama = true` in [km],
+        `fclao = true` in [lo]), or None."""
+        for eng in self.engines["recognizer"].values():
+            if getattr(eng, "live", False) and eng.available and eng.supports_live(src):
+                return eng
+        return None
+
     # ------------------------------------------------------------ translation
 
     def translator_choices(self, lang, src=None):

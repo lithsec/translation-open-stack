@@ -391,6 +391,12 @@ class Pipeline:
         (asr = ...; Whisper when it names none, or its engine is not running)."""
         return self.engines.transcribe(pcm16k, src, want_segments=want_segments)
 
+    def live_for(self, src):
+        """The live recogniser a simultaneous room with this fixed source streams to, or None."""
+        if not src or src == "auto":
+            return None
+        return self.engines.live_for(src)
+
     def translate(self, text, lang, src=None, context=None, edition=None):
         return self.translate_batch(text, [lang], src, context, edition)[0]
 

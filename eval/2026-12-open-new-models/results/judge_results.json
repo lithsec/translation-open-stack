@@ -1,0 +1,938 @@
+{
+ "es": {
+  "x-en": {
+   "gemma": {
+    "n": 25,
+    "adequacy": 4.76,
+    "fluency": 4.64,
+    "major_pct": 4.0
+   },
+   "index": {
+    "n": 25,
+    "adequacy": 4.72,
+    "fluency": 4.92,
+    "major_pct": 4.0
+   },
+   "hymt": {
+    "n": 25,
+    "adequacy": 4.6,
+    "fluency": 4.92,
+    "major_pct": 4.0
+   },
+   "plamo": {
+    "n": 25,
+    "adequacy": 4.68,
+    "fluency": 4.84,
+    "major_pct": 4.0
+   }
+  },
+  "en-x": {
+   "gemma": {
+    "n": 25,
+    "adequacy": 4.84,
+    "fluency": 4.8,
+    "major_pct": 4.0
+   },
+   "plamo": {
+    "n": 25,
+    "adequacy": 4.92,
+    "fluency": 4.8,
+    "major_pct": 0.0
+   },
+   "hymt": {
+    "n": 25,
+    "adequacy": 4.92,
+    "fluency": 4.92,
+    "major_pct": 0.0
+   },
+   "index": {
+    "n": 25,
+    "adequacy": 4.84,
+    "fluency": 4.8,
+    "major_pct": 0.0
+   }
+  }
+ },
+ "fr": {
+  "x-en": {
+   "hymt": {
+    "n": 25,
+    "adequacy": 4.8,
+    "fluency": 4.96,
+    "major_pct": 0.0
+   },
+   "plamo": {
+    "n": 25,
+    "adequacy": 4.92,
+    "fluency": 5.0,
+    "major_pct": 0.0
+   },
+   "gemma": {
+    "n": 25,
+    "adequacy": 4.84,
+    "fluency": 5.0,
+    "major_pct": 4.0
+   },
+   "index": {
+    "n": 25,
+    "adequacy": 4.84,
+    "fluency": 4.96,
+    "major_pct": 0.0
+   }
+  },
+  "en-x": {
+   "gemma": {
+    "n": 25,
+    "adequacy": 4.84,
+    "fluency": 4.68,
+    "major_pct": 0.0
+   },
+   "index": {
+    "n": 25,
+    "adequacy": 4.92,
+    "fluency": 4.84,
+    "major_pct": 0.0
+   },
+   "plamo": {
+    "n": 25,
+    "adequacy": 4.96,
+    "fluency": 4.92,
+    "major_pct": 0.0
+   },
+   "hymt": {
+    "n": 25,
+    "adequacy": 4.88,
+    "fluency": 4.6,
+    "major_pct": 0.0
+   }
+  }
+ },
+ "pt": {
+  "x-en": {
+   "gemma": {
+    "n": 25,
+    "adequacy": 4.76,
+    "fluency": 4.88,
+    "major_pct": 4.0
+   },
+   "index": {
+    "n": 25,
+    "adequacy": 4.64,
+    "fluency": 4.88,
+    "major_pct": 8.0
+   },
+   "plamo": {
+    "n": 25,
+    "adequacy": 4.68,
+    "fluency": 4.84,
+    "major_pct": 4.0
+   },
+   "hymt": {
+    "n": 25,
+    "adequacy": 4.68,
+    "fluency": 4.8,
+    "major_pct": 8.0
+   }
+  },
+  "en-x": {
+   "gemma": {
+    "n": 25,
+    "adequacy": 4.88,
+    "fluency": 4.72,
+    "major_pct": 8.0
+   },
+   "hymt": {
+    "n": 25,
+    "adequacy": 4.84,
+    "fluency": 4.88,
+    "major_pct": 4.0
+   },
+   "plamo": {
+    "n": 25,
+    "adequacy": 4.96,
+    "fluency": 4.68,
+    "major_pct": 0.0
+   },
+   "index": {
+    "n": 25,
+    "adequacy": 4.96,
+    "fluency": 4.8,
+    "major_pct": 0.0
+   }
+  }
+ },
+ "zh": {
+  "x-en": {
+   "plamo": {
+    "n": 25,
+    "adequacy": 4.48,
+    "fluency": 4.88,
+    "major_pct": 4.0
+   },
+   "index": {
+    "n": 25,
+    "adequacy": 4.52,
+    "fluency": 4.88,
+    "major_pct": 4.0
+   },
+   "hymt": {
+    "n": 25,
+    "adequacy": 4.44,
+    "fluency": 4.68,
+    "major_pct": 12.0
+   },
+   "gemma": {
+    "n": 25,
+    "adequacy": 4.48,
+    "fluency": 4.8,
+    "major_pct": 8.0
+   }
+  },
+  "en-x": {
+   "gemma": {
+    "n": 25,
+    "adequacy": 4.84,
+    "fluency": 4.64,
+    "major_pct": 4.0
+   },
+   "index": {
+    "n": 25,
+    "adequacy": 4.84,
+    "fluency": 4.92,
+    "major_pct": 0.0
+   },
+   "plamo": {
+    "n": 25,
+    "adequacy": 4.92,
+    "fluency": 4.84,
+    "major_pct": 0.0
+   },
+   "hymt": {
+    "n": 25,
+    "adequacy": 4.72,
+    "fluency": 4.88,
+    "major_pct": 4.0
+   }
+  }
+ },
+ "ja": {
+  "x-en": {
+   "plamo": {
+    "n": 25,
+    "adequacy": 4.76,
+    "fluency": 5.0,
+    "major_pct": 0.0
+   },
+   "gemma": {
+    "n": 25,
+    "adequacy": 4.6,
+    "fluency": 4.88,
+    "major_pct": 0.0
+   },
+   "hymt": {
+    "n": 25,
+    "adequacy": 4.64,
+    "fluency": 4.84,
+    "major_pct": 4.0
+   },
+   "index": {
+    "n": 25,
+    "adequacy": 4.6,
+    "fluency": 4.92,
+    "major_pct": 0.0
+   }
+  },
+  "en-x": {
+   "gemma": {
+    "n": 25,
+    "adequacy": 4.84,
+    "fluency": 4.68,
+    "major_pct": 0.0
+   },
+   "index": {
+    "n": 25,
+    "adequacy": 4.96,
+    "fluency": 4.8,
+    "major_pct": 0.0
+   },
+   "plamo": {
+    "n": 25,
+    "adequacy": 4.92,
+    "fluency": 4.92,
+    "major_pct": 0.0
+   },
+   "hymt": {
+    "n": 25,
+    "adequacy": 4.88,
+    "fluency": 4.76,
+    "major_pct": 0.0
+   }
+  }
+ },
+ "ko": {
+  "x-en": {
+   "hymt": {
+    "n": 25,
+    "adequacy": 4.4,
+    "fluency": 4.8,
+    "major_pct": 8.0
+   },
+   "gemma": {
+    "n": 25,
+    "adequacy": 4.64,
+    "fluency": 4.96,
+    "major_pct": 4.0
+   },
+   "plamo": {
+    "n": 25,
+    "adequacy": 4.6,
+    "fluency": 4.84,
+    "major_pct": 8.0
+   },
+   "index": {
+    "n": 25,
+    "adequacy": 4.6,
+    "fluency": 4.92,
+    "major_pct": 4.0
+   }
+  },
+  "en-x": {
+   "index": {
+    "n": 25,
+    "adequacy": 4.84,
+    "fluency": 4.6,
+    "major_pct": 0.0
+   },
+   "plamo": {
+    "n": 25,
+    "adequacy": 4.88,
+    "fluency": 4.84,
+    "major_pct": 0.0
+   },
+   "gemma": {
+    "n": 25,
+    "adequacy": 4.92,
+    "fluency": 4.68,
+    "major_pct": 0.0
+   },
+   "hymt": {
+    "n": 25,
+    "adequacy": 4.68,
+    "fluency": 4.64,
+    "major_pct": 8.0
+   }
+  }
+ },
+ "vi": {
+  "x-en": {
+   "index": {
+    "n": 25,
+    "adequacy": 4.52,
+    "fluency": 4.88,
+    "major_pct": 4.0
+   },
+   "hymt": {
+    "n": 25,
+    "adequacy": 4.36,
+    "fluency": 4.76,
+    "major_pct": 4.0
+   },
+   "plamo": {
+    "n": 25,
+    "adequacy": 4.52,
+    "fluency": 4.8,
+    "major_pct": 4.0
+   },
+   "gemma": {
+    "n": 25,
+    "adequacy": 4.48,
+    "fluency": 4.8,
+    "major_pct": 4.0
+   }
+  },
+  "en-x": {
+   "index": {
+    "n": 25,
+    "adequacy": 4.76,
+    "fluency": 4.8,
+    "major_pct": 4.0
+   },
+   "plamo": {
+    "n": 25,
+    "adequacy": 4.76,
+    "fluency": 4.84,
+    "major_pct": 4.0
+   },
+   "hymt": {
+    "n": 25,
+    "adequacy": 4.48,
+    "fluency": 4.84,
+    "major_pct": 12.0
+   },
+   "gemma": {
+    "n": 25,
+    "adequacy": 4.84,
+    "fluency": 4.64,
+    "major_pct": 4.0
+   }
+  }
+ },
+ "ar": {
+  "x-en": {
+   "index": {
+    "n": 25,
+    "adequacy": 4.44,
+    "fluency": 4.88,
+    "major_pct": 8.0
+   },
+   "gemma": {
+    "n": 25,
+    "adequacy": 4.48,
+    "fluency": 4.88,
+    "major_pct": 8.0
+   },
+   "hymt": {
+    "n": 25,
+    "adequacy": 4.28,
+    "fluency": 4.68,
+    "major_pct": 12.0
+   },
+   "plamo": {
+    "n": 25,
+    "adequacy": 4.44,
+    "fluency": 4.84,
+    "major_pct": 8.0
+   }
+  },
+  "en-x": {
+   "gemma": {
+    "n": 25,
+    "adequacy": 4.92,
+    "fluency": 4.64,
+    "major_pct": 0.0
+   },
+   "index": {
+    "n": 25,
+    "adequacy": 4.88,
+    "fluency": 4.68,
+    "major_pct": 4.0
+   },
+   "hymt": {
+    "n": 25,
+    "adequacy": 4.64,
+    "fluency": 4.52,
+    "major_pct": 4.0
+   },
+   "plamo": {
+    "n": 25,
+    "adequacy": 4.92,
+    "fluency": 4.68,
+    "major_pct": 0.0
+   }
+  }
+ },
+ "fa": {
+  "x-en": {
+   "gemma": {
+    "n": 25,
+    "adequacy": 4.56,
+    "fluency": 4.72,
+    "major_pct": 4.0
+   },
+   "hymt": {
+    "n": 25,
+    "adequacy": 4.04,
+    "fluency": 4.72,
+    "major_pct": 24.0
+   },
+   "plamo": {
+    "n": 25,
+    "adequacy": 4.2,
+    "fluency": 4.92,
+    "major_pct": 16.0
+   },
+   "index": {
+    "n": 25,
+    "adequacy": 4.6,
+    "fluency": 4.72,
+    "major_pct": 4.0
+   }
+  },
+  "en-x": {
+   "hymt": {
+    "n": 25,
+    "adequacy": 4.68,
+    "fluency": 4.6,
+    "major_pct": 0.0
+   },
+   "plamo": {
+    "n": 25,
+    "adequacy": 4.56,
+    "fluency": 3.88,
+    "major_pct": 0.0
+   },
+   "gemma": {
+    "n": 25,
+    "adequacy": 4.88,
+    "fluency": 4.64,
+    "major_pct": 0.0
+   },
+   "index": {
+    "n": 25,
+    "adequacy": 4.76,
+    "fluency": 4.56,
+    "major_pct": 4.0
+   }
+  }
+ },
+ "hi": {
+  "x-en": {
+   "gemma": {
+    "n": 25,
+    "adequacy": 4.52,
+    "fluency": 4.76,
+    "major_pct": 4.0
+   },
+   "hymt": {
+    "n": 25,
+    "adequacy": 4.04,
+    "fluency": 4.64,
+    "major_pct": 20.0
+   },
+   "index": {
+    "n": 25,
+    "adequacy": 4.44,
+    "fluency": 4.88,
+    "major_pct": 4.0
+   },
+   "plamo": {
+    "n": 25,
+    "adequacy": 4.08,
+    "fluency": 4.32,
+    "major_pct": 16.0
+   }
+  },
+  "en-x": {
+   "index": {
+    "n": 25,
+    "adequacy": 4.92,
+    "fluency": 4.96,
+    "major_pct": 0.0
+   },
+   "plamo": {
+    "n": 25,
+    "adequacy": 4.84,
+    "fluency": 4.64,
+    "major_pct": 4.0
+   },
+   "gemma": {
+    "n": 25,
+    "adequacy": 5.0,
+    "fluency": 4.92,
+    "major_pct": 0.0
+   },
+   "hymt": {
+    "n": 25,
+    "adequacy": 4.64,
+    "fluency": 4.52,
+    "major_pct": 4.0
+   }
+  }
+ },
+ "ur": {
+  "x-en": {
+   "plamo": {
+    "n": 25,
+    "adequacy": 3.36,
+    "fluency": 4.4,
+    "major_pct": 40.0
+   },
+   "gemma": {
+    "n": 25,
+    "adequacy": 4.12,
+    "fluency": 4.8,
+    "major_pct": 4.0
+   },
+   "index": {
+    "n": 25,
+    "adequacy": 4.16,
+    "fluency": 4.84,
+    "major_pct": 12.0
+   },
+   "hymt": {
+    "n": 25,
+    "adequacy": 3.92,
+    "fluency": 4.6,
+    "major_pct": 16.0
+   }
+  },
+  "en-x": {
+   "hymt": {
+    "n": 25,
+    "adequacy": 4.68,
+    "fluency": 4.56,
+    "major_pct": 0.0
+   },
+   "plamo": {
+    "n": 25,
+    "adequacy": 4.48,
+    "fluency": 4.2,
+    "major_pct": 16.0
+   },
+   "index": {
+    "n": 25,
+    "adequacy": 4.84,
+    "fluency": 4.52,
+    "major_pct": 0.0
+   },
+   "gemma": {
+    "n": 25,
+    "adequacy": 4.88,
+    "fluency": 4.44,
+    "major_pct": 8.0
+   }
+  }
+ },
+ "bn": {
+  "x-en": {
+   "hymt": {
+    "n": 25,
+    "adequacy": 3.84,
+    "fluency": 4.76,
+    "major_pct": 20.0
+   },
+   "gemma": {
+    "n": 25,
+    "adequacy": 4.24,
+    "fluency": 4.56,
+    "major_pct": 4.0
+   },
+   "index": {
+    "n": 25,
+    "adequacy": 4.12,
+    "fluency": 4.88,
+    "major_pct": 8.0
+   },
+   "plamo": {
+    "n": 25,
+    "adequacy": 3.88,
+    "fluency": 4.44,
+    "major_pct": 12.0
+   }
+  },
+  "en-x": {
+   "index": {
+    "n": 25,
+    "adequacy": 4.88,
+    "fluency": 4.6,
+    "major_pct": 0.0
+   },
+   "hymt": {
+    "n": 25,
+    "adequacy": 4.8,
+    "fluency": 4.64,
+    "major_pct": 0.0
+   },
+   "plamo": {
+    "n": 25,
+    "adequacy": 4.8,
+    "fluency": 4.6,
+    "major_pct": 8.0
+   },
+   "gemma": {
+    "n": 25,
+    "adequacy": 4.72,
+    "fluency": 4.48,
+    "major_pct": 12.0
+   }
+  }
+ },
+ "sw": {
+  "x-en": {
+   "gemma": {
+    "n": 25,
+    "adequacy": 4.24,
+    "fluency": 4.76,
+    "major_pct": 4.0
+   },
+   "plamo": {
+    "n": 25,
+    "adequacy": 4.0,
+    "fluency": 4.64,
+    "major_pct": 20.0
+   },
+   "hymt": {
+    "n": 25,
+    "adequacy": 2.52,
+    "fluency": 4.4,
+    "major_pct": 68.0
+   },
+   "index": {
+    "n": 25,
+    "adequacy": 3.68,
+    "fluency": 4.52,
+    "major_pct": 32.0
+   }
+  },
+  "en-x": {
+   "index": {
+    "n": 25,
+    "adequacy": 3.88,
+    "fluency": 3.92,
+    "major_pct": 36.0
+   },
+   "hymt": {
+    "n": 25,
+    "adequacy": 1.0,
+    "fluency": 1.0,
+    "major_pct": 100.0
+   },
+   "plamo": {
+    "n": 25,
+    "adequacy": 4.48,
+    "fluency": 4.24,
+    "major_pct": 16.0
+   },
+   "gemma": {
+    "n": 25,
+    "adequacy": 4.56,
+    "fluency": 4.28,
+    "major_pct": 16.0
+   }
+  }
+ },
+ "km": {
+  "x-en": {
+   "plamo": {
+    "n": 25,
+    "adequacy": 3.24,
+    "fluency": 4.36,
+    "major_pct": 44.0
+   },
+   "gemma": {
+    "n": 25,
+    "adequacy": 3.88,
+    "fluency": 4.68,
+    "major_pct": 8.0
+   },
+   "hymt": {
+    "n": 25,
+    "adequacy": 3.8,
+    "fluency": 4.52,
+    "major_pct": 8.0
+   },
+   "index": {
+    "n": 25,
+    "adequacy": 3.92,
+    "fluency": 4.6,
+    "major_pct": 4.0
+   }
+  },
+  "en-x": {
+   "index": {
+    "n": 25,
+    "adequacy": 4.44,
+    "fluency": 4.12,
+    "major_pct": 4.0
+   },
+   "gemma": {
+    "n": 25,
+    "adequacy": 4.04,
+    "fluency": 3.12,
+    "major_pct": 60.0
+   },
+   "plamo": {
+    "n": 25,
+    "adequacy": 4.0,
+    "fluency": 3.72,
+    "major_pct": 28.0
+   },
+   "hymt": {
+    "n": 25,
+    "adequacy": 4.52,
+    "fluency": 4.88,
+    "major_pct": 4.0
+   }
+  }
+ },
+ "lo": {
+  "x-en": {
+   "hymt": {
+    "n": 25,
+    "adequacy": 1.64,
+    "fluency": 4.64,
+    "major_pct": 96.0
+   },
+   "gemma": {
+    "n": 25,
+    "adequacy": 4.32,
+    "fluency": 4.76,
+    "major_pct": 0.0
+   },
+   "index": {
+    "n": 25,
+    "adequacy": 3.96,
+    "fluency": 4.88,
+    "major_pct": 12.0
+   }
+  },
+  "en-x": {
+   "gemma": {
+    "n": 25,
+    "adequacy": 4.36,
+    "fluency": 3.8,
+    "major_pct": 32.0
+   },
+   "index": {
+    "n": 25,
+    "adequacy": 4.08,
+    "fluency": 4.16,
+    "major_pct": 28.0
+   },
+   "hymt": {
+    "n": 25,
+    "adequacy": 1.0,
+    "fluency": 1.0,
+    "major_pct": 100.0
+   }
+  }
+ },
+ "ro": {
+  "x-en": {
+   "gemma": {
+    "n": 25,
+    "adequacy": 4.84,
+    "fluency": 4.88,
+    "major_pct": 0.0
+   },
+   "hymt": {
+    "n": 25,
+    "adequacy": 4.16,
+    "fluency": 4.8,
+    "major_pct": 16.0
+   },
+   "index": {
+    "n": 25,
+    "adequacy": 4.8,
+    "fluency": 4.88,
+    "major_pct": 0.0
+   }
+  },
+  "en-x": {
+   "index": {
+    "n": 25,
+    "adequacy": 4.84,
+    "fluency": 4.8,
+    "major_pct": 0.0
+   },
+   "gemma": {
+    "n": 25,
+    "adequacy": 4.72,
+    "fluency": 4.08,
+    "major_pct": 8.0
+   },
+   "hymt": {
+    "n": 25,
+    "adequacy": 1.0,
+    "fluency": 1.0,
+    "major_pct": 100.0
+   }
+  }
+ },
+ "tl": {
+  "x-en": {
+   "index": {
+    "n": 25,
+    "adequacy": 4.36,
+    "fluency": 4.8,
+    "major_pct": 12.0
+   },
+   "hymt": {
+    "n": 25,
+    "adequacy": 4.36,
+    "fluency": 4.84,
+    "major_pct": 12.0
+   },
+   "gemma": {
+    "n": 25,
+    "adequacy": 4.4,
+    "fluency": 4.64,
+    "major_pct": 8.0
+   },
+   "plamo": {
+    "n": 25,
+    "adequacy": 4.16,
+    "fluency": 4.52,
+    "major_pct": 16.0
+   }
+  },
+  "en-x": {
+   "hymt": {
+    "n": 25,
+    "adequacy": 4.8,
+    "fluency": 5.0,
+    "major_pct": 0.0
+   },
+   "index": {
+    "n": 25,
+    "adequacy": 1.44,
+    "fluency": 1.28,
+    "major_pct": 96.0
+   },
+   "gemma": {
+    "n": 25,
+    "adequacy": 4.64,
+    "fluency": 4.04,
+    "major_pct": 20.0
+   },
+   "plamo": {
+    "n": 25,
+    "adequacy": 4.48,
+    "fluency": 4.28,
+    "major_pct": 4.0
+   }
+  }
+ },
+ "ht": {
+  "x-en": {
+   "index": {
+    "n": 25,
+    "adequacy": 4.16,
+    "fluency": 4.72,
+    "major_pct": 8.0
+   },
+   "gemma": {
+    "n": 25,
+    "adequacy": 4.52,
+    "fluency": 4.52,
+    "major_pct": 8.0
+   },
+   "hymt": {
+    "n": 25,
+    "adequacy": 2.6,
+    "fluency": 4.2,
+    "major_pct": 68.0
+   }
+  },
+  "en-x": {
+   "hymt": {
+    "n": 25,
+    "adequacy": 1.0,
+    "fluency": 1.0,
+    "major_pct": 100.0
+   },
+   "gemma": {
+    "n": 25,
+    "adequacy": 4.88,
+    "fluency": 4.36,
+    "major_pct": 8.0
+   },
+   "index": {
+    "n": 25,
+    "adequacy": 4.76,
+    "fluency": 4.2,
+    "major_pct": 8.0
+   }
+  }
+ }
+}
