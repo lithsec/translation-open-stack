@@ -57,6 +57,9 @@ environment (RunPod).
 | `VOXCPM_LANGS` | from `languages.toml` (`voxcpm = true` for the edition) | Languages VoxCPM2 speaks. |
 | `VOXCPM_INSTANCES` | `auto` (commercial), `1` (nonprofit) | VoxCPM2 services to start: `auto` = one on the main GPU plus one on each other GPU with ≥ 10 GB, a number, or `0` = none. |
 | `VOXCPM_GPUS` | unset | Exactly these GPUs, in order, one instance each (`0,1`); a number in `VOXCPM_INSTANCES` then takes the first n. Two on one GPU only split its batch. |
+| `FATIMAN` | `1` | `0` = don't start Fatiman-TTS-v2, Haitian Creole's first voice (Coqui OpenBible / MMS speak instead). Started only when `ht` is served and `scripts/prepare-fatiman.sh` has installed it. |
+| `FATIMAN_PORT` | `8799` | Port of the Fatiman service (local only; the server reaches it with a token made at each start). |
+| `FATIMAN_VOICES` | `female6,man2` | Stock voices the service loads; `fatiman = "..."` in `[ht]` picks one. |
 | `VOXCPM_MAX_INSTANCES` | `4` | Most instances `auto` starts. |
 | `VOXCPM_BATCH` | `16` | Sentences one instance decodes at once (nano-vllm-voxcpm). It says so on `/health` (`X-Max-Inflight`), the server sends it that many, and it answers "busy" rather than queue past them, so the server does the queueing. |
 | `VOXCPM_MAX_INFLIGHT` | unset | Caps the sentences the server sends each instance; unset, each instance's own `/health` number. |

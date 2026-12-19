@@ -184,7 +184,7 @@ DEFAULTS = {
            "commercial": {"voxcpm": True}},
     "ro": {"piper": "ro_RO-mihai-medium", "asr": "omni:ron_Latn", "omni": "large-only", "translator": "madlad",
            "madlad": "ro"},
-    "ht": {"coqui": "multilingual-tts/VITS-OpenBible-Haitian-Creole", "mms": "facebook/mms-tts-hat",
+    "ht": {"fatiman": "female6", "coqui": "multilingual-tts/VITS-OpenBible-Haitian-Creole", "mms": "facebook/mms-tts-hat",
            "asr": "omni:hat_Latn", "translator": ["llmmt", "madlad"], "llmmt": GEMMA,
            "translator_to_en": ["llmmt", "hymt"], "madlad": "ht", **LONG_TURNS},
     "km": {"voxcpm": True, "mms": "facebook/mms-tts-khm", "asr": "omni:khm_Khmr", "omni": "large",
@@ -997,7 +997,7 @@ def piper_path(voice):
 # ------------------------------------------------------------------ reports
 
 TITLES = {"whisper": "Whisper", "omni": "Omnilingual", "hymt": "Hy-MT2", "madlad": "MADLAD",
-          "kokoro": "Kokoro", "voxcpm": "VoxCPM2", "coqui": "Coqui", "piper": "Piper", "mms": "MMS",
+          "kokoro": "Kokoro", "voxcpm": "VoxCPM2", "fatiman": "Fatiman", "coqui": "Coqui", "piper": "Piper", "mms": "MMS",
           "espeak": "eSpeak NG"}
 
 

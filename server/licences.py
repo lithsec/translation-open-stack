@@ -116,6 +116,11 @@ ENGINES = {
                   "output carry no GPL duty", "https://github.com/espeak-ng/espeak-ng#license-information",
                   "GPL-3.0: nothing to do for running the stack or for the audio; if you distribute the "
                   "image or a volume, include espeak-ng's licence and its source (docs/licences.md §8)"),
+    "fatiman": Lic(ATTRIBUTION, "CC-BY-4.0", "model card: cc-by-4.0; a fine-tune of Kyutai's Pocket TTS (weights "
+                   "CC-BY-4.0, code MIT); only the model's own stock voices are served, none cloned",
+                   "https://huggingface.co/jsbeaudry/Fatiman-TTS-v2",
+                   "CC-BY 4.0: credit \"Fatiman-TTS-v2 by jsbeaudry (CC-BY-4.0), based on Pocket TTS by Kyutai "
+                   "(CC-BY-4.0)\""),
     "mms": Lic(NONCOMMERCIAL, "CC-BY-NC-4.0", "\"The model is licensed as CC-BY-NC 4.0\" (every mms-tts-* repo)",
                "https://huggingface.co/facebook/mms-tts-hat"),
 }

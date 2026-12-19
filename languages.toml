@@ -421,9 +421,12 @@ omni = "large-only"
 translator = "madlad"
 madlad = "ro"
 
-# Haitian Creole has no Piper or Kokoro voice. Coqui's OpenBible VITS (CC-BY-SA)
-# with EDITION=commercial; MMS (CC-BY-NC, the clearer of the two) with nonprofit.
+# Haitian Creole has no Piper or Kokoro voice. Fatiman-TTS-v2 (CC-BY-4.0, Pocket TTS
+# fine-tuned on 40 h of Kreyol; services/fatiman-tts, run by scripts/run.sh) first in
+# both editions, "female6" or "man2" (its stock voices; Live Translation's picks); then
+# Coqui's OpenBible VITS (CC-BY-SA), and MMS (CC-BY-NC) with nonprofit.
 [ht]
+fatiman = "female6"
 coqui = "multilingual-tts/VITS-OpenBible-Haitian-Creole"
 mms = "facebook/mms-tts-hat"
 asr = "omni:hat_Latn"

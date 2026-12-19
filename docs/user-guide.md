@@ -316,7 +316,7 @@ same in both.
 |---|---|---|
 | What may load | everything configured | only voices and models licensed for commercial use ([`server/licences.py`](../server/licences.py)); unclear (❓) ones after your own review |
 | Non-commercial weights loaded | yes (MMS, several Piper voices) | none |
-| Haitian Creole | MMS | Coqui VITS OpenBible (CC-BY-SA) |
+| Haitian Creole | Fatiman-TTS-v2 (CC-BY), then MMS | Fatiman-TTS-v2 (CC-BY), then Coqui VITS OpenBible (CC-BY-SA) |
 | Khmer, Lao, Tagalog | VoxCPM2, else MMS | VoxCPM2 (waits up to 15 s for a free instance), else text only |
 | Korean, Turkish, Russian, Arabic, Indonesian, Swahili, Vietnamese | Piper | VoxCPM2; eSpeak NG when every instance is busy past 2 s or VoxCPM2 is not running |
 | German; en/es/fr fallbacks | Piper `thorsten`; `lessac`, `davefx`, `siwis` | Piper `mls`; `norman`, `carlfm`, `mls` |

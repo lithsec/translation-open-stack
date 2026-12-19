@@ -52,6 +52,10 @@ echo "== $(date -u) translators (first run: ~20-40 min)"
 bash "$DIR/prepare-mt.sh"
 echo "== $(date -u) VoxCPM2 weights and reference voices"
 if [ "${VOXCPM:-1}" = 1 ]; then bash "$DIR/prepare-voices.sh"; fi
+if [ "${FATIMAN:-1}" = 1 ] && [[ ",$LANGS," == *,ht,* ]]; then
+  echo "== $(date -u) Fatiman (Haitian Creole voice) weights"
+  bash "$DIR/prepare-fatiman.sh" || echo "note: Fatiman not prepared — Haitian Creole keeps Coqui OpenBible / MMS"
+fi
 
 echo "== $(date -u) starting the stack (edition ${EDITION:-nonprofit}); ready when it logs 'ready on :8790'"
 exec bash "$DIR/run.sh" "$LANGS" "$SRCS"

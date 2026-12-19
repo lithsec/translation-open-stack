@@ -165,6 +165,30 @@ if [ "${VOXCPM:-1}" = 1 ] && [ -x "$VOXCPM_VENV/bin/python" ]; then
   fi
 fi
 
+# Fatiman-TTS-v2 (CC-BY-4.0): Haitian Creole's first voice when ht is served, in its own
+# venv (scripts/prepare-fatiman.sh) as services/fatiman-tts/server.py on FATIMAN_PORT (8799),
+# on the main GPU (Pocket TTS: ~1 GB, up to TTS_SLOTS=16 sentences batched). The server
+# finds it through FATIMAN_URL and a token made for this start; Coqui OpenBible and MMS stay
+# behind it in [ht]'s chain. FATIMAN=0 leaves it out.
+FATIMAN_VENV="${FATIMAN_VENV:-$W/venv_fatiman}"
+FATIMAN_PORT="${FATIMAN_PORT:-8799}"
+if [ "${FATIMAN:-1}" = 1 ] && [[ ",$LANGS," == *,ht,* ]] && [ -x "$FATIMAN_VENV/bin/python" ] \
+   && [ -f "${FATIMAN_DIR:-$W/models/fatiman}/model.safetensors" ]; then
+  FATIMAN_TOKEN="$(python3 -c 'import secrets; print(secrets.token_hex(24))')"
+  if pgrep -f "fatiman-tts/server[.]py" >/dev/null; then
+    # A token is made per start, so a service left from an earlier one is restarted with this one.
+    pkill -f "fatiman-tts/server[.]py" || true
+    sleep 1
+  fi
+  HF_HUB_OFFLINE=1 PORT="$FATIMAN_PORT" STT_TOKEN="$FATIMAN_TOKEN" FATIMAN_DIR="${FATIMAN_DIR:-$W/models/fatiman}" \
+    TTS_VOICES="${FATIMAN_VOICES:-female6,man2}" \
+    "$FATIMAN_VENV/bin/python" -u "$ROOT/services/fatiman-tts/server.py" > "${FATIMAN_LOG:-$W/fatiman.log}" 2>&1 &
+  echo "starting Fatiman (Haitian Creole voice) on :$FATIMAN_PORT (log: ${FATIMAN_LOG:-$W/fatiman.log})"
+  export FATIMAN_URL="http://127.0.0.1:$FATIMAN_PORT" FATIMAN_TOKEN
+elif [ "${FATIMAN:-1}" = 1 ] && [[ ",$LANGS," == *,ht,* ]]; then
+  echo "note: Fatiman not installed (bash scripts/prepare-fatiman.sh) — Haitian Creole speaks with Coqui OpenBible / MMS"
+fi
+
 # eSpeak NG: the last voice of every language it speaks (VoxCPM2's overflow; fa and ro in
 # commercial). A separate process per sentence (GPL-3.0, run, not linked: docs/licences.md §8).
 if [ "${ESPEAK:-1}" = 1 ]; then

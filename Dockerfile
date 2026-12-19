@@ -60,6 +60,13 @@ COPY scripts/prepare-voices.sh scripts/
 RUN VOXCPM_VENV_ONLY=1 bash scripts/prepare-voices.sh && rm -rf /root/.cache \
  && /opt/venv_voxcpm/bin/python -c "import nanovllm_voxcpm, soundfile; print('nano-vllm-voxcpm ok')"
 
+# Fatiman-TTS-v2's own virtualenv (Pocket TTS needs numpy 2), baked in; its
+# weights go on the volume (scripts/prepare-fatiman.sh at first start).
+ENV FATIMAN_VENV=/opt/venv_fatiman
+COPY scripts/prepare-fatiman.sh scripts/
+COPY services/fatiman-tts/requirements.txt services/fatiman-tts/
+RUN FATIMAN_VENV_ONLY=1 bash scripts/prepare-fatiman.sh && rm -rf /root/.cache
+
 # Fail the BUILD if anything the server needs is missing, rather than at the
 # moment someone starts speaking. Every import listed has broken this stack at
 # least once.
