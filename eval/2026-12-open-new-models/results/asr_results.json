@@ -1,0 +1,490 @@
+{
+ "lo": {
+  "fclao": {
+   "n": 20,
+   "cer": 18.45,
+   "wer": null,
+   "empty": 0,
+   "s_per_clip": 2.613
+  },
+  "omni7b": {
+   "n": 20,
+   "cer": 12.65,
+   "wer": null,
+   "empty": 0,
+   "s_per_clip": 1.433
+  },
+  "omni": {
+   "n": 20,
+   "cer": 17.47,
+   "wer": null,
+   "empty": 0,
+   "s_per_clip": 6.066
+  }
+ },
+ "km": {
+  "krama": {
+   "n": 20,
+   "cer": 8.99,
+   "wer": null,
+   "empty": 0,
+   "s_per_clip": 0.186
+  },
+  "omni7b": {
+   "n": 20,
+   "cer": 7.04,
+   "wer": null,
+   "empty": 0,
+   "s_per_clip": 1.181
+  },
+  "omni": {
+   "n": 20,
+   "cer": 11.77,
+   "wer": null,
+   "empty": 0,
+   "s_per_clip": 1.664
+  }
+ },
+ "ar": {
+  "nemotron": {
+   "n": 20,
+   "cer": 5.68,
+   "wer": 13.87,
+   "empty": 0,
+   "s_per_clip": 1.944
+  },
+  "nemotronw": {
+   "n": 20,
+   "cer": 4.57,
+   "wer": 12.17,
+   "empty": 0,
+   "s_per_clip": 1.523
+  },
+  "whisper": {
+   "n": 20,
+   "cer": 4.37,
+   "wer": 15.57,
+   "empty": 0,
+   "s_per_clip": 0.621
+  }
+ },
+ "bn": {
+  "nemotron": {
+   "n": 20,
+   "cer": 3.45,
+   "wer": 16.02,
+   "empty": 0,
+   "s_per_clip": 2.643
+  },
+  "nemotronw": {
+   "n": 20,
+   "cer": 3.81,
+   "wer": 16.26,
+   "empty": 0,
+   "s_per_clip": 2.127
+  },
+  "omni7b": {
+   "n": 20,
+   "cer": 2.83,
+   "wer": 15.53,
+   "empty": 0,
+   "s_per_clip": 1.122
+  },
+  "omni": {
+   "n": 20,
+   "cer": 3.85,
+   "wer": 15.29,
+   "empty": 0,
+   "s_per_clip": 1.512
+  },
+  "whisper": {
+   "n": 20,
+   "cer": 36.76,
+   "wer": 74.27,
+   "empty": 0,
+   "s_per_clip": 1.815
+  }
+ },
+ "de": {
+  "nemotron": {
+   "n": 20,
+   "cer": 3.43,
+   "wer": 3.56,
+   "empty": 0,
+   "s_per_clip": 2.256
+  },
+  "nemotronw": {
+   "n": 20,
+   "cer": 4.04,
+   "wer": 3.78,
+   "empty": 0,
+   "s_per_clip": 1.778
+  },
+  "whisper": {
+   "n": 20,
+   "cer": 0.76,
+   "wer": 3.11,
+   "empty": 0,
+   "s_per_clip": 0.473
+  }
+ },
+ "en": {
+  "nemotron": {
+   "n": 20,
+   "cer": 4.39,
+   "wer": 6.36,
+   "empty": 0,
+   "s_per_clip": 2.885
+  },
+  "nemotronw": {
+   "n": 20,
+   "cer": 2.55,
+   "wer": 4.55,
+   "empty": 0,
+   "s_per_clip": 1.648
+  },
+  "whisper": {
+   "n": 20,
+   "cer": 2.46,
+   "wer": 4.77,
+   "empty": 0,
+   "s_per_clip": 0.696
+  }
+ },
+ "es": {
+  "nemotron": {
+   "n": 20,
+   "cer": 3.08,
+   "wer": 3.55,
+   "empty": 0,
+   "s_per_clip": 1.501
+  },
+  "nemotronw": {
+   "n": 20,
+   "cer": 2.3,
+   "wer": 3.13,
+   "empty": 0,
+   "s_per_clip": 1.567
+  },
+  "whisper": {
+   "n": 20,
+   "cer": 0.3,
+   "wer": 1.25,
+   "empty": 0,
+   "s_per_clip": 0.41
+  }
+ },
+ "fr": {
+  "nemotron": {
+   "n": 20,
+   "cer": 3.75,
+   "wer": 6.57,
+   "empty": 0,
+   "s_per_clip": 1.78
+  },
+  "nemotronw": {
+   "n": 20,
+   "cer": 4.28,
+   "wer": 7.05,
+   "empty": 0,
+   "s_per_clip": 1.523
+  },
+  "whisper": {
+   "n": 20,
+   "cer": 2.75,
+   "wer": 6.41,
+   "empty": 0,
+   "s_per_clip": 0.513
+  }
+ },
+ "hi": {
+  "nemotron": {
+   "n": 20,
+   "cer": 9.76,
+   "wer": 14.8,
+   "empty": 0,
+   "s_per_clip": 2.458
+  },
+  "nemotronw": {
+   "n": 20,
+   "cer": 10.04,
+   "wer": 15.18,
+   "empty": 0,
+   "s_per_clip": 2.034
+  },
+  "omni7b": {
+   "n": 20,
+   "cer": 2.73,
+   "wer": 7.97,
+   "empty": 0,
+   "s_per_clip": 1.309
+  },
+  "omni": {
+   "n": 20,
+   "cer": 4.91,
+   "wer": 15.56,
+   "empty": 0,
+   "s_per_clip": 1.451
+  },
+  "whisper": {
+   "n": 20,
+   "cer": 10.09,
+   "wer": 26.0,
+   "empty": 0,
+   "s_per_clip": 1.148
+  }
+ },
+ "id": {
+  "nemotron": {
+   "n": 20,
+   "cer": 6.71,
+   "wer": 14.86,
+   "empty": 0,
+   "s_per_clip": 1.919
+  },
+  "nemotronw": {
+   "n": 20,
+   "cer": 6.23,
+   "wer": 15.11,
+   "empty": 0,
+   "s_per_clip": 1.531
+  },
+  "whisper": {
+   "n": 20,
+   "cer": 2.34,
+   "wer": 6.3,
+   "empty": 0,
+   "s_per_clip": 0.457
+  }
+ },
+ "it": {
+  "nemotron": {
+   "n": 20,
+   "cer": 3.25,
+   "wer": 2.78,
+   "empty": 0,
+   "s_per_clip": 1.935
+  },
+  "nemotronw": {
+   "n": 20,
+   "cer": 0.53,
+   "wer": 1.19,
+   "empty": 0,
+   "s_per_clip": 1.984
+  },
+  "whisper": {
+   "n": 20,
+   "cer": 0.73,
+   "wer": 2.18,
+   "empty": 0,
+   "s_per_clip": 0.551
+  }
+ },
+ "ja": {
+  "nemotron": {
+   "n": 20,
+   "cer": 3.32,
+   "wer": null,
+   "empty": 0,
+   "s_per_clip": 2.427
+  },
+  "nemotronw": {
+   "n": 20,
+   "cer": 2.01,
+   "wer": null,
+   "empty": 0,
+   "s_per_clip": 1.936
+  },
+  "whisper": {
+   "n": 20,
+   "cer": 3.82,
+   "wer": null,
+   "empty": 0,
+   "s_per_clip": 0.511
+  }
+ },
+ "ko": {
+  "nemotron": {
+   "n": 20,
+   "cer": 6.46,
+   "wer": 17.51,
+   "empty": 0,
+   "s_per_clip": 1.702
+  },
+  "nemotronw": {
+   "n": 20,
+   "cer": 6.35,
+   "wer": 19.19,
+   "empty": 0,
+   "s_per_clip": 1.391
+  },
+  "whisper": {
+   "n": 20,
+   "cer": 1.86,
+   "wer": 12.12,
+   "empty": 0,
+   "s_per_clip": 0.456
+  }
+ },
+ "pt": {
+  "nemotron": {
+   "n": 20,
+   "cer": 4.46,
+   "wer": 5.66,
+   "empty": 0,
+   "s_per_clip": 1.94
+  },
+  "nemotronw": {
+   "n": 20,
+   "cer": 3.83,
+   "wer": 5.29,
+   "empty": 0,
+   "s_per_clip": 1.843
+  },
+  "whisper": {
+   "n": 20,
+   "cer": 1.82,
+   "wer": 4.38,
+   "empty": 0,
+   "s_per_clip": 0.538
+  }
+ },
+ "ru": {
+  "nemotron": {
+   "n": 20,
+   "cer": 3.51,
+   "wer": 7.31,
+   "empty": 0,
+   "s_per_clip": 1.994
+  },
+  "nemotronw": {
+   "n": 20,
+   "cer": 1.77,
+   "wer": 5.74,
+   "empty": 0,
+   "s_per_clip": 1.825
+  },
+  "whisper": {
+   "n": 20,
+   "cer": 1.06,
+   "wer": 4.96,
+   "empty": 0,
+   "s_per_clip": 0.483
+  }
+ },
+ "tl": {
+  "nemotron": {
+   "n": 20,
+   "cer": 8.11,
+   "wer": 22.17,
+   "empty": 0,
+   "s_per_clip": 2.487
+  },
+  "nemotronw": {
+   "n": 20,
+   "cer": 7.88,
+   "wer": 21.51,
+   "empty": 0,
+   "s_per_clip": 1.864
+  },
+  "whisper": {
+   "n": 20,
+   "cer": 3.67,
+   "wer": 11.97,
+   "empty": 0,
+   "s_per_clip": 0.649
+  }
+ },
+ "tr": {
+  "nemotron": {
+   "n": 20,
+   "cer": 2.76,
+   "wer": 9.3,
+   "empty": 0,
+   "s_per_clip": 2.017
+  },
+  "nemotronw": {
+   "n": 20,
+   "cer": 2.6,
+   "wer": 8.79,
+   "empty": 0,
+   "s_per_clip": 1.747
+  },
+  "whisper": {
+   "n": 20,
+   "cer": 1.98,
+   "wer": 8.01,
+   "empty": 0,
+   "s_per_clip": 0.49
+  }
+ },
+ "uk": {
+  "nemotron": {
+   "n": 20,
+   "cer": 4.85,
+   "wer": 8.17,
+   "empty": 0,
+   "s_per_clip": 2.585
+  },
+  "nemotronw": {
+   "n": 20,
+   "cer": 5.44,
+   "wer": 8.17,
+   "empty": 0,
+   "s_per_clip": 1.862
+  },
+  "whisper": {
+   "n": 20,
+   "cer": 2.35,
+   "wer": 5.92,
+   "empty": 0,
+   "s_per_clip": 0.535
+  }
+ },
+ "vi": {
+  "nemotron": {
+   "n": 20,
+   "cer": 5.03,
+   "wer": 8.93,
+   "empty": 0,
+   "s_per_clip": 1.999
+  },
+  "nemotronw": {
+   "n": 20,
+   "cer": 4.09,
+   "wer": 6.7,
+   "empty": 0,
+   "s_per_clip": 1.464
+  },
+  "whisper": {
+   "n": 20,
+   "cer": 3.29,
+   "wer": 7.04,
+   "empty": 0,
+   "s_per_clip": 0.528
+  }
+ },
+ "zh": {
+  "nemotron": {
+   "n": 20,
+   "cer": 7.35,
+   "wer": null,
+   "empty": 0,
+   "s_per_clip": 2.082
+  },
+  "nemotronw": {
+   "n": 20,
+   "cer": 8.1,
+   "wer": null,
+   "empty": 0,
+   "s_per_clip": 1.581
+  },
+  "whisper": {
+   "n": 20,
+   "cer": 7.05,
+   "wer": null,
+   "empty": 0,
+   "s_per_clip": 0.456
+  }
+ }
+}
