@@ -212,7 +212,7 @@ shows yours.
 | sw | Omnilingual | Gemma 4 (llmmt) › MADLAD | Piper `lanfrica` ❓ › eSpeak NG ⚠️ | VoxCPM2 ✅ › eSpeak NG ⚠️ | new: VoxCPM2 (shared GPU capacity, §2); replaced: Piper `lanfrica` ❓ |
 | ro | Omnilingual | MADLAD | Piper `mihai` ❓ › eSpeak NG ⚠️ | eSpeak NG ⚠️ | **eSpeak NG only** (robotic; was text only); not loaded: Piper `mihai` ❓ |
 | ht | Omnilingual | Gemma 4 (llmmt) › MADLAD | Fatiman `female6` ⚠️ › MMS `mms-tts-hat` ⛔ › eSpeak NG ⚠️ | Fatiman `female6` ⚠️ › Coqui `VITS-OpenBible-Haitian-Creole` ⚠️ › eSpeak NG ⚠️ | ⚠️ CC-BY 4.0: credit "Fatiman-TTS-v2 by jsbeaudry (CC-BY-4.0), based on Pocket TTS by Kyutai (CC-BY-4.0)"; ⚠️ CC-BY-SA 4.0: credit multilingual-tts / Open Bible; share adaptations of the model under CC-BY-SA; not loaded: MMS `mms-tts-hat` ⛔ |
-| km | Omnilingual | Gemma 4 (llmmt) › Hy-MT2 | VoxCPM2 ✅ › MMS `mms-tts-khm` ⛔ | VoxCPM2 ✅ | not loaded: MMS `mms-tts-khm` ⛔ |
+| km | Omnilingual | Hy-MT2 | VoxCPM2 ✅ › MMS `mms-tts-khm` ⛔ | VoxCPM2 ✅ | not loaded: MMS `mms-tts-khm` ⛔ |
 | lo | Omnilingual | MiLMMT (llmmt) › Gemma 4 (llmmt) › MADLAD | VoxCPM2 ✅ › MMS `mms-tts-lao` ⛔ | VoxCPM2 ✅ | translation: Gemma 4 (llmmt) › MADLAD, not MiLMMT ❓ Gemma Terms of Use (restricted); not loaded: MMS `mms-tts-lao` ⛔ |
 | tl | Whisper | Gemma 4 (llmmt) › Hy-MT2 | VoxCPM2 ✅ › MMS `mms-tts-tgl` ⛔ | VoxCPM2 ✅ | not loaded: MMS `mms-tts-tgl` ⛔ |
 <!-- end generated: languages -->

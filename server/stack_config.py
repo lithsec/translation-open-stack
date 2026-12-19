@@ -188,7 +188,7 @@ DEFAULTS = {
            "asr": "omni:hat_Latn", "translator": ["llmmt", "madlad"], "llmmt": GEMMA,
            "translator_to_en": ["llmmt", "hymt"], "madlad": "ht", **LONG_TURNS},
     "km": {"voxcpm": True, "mms": "facebook/mms-tts-khm", "asr": "omni:khm_Khmr", "krama": True, "omni": "large",
-           **LONG_TURNS, "translator": ["llmmt", "hymt"], "llmmt": GEMMA, "translator_to_en": "hymt",
+           **LONG_TURNS, "translator": "hymt", "llmmt": GEMMA, "translator_to_en": "hymt",
            "madlad": "km"},
     "lo": {"voxcpm": True, "mms": "facebook/mms-tts-lao", "asr": "omni:lao_Laoo", "fclao": True, "omni": "large",
            **LONG_TURNS, "translator": ["llmmt", "madlad"], "llmmt": [MILMMT, GEMMA],

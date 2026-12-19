@@ -416,10 +416,13 @@ def direction_set(up):
 def test_translators_are_chosen_per_direction():
     """The shipped choices (eval/2026-10-full-stack), with the LLM servers up:
     Gemma/MiLMMT out of English and for ja/ht/lo into English; Hy-MT2 into
-    English from es and km; [de], which names nothing new, stays on Hy-MT2."""
+    English from es and km, and out of English into km (Gemma left English
+    untranslated there, eval/2026-12-open-new-models); [de], which names
+    nothing new, stays on Hy-MT2."""
     es = direction_set(up={"es", "ja", "ht", "lo", "km"})
-    for tgt in ("es", "ja", "ht", "lo", "km"):
+    for tgt in ("es", "ja", "ht", "lo"):
         assert es.translator_for(tgt, "en").name == "llmmt", tgt
+    assert es.translator_for("km", "en").name == "hymt"
     assert es.translator_for("de", "en").name == "hymt"
     for src in ("ja", "ht", "lo"):
         assert es.translator_for("en", src).name == "llmmt", src

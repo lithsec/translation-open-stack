@@ -26,7 +26,8 @@ owner, 2026-12-19; Haitian, Khmer, Lao, Portuguese, Spanish, English and French 
 2. **One routing fix, from the same grades: English → Khmer should go to Hy-MT2 first, not Gemma.** Gemma (first in
    `[km] translator` today) scored 4.04 with **60% major errors**: it leaves English phrases untranslated ("...
    ដូចជាទ្វីបមួយដោយឡែក when it comes to wildlife។") and slips Burmese letters into Khmer words (ဓ). Hy-MT2 scored
-   4.52 with 4%, Index 4.44 with 4%. Not changed here: the owner's call.
+   4.52 with 4%, Index 4.44 with 4%. **Done (owner, 2026-12-19):** `[km] translator = "hymt"` (MADLAD if it
+   fails); the chain must end in a local translator, so Gemma is no longer in it.
 3. **Nemotron 3.5 Transcribe does not beat the stack's recognisers on FLEURS** (see [Recognition](#recognition)).
    By default it writes numbers as words ("quince de agosto de mil novecientos cuarenta"). With the card's
    written-form prompt it is ahead of Whisper large-v3 only in Japanese (2.0% against 3.8%) and Italian (0.5

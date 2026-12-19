@@ -464,7 +464,9 @@ long_utterance_s = 8
 long_endpoint_ms = 500
 max_utterance_s = 15
 min_speech_ms = 2500
-translator = ["llmmt", "hymt"]
+# Out of English Hy-MT2 (MADLAD if it fails), not Gemma: Gemma 4 left English phrases untranslated and slipped Burmese letters into Khmer
+# (blind adequacy 4.04, 60% major errors, against Hy-MT2's 4.52 and 4%; eval/2026-12-open-new-models).
+translator = "hymt"
 llmmt = "chat http://127.0.0.1:8101/v1 google/gemma-4-31B-it-qat-w4a16-ct"
 translator_to_en = "hymt"
 madlad = "km"
