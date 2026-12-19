@@ -18,6 +18,13 @@ from pipeline import (PASSTHROUGH_MIN_CONF, PASSTHROUGH_MIN_S, STREAM_PASS_MS, S
                       endpointing, min_speech_ms, short_turn, common_prefix_words, forced_cut)
 from connection import AudioMeter, Fanout, clean, send_json, send_speech, too_fast
 
+# Live hearing (engines/live_stt.py): after a live recogniser fails or is full, the room hears
+# with its own turns for this long before it tries the service again.
+LIVE_RETRY_S = float(os.environ.get("LIVE_STT_RETRY_S", "30"))
+# Microphone audio kept for the same-language relay of a live piece (a piece is at most 12 s,
+# and its final comes a second or two after its end).
+LIVE_KEEP_S = 40.0
+
 
 class Room:
     """Connections that share ONE audio source — the app's real shape: it
@@ -89,6 +96,18 @@ class Room:
         # room-wide setting like `stream`; translation_context.py). Off here;
         # the primary replaces it when it joins.
         self.context = TranslationMemory(False)
+        # Live hearing (?stream=1 with a fixed km/lo source whose table names a live recogniser):
+        # the open engines.live_stt.LiveStream, the microphone audio it was fed (for the relay)
+        # from sample live_base on, and when a failed stream may be tried again.
+        self.live = None
+        self.live_audio = None
+        self.live_base = 0
+        self.live_retry_at = 0.0
+
+    def close_live(self):
+        if self.live is not None:
+            self.live.close()
+        self.live, self.live_audio, self.live_base = None, None, 0
 
     @property
     def priority(self):
@@ -153,6 +172,8 @@ async def room_worker(pipe, room, src):
             kind, audio = job[0], job[1]
             if kind == "utt":
                 await room_utterance(pipe, room, audio, src)
+            elif kind == "live":
+                await room_utterance(pipe, room, audio, src, heard=job[2])
             else:
                 await room_pass(pipe, room, audio, src, job[2],
                                 job[3] if len(job) > 3 else None)
@@ -160,8 +181,12 @@ async def room_worker(pipe, room, src):
             print(f"[stack] {job[0]} failed: {e}", flush=True)
 
 
-async def room_utterance(pipe, room, utterance, src):
+async def room_utterance(pipe, room, utterance, src, heard=None):
     """One utterance through the shared pipeline, fanned out to every member.
+
+    `heard`: the text a live recogniser already heard for this audio (a piece of
+    live hearing, start_live): no language ID (the source is fixed) and no
+    recognition, the rest as for any utterance.
 
     src="auto" is the hybrid: identify THIS utterance's language, transcribe
     with the right engine (distil / whisper / Omnilingual by resource level),
@@ -180,7 +205,7 @@ async def room_utterance(pipe, room, utterance, src):
     this_src = src
     lid_conf = 0.0
     lid_commit = None
-    if src == "auto":
+    if src == "auto" and heard is None:
         detected, lid_conf = await loop.run_in_executor(None, pipe.identify_conf, utterance)
         switching = bool(room.last_src) and detected != room.last_src
         bar = (SWITCH_MIN_CONF
@@ -209,8 +234,12 @@ async def room_utterance(pipe, room, utterance, src):
         # real speech.
         await send_json(everyone, {"type": "route", "src": this_src})
     stage["lid"] = time.perf_counter() - t0
-    text = await loop.run_in_executor(None, pipe.transcribe, utterance, this_src)
-    stage["asr"] = time.perf_counter() - t0
+    if heard is None:
+        text = await loop.run_in_executor(None, pipe.transcribe, utterance, this_src)
+        stage["asr"] = time.perf_counter() - t0
+    else:
+        text = heard
+        stage["live"] = 0.0
     if not text:
         return
     if lid_commit:
@@ -228,7 +257,7 @@ async def room_utterance(pipe, room, utterance, src):
     others = [(lg, ws_) for lg, ws_ in groups.items() if lg != this_src] if sure else list(groups.items())
     if not sure and this_src in groups:
         stage["unsure"] = round(lid_conf, 2)
-    if same:
+    if same and len(utterance):
         from scipy.signal import resample_poly
         pcm = resample_poly(utterance, RATE, VAD_RATE)
         passthrough = float_to_pcm16(pcm)
@@ -606,6 +635,60 @@ async def room_pass(pipe, room, audio, src, final, ctx=None):
             time.perf_counter() - t0), flush=True)
 
 
+def start_live(pipe, room, src, room_id):
+    """Open live hearing for this room's primary when `src` has a live recogniser
+    (engines/live_stt.py). Each piece the service finishes (at a 0.5 s pause or
+    12 s) goes to the worker as a "live" job with its own audio, and is
+    translated and voiced like an utterance (room_utterance(heard=...)). A
+    failure hands the room back to its own turns until LIVE_RETRY_S has passed."""
+    eng = pipe.live_for(src)
+    if eng is None:
+        room.live_retry_at = float("inf")      # nothing to try: never look again for this room
+        return
+    import numpy as np
+    loop = asyncio.get_running_loop()
+    stream = None
+
+    def piece(text, start_ms, end_ms):
+        if room.live is not stream or room.queue is None:
+            return                               # a stream the room has already let go of
+        a = max(0, int(start_ms * VAD_RATE / 1000) - room.live_base)
+        b = max(a, int(end_ms * VAD_RATE / 1000) - room.live_base)
+        audio = room.live_audio[a:b] if room.live_audio is not None else np.zeros(0, dtype=np.float32)
+        if room.queue.qsize() >= MAX_PENDING_UTTERANCES:
+            dropped = room.queue.get_nowait()
+            print(f"[stack] room {room_id}: pipeline behind, dropped {len(dropped[1]) / VAD_RATE:.1f}s "
+                  "live piece", flush=True)
+        room.queue.put_nowait(("live", audio, text))
+
+    def failed(reason):
+        if room.live is not stream:
+            return
+        print(f"[stack] room {room_id}: {eng.title} stopped ({reason}) — the room hears {src} with its own "
+              f"turns, live again in {LIVE_RETRY_S:.0f}s", flush=True)
+        room.close_live()
+        room.live_retry_at = time.time() + LIVE_RETRY_S
+        room.buf = np.zeros(0, dtype=np.float32)
+        room.speech_seen, room.quiet_ms = False, 0.0
+
+    stream = eng.open_live(src, lambda t, a, b: loop.call_soon_threadsafe(piece, t, a, b),
+                           lambda r: loop.call_soon_threadsafe(failed, r))
+    room.live, room.live_audio, room.live_base = stream, np.zeros(0, dtype=np.float32), 0
+    room.buf = np.zeros(0, dtype=np.float32)       # anything the room's own turns held goes to the stream from now
+    print(f"[stack] room {room_id}: live hearing for {src} through {eng.title}", flush=True)
+
+
+def feed_live(room, pcm16k):
+    """Send a block to the live stream and keep the last LIVE_KEEP_S of it for the relay."""
+    import numpy as np
+    room.live.feed(pcm16k)
+    room.live_audio = np.concatenate([room.live_audio, pcm16k])
+    extra = len(room.live_audio) - int(LIVE_KEEP_S * VAD_RATE)
+    if extra > VAD_RATE * 5:                      # trim in steps, not every block
+        room.live_audio = room.live_audio[extra:]
+        room.live_base += extra
+
+
 async def handle_room(ws, pipe, key, lang, src, stream=False, priority=False, context=False, policy="clause"):
     """One connection in the room `key`: (token subject, ?room= id, edition). The
     edition is part of the key, so a room's voices are always its members' edition."""
@@ -656,6 +739,12 @@ async def handle_room(ws, pipe, key, lang, src, stream=False, priority=False, co
                     room.vad = pipe.new_vad()
                     room.boost = QuietBoost()   # a quiet talker, brought up for the VAD (audio_in.py)
                 loud = room.boost(pcm16)
+                if room.stream and src != "auto":
+                    if room.live is None and time.time() >= room.live_retry_at:
+                        start_live(pipe, room, src, room_id)
+                    if room.live is not None:
+                        feed_live(room, loud if QUIET_ASR else pcm16)
+                        continue      # the live recogniser ends the pieces, not this loop's turns
                 room.buf = np.concatenate([room.buf, loud if QUIET_ASR else pcm16])
                 chunk_ms = len(pcm16) / VAD_RATE * 1000
                 prob = vad_block(room.vad, loud)
@@ -735,6 +824,7 @@ async def handle_room(ws, pipe, key, lang, src, stream=False, priority=False, co
         room.members.pop(ws, None)
         room.priority_ws.discard(ws)
         if room.primary is ws:
+            room.close_live()      # its audio was this connection's
             # PROMOTE a survivor: the primary is the only connection whose audio
             # is processed, so without one the room goes deaf while the other
             # members stay connected. A room outlives any one connection (the app

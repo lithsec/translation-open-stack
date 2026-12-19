@@ -68,7 +68,7 @@ most `STACK_MAX_SESSION_MIN` minutes (360).
 | `lang` | yes | target language to receive, e.g. `es`: one of the server's `--langs` (a region subtag is dropped: `es-ES` is served as `es`) |
 | `src` | no (default `en`) | source language (`en` or one of `--srcs`), or `auto` to identify it per utterance |
 | `room` | no | share ONE pipeline across connections — see below. 1-64 letters, digits, `-` or `_` |
-| `stream` | no | `1` = simultaneous mode: commit and speak clauses while the speaker is still talking |
+| `stream` | no | `1` = simultaneous mode: commit and speak clauses while the speaker is still talking. In a room whose `src` is `km` or `lo` (not `auto`) and whose language table names a live recogniser (`krama = true`, `fclao = true`) that is running, the room streams its microphone to it and each piece it ends at a pause (0.5 s, or 12 s at most) is translated and voiced at once, as one utterance (`inputTranscript`, then the translations); if the recogniser fails the room hears with its own turns and tries again 30 s later |
 | `policy` | no | with `stream=1` in a room: `clause` (the default, or `LITHOS_STREAM_POLICY`) cuts the committed words into clauses; `agree` lets Gemma decide: only what two successive translations of the turn so far agree on is spoken (`server/agree.py`). Agree runs on the directions Gemma serves that it lists; the rest keep `clause`. The primary connection's value counts |
 | `priority` | no | `1` = translate this language ahead of the others in the room |
 | `route` | no | `to` (the only value; no room) = translate whatever is spoken INTO `lang` and skip speech already in `lang`: one connection per direction of a two-way conversation |

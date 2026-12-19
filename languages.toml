@@ -448,10 +448,16 @@ madlad = "ht"
 # Hearing them: Omnilingual's 7B card where it is loaded (omni = "large"), and
 # longer turns (see [ja]). Short pieces cost these two languages most
 # (eval/2026-10-omni-sizes, eval/2026-10-lao-khmer-7b, eval/2026-10-pauses).
+# Live hearing (simultaneous rooms, ?stream=1, with the speaker's language set to km or lo):
+# krama (Khmer) and FastConformer Lao (Lao), services beside the stack (server/engines/live_stt.py,
+# scripts/prepare-live-stt.sh). Each piece is translated at its pause instead of the turn's end:
+# Live Translation's evals cut Khmer lag p90 from 21 s to 6.4 s and Lao from 25 s to 5.6 s at the
+# same meaning. Whole utterances stay on Omnilingual, which hears a whole sentence as well or better.
 [km]
 voxcpm = true
 mms = "facebook/mms-tts-khm"
 asr = "omni:khm_Khmr"
+krama = true
 omni = "large"
 endpoint_ms = 900
 long_utterance_s = 8
@@ -467,6 +473,7 @@ madlad = "km"
 voxcpm = true
 mms = "facebook/mms-tts-lao"
 asr = "omni:lao_Laoo"
+fclao = true
 omni = "large"
 endpoint_ms = 900
 long_utterance_s = 8

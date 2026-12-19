@@ -31,7 +31,7 @@ FIXTURE = os.path.join(HERE, "engines_fixture")
 
 def test_builtin_engines_registered():
     reg = engines.registry()
-    assert set(reg["recognizer"]) == {"whisper", "omni"}
+    assert set(reg["recognizer"]) == {"whisper", "omni", "krama", "fclao"}
     assert {"madlad", "hymt", "echo"} <= set(reg["translator"])
     assert set(reg["voice"]) == {"kokoro", "voxcpm", "fatiman", "coqui", "piper", "mms", "cosyvoice",
                                   "espeak"}
@@ -49,12 +49,13 @@ def test_builtin_keys_are_the_old_keys():
     2026-10-22 `omni`, the Omnilingual card, the per-language turn rules, and
     `llmmt`, the LLM translator server a language uses; and since 2026-10-23
     a translator may be a list, and `translator_to_en` names the into-English one; and since
-    2026-12-19 `fatiman`, Haitian Creole's Fatiman-TTS-v2 voice)."""
+    2026-12-19 `fatiman`, Haitian Creole's Fatiman-TTS-v2 voice, and `krama` / `fclao`, the live
+    recognisers of Khmer and Lao)."""
     assert c.keys() == {"kokoro": str, "voxcpm": bool, "coqui": str, "piper": str, "mms": str, "asr": str,
                         "translator": (str, list), "translator_to_en": (str, list), "madlad": str, "voice": list, "commercial": dict, "espeak": bool,
                         "omni": str, "endpoint_ms": int, "max_utterance_s": int, "long_utterance_s": int,
                         "long_endpoint_ms": int, "min_speech_ms": int, "llmmt": (str, list),
-                        "fatiman": str}
+                        "fatiman": str, "krama": bool, "fclao": bool}
 
 
 def test_default_voice_order():

@@ -187,10 +187,10 @@ DEFAULTS = {
     "ht": {"fatiman": "female6", "coqui": "multilingual-tts/VITS-OpenBible-Haitian-Creole", "mms": "facebook/mms-tts-hat",
            "asr": "omni:hat_Latn", "translator": ["llmmt", "madlad"], "llmmt": GEMMA,
            "translator_to_en": ["llmmt", "hymt"], "madlad": "ht", **LONG_TURNS},
-    "km": {"voxcpm": True, "mms": "facebook/mms-tts-khm", "asr": "omni:khm_Khmr", "omni": "large",
+    "km": {"voxcpm": True, "mms": "facebook/mms-tts-khm", "asr": "omni:khm_Khmr", "krama": True, "omni": "large",
            **LONG_TURNS, "translator": ["llmmt", "hymt"], "llmmt": GEMMA, "translator_to_en": "hymt",
            "madlad": "km"},
-    "lo": {"voxcpm": True, "mms": "facebook/mms-tts-lao", "asr": "omni:lao_Laoo", "omni": "large",
+    "lo": {"voxcpm": True, "mms": "facebook/mms-tts-lao", "asr": "omni:lao_Laoo", "fclao": True, "omni": "large",
            **LONG_TURNS, "translator": ["llmmt", "madlad"], "llmmt": [MILMMT, GEMMA],
            "translator_to_en": ["llmmt", "hymt"], "madlad": "lo"},
     # MADLAD's code for Tagalog is fil (<2tl> is not in its vocabulary).
@@ -1044,6 +1044,16 @@ def check_lines(table, ed, reviews, models, unclear_ok=None):
         chain = " > ".join(f"{_item(n, v)} {lic.SYMBOL[li.cls]}" + (" (last resort)" if _last(n) and len(r["voices"]) > 1
                                                                      else "") for n, v, li in r["voices"]) or "TEXT ONLY"
         lines.append(f"  {lang:3} asr={asr:14} {lic.SYMBOL[a.cls]}  mt={tr:6} {lic.SYMBOL[t.cls]}  voice: {chain}")
+        # Live hearing for simultaneous rooms (engines/live_stt.py): `<recogniser> = true`.
+        for n, cls_ in sorted(reg["recognizer"].items()):
+            if getattr(cls_, "live", False) and e.get(n) is True:
+                li = lic.lookup(n, cls=cls_)
+                ok = li.cls in (lic.PERMISSIVE, lic.ATTRIBUTION, lic.SHARE_ALIKE) or ed != "commercial" or \
+                    unclear_ok and li.cls == lic.UNCLEAR or lic.reviewed(reviews, n, None)
+                lines.append(f"        live (stream=1): {n} {lic.SYMBOL[li.cls]}"
+                             + ("" if ok else f" — not in {ed} ({li.licence}: {li.reason}); Omnilingual's turns"))
+                if ok and li.cls in (lic.ATTRIBUTION, lic.SHARE_ALIKE):
+                    obligations.append(f"{lang} live {n}: {li.obligation or li.licence}")
         for n, v, li in r["voices"]:
             if n in lic.GLOBAL_OBLIGATION:
                 if li.cls in (lic.ATTRIBUTION, lic.SHARE_ALIKE):

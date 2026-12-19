@@ -67,6 +67,13 @@ COPY scripts/prepare-fatiman.sh scripts/
 COPY services/fatiman-tts/requirements.txt services/fatiman-tts/
 RUN FATIMAN_VENV_ONLY=1 bash scripts/prepare-fatiman.sh && rm -rf /root/.cache
 
+# krama's own virtualenv (transformers 5), baked in; its weights and FastConformer Lao's
+# export go on the volume (scripts/prepare-live-stt.sh at first start).
+ENV KRAMA_VENV=/opt/venv_krama
+COPY scripts/prepare-live-stt.sh scripts/
+COPY services/krama-stt/requirements.txt services/krama-stt/
+RUN LIVE_STT_VENV_ONLY=1 LIVE_STT=krama bash scripts/prepare-live-stt.sh && rm -rf /root/.cache
+
 # Fail the BUILD if anything the server needs is missing, rather than at the
 # moment someone starts speaking. Every import listed has broken this stack at
 # least once.

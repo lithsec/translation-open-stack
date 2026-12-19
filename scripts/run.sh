@@ -189,6 +189,45 @@ elif [ "${FATIMAN:-1}" = 1 ] && [[ ",$LANGS," == *,ht,* ]]; then
   echo "note: Fatiman not installed (bash scripts/prepare-fatiman.sh) — Haitian Creole speaks with Coqui OpenBible / MMS"
 fi
 
+# Live recognisers for simultaneous rooms (server/engines/live_stt.py): krama hears Khmer
+# (its venv, on the main GPU: 3.35 GB measured, capped at KRAMA_GPU_MEM_GB=4; up to 24 streams) and FastConformer Lao hears Lao (the
+# stack's own Python, on the CPU: ~4 streams per vCPU), each as its service from services/,
+# installed by scripts/prepare-live-stt.sh. One token made per start opens both. LIVE_STT=0
+# starts neither; KRAMA=0 / FCLAO=0 one. EDITION=commercial leaves krama out unless reviewed
+# (its licence is unclear: server/licences.py), so it is not started there either.
+LIVE_STT_TOKEN="$(python3 -c 'import secrets; print(secrets.token_hex(24))')"
+live_started=0
+start_live() {   # name port python dir log env...
+  local name="$1" port="$2" py="$3" dir="$4" log="$5"; shift 5
+  pkill -f "$dir/server[.]py" 2>/dev/null || true    # a token is made per start: restart an old one
+  (cd "$dir" && env HF_HUB_OFFLINE=1 PORT="$port" STT_TOKEN="$LIVE_STT_TOKEN" SILERO_PATH="$W/models/silero_vad.onnx" \
+     "$@" "$py" -u "$dir/server.py" > "$log" 2>&1 &)
+  echo "starting $name on :$port (log: $log)"
+  live_started=1
+}
+KRAMA_VENV="${KRAMA_VENV:-$W/venv_krama}"
+# In commercial only with KRAMA=1, after your own review in [licence_review] (else the server refuses it anyway).
+KRAMA_ON="${KRAMA:-auto}"; [ "$KRAMA_ON" = auto ] && { [ "$EDITION" = commercial ] && KRAMA_ON=0 || KRAMA_ON=1; }
+if [ "${LIVE_STT:-1}" = 1 ] && [ "$KRAMA_ON" = 1 ] && [[ ",$SRCS," == *,km,* || ",$LANGS," == *,km,* ]]; then
+  if [ -x "$KRAMA_VENV/bin/python" ] && [ -f "${KRAMA_PT_DIR:-$W/models/krama-pt}/model.safetensors" ]; then
+    start_live krama "${KRAMA_PORT:-8797}" "$KRAMA_VENV/bin/python" "$ROOT/services/krama-stt" "${KRAMA_LOG:-$W/krama.log}" \
+      KRAMA_PT_DIR="${KRAMA_PT_DIR:-$W/models/krama-pt}" KRAMA_GPU_MEM_GB="${KRAMA_GPU_MEM_GB:-4}"
+    export KRAMA_URL="http://127.0.0.1:${KRAMA_PORT:-8797}"
+  else
+    echo "note: krama not installed (bash scripts/prepare-live-stt.sh) — Khmer streams with Omnilingual's turns"
+  fi
+fi
+if [ "${LIVE_STT:-1}" = 1 ] && [ "${FCLAO:-1}" = 1 ] && [[ ",$SRCS," == *,lo,* || ",$LANGS," == *,lo,* ]]; then
+  if [ -f "${FCLAO_DIR:-$W/models/fc-lao}/stream.json" ]; then
+    start_live "FastConformer Lao" "${FCLAO_PORT:-8798}" python3 "$ROOT/services/lao-stt" "${FCLAO_LOG:-$W/fclao.log}" \
+      MODEL_DIR="${FCLAO_DIR:-$W/models/fc-lao}"
+    export FCLAO_URL="http://127.0.0.1:${FCLAO_PORT:-8798}"
+  else
+    echo "note: FastConformer Lao not exported (bash scripts/prepare-live-stt.sh, HF_TOKEN) — Lao streams with Omnilingual's turns"
+  fi
+fi
+[ "$live_started" = 1 ] && export LIVE_STT_TOKEN
+
 # eSpeak NG: the last voice of every language it speaks (VoxCPM2's overflow; fa and ro in
 # commercial). A separate process per sentence (GPL-3.0, run, not linked: docs/licences.md §8).
 if [ "${ESPEAK:-1}" = 1 ]; then

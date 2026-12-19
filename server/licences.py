@@ -84,6 +84,15 @@ ENGINES = {
     "hymt": Lic(PERMISSIVE, "Apache-2.0", "LICENSE.txt at the pinned revision is plain Apache 2.0 (not the "
                 "Hunyuan Community Licence); see MODELS for the revision",
                 "https://huggingface.co/tencent/Hy-MT2-7B/blob/9b0eb4e8f001def3e5ff6469a0ac96fdb39ec223/LICENSE.txt"),
+    # Live recognisers beside the stack (engines/live_stt.py, services/krama-stt and lao-stt).
+    "krama": Lic(UNCLEAR, "Apache-2.0 as stated", "Nukthean/krama-asr-khmer's card says apache-2.0, and its base "
+                 "(embeddinggemma-2) is Apache-2.0, but two of its training sets carry \"research purposes only\" "
+                 "notes and two could not be read (services/krama-stt/README.md)",
+                 "https://huggingface.co/Nukthean/krama-asr-khmer"),
+    "fclao": Lic(ATTRIBUTION, "CC-BY-4.0", "model card: cc-by-4.0 (services/lao-stt/export_onnx.py writes "
+                 "LICENSE.model.txt beside the export)",
+                 "https://huggingface.co/LuoYiSULIXAY/fastconformer-streaming-lao",
+                 "CC-BY 4.0: credit \"FastConformer Lao by LuoYiSULIXAY (CC-BY-4.0)\""),
     "madlad": Lic(PERMISSIVE, "Apache-2.0", "model card: apache-2.0",
                   "https://huggingface.co/google/madlad400-7b-mt"),
     "echo": Lic(PERMISSIVE, "none (no model)", "a test engine with no weights", ""),
