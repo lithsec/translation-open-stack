@@ -24,7 +24,8 @@ off unless the client asked, and then:
   and a piece in another language is another speaker.
 
 before(src) hands the translators the context for the next piece (None when
-there is nothing, or the memory is off); after(src, text, translations)
+there is nothing, or the memory is off; {"setting": line} alone when only
+?setting= is set, server/gathering.py); after(src, text, translations)
 records the piece once it is translated. With the memory off, before() is
 None and after() does nothing, so the translation calls are the ones the
 stack always made (tests/test_translation_context.py proves it).
@@ -53,8 +54,11 @@ def tail(text, limit):
 
 class TranslationMemory:
     def __init__(self, enabled=False, clock=time.monotonic, pieces=PIECES, source_chars=SOURCE_CHARS,
-                 translation_chars=TRANSLATION_CHARS, idle_s=IDLE_S):
+                 translation_chars=TRANSLATION_CHARS, idle_s=IDLE_S, setting=None):
         self.enabled = bool(enabled)
+        # ?setting= (server/gathering.py): the gathering's line template, sent with every piece whether or not
+        # the memory is on, and never forgotten. None: nothing is added.
+        self.setting = setting or None
         self.clock = clock
         self.max_pieces = max(0, int(pieces))
         self.source_chars = max(0, int(source_chars))
@@ -81,13 +85,14 @@ class TranslationMemory:
         {lang: its newest translation}} -- copies, so the caller may hold it
         across the calls that translate one piece (a room's priority decode
         and then the rest) while the memory moves on."""
+        extra = {"setting": self.setting} if self.setting else {}
         if not self.enabled:
-            return None
+            return extra or None
         with self._lock:
             self._settle(src, self.clock())
             if not self.pieces:
-                return None
-            return {"pieces": list(self.pieces), "translations": dict(self.translations)}
+                return extra or None
+            return {"pieces": list(self.pieces), "translations": dict(self.translations), **extra}
 
     def after(self, src, text, translations):
         """Record a translated piece: its source text and {lang: translation}."""

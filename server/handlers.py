@@ -9,6 +9,7 @@ import asyncio, json
 
 from engines.base import RATE, VAD_RATE
 from translation_context import TranslationMemory
+import gathering
 from pipeline import STREAM_POLICY, endpointing, min_speech_ms, short_turn, quietest_cut, common_prefix_words, \
     forced_cut
 from connection import AudioMeter, CLOSE_BAD_REQUEST, MAX_CANDS, ROOM_ID_RE, clean, speak_to, too_fast
@@ -114,7 +115,7 @@ def _code(value):
     return value.strip().replace("_", "-").split("-")[0].lower()
 
 
-def parse_request(q, pipe):
+def parse_request(q, pipe, setting_claim=None):
     """The connection's parameters, validated against what this server serves.
 
     An unknown language used to go straight to the engines (each unknown ?lang
@@ -166,13 +167,21 @@ def parse_request(q, pipe):
     if policy not in ("clause", "agree"):
         raise BadRequest(f"policy {clean(policy, 24)!r} is not understood; use clause or agree")
 
+    # The prompt pack (gathering.py): the token's "setting" claim, else ?setting= naming an open one. Refused:
+    # an unknown or closed pack, or a ?setting= that differs from the claim.
+    try:
+        setting = gathering.resolve(arg("setting"), arg("setting_name"), setting_claim)
+    except gathering.SettingError as e:
+        raise BadRequest(str(e))
+    setting_id = ("custom" if setting["id"].startswith("custom-") else setting["id"]) if setting else None
+
     flag = lambda name: arg(name, "0") not in ("0", "", "false")  # noqa: E731
-    return {"lang": lang, "src": src, "route_to": route == "to", "cands": cands, "room": room,
+    return {"setting": setting, "setting_id": setting_id, "lang": lang, "src": src, "route_to": route == "to", "cands": cands, "room": room,
             "stream": flag("stream"), "priority": flag("priority"), "context": flag("context"),
             "policy": policy}
 
 
-async def handle(ws, pipe, sub="open", edition=None):
+async def handle(ws, pipe, sub="open", edition=None, setting_claim=None):
     """One connection, from the subject guarded() admitted, served in `edition`
     (connection_edition: whose translators and voices it gets)."""
     import numpy as np
@@ -182,7 +191,7 @@ async def handle(ws, pipe, sub="open", edition=None):
     q = parse_qs(url.query)
     # Who may connect, and how many at once: guarded() (stack_auth.py).
     try:
-        req = parse_request(q, pipe)
+        req = parse_request(q, pipe, setting_claim)
     except BadRequest as e:
         print(f"[stack] {clean(sub, 24)}: refused request: {clean(e, 200)}", flush=True)
         await ws.send(json.dumps({"type": "error", "detail": str(e)}))
@@ -208,14 +217,17 @@ async def handle(ws, pipe, sub="open", edition=None):
     # without it sees is the one it always saw.
     if req["context"]:
         hello["context"] = True
+    if req["setting"]:   # likewise only when asked: the id, never the line (an operator's line is theirs)
+        hello["setting"] = req["setting_id"]
     await ws.send(json.dumps(hello))
-    print(f"[stack] client: {src} -> {lang}" + (" (context)" if req["context"] else ""))
+    print(f"[stack] client: {src} -> {lang}" + (" (context)" if req["context"] else "")
+          + (f" (setting {req['setting_id']} {req['setting']['sha']})" if req["setting"] else ""))
 
     if req["room"]:
         # Shared-pipeline mode (see Room). src is fixed per room. The room is
         # this subject's: another token's ?room=main is a different room.
         await handle_room(ws, pipe, (sub, req["room"], edition), lang, src, req["stream"], req["priority"],
-                          req["context"], req["policy"])
+                          req["context"], req["policy"], setting=req["setting"])
         return
 
     if getattr(pipe, "streaming", False):
@@ -226,7 +238,7 @@ async def handle(ws, pipe, sub="open", edition=None):
             await ws.send(json.dumps({"type": "error", "detail": "--streaming needs a fixed ?src"}))
             await ws.close()
             return
-        await handle_streaming(ws, pipe, src, lang, edition, TranslationMemory(req["context"]))
+        await handle_streaming(ws, pipe, src, lang, edition, TranslationMemory(req["context"], setting=req["setting"]))
         return
 
     # route=to (Lithos Talk): translate whatever is spoken INTO `lang`, and skip
@@ -239,7 +251,7 @@ async def handle(ws, pipe, sub="open", edition=None):
     cands = req["cands"]
     # The previous pieces for the translator, if asked for (?context=1). One
     # memory per connection: it forgets on a route change and after 30 s idle.
-    memory = TranslationMemory(req["context"])
+    memory = TranslationMemory(req["context"], setting=req["setting"])
     buf = np.zeros(0, dtype=np.float32)
     quiet_ms = 0.0
     speech_seen = False
@@ -317,3 +329,42 @@ async def handle(ws, pipe, sub="open", edition=None):
             print(f"[stack] solo {this_src}->{this_lang}: {len(text)} chars heard, {len(translated)} out", flush=True)
             await speak_to(ws, pipe, translated, this_lang, edition)
 
+
+
+PROMPTS_MESSAGE_MAX = 128 * 1024   # one pack per message: LINE_MAX characters of line and prompt, as UTF-8 JSON
+
+
+async def handle_prompts(ws, who):
+    """/prompts: register prompt packs (gathering.py) for whoever holds this deployment's key. JSON messages:
+      {"type": "put", "id": "<id>", "line": "...", "prompt": "... {text}"}  -> {"type": "ok", "pack": summary}
+      {"type": "delete", "id": "<id>"}                                      -> {"type": "ok", "deleted": bool}
+      {"type": "list"}                                                      -> {"type": "packs", "packs": [...]}
+    Anything else, or a bad pack: {"type": "error", "detail": ...}, and the socket stays open. Only ids and
+    hashes are ever logged or answered: a pack's text stays in memory."""
+    reg = gathering.registry()
+    async for msg in ws:
+        try:
+            if not isinstance(msg, str) or len(msg) > PROMPTS_MESSAGE_MAX:
+                raise gathering.SettingError(f"send JSON text, at most {PROMPTS_MESSAGE_MAX} bytes a message")
+            try:
+                m = json.loads(msg)
+            except ValueError:
+                raise gathering.SettingError("not JSON") from None
+            kind = m.get("type") if isinstance(m, dict) else None
+            if kind == "put":
+                pack = reg.put(m.get("id"), m.get("line"), m.get("prompt"))
+                print(f"[stack] prompts: {clean(who, 24)} registered {pack['id']} {pack['sha']} "
+                      f"({pack['chars']} chars)", flush=True)
+                reply = {"type": "ok", "pack": pack}
+            elif kind == "delete":
+                gone = reg.delete(m.get("id")) if isinstance(m.get("id"), str) else False
+                if gone:
+                    print(f"[stack] prompts: {clean(who, 24)} deleted {clean(m['id'], 32)}", flush=True)
+                reply = {"type": "ok", "deleted": gone}
+            elif kind == "list":
+                reply = {"type": "packs", "packs": reg.listing()}
+            else:
+                raise gathering.SettingError("type must be put, delete or list")
+        except gathering.SettingError as e:
+            reply = {"type": "error", "detail": str(e)}
+        await ws.send(json.dumps(reply))

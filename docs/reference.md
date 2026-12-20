@@ -222,6 +222,17 @@ vllm serve google/gemma-4-31B-it-qat-w4a16-ct --port 8101 ...
 vllm serve xiaomi-research/MiLMMT-46-12B-v0.1 --port 8102 ...
 ```
 
+**Gemma at 8 bits** (`GEMMA_QUANT=fp8` for `start-llmmt.sh`): `RedHatAI/gemma-4-31B-it-FP8-dynamic` (Apache 2.0,
+~32 GB of weights) instead of the 4-bit build. On a private domain test it scored as full precision did, and out of English
+into Khmer far above 4-bit (major errors 7% against 43%); elsewhere the three were close
+(`eval/2026-12-gemma-precision-domain`). It needs 48 GB beside the stack: a 96 GB card without Omnilingual's 7B, or
+a GPU of its own of 52 GB or more, not one 80 GB card. By hand, serve it under the id the language lines name:
+
+```
+vllm serve RedHatAI/gemma-4-31B-it-FP8-dynamic --served-model-name google/gemma-4-31B-it-qat-w4a16-ct \
+  RedHatAI/gemma-4-31B-it-FP8-dynamic --port 8101 ...
+```
+
 The stack asks each named server for `/models` at start and every 30 s. While
 one doesn't answer, its pairs use the language's next server line (Lao: Gemma 4
 after MiLMMT-46), else the next translator in the list, and the log says so (`[stack] llmmt: <url> (<model>) not answering — ...`).

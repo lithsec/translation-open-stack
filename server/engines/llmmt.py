@@ -51,6 +51,12 @@ last. MiLMMT's completion prompt takes the previous pair as one earlier
 "{source}: ... / {target}: ..." exchange instead, and only when there is a
 previous translation to pair with. No context: exactly the prompts above.
 
+Prompt pack (?setting= or a token's "setting" claim, server/gathering.py): its
+line, the target's name filled in, goes first in a chat prompt (and in
+agree.py's, through context_head); a pack with its own prompt replaces the
+instruction above, the sentence still last; the request carries the pack's
+cache_salt. MiLMMT's completion prompt takes no pack.
+
 Licence: the served model's, not this file's. server/licences.py classifies
 each server by its model id: Gemma 4 is Apache-2.0 (✅, both editions);
 MiLMMT-46 is under Google's Gemma Terms of Use (restricted, ❓), so the
@@ -70,6 +76,7 @@ from concurrent.futures import ThreadPoolExecutor
 from engines import register
 from engines.base import Translator
 from engines.common import join_sentences
+from gathering import render
 
 NAMES = {
     "en": "English", "ht": "Haitian Creole", "lo": "Lao", "km": "Khmer", "es": "Spanish", "fr": "French",
@@ -124,11 +131,23 @@ def _context(context, tgt):
     return pieces, previous
 
 
+def _pack(context):
+    """The connection's prompt pack (server/gathering.py), or None."""
+    return (context or {}).get("setting")
+
+
+def setting_head(context, tgt):
+    """The pack's line for a chat prompt into tgt, or ""."""
+    pack = _pack(context)
+    return render(pack["line"], NAMES.get(tgt, tgt)) + "\n\n" if pack else ""
+
+
 def context_head(context, src, tgt):
     """The context lines request() puts before a chat prompt, for prompts built elsewhere (server/agree.py)."""
     a, b = NAMES.get(src, src), NAMES.get(tgt, tgt)
     pieces, previous = _context(context, tgt)
-    head = CONTEXT_PIECES.format(a=a, pieces="\n".join(pieces)) if pieces else ""
+    head = setting_head(context, tgt)
+    head += CONTEXT_PIECES.format(a=a, pieces="\n".join(pieces)) if pieces else ""
     return head + (CONTEXT_TRANSLATION.format(b=b, translation=previous) if previous else "")
 
 
@@ -142,16 +161,22 @@ def request(style, model, sentence, src, tgt, context=None):
         return "/completions", {"model": model,
                                 "prompt": f"Translate this from {a} to {b}:\n{head}{a}: {sentence.strip()}\n{b}:",
                                 "temperature": 0, "max_tokens": 600, "stop": ["\n"]}
-    head = ""
+    head = setting_head(context, tgt)   # the gathering's line first: the same for every request of a room
     if pieces:
         head += CONTEXT_PIECES.format(a=a, pieces="\n".join(pieces))
     if previous:
         head += CONTEXT_TRANSLATION.format(b=b, translation=previous)
-    text = (head + f"Translate this {a} sentence into natural {b}. Keep numbers, names and negation exact. "
-            f"Output only the {b}.\n\n{sentence.strip()}")
-    return "/chat/completions", {"model": model, "messages": [{"role": "user", "content": text}],
-                                 "temperature": 0, "max_tokens": 600,
-                                 "chat_template_kwargs": {"enable_thinking": False}}
+    pack = _pack(context)
+    if pack and pack["prompt"]:   # the pack's own instruction, {text} last (gathering.make_pack checks it)
+        text = head + pack["prompt"].replace("{src}", a).replace("{tgt}", b).replace("{text}", sentence.strip())
+    else:
+        text = (head + f"Translate this {a} sentence into natural {b}. Keep numbers, names and negation exact. "
+                f"Output only the {b}.\n\n{sentence.strip()}")
+    body = {"model": model, "messages": [{"role": "user", "content": text}], "temperature": 0, "max_tokens": 600,
+            "chat_template_kwargs": {"enable_thinking": False}}
+    if pack:   # its own prefix-cache space: no other pack's requests can time it
+        body["cache_salt"] = pack["salt"]
+    return "/chat/completions", body
 
 
 def answer(style, reply):
