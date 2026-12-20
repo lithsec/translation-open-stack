@@ -54,6 +54,7 @@ def _b64d(s):
 AUD_STACK = "stack"      # open a connection to this stack
 AUD_REPORT = "report"    # the pod's ready report to the Lithos server (never a connection)
 AUD_OMNI_STT = "omni-stt"  # a connection to services/omni-stt only (which also takes "stack")
+AUD_PROMPTS = "prompts"  # register prompt packs on /prompts (server/gathering.py; never a connection)
 # The edition a connection is served in, when the issuer says (claim "ed"): a server
 # with EDITION=both picks that connection's voices by it (server.py, connection_edition).
 EDITION_CLAIMS = ("nonprofit", "commercial")
@@ -263,3 +264,29 @@ def credentials_for(headers, path, query):
         return "open", via, None
     sub, ed = verify_claims(token, os.environ.get("STACK_SIGNING_KEY", ""), os.environ.get("STACK_TOKEN", ""))
     return sub, via, ed
+
+
+def setting_claim(headers, path, query):
+    """A connection's signed "setting" claim (the prompt pack its issuer chose, server/gathering.py), or None:
+    the static token, an open stack and a token without the claim carry none. A claim that is not a string is
+    passed on as is, for gathering.resolve to refuse."""
+    token, _ = presented_token(headers, path, query)
+    claims = signed_claims(token, os.environ.get("STACK_SIGNING_KEY", ""))
+    return claims.get("setting") if claims and "setting" in claims else None
+
+
+def prompts_subject(headers, path, query):
+    """Who may register prompt packs on /prompts, or None: a token signed with this deployment's key for the
+    "prompts" audience (so a connection token can't), or STACK_PROMPTS_TOKEN. Neither configured: nobody."""
+    token, _ = presented_token(headers, path, query)
+    if not token:
+        return None
+    key = os.environ.get("STACK_SIGNING_KEY", "")
+    static = os.environ.get("STACK_PROMPTS_TOKEN", "")
+    if key and token.count(".") == 1:
+        claims = signed_claims(token, key, audience=AUD_PROMPTS)
+        if claims:
+            return claims["sub"][:80]
+    if static and hmac.compare_digest(token.encode(), static.encode()):
+        return "prompts-static"
+    return None

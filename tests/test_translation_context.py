@@ -287,13 +287,14 @@ def test_only_new_drops_a_repeated_previous_translation():
 def test_the_setting_alone_reaches_an_engine_on_the_english_pivot():
     """?setting= without ?context=1: a pivoted source gets the gathering's line but never the earlier pieces."""
     es = engine_set()
-    memory = TranslationMemory(True, clock=Clock(), setting="Setting: a test. Use {tgt} terms.")
+    pack = {"id": "t", "line": "Setting: a test. Use {tgt} terms.", "prompt": None, "salt": "s"}
+    memory = TranslationMemory(True, clock=Clock(), setting=pack)
     memory.after("ht", "Bonjou tout moun.", {"es": "Hola a todos."})
     es.translate_batch("Mèsi anpil.", ["es"], "ht", context=memory.before("ht"))
     hy = es.engines["translator"]["hymt"].calls
-    assert hy[-1][1] == "en" and hy[-1][3] == {"setting": "Setting: a test. Use {tgt} terms."}
+    assert hy[-1][1] == "en" and hy[-1][3] == {"setting": pack}
 
 
 def test_hymt_prompt_ignores_the_setting():
     """Hy-MT2 was not measured with a gathering line, so its prompt stays as it was."""
-    assert hymt.prompt("es", "It opens at nine.", {"setting": "Setting: x."}) == OLD_PROMPT
+    assert hymt.prompt("es", "It opens at nine.", {"setting": {"line": "Setting: x.", "prompt": None}}) == OLD_PROMPT

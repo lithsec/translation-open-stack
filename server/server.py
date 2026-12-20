@@ -69,7 +69,7 @@ from connection import (  # noqa: F401
 from rooms import (  # noqa: F401
     Room, ROOMS, MAX_PENDING_UTTERANCES, room_heartbeat, room_worker, room_utterance, trim_point,
     resume_point, room_speak, room_flush, room_agree_flush, room_clause_flush, room_pass, handle_room)
-from handlers import handle_streaming, BadRequest, _code, parse_request, handle  # noqa: F401
+from handlers import handle_streaming, BadRequest, _code, parse_request, handle, handle_prompts  # noqa: F401
 
 # Set by main() from its flags, on pipeline (where endpointing() reads them),
 # so they are read from there, live, rather than copied here.
@@ -109,6 +109,17 @@ async def guarded(ws, pipe):
     from urllib.parse import urlparse, parse_qs
     import stack_auth
     url = urlparse(ws.request.path)
+    if url.path == "/prompts":   # prompt packs, for this deployment's key holder only (gathering.py)
+        who = stack_auth.prompts_subject(ws.request.headers, url.path, parse_qs(url.query))
+        if who is None:
+            print("[stack] refused /prompts: no prompts credential", flush=True)
+            await ws.close(code=4401, reason="unauthorized")
+            return
+        try:
+            await asyncio.wait_for(handle_prompts(ws, who), 300)
+        except Exception as e:
+            print(f"[stack] /prompts ended: {type(e).__name__}: {clean(e, 200)}")
+        return
     sub, via, claim = stack_auth.credentials_for(ws.request.headers, url.path, parse_qs(url.query))
     if sub is None:
         print(f"[stack] refused: bad or missing token (via {clean(via, 12)})", flush=True)
@@ -129,7 +140,8 @@ async def guarded(ws, pipe):
     if via in ("path", "query"):
         print(f"[stack] {who} sent its token in the URL — clients should use the Authorization header", flush=True)
     try:
-        await asyncio.wait_for(handle(ws, pipe, sub, edition), LIMITS.session_s)
+        setting = stack_auth.setting_claim(ws.request.headers, url.path, parse_qs(url.query))
+        await asyncio.wait_for(handle(ws, pipe, sub, edition, setting), LIMITS.session_s)
     except asyncio.TimeoutError:
         print(f"[stack] {who}: session time limit reached", flush=True)
         await ws.close(code=4408, reason="session time limit")
@@ -272,8 +284,12 @@ async def main():
     srcs = [l.strip() for l in args.srcs.split(",") if l.strip()]
     print(f"[stack] language config: {LANG_CONFIG_SRC}")
     print(f"[stack] edition: {args.edition}", flush=True)
-    import gathering   # STACK_SETTINGS is read now, so a malformed file stops the start, not the first room
-    print(f"[stack] settings (?setting=): {', '.join(['custom', *sorted(gathering.lines())])}", flush=True)
+    import gathering   # STACK_SETTINGS is read now: a malformed file stops the start
+    packs = gathering.registry().listing()
+    print(f"[stack] prompt packs: custom, " + ", ".join(f"{p['id']}{'' if p['open'] else ' (closed)'}" for p in packs)
+          + ("; /prompts open to this deployment's key holder"
+             if os.environ.get("STACK_SIGNING_KEY") or os.environ.get("STACK_PROMPTS_TOKEN") else "; no /prompts"),
+          flush=True)
     if args.edition in ("commercial", "both"):
         # The shared models (and the Whisper flags, which can differ from
         # [models.whisper]) must be commercially licensed, or nothing starts.

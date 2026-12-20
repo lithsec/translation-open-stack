@@ -575,3 +575,43 @@ def test_both_editions_on_one_stack(stack_both):
         assert r["said"].strip() and r["frames"], (ed, r)
     log = open(stack_both["log"], encoding="utf-8").read()
     assert "commercial voices: sharing" in log, log[-2000:]
+
+
+def test_prompt_packs_for_the_key_holder_only(stack):
+    """/prompts takes packs only from a token signed with this stack's key for the "prompts" audience; a
+    registered pack is closed: a connection gets it only when its signed token names it."""
+    base = stack["base"]
+
+    async def prompts(token, *msgs):
+        async with _connect(f"{base}/prompts", token) as ws:
+            out = []
+            for m in msgs:
+                await ws.send(json.dumps(m))
+                out.append(json.loads(await asyncio.wait_for(ws.recv(), 10)))
+            return out
+
+    for tok in (TOKEN, signed("not-prompts"), None):   # the static token and connection tokens can't register
+        kind, code = run(first_message(f"{base}/prompts", tok))
+        assert (kind, code) == ("closed", 4401), tok
+    admin = stack_auth.sign(SIGNING_KEY, "issuer", 600, aud="prompts")
+    put, bad, listed = run(prompts(admin,
+                                   {"type": "put", "id": "lds", "line": "Setting: a test meeting. Use {tgt} terms."},
+                                   {"type": "put", "id": "school", "line": "x"},
+                                   {"type": "list"}))
+    assert put["type"] == "ok" and put["pack"]["id"] == "lds" and put["pack"]["open"] is False
+    assert bad["type"] == "error"
+    assert "lds" in [p["id"] for p in listed["packs"]] and all("line" not in p for p in listed["packs"])
+    # Asked for by query alone: closed, refused.
+    first, code = run(refusal(f"{base}/translate?lang=es&setting=lds", signed("q")))
+    assert code == 4400 and "setting" in first["detail"]
+    # Named by the issuer's signed token: served.
+    tok = stack_auth.sign(SIGNING_KEY, "claimed", 600, extra={"setting": "lds"})
+    kind, hello = run(first_message(f"{base}/translate?lang=es", tok))
+    assert kind == "hello" and hello["setting"] == "lds", hello
+    with open(stack["log"]) as f:
+        log = f.read()
+    assert "Setting: a test meeting" not in log and "registered lds" in log   # ids and hashes only
+    # A pod restart forgets registered packs: the claim then names nothing, and the client is told so.
+    run(prompts(admin, {"type": "delete", "id": "lds"}))
+    first, code = run(refusal(f"{base}/translate?lang=es", tok))
+    assert code == 4400 and "not registered" in first["detail"]
