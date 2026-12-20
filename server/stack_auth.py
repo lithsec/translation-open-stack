@@ -55,6 +55,7 @@ AUD_STACK = "stack"      # open a connection to this stack
 AUD_REPORT = "report"    # the pod's ready report to the Lithos server (never a connection)
 AUD_OMNI_STT = "omni-stt"  # a connection to services/omni-stt only (which also takes "stack")
 AUD_PROMPTS = "prompts"  # register prompt packs on /prompts (server/gathering.py; never a connection)
+AUD_STATUS = "status"    # read who is connected on GET /clients (never a connection)
 # The edition a connection is served in, when the issuer says (claim "ed"): a server
 # with EDITION=both picks that connection's voices by it (server.py, connection_edition).
 EDITION_CLAIMS = ("nonprofit", "commercial")
@@ -290,3 +291,20 @@ def prompts_subject(headers, path, query):
     if static and hmac.compare_digest(token.encode(), static.encode()):
         return "prompts-static"
     return None
+
+
+def status_subject(headers):
+    """Who may read GET /clients (the subjects connected now), or None: only a token signed with this deployment's
+    key for the "status" audience, from the Authorization header. Its issuer asks before it stops a shared pod.
+    No signing key: nobody (a LAN stack has no one to ask)."""
+    token, _ = presented_token(headers, "/clients", {})
+    key = os.environ.get("STACK_SIGNING_KEY", "")
+    if not (token and key and token.count(".") == 1):
+        return None
+    claims = signed_claims(token, key, audience=AUD_STATUS)
+    return claims["sub"][:80] if claims else None
+
+
+def clients_report(limits):
+    """GET /clients' body: live connections in total and per subject."""
+    return {"total": sum(limits.live.values()), "subjects": dict(sorted(limits.live.items()))}
