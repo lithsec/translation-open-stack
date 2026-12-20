@@ -336,7 +336,8 @@ PROMPTS_MESSAGE_MAX = 128 * 1024   # one pack per message: LINE_MAX characters o
 
 async def handle_prompts(ws, who):
     """/prompts: register prompt packs (gathering.py) for whoever holds this deployment's key. JSON messages:
-      {"type": "put", "id": "<id>", "line": "...", "prompt": "... {text}"}  -> {"type": "ok", "pack": summary}
+      {"type": "put", "id": "<id>", "line": "...", "lines": {"pt": "..."}, "prompt": "... {text}"}
+                                                                            -> {"type": "ok", "pack": summary}
       {"type": "delete", "id": "<id>"}                                      -> {"type": "ok", "deleted": bool}
       {"type": "list"}                                                      -> {"type": "packs", "packs": [...]}
     Anything else, or a bad pack: {"type": "error", "detail": ...}, and the socket stays open. Only ids and
@@ -352,7 +353,7 @@ async def handle_prompts(ws, who):
                 raise gathering.SettingError("not JSON") from None
             kind = m.get("type") if isinstance(m, dict) else None
             if kind == "put":
-                pack = reg.put(m.get("id"), m.get("line"), m.get("prompt"))
+                pack = reg.put(m.get("id"), m.get("line"), m.get("prompt"), m.get("lines"))
                 print(f"[stack] prompts: {clean(who, 24)} registered {pack['id']} {pack['sha']} "
                       f"({pack['chars']} chars)", flush=True)
                 reply = {"type": "ok", "pack": pack}

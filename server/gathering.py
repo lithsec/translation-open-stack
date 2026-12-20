@@ -3,7 +3,9 @@
 
 A pack is
   line    text put first in every chat prompt, `{tgt}` = the language
-          translated into ("Spanish"). Short (Live Translation's "What this
+          translated into ("Spanish").
+  lines   optional {language code: line}: that target's own wording in
+          place of `line` (a language whose address or terms differ). Short (Live Translation's "What this
           gathering is" line) or long (a glossary, a whole system text); it is
           the same for every request of a room and language, so vLLM's prefix
           cache keeps it (start-llmmt.sh serves with --enable-prefix-caching).
@@ -46,6 +48,7 @@ NAME_MAX = 80
 LINE_MAX = 32_000          # characters; a long glossary fits, a runaway does not
 PACKS_MAX = 64             # registered packs per stack
 ID_RE = re.compile(r"[a-z0-9][a-z0-9_-]{0,31}")
+LANG_RE = re.compile(r"[a-z]{2,3}")
 BUILTIN = {
     "school": "Setting: a live talk or meeting at a school. Use the established {tgt} school and education terms "
               "and names.",
@@ -78,8 +81,8 @@ def clean_name(raw):
     return text[:NAME_MAX].strip()
 
 
-def make_pack(pid, line, prompt=None, open_=True):
-    """A checked pack {id, line, prompt, open, salt, sha}, or SettingError."""
+def make_pack(pid, line, prompt=None, open_=True, lines=None):
+    """A checked pack {id, line, lines, prompt, open, salt, sha}, or SettingError."""
     if not isinstance(pid, str) or not ID_RE.fullmatch(pid) or pid in ("custom", "none"):
         raise SettingError("a pack id is 1-32 of a-z, 0-9, _ or -, not 'custom' or 'none'")
     if not isinstance(line, str) or not line.strip() or len(line) > LINE_MAX:
@@ -89,9 +92,23 @@ def make_pack(pid, line, prompt=None, open_=True):
                 or not prompt.rstrip().endswith("{text}"):
             raise SettingError(f"[{pid}] prompt must contain {{text}} once, at its end")
         prompt = prompt.rstrip()
+    if lines is None:
+        lines = {}
+    if not isinstance(lines, dict) or len(lines) > 64 or not all(
+            isinstance(k, str) and LANG_RE.fullmatch(k) and isinstance(v, str) and v.strip() and len(v) <= LINE_MAX
+            for k, v in lines.items()):
+        raise SettingError(f"[{pid}] lines must map language codes to lines of 1-{LINE_MAX} characters")
     line = line.strip()
-    sha = hashlib.sha256(f"{pid}\0{line}\0{prompt or ''}".encode()).hexdigest()
-    return {"id": pid, "line": line, "prompt": prompt, "open": bool(open_), "salt": sha[:32], "sha": sha[:12]}
+    lines = {k: v.strip() for k, v in sorted(lines.items())}
+    key = "\0".join([pid, line, prompt or "", *(f"{k}={v}" for k, v in lines.items())])
+    sha = hashlib.sha256(key.encode()).hexdigest()
+    return {"id": pid, "line": line, "lines": lines, "prompt": prompt, "open": bool(open_), "salt": sha[:32],
+            "sha": sha[:12]}
+
+
+def line_for(pack, tgt):
+    """The pack's line template for target language code `tgt`: its own wording if it has one."""
+    return pack["lines"].get(tgt) or pack["line"]
 
 
 def operator_packs(path=None):
@@ -108,9 +125,9 @@ def operator_packs(path=None):
     packs = {}
     for key, value in data.items():
         if not isinstance(value, dict) or not isinstance(value.get("open", True), bool):
-            raise ValueError(f"{path}: [{key}] needs line = \"...\" (and optionally prompt, open = true|false)")
+            raise ValueError(f"{path}: [{key}] needs line = \"...\" (and optionally prompt, open = true|false, [{key}.lines])")
         try:
-            packs[key] = make_pack(key, value.get("line"), value.get("prompt"), value.get("open", True))
+            packs[key] = make_pack(key, value.get("line"), value.get("prompt"), value.get("open", True), value.get("lines"))
         except SettingError as e:
             raise ValueError(f"{path}: {e}") from None
     return packs
@@ -133,9 +150,9 @@ class Registry:
         with self._lock:
             return self.registered.get(pid) or self.fixed.get(pid)
 
-    def put(self, pid, line, prompt=None):
+    def put(self, pid, line, prompt=None, lines=None):
         """Register (or replace) a closed pack; its summary. A built-in or file id is not replaced."""
-        pack = make_pack(pid, line, prompt, open_=False)
+        pack = make_pack(pid, line, prompt, open_=False, lines=lines)
         with self._lock:
             if pid in self.fixed:
                 raise SettingError(f"{pid} is the server's own pack; register under another id")
@@ -157,7 +174,8 @@ class Registry:
 def summary(pack):
     """What may be shown or logged about a pack: never its text."""
     return {"id": pack["id"], "sha": pack["sha"], "open": pack["open"], "prompt": pack["prompt"] is not None,
-            "chars": len(pack["line"]) + len(pack["prompt"] or "")}
+            "langs": sorted(pack["lines"]), "chars": len(pack["line"]) + len(pack["prompt"] or "")
+            + sum(len(v) for v in pack["lines"].values())}
 
 
 _REGISTRY = None

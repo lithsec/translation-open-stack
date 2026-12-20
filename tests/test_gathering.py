@@ -143,3 +143,16 @@ def test_setting_claim_comes_only_from_a_signed_token(monkeypatch):
     assert stack_auth.setting_claim(hdr(stack_auth.sign(KEY, "room", 60)), "/translate", {}) is None
     assert stack_auth.setting_claim(hdr(stack_auth.sign("forged", "room", 60, extra={"setting": "ours"})),
                                     "/translate", {}) is None
+
+
+def test_a_language_may_have_its_own_line():
+    r = reg()
+    r.put("ours", "Setting: a meeting. Use {tgt} terms.", lines={"pt": "Setting: uma reunião. Use {tgt} terms."})
+    pack = gathering.resolve(None, claim="ours", reg=r)
+    pt = llmmt.request("chat", "m", "Hello.", "en", "pt", {"setting": pack})[1]["messages"][0]["content"]
+    es = llmmt.request("chat", "m", "Hello.", "en", "es", {"setting": pack})[1]["messages"][0]["content"]
+    assert pt.startswith("Setting: uma reunião. Use Portuguese terms.") and es.startswith("Setting: a meeting. Use Spanish")
+    assert r.listing()[1]["langs"] == ["pt"]
+    for bad in ({"PT": "x"}, {"pt": ""}, ["pt"], {"portuguese": "x"}):
+        with pytest.raises(gathering.SettingError):
+            r.put("ours", "x", lines=bad)

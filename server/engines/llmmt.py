@@ -76,7 +76,7 @@ from concurrent.futures import ThreadPoolExecutor
 from engines import register
 from engines.base import Translator
 from engines.common import join_sentences
-from gathering import render
+from gathering import line_for, render
 
 NAMES = {
     "en": "English", "ht": "Haitian Creole", "lo": "Lao", "km": "Khmer", "es": "Spanish", "fr": "French",
@@ -139,7 +139,7 @@ def _pack(context):
 def setting_head(context, tgt):
     """The pack's line for a chat prompt into tgt, or ""."""
     pack = _pack(context)
-    return render(pack["line"], NAMES.get(tgt, tgt)) + "\n\n" if pack else ""
+    return render(line_for(pack, tgt), NAMES.get(tgt, tgt)) + "\n\n" if pack else ""
 
 
 def context_head(context, src, tgt):

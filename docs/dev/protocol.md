@@ -207,7 +207,9 @@ established terms and names (`server/gathering.py`). A pack is a `line`
 (`{tgt}` = the language translated into: one sentence, or a whole glossary or
 system text) and, optionally, a `prompt` that replaces the stack's
 instruction (`{src}`, `{tgt}`, `{text}`; it must end with `{text}`, so the
-sentence is always last). The line is the same for every request of a room and
+sentence is always last). `lines` may give one target language its own
+wording in place of `line` (`{"pt": "..."}`), for a language whose terms or
+form of address differ. The line is the same for every request of a room and
 language, so vLLM's prefix cache keeps it; each pack has its own `cache_salt`,
 so one pack's cached text can't be probed by another's requests.
 
@@ -236,7 +238,7 @@ made apostrophes and angle brackets made look-alikes.)
   audience `"prompts"` (a connection token, `"aud": "stack"`, can't), or from
   `STACK_PROMPTS_TOKEN` on a LAN stack. With neither configured there is no
   `/prompts`. JSON text messages, one reply each:
-  - `{"type":"put","id":"ours","line":"...","prompt":"... {text}"}` → `{"type":"ok","pack":{"id","sha","open","prompt","chars"}}`
+  - `{"type":"put","id":"ours","line":"...","lines":{"pt":"..."},"prompt":"... {text}"}` → `{"type":"ok","pack":{"id","sha","open","prompt","langs","chars"}}`
   - `{"type":"delete","id":"ours"}` → `{"type":"ok","deleted":true}`
   - `{"type":"list"}` → `{"type":"packs","packs":[...]}` (ids and hashes, never text)
   - anything wrong → `{"type":"error","detail":"..."}`
