@@ -335,6 +335,14 @@ async def main():
         # without a token or a WebSocket. It reveals nothing else.
         if request.path == "/health":
             return connection.respond(HTTPStatus.OK, "ok\n")
+        # GET /clients: who is connected now, for the deployment's key holder only (a "status" token), so the Lithos
+        # server can refuse to stop a pod another room is using. Anyone else gets 404, as before.
+        if request.path == "/clients":
+            if stack_auth.status_subject(request.headers) is None:
+                return connection.respond(HTTPStatus.NOT_FOUND, "not found\n")
+            r = connection.respond(HTTPStatus.OK, json.dumps(stack_auth.clients_report(LIMITS)) + "\n")
+            r.headers["Content-Type"] = "application/json"
+            return r
         return None
 
     async with websockets.serve(lambda ws: guarded(ws, pipe), "0.0.0.0", args.port,

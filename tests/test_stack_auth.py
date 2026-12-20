@@ -79,3 +79,22 @@ def test_limits():
     assert "limit" in L.admit("c")                          # total reached
     L.release("a"); assert L.admit("c") is None
 
+
+
+def test_status_subject(monkeypatch):
+    monkeypatch.setenv("STACK_SIGNING_KEY", "k1")
+    hdr = lambda t: {"Authorization": f"Bearer {t}"}
+    assert a.status_subject(hdr(a.sign("k1", "lithos:status", 60, aud=a.AUD_STATUS))) == "lithos:status"
+    assert a.status_subject(hdr(a.sign("k1", "room", 60))) is None                      # a connection token
+    assert a.status_subject(hdr(a.sign("k1", "x", 60, aud=a.AUD_PROMPTS))) is None      # another audience
+    assert a.status_subject(hdr(a.sign("k2", "x", 60, aud=a.AUD_STATUS))) is None       # another key
+    assert a.status_subject({}) is None
+    monkeypatch.delenv("STACK_SIGNING_KEY")
+    assert a.status_subject(hdr(a.sign("k1", "x", 60, aud=a.AUD_STATUS))) is None       # no key: nobody
+
+
+def test_clients_report():
+    lim = a.Limits(per_client=5, total=10, session_min=1)
+    assert a.clients_report(lim) == {"total": 0, "subjects": {}}
+    lim.admit("org:b"); lim.admit("client:lt"); lim.admit("org:b")
+    assert a.clients_report(lim) == {"total": 3, "subjects": {"client:lt": 1, "org:b": 2}}

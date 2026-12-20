@@ -40,6 +40,11 @@ path segment (`wss://HOST/<token>/translate?...`) or as `?key=<token>`, but a
 URL ends up in proxy and server logs, so prefer the header. A bad or missing
 token closes the socket; the server logs `refused: bad or missing token`.
 `GET /health` needs no token and answers 200 once the models are loaded.
+`GET /clients` answers only a token signed with this stack's `STACK_SIGNING_KEY`
+for the audience `"status"` (in the `Authorization` header; anything else gets
+404): `{"total": n, "subjects": {"<token subject>": connections}}`, the
+connections open now. A deployment's server reads it before stopping a shared
+pod, so one client can't stop the stack under another's room.
 
 Each token subject may hold `STACK_MAX_PER_CLIENT` connections (default 30),
 the server `STACK_MAX_CONNECTIONS` in total (60), and a connection lasts at

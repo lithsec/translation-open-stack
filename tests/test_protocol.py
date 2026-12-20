@@ -15,7 +15,7 @@ two minutes. The whole module SKIPS when the packages are missing, or when the
 models can't be fetched (offline). LITHOS_PROTOCOL_PYTHON picks another
 interpreter for the server (default: this one).
 
-Covered: /health; auth (none, bad, static, signed, expired, header, ?key=,
+Covered: /health; /clients; auth (none, bad, static, signed, expired, header, ?key=,
 path, audience); the per-client limit (4429); the hello message; a short final
 frame (< 512 samples); binary frames <= 64 KB; route=to skipping its own
 language; cands narrowing detection; four concurrent connections each hearing
@@ -35,6 +35,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import urllib.error
 import urllib.request
 import wave
 
@@ -308,6 +309,34 @@ def test_health(stack):
     with urllib.request.urlopen(f"http://127.0.0.1:{stack['port']}/health", timeout=5) as r:
         assert r.status == 200
         assert r.read().decode().strip() == "ok"
+
+
+def _clients(port, token=None):
+    req = urllib.request.Request(f"http://127.0.0.1:{port}/clients",
+                                 headers={"Authorization": f"Bearer {token}"} if token else {})
+    try:
+        with urllib.request.urlopen(req, timeout=5) as r:
+            return r.status, json.loads(r.read())
+    except urllib.error.HTTPError as e:
+        return e.code, None
+
+
+def test_clients(stack):
+    """GET /clients: who is connected, for a "status" token only (the Lithos server asks before it stops a pod)."""
+    port = stack["port"]
+    status = stack_auth.sign(SIGNING_KEY, "lithos:status", 60, aud=stack_auth.AUD_STATUS)
+    assert _clients(port)[0] == 404, "no token"
+    assert _clients(port, signed("someone"))[0] == 404, "a connection token"
+    assert _clients(port, TOKEN)[0] == 404, "the static connection token"
+
+    async def held():
+        async with _connect(f"{stack['base']}/translate?lang=es", signed("clients-test")) as ws:
+            await asyncio.wait_for(ws.recv(), 20)   # the hello: admitted
+            return await asyncio.to_thread(_clients, port, status)
+    code, body = run(held())
+    assert code == 200 and body["subjects"].get("clients-test") == 1 and body["total"] >= 1
+    time.sleep(0.5)
+    assert "clients-test" not in _clients(port, status)[1]["subjects"], "released on close"
 
 
 def test_auth(stack):
