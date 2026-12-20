@@ -143,7 +143,7 @@ def test_share_voices_cannot_smuggle_in_a_noncommercial_engine():
 # ---------------------------------------------------------------- translation per edition
 
 GEMMA = "google/gemma-4-31B-it-qat-w4a16-ct"
-MILMMT = "xiaomi-research/MiLMMT-46-12B-v0.1"
+MILMMT = "xiaomi-research/MiLMMT-46-12B-v1.0"
 T_LANGS = ["en", "es", "ht", "lo"]
 
 

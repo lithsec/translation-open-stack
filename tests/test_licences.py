@@ -148,7 +148,7 @@ def test_the_audit_verdicts():
         assert L.MODELS[repo].cls == L.PERMISSIVE, repo
 
 
-GEMMA, MILMMT = "google/gemma-4-31B-it-qat-w4a16-ct", "xiaomi-research/MiLMMT-46-12B-v0.1"
+GEMMA, MILMMT = "google/gemma-4-31B-it-qat-w4a16-ct", "xiaomi-research/MiLMMT-46-12B-v1.0"
 
 
 def test_llmmt_is_classified_per_served_model():

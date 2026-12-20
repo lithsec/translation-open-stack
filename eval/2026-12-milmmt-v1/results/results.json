@@ -1,0 +1,233 @@
+{
+ "groups": {
+  "domain|km|en-x": {
+   "hymt": {
+    "n": 28,
+    "adequacy": 4.39,
+    "fluency": 4.57,
+    "major_pct": 3.6,
+    "term_pct": 64.3,
+    "chrf": 38.2
+   },
+   "v01": {
+    "n": 28,
+    "adequacy": 4.64,
+    "fluency": 4.68,
+    "major_pct": 7.1,
+    "term_pct": 35.7,
+    "chrf": 39.3
+   },
+   "v10": {
+    "n": 28,
+    "adequacy": 4.79,
+    "fluency": 4.89,
+    "major_pct": 0.0,
+    "term_pct": 39.3,
+    "chrf": 38.6
+   },
+   "v10-4b": {
+    "n": 28,
+    "adequacy": 4.04,
+    "fluency": 4.57,
+    "major_pct": 25.0,
+    "term_pct": 53.6,
+    "chrf": 36.4
+   }
+  },
+  "domain|km|x-en": {
+   "hymt": {
+    "n": 28,
+    "adequacy": 3.96,
+    "fluency": 4.71,
+    "major_pct": 25.0,
+    "term_pct": 39.3,
+    "chrf": 64.1
+   },
+   "v01": {
+    "n": 28,
+    "adequacy": 4.64,
+    "fluency": 4.93,
+    "major_pct": 7.1,
+    "term_pct": 14.3,
+    "chrf": 73.9
+   },
+   "v10": {
+    "n": 28,
+    "adequacy": 4.79,
+    "fluency": 4.82,
+    "major_pct": 3.6,
+    "term_pct": 17.9,
+    "chrf": 72.2
+   },
+   "v10-4b": {
+    "n": 28,
+    "adequacy": 4.5,
+    "fluency": 4.61,
+    "major_pct": 3.6,
+    "term_pct": 28.6,
+    "chrf": 70.1
+   }
+  },
+  "domain|lo|en-x": {
+   "v01": {
+    "n": 28,
+    "adequacy": 4.61,
+    "fluency": 4.64,
+    "major_pct": 0.0,
+    "term_pct": 50.0,
+    "chrf": 28.6
+   },
+   "v10": {
+    "n": 28,
+    "adequacy": 4.61,
+    "fluency": 4.61,
+    "major_pct": 0.0,
+    "term_pct": 64.3,
+    "chrf": 27.9
+   },
+   "v10-4b": {
+    "n": 28,
+    "adequacy": 3.89,
+    "fluency": 4.04,
+    "major_pct": 3.6,
+    "term_pct": 64.3,
+    "chrf": 26.8
+   }
+  },
+  "domain|lo|x-en": {
+   "v01": {
+    "n": 28,
+    "adequacy": 4.68,
+    "fluency": 4.89,
+    "major_pct": 3.6,
+    "term_pct": 21.4,
+    "chrf": 80.7
+   },
+   "v10": {
+    "n": 28,
+    "adequacy": 4.75,
+    "fluency": 4.79,
+    "major_pct": 3.6,
+    "term_pct": 21.4,
+    "chrf": 79.5
+   },
+   "v10-4b": {
+    "n": 28,
+    "adequacy": 4.11,
+    "fluency": 4.68,
+    "major_pct": 17.9,
+    "term_pct": 42.9,
+    "chrf": 74.5
+   }
+  },
+  "flores|km|en-x": {
+   "v01": {
+    "n": 100,
+    "adequacy": 4.49,
+    "fluency": 4.63,
+    "major_pct": 5.0,
+    "term_pct": 7.0,
+    "chrf": 46.0
+   },
+   "v10": {
+    "n": 100,
+    "adequacy": 4.61,
+    "fluency": 4.79,
+    "major_pct": 3.0,
+    "term_pct": 6.0,
+    "chrf": 45.8
+   },
+   "v10-4b": {
+    "n": 100,
+    "adequacy": 4.37,
+    "fluency": 4.71,
+    "major_pct": 6.0,
+    "term_pct": 12.0,
+    "chrf": 45.9
+   }
+  },
+  "flores|km|x-en": {
+   "v01": {
+    "n": 100,
+    "adequacy": 4.37,
+    "fluency": 4.74,
+    "major_pct": 5.0,
+    "term_pct": 9.0,
+    "chrf": 62.6
+   },
+   "v10": {
+    "n": 100,
+    "adequacy": 4.27,
+    "fluency": 4.64,
+    "major_pct": 7.0,
+    "term_pct": 12.0,
+    "chrf": 61.6
+   },
+   "v10-4b": {
+    "n": 100,
+    "adequacy": 4.1,
+    "fluency": 4.54,
+    "major_pct": 11.0,
+    "term_pct": 17.0,
+    "chrf": 61.2
+   }
+  },
+  "flores|lo|en-x": {
+   "v01": {
+    "n": 100,
+    "adequacy": 4.55,
+    "fluency": 4.58,
+    "major_pct": 2.0,
+    "term_pct": 6.0,
+    "chrf": 52.6
+   },
+   "v10": {
+    "n": 100,
+    "adequacy": 4.71,
+    "fluency": 4.68,
+    "major_pct": 0.0,
+    "term_pct": 4.0,
+    "chrf": 51.8
+   },
+   "v10-4b": {
+    "n": 100,
+    "adequacy": 4.19,
+    "fluency": 4.38,
+    "major_pct": 12.0,
+    "term_pct": 14.0,
+    "chrf": 50.6
+   }
+  },
+  "flores|lo|x-en": {
+   "v01": {
+    "n": 100,
+    "adequacy": 4.36,
+    "fluency": 4.65,
+    "major_pct": 9.0,
+    "term_pct": 9.0,
+    "chrf": 64.8
+   },
+   "v10": {
+    "n": 100,
+    "adequacy": 4.39,
+    "fluency": 4.65,
+    "major_pct": 7.0,
+    "term_pct": 9.0,
+    "chrf": 64.3
+   },
+   "v10-4b": {
+    "n": 100,
+    "adequacy": 4.27,
+    "fluency": 4.52,
+    "major_pct": 11.0,
+    "term_pct": 11.0,
+    "chrf": 62.7
+   }
+  }
+ },
+ "median_s_per_call": {
+  "v10": 0.927,
+  "v10-4b": 0.343,
+  "v01": 0.883
+ }
+}

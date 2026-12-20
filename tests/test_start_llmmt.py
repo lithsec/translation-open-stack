@@ -49,7 +49,7 @@ def test_commercial_starts_gemma_not_milmmt():
     out = plan("96", EDITION="commercial")
     assert "gemma on GPU 0 (96 GB, vLLM share 0.38)" in out and "milmmt" not in out
     out = plan("48 48", EDITION="commercial", LLMMT="gemma,milmmt")
-    assert "not starting milmmt (xiaomi-research/MiLMMT-46-12B-v0.1): EDITION=commercial leaves it out" in out
+    assert "not starting milmmt (xiaomi-research/MiLMMT-46-12B-v1.0): EDITION=commercial leaves it out" in out
     assert "gemma on GPU 1 (48 GB, vLLM share 0.85)" in out     # one model: the single-model share
     out = plan("96", EDITION="commercial", LLMMT="milmmt")
     assert "not starting milmmt" in out and "nothing to start in commercial" in out and " on GPU " not in out

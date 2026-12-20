@@ -127,7 +127,7 @@ LONG_TURNS = {"endpoint_ms": 900, "long_utterance_s": 8, "long_endpoint_ms": 500
 # short check (eval/2026-10-language-short-check). llmmt is tried first and only while its server answers (engines/llmmt.py):
 # without the vLLM servers beside the stack, every pair falls back to the translator it had before.
 GEMMA = "chat http://127.0.0.1:8101/v1 google/gemma-4-31B-it-qat-w4a16-ct"
-MILMMT = "milmmt http://127.0.0.1:8102/v1 xiaomi-research/MiLMMT-46-12B-v0.1"
+MILMMT = "milmmt http://127.0.0.1:8102/v1 xiaomi-research/MiLMMT-46-12B-v1.0"
 DEFAULTS = {
     "en": {"kokoro": "a:am_michael", "piper": "en_US-lessac-medium", "asr": "whisper", "translator": "hymt",
            "commercial": {"kokoro": "a:am_michael", "piper": "en_US-norman-medium"}},
