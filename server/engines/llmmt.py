@@ -51,6 +51,10 @@ last. MiLMMT's completion prompt takes the previous pair as one earlier
 "{source}: ... / {target}: ..." exchange instead, and only when there is a
 previous translation to pair with. No context: exactly the prompts above.
 
+Setting (?setting=, server/gathering.py): the gathering's line, the target's
+name filled in, goes first in a chat prompt (and in agree.py's, through
+context_head). MiLMMT's completion prompt does not take it.
+
 Licence: the served model's, not this file's. server/licences.py classifies
 each server by its model id: Gemma 4 is Apache-2.0 (✅, both editions);
 MiLMMT-46 is under Google's Gemma Terms of Use (restricted, ❓), so the
@@ -70,6 +74,7 @@ from concurrent.futures import ThreadPoolExecutor
 from engines import register
 from engines.base import Translator
 from engines.common import join_sentences
+from gathering import render
 
 NAMES = {
     "en": "English", "ht": "Haitian Creole", "lo": "Lao", "km": "Khmer", "es": "Spanish", "fr": "French",
@@ -124,11 +129,18 @@ def _context(context, tgt):
     return pieces, previous
 
 
+def setting_head(context, tgt):
+    """The gathering's line (?setting=, server/gathering.py) for a chat prompt into tgt, or ""."""
+    template = (context or {}).get("setting")
+    return render(template, NAMES.get(tgt, tgt)) + "\n\n" if template else ""
+
+
 def context_head(context, src, tgt):
     """The context lines request() puts before a chat prompt, for prompts built elsewhere (server/agree.py)."""
     a, b = NAMES.get(src, src), NAMES.get(tgt, tgt)
     pieces, previous = _context(context, tgt)
-    head = CONTEXT_PIECES.format(a=a, pieces="\n".join(pieces)) if pieces else ""
+    head = setting_head(context, tgt)
+    head += CONTEXT_PIECES.format(a=a, pieces="\n".join(pieces)) if pieces else ""
     return head + (CONTEXT_TRANSLATION.format(b=b, translation=previous) if previous else "")
 
 
@@ -142,7 +154,7 @@ def request(style, model, sentence, src, tgt, context=None):
         return "/completions", {"model": model,
                                 "prompt": f"Translate this from {a} to {b}:\n{head}{a}: {sentence.strip()}\n{b}:",
                                 "temperature": 0, "max_tokens": 600, "stop": ["\n"]}
-    head = ""
+    head = setting_head(context, tgt)   # the gathering's line first: the same for every request of a room
     if pieces:
         head += CONTEXT_PIECES.format(a=a, pieces="\n".join(pieces))
     if previous:

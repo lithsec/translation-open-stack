@@ -689,7 +689,8 @@ def feed_live(room, pcm16k):
         room.live_base += extra
 
 
-async def handle_room(ws, pipe, key, lang, src, stream=False, priority=False, context=False, policy="clause"):
+async def handle_room(ws, pipe, key, lang, src, stream=False, priority=False, context=False, policy="clause",
+                      setting=None):
     """One connection in the room `key`: (token subject, ?room= id, edition). The
     edition is part of the key, so a room's voices are always its members' edition."""
     import numpy as np
@@ -711,7 +712,7 @@ async def handle_room(ws, pipe, key, lang, src, stream=False, priority=False, co
         room.primary = ws
         room.stream = stream
         room.policy = policy
-        room.context = TranslationMemory(context)
+        room.context = TranslationMemory(context, setting=setting)   # ?setting=: the primary's, like context
         room.queue = asyncio.Queue()
         room.worker = asyncio.create_task(room_worker(pipe, room, src))
         if os.environ.get("LITHOS_ROOM_HEARTBEAT") == "1":

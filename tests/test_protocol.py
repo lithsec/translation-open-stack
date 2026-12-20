@@ -357,6 +357,12 @@ def test_hello_shape(stack):
                      "edition": "nonprofit"}
     kind, hello = run(first_message(f"{stack['base']}/translate?lang=es", signed("hello")))
     assert hello["src"] == "en"
+    # ?setting= is echoed by id only when asked (gathering.py), like context.
+    kind, hello = run(first_message(f"{stack['base']}/translate?lang=es&setting=School", signed("hello")))
+    assert kind == "hello" and hello["setting"] == "school"
+    kind, hello = run(first_message(f"{stack['base']}/translate?lang=es&setting=custom&setting_name=Rotary",
+                                    signed("hello")))
+    assert hello["setting"] == "custom"
 
 
 def test_utterance_short_frames_and_frame_size(stack):
@@ -442,7 +448,8 @@ def test_bad_parameters_refused(stack):
                         ("lang=es&src=auto&cands=en,qq", "cands"), ("lang=es&cands=" + ",".join(["en"] * 9), "cands"),
                         ("lang=es&room=a%20b", "room"), ("lang=es&room=" + "r" * 65, "room"),
                         ("lang=es&room=..%2Fx", "room"), ("lang=es&room=a%0Ab", "room"),
-                        ("lang=es%0A%5Bstack%5D%20forged", "lang")]:
+                        ("lang=es%0A%5Bstack%5D%20forged", "lang"), ("lang=es&setting=nosuch", "setting"),
+                        ("lang=es&setting=custom", "setting_name")]:
         first, code = run(refusal(f"{base}?{query}", tok))
         assert code == 4400, (query, first, code)
         assert first and first["type"] == "error" and word in first["detail"], (query, first)

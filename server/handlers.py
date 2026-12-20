@@ -9,6 +9,7 @@ import asyncio, json
 
 from engines.base import RATE, VAD_RATE
 from translation_context import TranslationMemory
+import gathering
 from pipeline import STREAM_POLICY, endpointing, min_speech_ms, short_turn, quietest_cut, common_prefix_words, \
     forced_cut
 from connection import AudioMeter, CLOSE_BAD_REQUEST, MAX_CANDS, ROOM_ID_RE, clean, speak_to, too_fast
@@ -166,8 +167,15 @@ def parse_request(q, pipe):
     if policy not in ("clause", "agree"):
         raise BadRequest(f"policy {clean(policy, 24)!r} is not understood; use clause or agree")
 
+    # ?setting= (gathering.py): what the gathering is, a line before every chat prompt. Unknown: refused.
+    try:
+        setting = gathering.resolve(arg("setting"), arg("setting_name"))
+    except gathering.SettingError as e:
+        raise BadRequest(str(e))
+    setting_id = clean(arg("setting").strip().lower(), 32) if setting else None
+
     flag = lambda name: arg(name, "0") not in ("0", "", "false")  # noqa: E731
-    return {"lang": lang, "src": src, "route_to": route == "to", "cands": cands, "room": room,
+    return {"setting": setting, "setting_id": setting_id, "lang": lang, "src": src, "route_to": route == "to", "cands": cands, "room": room,
             "stream": flag("stream"), "priority": flag("priority"), "context": flag("context"),
             "policy": policy}
 
@@ -208,6 +216,8 @@ async def handle(ws, pipe, sub="open", edition=None):
     # without it sees is the one it always saw.
     if req["context"]:
         hello["context"] = True
+    if req["setting"]:   # likewise only when asked: the id, never the line (an operator's line is theirs)
+        hello["setting"] = req["setting_id"]
     await ws.send(json.dumps(hello))
     print(f"[stack] client: {src} -> {lang}" + (" (context)" if req["context"] else ""))
 
@@ -215,7 +225,7 @@ async def handle(ws, pipe, sub="open", edition=None):
         # Shared-pipeline mode (see Room). src is fixed per room. The room is
         # this subject's: another token's ?room=main is a different room.
         await handle_room(ws, pipe, (sub, req["room"], edition), lang, src, req["stream"], req["priority"],
-                          req["context"], req["policy"])
+                          req["context"], req["policy"], setting=req["setting"])
         return
 
     if getattr(pipe, "streaming", False):
@@ -226,7 +236,7 @@ async def handle(ws, pipe, sub="open", edition=None):
             await ws.send(json.dumps({"type": "error", "detail": "--streaming needs a fixed ?src"}))
             await ws.close()
             return
-        await handle_streaming(ws, pipe, src, lang, edition, TranslationMemory(req["context"]))
+        await handle_streaming(ws, pipe, src, lang, edition, TranslationMemory(req["context"], setting=req["setting"]))
         return
 
     # route=to (Lithos Talk): translate whatever is spoken INTO `lang`, and skip
@@ -239,7 +249,7 @@ async def handle(ws, pipe, sub="open", edition=None):
     cands = req["cands"]
     # The previous pieces for the translator, if asked for (?context=1). One
     # memory per connection: it forgets on a route change and after 30 s idle.
-    memory = TranslationMemory(req["context"])
+    memory = TranslationMemory(req["context"], setting=req["setting"])
     buf = np.zeros(0, dtype=np.float32)
     quiet_ms = 0.0
     speech_seen = False

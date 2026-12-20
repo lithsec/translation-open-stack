@@ -359,8 +359,11 @@ class EngineSet:
             if not eng.supports_source(src):
                 pivot, via = base.to_english(sentences), "en"
             extra = {}
-            if context and pivot is sentences and getattr(eng, "takes_context", False):
-                extra["context"] = context
+            if context and getattr(eng, "takes_context", False):
+                if pivot is sentences:
+                    extra["context"] = context
+                elif context.get("setting"):   # the gathering's line reads the same in any source
+                    extra["context"] = {"setting": context["setting"]}
             try:
                 got = eng.translate(pivot, via, targets, text=text if pivot is sentences else None, **extra) or {}
             except Exception as e:

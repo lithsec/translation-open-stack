@@ -272,6 +272,8 @@ async def main():
     srcs = [l.strip() for l in args.srcs.split(",") if l.strip()]
     print(f"[stack] language config: {LANG_CONFIG_SRC}")
     print(f"[stack] edition: {args.edition}", flush=True)
+    import gathering   # STACK_SETTINGS is read now, so a malformed file stops the start, not the first room
+    print(f"[stack] settings (?setting=): {', '.join(['custom', *sorted(gathering.lines())])}", flush=True)
     if args.edition in ("commercial", "both"):
         # The shared models (and the Whisper flags, which can differ from
         # [models.whisper]) must be commercially licensed, or nothing starts.

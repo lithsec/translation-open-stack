@@ -55,3 +55,20 @@ def test_commercial_starts_gemma_not_milmmt():
     assert "not starting milmmt" in out and "nothing to start in commercial" in out and " on GPU " not in out
     assert "no room" in plan("48", EDITION="commercial")       # auto still checks the room
 
+
+
+def test_gemma_fp8_needs_48_gb_of_room():
+    """GEMMA_QUANT=fp8 (eval/2026-12-gemma-precision-church): ~32 GB of weights, so GEMMA_GB 48 by default."""
+    assert "gemma on GPU 0 (95 GB, vLLM share 0.51); Gemma weights fp8" in plan("95", GEMMA_QUANT="fp8")  # 33+48+4
+    assert "no room" in plan("95", GEMMA_QUANT="fp8", OMNI_LARGE="1")   # 53 + 48 + 4 = 105
+    assert "no room" in plan("80", GEMMA_QUANT="fp8")                   # 33 + 48 + 4 = 85
+    assert "no room" in plan("48 48", GEMMA_QUANT="fp8")                # its own card needs 48 + 4
+    assert "gemma on GPU 1 (80 GB, vLLM share 0.85); Gemma weights fp8" in plan("48 80", GEMMA_QUANT="fp8")
+    assert "Gemma weights w4" in plan("96")
+
+
+def test_gemma_quant_is_checked():
+    e = {k: v for k, v in os.environ.items() if k not in ("LLMMT", "EDITION", "OMNI_LARGE", "STACK_PROFILE")}
+    e.update(LLMMT_DRY_RUN="1", LLMMT_GPUS_GB="96", GEMMA_QUANT="fp4")
+    r = subprocess.run(["bash", os.path.join(ROOT, "scripts", "start-llmmt.sh")], env=e, capture_output=True, text=True)
+    assert r.returncode == 1 and "GEMMA_QUANT must be w4 or fp8" in r.stdout

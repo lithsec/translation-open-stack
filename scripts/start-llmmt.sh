@@ -26,6 +26,14 @@
 # (eval/2026-10-room-capacity). Several GPUs: Gemma goes on the last one, if it has GEMMA_GB + 4 (+ 16 with
 # STACK_PROFILE=cuda-2gpu, which puts recognition and the voices there).
 #
+# GEMMA_QUANT  w4 (default): Google's 4-bit QAT weights (google/gemma-4-31B-it-qat-w4a16-ct, ~20 GB).
+#           fp8: RedHatAI/gemma-4-31B-it-FP8-dynamic (Apache-2.0, ~32 GB), and GEMMA_GB 48 unless set. On church text
+#           it scored as full precision did and far above 4-bit out of English into Khmer (major errors 7% against
+#           43%); into English and into Lao the three were close (eval/2026-12-gemma-precision-church). It is served
+#           under languages.toml's model id too (--served-model-name), so no language line changes. Room: 33 + 48 + 4
+#           = 85 GB, so a 96 GB card without Omnilingual's 7B (OMNI_LARGE=0, not cuda-80gb), or a GPU of its own with
+#           52 GB or more (48 + 4); not one 80 GB card, and not 96 GB with the 7B (105 > 95).
+#
 # First start: vLLM in its own venv on the volume (VLLM_VENV, ~10 GB, ~5 min), Gemma's weights (~20 GB to
 # HF_HOME), and vLLM's first compile (~12 min); later starts reuse all three. vLLM needs ninja on PATH for
 # FlashInfer, and its FlashInfer sampler off on these images (eval/2026-10-de-ru-ro).
@@ -34,9 +42,14 @@ LLMMT="${LLMMT:-auto}"
 LLMMT_LOG="${LLMMT_LOG:-/workspace/llmmt.log}"
 VLLM_VENV="${VLLM_VENV:-/workspace/vllm-venv}"
 VLLM_VERSION="${VLLM_VERSION:-0.31.0}"
-GEMMA_GB="${GEMMA_GB:-36}"
+GEMMA_QUANT="${GEMMA_QUANT:-w4}"
+GEMMA_MODEL="google/gemma-4-31B-it-qat-w4a16-ct"   # the id languages.toml's lines name, whatever the weights
+case "$GEMMA_QUANT" in
+  w4)  GEMMA_WEIGHTS=$GEMMA_MODEL; GEMMA_GB="${GEMMA_GB:-36}" ;;
+  fp8) GEMMA_WEIGHTS="RedHatAI/gemma-4-31B-it-FP8-dynamic"; GEMMA_GB="${GEMMA_GB:-48}" ;;
+  *) echo "== llmmt: GEMMA_QUANT must be w4 or fp8 (got '$GEMMA_QUANT')"; exit 1 ;;
+esac
 SPARE_GB=4
-GEMMA_MODEL="google/gemma-4-31B-it-qat-w4a16-ct"
 MILMMT_MODEL="xiaomi-research/MiLMMT-46-12B-v0.1"
 STACK_GB=33
 [ "${OMNI_LARGE:-0}" = 1 ] && STACK_GB=53
@@ -82,7 +95,7 @@ total=${GB[$gpu]:-96}
 # vLLM's share of the card: GEMMA_GB of it, or most of a card of its own.
 if [ "${#GB[@]}" -ge 2 ] && [ "${STACK_PROFILE:-}" != cuda-2gpu ]; then util=$([ "${#models[@]}" -ge 2 ] && echo 0.42 || echo 0.85)
 else util=$(awk -v g="$GEMMA_GB" -v t="$total" 'BEGIN { printf "%.2f", g / t }'); fi
-echo "== llmmt: ${models[*]} on GPU $gpu (${total} GB, vLLM share $util); log $LLMMT_LOG"
+echo "== llmmt: ${models[*]} on GPU $gpu (${total} GB, vLLM share $util); Gemma weights $GEMMA_QUANT; log $LLMMT_LOG"
 [ "${LLMMT_DRY_RUN:-0}" = 1 ] && exit 0
 
 (
@@ -96,13 +109,16 @@ echo "== llmmt: ${models[*]} on GPU $gpu (${total} GB, vLLM share $util); log $L
   fi
   export PATH="$VLLM_VENV/bin:$PATH"
   for m in "${models[@]}"; do
+    names=()
     case "$m" in
-      gemma)  model=$GEMMA_MODEL port=8101 ;;
+      gemma)  model=$GEMMA_WEIGHTS port=8101
+              # the FP8 weights answer to the configured id too, so the stack's lines reach them unchanged
+              [ "$model" != "$GEMMA_MODEL" ] && names=(--served-model-name "$GEMMA_MODEL" "$model") ;;
       milmmt) model=$MILMMT_MODEL port=8102 ;;
       *) echo "== llmmt: unknown model '$m' (gemma, milmmt)"; continue ;;
     esac
     echo "== $(date -u +%T) starting $model on :$port"
     nohup vllm serve "$model" --port "$port" --host 127.0.0.1 --gpu-memory-utilization "$util" \
-      --max-model-len 8192 --enable-prefix-caching > "${LLMMT_LOG%.log}-$m.log" 2>&1 < /dev/null &
+      --max-model-len 8192 --enable-prefix-caching ${names[@]+"${names[@]}"} > "${LLMMT_LOG%.log}-$m.log" 2>&1 < /dev/null &
   done
 ) >> "$LLMMT_LOG" 2>&1 &
