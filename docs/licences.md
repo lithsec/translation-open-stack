@@ -245,7 +245,7 @@ Silero VAD and VoxLingua107 are ✅ in both editions.
 | **MADLAD-400 7B MT** (Google), pinned `1ff63ce7ddd571a69d45cad9672c553428419671`, converted to CTranslate2 int8 | everything Hy-MT2 doesn't cover (sw, ro, ht, lo) | Apache 2.0 | ✅ | [google/madlad400-7b-mt](https://huggingface.co/google/madlad400-7b-mt) |
 | **MADLAD-400 3B MT**, pinned `fa184c675da0b5c9e1c8694fccd4e12e2d422094` (`MADLAD=3b`, and the source of `server/server.py`'s default tokenizer) | the smaller fallback | Apache 2.0 | ✅ | [google/madlad400-3b-mt](https://huggingface.co/google/madlad400-3b-mt) |
 | **Gemma 4 31B** (Google), `google/gemma-4-31B-it-qat-w4a16-ct`, served by vLLM beside the stack (`llmmt`) | the Gemma directions in [reference, "Translators per direction"](reference.md#translators-per-direction) | Apache 2.0 | ✅ | [google/gemma-4-31B-it-qat-w4a16-ct](https://huggingface.co/google/gemma-4-31B-it-qat-w4a16-ct) (`license: apache-2.0`; its base [google/gemma-4-31B-it](https://huggingface.co/google/gemma-4-31B-it) too, read 2026-11-02). Both editions; `scripts/start-llmmt.sh` starts it in commercial too. |
-| **MiLMMT-46 12B** (Xiaomi), `xiaomi-research/MiLMMT-46-12B-v0.1`, served the same way | en ↔ lo | Google's Gemma Terms of Use (`license: gemma`; a fine-tune of Gemma 3 12B) | ⚠️ restricted; ❓ in `server/licences.py`, so commercial only after your `[licence_review]` | [xiaomi-research/MiLMMT-46-12B-v0.1](https://huggingface.co/xiaomi-research/MiLMMT-46-12B-v0.1). Nonprofit only by default: commercial translates Lao with Gemma 4 (Lao's second server line), and `scripts/start-llmmt.sh` does not start it. |
+| **MiLMMT-46 12B** (Xiaomi), `xiaomi-research/MiLMMT-46-12B-v1.0`, served the same way | en ↔ lo | Google's Gemma Terms of Use (`license: gemma`; a fine-tune of Gemma 3 12B) | ⚠️ restricted; ❓ in `server/licences.py`, so commercial only after your `[licence_review]` | [xiaomi-research/MiLMMT-46-12B-v1.0](https://huggingface.co/xiaomi-research/MiLMMT-46-12B-v1.0). Nonprofit only by default: commercial translates Lao with Gemma 4 (Lao's second server line), and `scripts/start-llmmt.sh` does not start it. |
 
 `server/licences.py` classifies `llmmt` by the model each language's server
 line names (`llmmt = "<style> <url> <model id>"`, its last word), not as one
@@ -257,7 +257,7 @@ line serves; a language left with none drops `llmmt` and its directions use the
 next translator in its list; `check --edition commercial` and the startup
 `[licence]` lines name the model left out. To admit one after your own review,
 name its model id in `[licence_review]` (e.g.
-`"xiaomi-research/MiLMMT-46-12B-v0.1" = "reviewed <date> by <org>: <why>"`);
+`"xiaomi-research/MiLMMT-46-12B-v1.0" = "reviewed <date> by <org>: <why>"`);
 naming `"llmmt"` admits every server, whatever it serves. These two rows were
 not part of the 2026-09-29 audit (the cards were read 2026-11-02): read them
 again if you change the model.

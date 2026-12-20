@@ -18,7 +18,7 @@ or several, a list in priority order (the first that answers serves):
 
     [lo]
     translator = "llmmt"
-    llmmt = ["milmmt http://127.0.0.1:8102/v1 xiaomi-research/MiLMMT-46-12B-v0.1",
+    llmmt = ["milmmt http://127.0.0.1:8102/v1 xiaomi-research/MiLMMT-46-12B-v1.0",
              "chat http://127.0.0.1:8101/v1 google/gemma-4-31B-it-qat-w4a16-ct"]
 
 The stack picks a translator per direction: into a language, that language's

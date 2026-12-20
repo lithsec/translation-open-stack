@@ -66,7 +66,7 @@
 #   [licence_review]      an informed opt-in for an unclear (❓) item after YOUR
 #                         OWN review of its licence. One line per item: the voice
 #                         name, repo, engine, or the model id an `llmmt` server
-#                         serves (e.g. "xiaomi-research/MiLMMT-46-12B-v0.1", the
+#                         serves (e.g. "xiaomi-research/MiLMMT-46-12B-v1.0", the
 #                         Lao model under Google's Gemma terms; Gemma 4 itself is
 #                         Apache-2.0 and needs none), and who reviewed it, when and why.
 #                         There is no override for ⛔. (COMMERCIAL_ALLOW_UNCLEAR=1
@@ -486,7 +486,7 @@ translator = ["llmmt", "madlad"]
 # MiLMMT-46 while it answers (nonprofit); Gemma 4 when it doesn't, and in commercial, which leaves
 # MiLMMT out (Gemma terms): en->lo 67.5 on MiLMMT, 47.5 on MADLAD (eval/2026-11-commercial-edition),
 # 90.0 on Gemma (eval/2026-10-es-pt-live-compare).
-llmmt = ["milmmt http://127.0.0.1:8102/v1 xiaomi-research/MiLMMT-46-12B-v0.1",
+llmmt = ["milmmt http://127.0.0.1:8102/v1 xiaomi-research/MiLMMT-46-12B-v1.0",
          "chat http://127.0.0.1:8101/v1 google/gemma-4-31B-it-qat-w4a16-ct"]
 translator_to_en = ["llmmt", "hymt"]
 madlad = "lo"

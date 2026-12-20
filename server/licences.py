@@ -167,12 +167,12 @@ ITEMS = {
                                                   reason="model card: license apache-2.0 (read 2026-11-02)"),
         # Restricted (docs/licences.md §1): a usage policy, not a licence class of its own here.
         # Kept out of commercial like ❓ until the operator's own review names it.
-        "xiaomi-research/MiLMMT-46-12B-v0.1": Lic(
+        "xiaomi-research/MiLMMT-46-12B-v1.0": Lic(
             UNCLEAR, "Gemma Terms of Use (restricted)",
             "model card: license gemma; a fine-tune of Google's Gemma 3 12B (google/gemma-3-12b-pt), so "
             "Google's Gemma Terms of Use and Prohibited Use Policy apply and pass on downstream: restricted, "
             "commercial only after your own review",
-            "https://huggingface.co/xiaomi-research/MiLMMT-46-12B-v0.1"),
+            "https://huggingface.co/xiaomi-research/MiLMMT-46-12B-v1.0"),
     },
     "coqui": {
         "multilingual-tts/VITS-OpenBible-Haitian-Creole": Lic(

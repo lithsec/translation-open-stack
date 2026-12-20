@@ -50,7 +50,7 @@ case "$GEMMA_QUANT" in
   *) echo "== llmmt: GEMMA_QUANT must be w4 or fp8 (got '$GEMMA_QUANT')"; exit 1 ;;
 esac
 SPARE_GB=4
-MILMMT_MODEL="xiaomi-research/MiLMMT-46-12B-v0.1"
+MILMMT_MODEL="xiaomi-research/MiLMMT-46-12B-v1.0"
 STACK_GB=33
 [ "${OMNI_LARGE:-0}" = 1 ] && STACK_GB=53
 

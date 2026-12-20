@@ -219,7 +219,7 @@ Gemma 4 by itself when the GPU has room (`LLMMT`, above); elsewhere, by hand:
 
 ```
 vllm serve google/gemma-4-31B-it-qat-w4a16-ct --port 8101 ...
-vllm serve xiaomi-research/MiLMMT-46-12B-v0.1 --port 8102 ...
+vllm serve xiaomi-research/MiLMMT-46-12B-v1.0 --port 8102 ...
 ```
 
 **Gemma at 8 bits** (`GEMMA_QUANT=fp8` for `start-llmmt.sh`): `RedHatAI/gemma-4-31B-it-FP8-dynamic` (Apache 2.0,
@@ -240,7 +240,7 @@ after MiLMMT-46), else the next translator in the list, and the log says so (`[s
 by the model it names (`server/licences.py`): Gemma 4 (Apache 2.0, ✅) serves
 its directions as in nonprofit; MiLMMT-46 (Google's Gemma Terms of Use,
 restricted, ❓) is left out until `[licence_review]` names
-`xiaomi-research/MiLMMT-46-12B-v0.1` (or `llmmt`, for every server), so Lao runs
+`xiaomi-research/MiLMMT-46-12B-v1.0` (or `llmmt`, for every server), so Lao runs
 its next server line, Gemma 4, both ways (a language left with no server line
 runs its next translator); so is any model with no entry there ([licences, section 5](licences.md#5-translation)).
 
