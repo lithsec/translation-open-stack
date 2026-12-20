@@ -1,0 +1,211 @@
+{
+ "directions": {
+  "km|en-x": {
+   "gemma-bf16": {
+    "n": 28,
+    "adequacy": 4.32,
+    "fluency": 4.14,
+    "major_pct": 7.1,
+    "church_pct": 39.3,
+    "chrf": 36.9
+   },
+   "gemma-fp8": {
+    "n": 28,
+    "adequacy": 4.32,
+    "fluency": 4.14,
+    "major_pct": 7.1,
+    "church_pct": 50.0,
+    "chrf": 37.1
+   },
+   "gemma-w4": {
+    "n": 28,
+    "adequacy": 3.79,
+    "fluency": 2.93,
+    "major_pct": 42.9,
+    "church_pct": 46.4,
+    "chrf": 35.7
+   },
+   "hymt": {
+    "n": 28,
+    "adequacy": 4.25,
+    "fluency": 4.57,
+    "major_pct": 10.7,
+    "church_pct": 64.3,
+    "chrf": 38.2
+   },
+   "lt-gemma": {
+    "n": 28,
+    "adequacy": 4.21,
+    "fluency": 3.64,
+    "major_pct": 25.0,
+    "church_pct": 50.0,
+    "chrf": 38.5
+   },
+   "lt-terra": {
+    "n": 28,
+    "adequacy": 5,
+    "fluency": 5,
+    "major_pct": 0.0,
+    "church_pct": 0.0,
+    "chrf": 54.0
+   }
+  },
+  "km|x-en": {
+   "gemma-bf16": {
+    "n": 28,
+    "adequacy": 4.29,
+    "fluency": 4.68,
+    "major_pct": 21.4,
+    "church_pct": 25.0,
+    "chrf": 70.6
+   },
+   "gemma-fp8": {
+    "n": 28,
+    "adequacy": 4.29,
+    "fluency": 4.68,
+    "major_pct": 21.4,
+    "church_pct": 21.4,
+    "chrf": 70.8
+   },
+   "gemma-w4": {
+    "n": 28,
+    "adequacy": 4.18,
+    "fluency": 4.75,
+    "major_pct": 25.0,
+    "church_pct": 25.0,
+    "chrf": 70.0
+   },
+   "hymt": {
+    "n": 28,
+    "adequacy": 3.75,
+    "fluency": 4.32,
+    "major_pct": 28.6,
+    "church_pct": 39.3,
+    "chrf": 64.1
+   },
+   "lt-gemma": {
+    "n": 28,
+    "adequacy": 4.46,
+    "fluency": 4.68,
+    "major_pct": 14.3,
+    "church_pct": 17.9,
+    "chrf": 73.1
+   },
+   "lt-terra": {
+    "n": 28,
+    "adequacy": 4.96,
+    "fluency": 5,
+    "major_pct": 0.0,
+    "church_pct": 0.0,
+    "chrf": 84.4
+   }
+  },
+  "lo|en-x": {
+   "gemma-bf16": {
+    "n": 28,
+    "adequacy": 4.11,
+    "fluency": 3.86,
+    "major_pct": 17.9,
+    "church_pct": 50.0,
+    "chrf": 26.9
+   },
+   "gemma-fp8": {
+    "n": 28,
+    "adequacy": 4.07,
+    "fluency": 3.86,
+    "major_pct": 17.9,
+    "church_pct": 53.6,
+    "chrf": 26.8
+   },
+   "gemma-w4": {
+    "n": 28,
+    "adequacy": 4.11,
+    "fluency": 3.61,
+    "major_pct": 25.0,
+    "church_pct": 53.6,
+    "chrf": 26.9
+   },
+   "lt-gemma": {
+    "n": 28,
+    "adequacy": 4.04,
+    "fluency": 3.93,
+    "major_pct": 25.0,
+    "church_pct": 46.4,
+    "chrf": 28.0
+   },
+   "lt-terra": {
+    "n": 28,
+    "adequacy": 4.68,
+    "fluency": 4.82,
+    "major_pct": 0.0,
+    "church_pct": 7.1,
+    "chrf": 30.2
+   },
+   "milmmt": {
+    "n": 28,
+    "adequacy": 4.61,
+    "fluency": 4.5,
+    "major_pct": 3.6,
+    "church_pct": 28.6,
+    "chrf": 28.3
+   }
+  },
+  "lo|x-en": {
+   "gemma-bf16": {
+    "n": 28,
+    "adequacy": 4.18,
+    "fluency": 4.64,
+    "major_pct": 14.3,
+    "church_pct": 32.1,
+    "chrf": 74.3
+   },
+   "gemma-fp8": {
+    "n": 28,
+    "adequacy": 4.25,
+    "fluency": 4.68,
+    "major_pct": 17.9,
+    "church_pct": 28.6,
+    "chrf": 75.3
+   },
+   "gemma-w4": {
+    "n": 28,
+    "adequacy": 4.18,
+    "fluency": 4.64,
+    "major_pct": 28.6,
+    "church_pct": 28.6,
+    "chrf": 74.6
+   },
+   "lt-gemma": {
+    "n": 28,
+    "adequacy": 4.18,
+    "fluency": 4.64,
+    "major_pct": 21.4,
+    "church_pct": 25.0,
+    "chrf": 76.7
+   },
+   "lt-terra": {
+    "n": 28,
+    "adequacy": 4.93,
+    "fluency": 4.93,
+    "major_pct": 0.0,
+    "church_pct": 0.0,
+    "chrf": 87.1
+   },
+   "milmmt": {
+    "n": 28,
+    "adequacy": 4.57,
+    "fluency": 4.75,
+    "major_pct": 7.1,
+    "church_pct": 17.9,
+    "chrf": 80.7
+   }
+  }
+ },
+ "median_s_per_call": {
+  "gemma-bf16": 3.19,
+  "gemma-fp8": 1.97,
+  "milmmt": 1.64,
+  "gemma-w4": 1.59,
+  "hymt": 1.73
+ }
+}
