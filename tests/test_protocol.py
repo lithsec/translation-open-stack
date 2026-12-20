@@ -357,6 +357,12 @@ def test_hello_shape(stack):
                      "edition": "nonprofit"}
     kind, hello = run(first_message(f"{stack['base']}/translate?lang=es", signed("hello")))
     assert hello["src"] == "en"
+    # ?setting= is echoed by id only when asked (gathering.py), like context.
+    kind, hello = run(first_message(f"{stack['base']}/translate?lang=es&setting=School", signed("hello")))
+    assert kind == "hello" and hello["setting"] == "school"
+    kind, hello = run(first_message(f"{stack['base']}/translate?lang=es&setting=custom&setting_name=Rotary",
+                                    signed("hello")))
+    assert hello["setting"] == "custom"
 
 
 def test_utterance_short_frames_and_frame_size(stack):
@@ -442,7 +448,8 @@ def test_bad_parameters_refused(stack):
                         ("lang=es&src=auto&cands=en,qq", "cands"), ("lang=es&cands=" + ",".join(["en"] * 9), "cands"),
                         ("lang=es&room=a%20b", "room"), ("lang=es&room=" + "r" * 65, "room"),
                         ("lang=es&room=..%2Fx", "room"), ("lang=es&room=a%0Ab", "room"),
-                        ("lang=es%0A%5Bstack%5D%20forged", "lang")]:
+                        ("lang=es%0A%5Bstack%5D%20forged", "lang"), ("lang=es&setting=nosuch", "setting"),
+                        ("lang=es&setting=custom", "setting_name")]:
         first, code = run(refusal(f"{base}?{query}", tok))
         assert code == 4400, (query, first, code)
         assert first and first["type"] == "error" and word in first["detail"], (query, first)
@@ -568,3 +575,43 @@ def test_both_editions_on_one_stack(stack_both):
         assert r["said"].strip() and r["frames"], (ed, r)
     log = open(stack_both["log"], encoding="utf-8").read()
     assert "commercial voices: sharing" in log, log[-2000:]
+
+
+def test_prompt_packs_for_the_key_holder_only(stack):
+    """/prompts takes packs only from a token signed with this stack's key for the "prompts" audience; a
+    registered pack is closed: a connection gets it only when its signed token names it."""
+    base = stack["base"]
+
+    async def prompts(token, *msgs):
+        async with _connect(f"{base}/prompts", token) as ws:
+            out = []
+            for m in msgs:
+                await ws.send(json.dumps(m))
+                out.append(json.loads(await asyncio.wait_for(ws.recv(), 10)))
+            return out
+
+    for tok in (TOKEN, signed("not-prompts"), None):   # the static token and connection tokens can't register
+        kind, code = run(first_message(f"{base}/prompts", tok))
+        assert (kind, code) == ("closed", 4401), tok
+    admin = stack_auth.sign(SIGNING_KEY, "issuer", 600, aud="prompts")
+    put, bad, listed = run(prompts(admin,
+                                   {"type": "put", "id": "ours", "line": "Setting: a test meeting. Use {tgt} terms."},
+                                   {"type": "put", "id": "school", "line": "x"},
+                                   {"type": "list"}))
+    assert put["type"] == "ok" and put["pack"]["id"] == "ours" and put["pack"]["open"] is False
+    assert bad["type"] == "error"
+    assert "ours" in [p["id"] for p in listed["packs"]] and all("line" not in p for p in listed["packs"])
+    # Asked for by query alone: closed, refused.
+    first, code = run(refusal(f"{base}/translate?lang=es&setting=ours", signed("q")))
+    assert code == 4400 and "setting" in first["detail"]
+    # Named by the issuer's signed token: served.
+    tok = stack_auth.sign(SIGNING_KEY, "claimed", 600, extra={"setting": "ours"})
+    kind, hello = run(first_message(f"{base}/translate?lang=es", tok))
+    assert kind == "hello" and hello["setting"] == "ours", hello
+    with open(stack["log"]) as f:
+        log = f.read()
+    assert "Setting: a test meeting" not in log and "registered ours" in log   # ids and hashes only
+    # A pod restart forgets registered packs: the claim then names nothing, and the client is told so.
+    run(prompts(admin, {"type": "delete", "id": "ours"}))
+    first, code = run(refusal(f"{base}/translate?lang=es", tok))
+    assert code == 4400 and "not registered" in first["detail"]
