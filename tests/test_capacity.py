@@ -571,9 +571,11 @@ async def _send_then_fail(srv, v):
 
 
 _FAKE_VOXCPM = """
-import asyncio, os
+import asyncio, multiprocessing, os
 import numpy as np
 LOG = os.environ["FAKE_VOXCPM_LOG"]
+def _worker():
+    pass
 class _Pool:
     async def wait_for_ready(self):
         pass
@@ -593,6 +595,12 @@ class VoxCPM:
     def from_pretrained(model, **kw):
         with open(LOG + ".kw", "w") as f:
             f.write(repr(sorted(kw.items())))
+        # as nano-vllm-voxcpm does: the model runs in a worker started with spawn
+        w = multiprocessing.get_context("spawn").Process(target=_worker)
+        w.start()
+        w.join()
+        if w.exitcode:
+            raise RuntimeError(f"worker process died unexpectedly (exitcode={w.exitcode})")
         return _Pool()
 """
 

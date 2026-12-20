@@ -42,7 +42,7 @@ VOXCPM_MAX_LEN tokens). VOXCPM_GPU_UTIL only bounds its own allocation.
 
     python server/voxcpm_service.py --port 8791
 """
-import argparse, asyncio, json, os, queue, select, socket, threading, time
+import argparse, asyncio, json, os, queue, select, socket, sys, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import numpy as np
@@ -76,6 +76,14 @@ REF_DIR = os.environ.get("VOXCPM_REF_DIR", "/workspace/voices/voxcpm")
 
 from nanovllm_voxcpm import VoxCPM  # noqa: E402  (after argparse so --help is instant)
 from huggingface_hub import snapshot_download  # noqa: E402
+
+# nano-vllm-voxcpm starts its GPU worker with multiprocessing's spawn, which re-runs the parent's main script in
+# the new process when it knows the script's path. This script loads the model as it runs, so that re-run would
+# start a second pool inside the worker; multiprocessing refuses ("An attempt has been made to start a new process
+# before the current process has finished its bootstrapping phase") and the worker dies, so VoxCPM2 never came up.
+# The worker needs nothing from this script (its target and arguments are nanovllm_voxcpm's), so the path is
+# hidden from multiprocessing, as when Python reads a script from stdin. Nothing below uses __file__.
+del sys.modules["__main__"].__file__
 
 t0 = time.time()
 # The pinned snapshot (from the local cache when it is there), loaded by path.
