@@ -149,6 +149,7 @@ package, and then every Hugging Face download fails.
 | `LITHOS_STREAM_REST` | `clause` | In an `agree` room, what the directions that cannot agree do, and all of them while Gemma does not answer: `clause`, or `sentence` = wait for the end of a sentence or of the turn. Each language waits alone. |
 | `LITHOS_CONTEXT` | `0` | `1` = clients that do not send `?context=` get the previous pieces as context; `?context=0` still turns it off. |
 | `LITHOS_AGREE_MAX_PENDING` | `10` | Agree: past this many untranslated words, the latest translation is spoken whole. |
+| `LITHOS_AGREE_TO_EN` | none | Agree: the source languages that may agree into English, e.g. `es,fr`. The others follow `LITHOS_STREAM_REST`. |
 | `LITHOS_AGREE_MIN_WORDS` | `4` | Agree: agreed words wait until there are this many, or a sentence ends, and a piece does not end on an article, preposition or conjunction (es fr pt it ro). `1` = speak each at once, wherever that ends. |
 | `LLMMT_LATIN_RETRY_S` | `3` | A Khmer or Lao translation by a chat server (Gemma) with Latin letters its source does not have is asked for once more, for this many seconds at most; `0` = never. |
 | `LITHOS_AGREE_MAX_CALLS` | `8` | Agree: translation calls per turn before it waits for the end. |

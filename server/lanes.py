@@ -169,7 +169,7 @@ class Lane:
                       flush=True)
             try:
                 first_audio = await rooms.room_speak(self.pipe, self.room, self.lang, piece.ws,
-                                                     text, **({"end": ""} if piece.utterance else {}))
+                                                     text, **({"end": ""} if piece.utterance else {"piece": True}))
             except Exception as e:
                 print(f"[stack] speaking failed ({self.lang}): {why(e)}", flush=True)
             self._finish(piece, first_audio)

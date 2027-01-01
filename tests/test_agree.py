@@ -33,7 +33,8 @@ def scripted(*answers):
 
 
 def test_eligible_directions():
-    assert agree.eligible("en", "es") and agree.eligible("en", "fr") and agree.eligible("fr", "en")
+    assert agree.eligible("en", "es") and agree.eligible("en", "fr")
+    assert not agree.eligible("fr", "en") and not agree.eligible("es", "en")     # unless LITHOS_AGREE_TO_EN names them
     assert not agree.eligible("en", "ja")          # verb-final: whole clauses
     assert not agree.eligible("en", "de")          # verb-late: 6.6 points below whole utterances live
     assert not agree.eligible("hi", "en")          # broke down into English (two prefixes agree on a guessed verb)
@@ -142,7 +143,7 @@ class FakePipe:
 def test_room_mixes_agree_and_clause_members(srv, monkeypatch):
     said = []
 
-    async def fake_speak(pipe, room, lg, w, tr):
+    async def fake_speak(pipe, room, lg, w, tr, piece=False):
         said.append((lg, tr))
     # On rooms.py, where room_agree_flush and room_clause_flush look it up (srv.room_speak is a re-export).
     monkeypatch.setattr(srv.rooms, "room_speak", fake_speak)
@@ -258,7 +259,7 @@ def play(srv, monkeypatch, pipe, langs, turns, gap=0.002, before_turn=None):
     """Speak the turns a word at a time. {lang: [(what was said, at)]}"""
     said = {lg: [] for lg in langs}
 
-    async def speak(p, room, lg, w, tr, end=" "):
+    async def speak(p, room, lg, w, tr, end=" ", piece=False):
         said[lg].append((tr, time.monotonic()))
     monkeypatch.setattr(srv.rooms, "room_speak", speak)
 
@@ -425,3 +426,57 @@ def test_every_word_once_however_many_at_a_time(srv, monkeypatch, minimum, slow)
     turns = turns_of(4, 14)
     said = play(srv, monkeypatch, Echo(slow=slow), ["es"], turns)
     assert text(said, "es") == " ".join(turns).upper()
+
+
+def test_the_sources_into_english_are_a_setting():
+    import os
+    import subprocess
+    import sys
+    code = "import agree; print(sorted(agree.AGREE_SOURCES_TO_EN), agree.eligible('es', 'en'))"
+    out = subprocess.run([sys.executable, "-c", code], env={**os.environ, "LITHOS_AGREE_TO_EN": "es, fr",
+                         "PYTHONPATH": os.path.dirname(agree.__file__)}, capture_output=True, text=True, check=True).stdout
+    assert out.strip() == "['es', 'fr'] True"
+
+
+# ------------------------------------------------------- what is not a translation is not spoken
+
+NOTE = ("***\n\n*(Note: The Spanish text provided (\"El puente nuevo\") is already fully covered by the English already "
+        "spoken (\"The new bridge\"). Therefore, nothing is missing from the translation of the sentence.)*")
+
+
+def finished(answer, sentence="uno dos tres cuatro", whole=lambda s: f"<{s}>", heard="uno dos tres cuatro"):
+    """What is said at the end of a turn whose four words were all spoken, when Gemma gives this answer."""
+    n = len(heard.split())
+    t = agree.AgreeTurn(scripted("one two three four", "one two three four", answer), "Spanish", "English")
+    t.step(heard.split()[:n - 1])
+    assert t.step(heard.split()) == "one two three four"
+    out = t.finish(sentence, whole)
+    assert " ".join(t.spoken) == ("one two three four " + out).strip()
+    return out
+
+
+@pytest.mark.parametrize("answer", ["[NONE]", "NONE", "[none]".upper() + ".", "", NOTE, "\n\n" + NOTE, "(Nothing is missing.)", "Nothing is missing. " * 9])
+def test_the_end_says_nothing_when_nothing_is_missing(answer):
+    assert finished(answer) == ""
+    assert finished(answer, sentence="uno dos tres") == ""            # the last pass heard fewer words than were said
+
+
+def test_the_end_without_its_note():
+    for note in ("\n\n" + NOTE, " (Note: this completes it.)", "\nNote: this completes it.", "\n\n---\nDone", " [NONE]"):
+        assert finished("five six." + note, "uno dos tres cuatro cinco seis") == "five six.", note
+    assert finished("one two three four five six.", "uno dos tres cuatro cinco seis") == "five six."    # began again
+
+
+def test_an_end_that_is_no_translation_gives_way_to_a_plain_one():
+    long = "The text that was provided has been translated already and so there is nothing else for me to add here at all."
+    sentence = "uno dos tres cuatro cinco seis"
+    assert finished(long, sentence) == "<cinco seis>"
+    more = sentence + " siete ocho nueve"
+    for nothing in ("", "[NONE]", NOTE):                       # said to be complete, with five words to go
+        assert finished(nothing, more) == "<cinco seis siete ocho nueve>"
+
+
+def test_a_note_in_a_step_is_not_spoken():
+    answer = "Vamos todos juntos hoy\n\n(Nota: la frase está incompleta.)"
+    assert spoken_pieces([answer, answer])[1] == ["", "Vamos todos juntos hoy"]
+    assert spoken_pieces(["palabra " * 40] * 3)[1] == ["", "", ""]           # 40 words for three

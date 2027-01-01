@@ -211,6 +211,45 @@ def test_agree_steps_wait_for_nobody_and_use_the_newest_words(srv, monkeypatch):
     assert texts(log, "fr") == ["fr<Hello everyone and welcome to all of this.>"]
 
 
+def clip(lead, tail, speech=300):
+    """A voice's clip: a tone with silence around it, in ms at 24 kHz."""
+    tone = (12000 * np.sin(np.arange(24 * speech) / 5)).astype("<i2")
+    return np.concatenate([np.zeros(24 * lead, "<i2"), tone, np.zeros(24 * tail, "<i2")]).tobytes()
+
+
+@pytest.mark.parametrize("stream", [True, False])
+def test_pieces_of_a_sentence_follow_one_another_without_the_voices_silence(srv, stream):
+    from engines.common import voice_sentences
+
+    class Voiced(Pipe):
+        def translate_batch(self, text, langs, *a, **kw):
+            return [text]
+
+        def synthesise_futures(self, text, lang, edition=None):
+            out = []
+            for _ in voice_sentences(text):
+                out.append(Future())
+                out[-1].set_result(clip(380, 400))
+            return out
+
+    async def run(text):
+        room, log = room_of(srv, ["fr"])
+        room.turn_src = "en"
+        if stream:
+            await srv.room_flush(Voiced(), room, text.split(), True)
+        else:
+            await srv.room_utterance(Voiced(), room, AUDIO, "en", heard=text)
+        await room.drain()
+        room.close_lanes()
+        return [len(x) / 48 for _, x, _ in log if isinstance(x, bytes)]
+    ms = asyncio.run(run("when they live")) + asyncio.run(run("They live. And when"))
+    if stream:
+        want = [60 + 300 + 80, 60 + 300 + 400, 60 + 300 + 80]       # the pause after a sentence stays
+        assert all(abs(a - b) <= 10 for a, b in zip(ms, want)) and len(ms) == 3, ms
+    else:
+        assert ms == [1080, 1080, 1080]
+
+
 def test_a_failed_piece_costs_its_language_that_piece(srv, capsys):
     pipe = Pipe(slow=0)
 

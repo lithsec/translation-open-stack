@@ -13,12 +13,13 @@ and 68.8 and 89.0 for whole sentences, first audio 4.4-4.9 s into a sentence aga
 src/agree.ts), with the target list below.
 
 Only directions Gemma serves (the target's llmmt, or the source's for into English) agree, and only those in
-AGREE_TARGETS / AGREE_SOURCES_TO_EN: the others in the room keep the clause rule, or wait for whole sentences
+AGREE_TARGETS / AGREE_SOURCES_TO_EN (none, unless LITHOS_AGREE_TO_EN names some): the others in the room keep the clause rule, or wait for whole sentences
 (LITHOS_STREAM_REST=sentence), and so do all of them while Gemma does not answer.
 """
 import os
+import re
 
-from engines.common import SENTENCE_STOPS, ends_abbreviation, why
+from engines.common import ends_sentence, only_translation, why
 
 # Out of English: targets whose translation settles from the start before the sentence ends (lithos-server
 # src/agree.ts AGREE_TARGETS; es and fr measured live here, eval/2026-10-agree-live). Not the verb-late targets
@@ -28,7 +29,10 @@ from engines.common import SENTENCE_STOPS, ends_abbreviation, why
 AGREE_TARGETS = frozenset({"es", "fr", "pt", "it", "ro", "ru", "pl", "id", "vi", "zh"})
 # Into English: the speakers measured (es, fr). Hindi and Turkish broke down into English (two prefixes agree on a
 # guessed verb: 60.5 and 66.7 against 90+ for whole sentences, eval/2026-10-llm-commit-policy-bedrock-de-hi-tr).
-AGREE_SOURCES_TO_EN = frozenset({"es", "fr"})
+# None by default: in a live room (January 2027, 90 s of speech) agree cut English between words that belong together
+# ("never | been so | important"), and its voice took 147 s from es and 108 s from fr, against 84 s for whole sentences
+# from pt. LITHOS_AGREE_TO_EN=es,fr brings them back.
+AGREE_SOURCES_TO_EN = frozenset(c.strip() for c in os.environ.get("LITHOS_AGREE_TO_EN", "").split(",") if c.strip())
 # More untranslated words than this and the latest translation is spoken whole, agreed or not: without it a turn of
 # irregular pauses could hold 13-17 s of speech (the eval's slowest tenth).
 AGREE_MAX_PENDING = int(os.environ.get("LITHOS_AGREE_MAX_PENDING", 10))
@@ -37,6 +41,8 @@ AGREE_MAX_PENDING = int(os.environ.get("LITHOS_AGREE_MAX_PENDING", 10))
 AGREE_MIN_WORDS = int(os.environ.get("LITHOS_AGREE_MIN_WORDS") or 4)
 # ...and a piece does not end on one of these, by the target's name as the prompts give it.
 DANGLING = {name: frozenset(words.split()) for name, words in {
+    "English": "the a an of to in on at by for from with and or but that which who when if as is are was were not my "
+               "your his her its our their he she they we i you it this these",
     "Spanish": "el la los las lo un una unos unas al del a ante bajo con contra de desde en entre hacia hasta para por "
                "según sin sobre y e o u ni que si pero porque cuando como mi tu su mis tus sus",
     "French": "le la les un une des du au aux à de en dans par pour sur sous avec sans chez vers entre et ou ni mais "
@@ -87,10 +93,21 @@ def piece(words, b, forced=False):
     if size(words[:n]) >= AGREE_MIN_WORDS:
         return n
     for i in range(n, 0, -1):
-        w = words[i - 1].rstrip("\"'\u201d\u2019\u00bb)]\u300d\u300f\uff09")
-        if w and w[-1] in SENTENCE_STOPS and not ends_abbreviation(w):
+        if ends_sentence(words[i - 1]):
             return i
     return 0
+
+
+NOTHING = "[NONE]"             # what finish_prompt asks for when everything was spoken; and what else may come
+SAYS_NOTHING = re.compile(r"\W*(?:none|nothing(?: else| more| further)? (?:is |was )?(?:missing|needed|to add|left)|"
+                          r"(?:it is |it's )?already (?:fully )?(?:covered|spoken|translated)|\[?no (?:output|further words))\b.{0,20}",
+                          re.I | re.S)
+# An answer longer than this for the source words it covers, in words, is not their translation.
+LONGEST_PER_WORD, LONGEST_SPARE = 2, 8
+
+
+def too_long(answer, source_words):
+    return size(answer) > LONGEST_PER_WORD * source_words + LONGEST_SPARE
 
 
 def prefix_prompt(a, b, so_far):
@@ -105,8 +122,8 @@ def finish_prompt(a, b, sentence, spoken):
             f"The speaker has finished this {a} text: \"{sentence}\"\n"
             f"Already spoken in {b} for it: \"{spoken}\"\n"
             f"Output ONLY the {b} words that complete the translation so that, together with what was already spoken, "
-            f"it covers the whole text. Never repeat or contradict what was already spoken. If nothing is missing, "
-            f"output nothing. Keep numbers, names and negation exact.")
+            f"it covers the whole text. Never repeat or contradict what was already spoken. Never explain or comment. If "
+            f"nothing is missing, output exactly {NOTHING}. Keep numbers, names and negation exact.")
 
 
 class AgreeTurn:
@@ -130,11 +147,15 @@ class AgreeTurn:
             return ""
         self.asked_n = len(committed)
         self.calls += 1
+        so_far = " ".join(committed)
         try:
-            tr = self.ask(prefix_prompt(self.a, self.b, " ".join(committed))).split()
+            tr = only_translation(self.ask(prefix_prompt(self.a, self.b, so_far)), so_far).split()
         except Exception as e:
             print(f"[stack] agree {self.a}->{self.b} failed ({why(e)}): the end of the turn translates the rest", flush=True)
             self.failed = True
+            return ""
+        if too_long(tr, size(committed)):
+            print(f"[stack] agree {self.a}->{self.b}: an answer too long to be the translation, not used", flush=True)
             return ""
         prev, self.last, self.last_of = self.last, tr, list(committed)
         upto = lcp(tr, prev)
@@ -163,9 +184,26 @@ class AgreeTurn:
             print(f"[stack] agree {self.a}->{self.b} finish failed ({why(e)}): what was said since is translated "
                   "by itself", flush=True)
             return self.finish_without(sentence.split(), translate_whole)
-        rest = rest.strip().strip('"').strip()
-        self.spoken += rest.split()
-        return rest
+        words = sentence.split()
+        left = self.uncovered(words)
+        rest = "" if SAYS_NOTHING.fullmatch(rest) else rest.replace(NOTHING, " ")
+        rest = only_translation(rest, sentence).strip('"').split()
+        n = len(self.spoken)
+        if n > 1 and rest[:n] == self.spoken:
+            rest = rest[n:]                # it began again from the start
+        if too_long(rest, left) or (not rest and left >= 4):
+            print(f"[stack] agree {self.a}->{self.b}: the end came back {'too long' if rest else 'empty'}: what was "
+                  "said since is translated by itself", flush=True)
+            return self.finish_without(words, translate_whole)
+        self.spoken += rest
+        return " ".join(rest)
+
+    def uncovered(self, words):
+        """About how many of the turn's source words nothing spoken translates yet."""
+        n, covered = len(self.spoken), len(self.covered)
+        if self.last[:n] == self.spoken:
+            covered = len(self.last_of) * n / len(self.last)
+        return max(0, size(words) - covered)
 
     def finish_without(self, words, translate_whole):
         """The rest when the last call failed: what the latest translation has beyond what was spoken (nothing, if

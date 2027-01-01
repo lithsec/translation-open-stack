@@ -89,7 +89,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from engines import register
 from engines.base import Translator
-from engines.common import join_sentences, why
+from engines.common import join_sentences, only_translation, why
 from gathering import line_for, render
 
 NAMES = {
@@ -216,6 +216,17 @@ def answer(style, reply):
     return ((choice.get("message") or {}).get("content") or "").strip()
 
 
+def translation(text, source, src, tgt):
+    """The model's answer without what is not the translation (common.only_translation); "", which the next translator
+    takes over, when nothing is left or it is far longer than any translation of `source`."""
+    out = only_translation(text, source)
+    if len(out) > (10 if src in ("zh", "ja", "ko") else 4) * len(source) + 80:
+        out = ""
+    if text and not out:
+        print(f"[stack] llmmt {src}->{tgt}: an answer that is not a translation, not used", flush=True)
+    return out
+
+
 @register
 class LlmMT(Translator):
     name = "llmmt"
@@ -335,7 +346,7 @@ class LlmMT(Translator):
         req = urllib.request.Request(url + path, data=json.dumps(body).encode(),
                                      headers={"content-type": "application/json"})
         with urllib.request.urlopen(req, timeout=TIMEOUT_S) as r:
-            first = answer(style, json.loads(r.read()))
+            first = translation(answer(style, json.loads(r.read())), sentence, src, tgt)
         if style != "chat" or tgt not in OWN_SCRIPT or LATIN_RETRY_S <= 0 or not foreign_latin(first, sentence):
             return first
         return self.in_own_script(first, server, sentence, src, tgt, context)
@@ -350,7 +361,7 @@ class LlmMT(Translator):
         second = ""
         try:
             with urllib.request.urlopen(req, timeout=LATIN_RETRY_S) as r:
-                second = answer(style, json.loads(r.read()))
+                second = translation(answer(style, json.loads(r.read())), sentence, src, tgt)
         except Exception as e:
             print(f"[stack] llmmt {src}->{tgt} second question failed ({why(e)})", flush=True)
         better = (foreign_latin(second, sentence) < foreign_latin(first, sentence)

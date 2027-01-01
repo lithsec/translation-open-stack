@@ -37,7 +37,7 @@ from concurrent.futures import Future
 import engines
 import licences
 from engines.base import AudioStream
-from engines.common import at_once, gpu_used_mb, split_sentences, voice_sentences, why
+from engines.common import at_once, gpu_used_mb, split_sentences, voice_sentences, why, wrong_script
 
 # The fallbacks: always loaded, and what serves a language whose configured
 # engine is not running.
@@ -302,7 +302,19 @@ class EngineSet:
         return self.engines["recognizer"][FALLBACK_RECOGNIZER]
 
     def transcribe(self, pcm16k, src="en", want_segments=False):
-        return self.recognizer_for(src).transcribe(pcm16k, src, want_segments=want_segments)
+        """What `src`'s recogniser hears. Text in letters that language is not written in (common.wrong_script) is not
+        used: Whisper hears the audio again, told the language, and if it writes them too, nothing was heard."""
+        eng, again = self.recognizer_for(src), self.engines["recognizer"][FALLBACK_RECOGNIZER]
+        heard = eng.transcribe(pcm16k, src, want_segments=want_segments)
+        if not wrong_script(heard[0] if want_segments else heard, src):
+            return heard
+        if eng is not again:
+            heard = again.transcribe(pcm16k, src, want_segments=want_segments)
+            if not wrong_script(heard[0] if want_segments else heard, src):
+                print(f"[stack] {eng.name} wrote {src} in another script: {again.name} heard it again", flush=True)
+                return heard
+        print(f"[stack] {src} heard in another script: dropped", flush=True)
+        return ("", []) if want_segments else ""
 
     def live_for(self, src):
         """The running live recogniser for `src` (engines/live_stt.py: `krama = true` in [km],

@@ -12,7 +12,7 @@ Part of the server (server/server.py is the entry point).
 import asyncio, json, os, time
 
 from engines.base import RATE, VAD_RATE
-from engines.common import SENTENCE_STOPS, ends_abbreviation, float_to_pcm16, log_tag, why
+from engines.common import ends_sentence, float_to_pcm16, log_tag, trim_piece, voice_sentences, why
 from lanes import MAX_PENDING_UTTERANCES, Lane, Piece, Utterance
 from translation_context import TranslationMemory
 from pipeline import (PASSTHROUGH_MIN_CONF, PASSTHROUGH_MIN_S, STREAM_PASS_MS, STREAM_MAX_WORDS,
@@ -347,17 +347,24 @@ def resume_point(spoken, words):
     return min(len(spoken), len(words))
 
 
-async def room_speak(pipe, room, lg, w, tr, end=" "):
+async def room_speak(pipe, room, lg, w, tr, end=" ", piece=False):
     """Send one piece of translation, text then speech, to everyone listening to lg (w): each sentence the
-    moment it is ready, in order. When its first audio was ready (perf_counter), or None."""
+    moment it is ready, in order. When its first audio was ready (perf_counter), or None. `piece`: of simultaneous
+    mode, whose clips follow one another within a sentence (trim_piece)."""
     out, first = Fanout(w), None
     try:
         await out.send(json.dumps({"type": "transcript", "delta": tr + end}))
     except Exception:
         return first
-    for fut in pipe.synthesise_futures(tr, lg, room.edition):
+    futures = list(pipe.synthesise_futures(tr, lg, room.edition))
+    said = voice_sentences(tr)             # what each clip says
+    if len(said) != len(futures):
+        said = [""] * (len(futures) - 1) + [tr]
+    for fut, text in zip(futures, said):
         try:
             audio = await asyncio.wrap_future(fut)
+            if piece and isinstance(audio, bytes) and len(audio) % 2 == 0:
+                audio = trim_piece(audio, text, RATE)
         except Exception as e:
             print(f"[stack] tts failed ({lg}): {why(e)}", flush=True)
             continue
@@ -403,8 +410,7 @@ def sentence_end(words):
     """How many of these words are whole sentences. An end at the last word does not count yet: a recogniser also
     puts a full stop where the audio it has so far stops, and takes it back when the speaker goes on."""
     for i in range(len(words) - 2, -1, -1):
-        w = words[i].rstrip("\"'\u201d\u2019\u00bb)]\u300d\u300f\uff09")
-        if w and w[-1] in SENTENCE_STOPS and not ends_abbreviation(w):
+        if ends_sentence(words[i]):
             return i + 1
     return 0
 
