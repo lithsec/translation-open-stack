@@ -69,6 +69,19 @@ def test_a_piece_does_not_end_on_a_word_that_leans_on_the_next():
     assert turn([]).piece(words) == 2                   # short, but the end of a sentence
 
 
+def test_a_piece_ends_at_a_sentence_end_and_not_inside_a_name():
+    def piece(text, following=""):
+        t = turn([])
+        t.following = following
+        words = text.split()
+        return " ".join(words[:t.piece([(w, [], 0) for w in words])])
+    assert piece("la casa era muy vieja. Nosotros siempre") == "la casa era muy vieja."
+    assert piece("la casa era vieja. Nosotros siempre vivimos cerca") == "la casa era vieja. Nosotros siempre vivimos cerca"
+    assert piece("ayer por la noche vino Ana", "Torres") == "ayer por la noche vino"
+    assert piece("ayer por la noche vino Ana T.", "Torres") == "ayer por la noche vino"
+    assert piece("ayer por la noche vino Ana", "con") == "ayer por la noche vino Ana"
+
+
 def test_a_sentence_the_speaker_has_not_ended_is_not_ended():
     target = [("Vimos", 0), ("casas", 1), ("muy", 1), ("viejas", 2), ("allí.", 3)]
     t = turn(target)

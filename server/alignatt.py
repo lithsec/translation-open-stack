@@ -28,10 +28,13 @@ MIN_WORDS = int(os.environ.get("LITHOS_ALIGNATT_MIN_WORDS") or 4)
 # ...and it does not end on a word that leans on the next one.
 LEANING = {lang: frozenset(words.split()) for lang, words in {
     "es": "el la los las lo un una unos unas al del a ante bajo con contra de desde en entre hacia hasta para por "
-          "según sin sobre y e o u ni que si pero porque cuando como mi tu su mis tus sus se no muy más",
+          "según sin sobre y e o u ni que si pero porque cuando como mi tu su mis tus sus se no muy más nunca ha han he "
+          "hemos había es son era eran está están fue ser este esta estos estas ese esa tal tan buen gran cada yo él ella "
+          "nos me te le les",
     "fr": "le la les un une des du au aux à de en dans par pour sur sous avec sans chez vers entre et ou ni mais "
           "que qui si car donc quand comme mon ma mes ton ta tes son sa ses notre votre leur leurs ce cet cette ces "
-          "ne se très plus",
+          "ne se très plus a ont ai avons avez est sont était étaient être tel telle tous toutes chaque bon bonne je tu il "
+          "elle on nous vous ils elles y",
 }.items()}
 DRAFT_TOKENS = 32           # a step: about 20 words ahead
 ANSWER_WAIT_S = 0.5         # for the attention, once the words are there
@@ -41,6 +44,7 @@ LONGEST_PER_WORD, LONGEST_SPARE = 2, 8
 
 PROMPT = ("<bos><|turn>user\n", "<turn|>\n<|turn>model\n<|channel>thought\n<channel|>")     # Gemma 4's, not thinking
 WORD = re.compile(r"\w")
+INITIAL = re.compile(r"[A-Z]\.")
 
 
 def instruction(a, b):
@@ -191,6 +195,7 @@ class AlignTurn:
         self.ids = []           # and their tokens: the model goes on from these, whatever it would write now
         self.asked_n = 0        # committed source words at the last call
         self.covered = []       # the source words, from the first to the last one a spoken word read
+        self.following = ""     # the word after those that may be spoken now
         self.failed = False     # from here to the end of the turn: whole sentences
 
     def step(self, committed):
@@ -242,16 +247,21 @@ class AlignTurn:
                     break
                 ends -= 1
             allowed.append((word, ids, reads))
+        self.following = words[len(allowed)][0] if len(words) > len(allowed) else ""
         return allowed
 
     def piece(self, words):
-        """How many of these words to speak now."""
+        """How many of these words to speak now: to the last sentence end, if fewer than MIN_WORDS follow it; not inside
+        a name (two capitals, or an initial)."""
         n, leaning = len(words), LEANING.get(self.lang, ())
-        while n and words[n - 1][0].lower() in leaning:
+        texts = [w for w, _, _ in words] + [self.following]
+        while n and (texts[n - 1].lower() in leaning or INITIAL.fullmatch(texts[n - 1])
+                     or (texts[n - 1][:1].isupper() and texts[n][:1].isupper() and texts[n - 1][-1].isalpha())):
             n -= 1
-        if n >= MIN_WORDS:
-            return n
-        return next((i for i in range(n, 0, -1) if ends_sentence(words[i - 1][0])), 0)
+        end = next((i for i in range(n, 0, -1) if ends_sentence(texts[i - 1]) and not INITIAL.fullmatch(texts[i - 1])), 0)
+        if end and n - end < MIN_WORDS:
+            return end
+        return n if n >= MIN_WORDS else 0
 
     def finish(self, sentence, whole=None):
         """The turn is over: the rest of the translation, whatever it reads."""
