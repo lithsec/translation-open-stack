@@ -52,6 +52,11 @@ Styles: "chat" (the shootout's prompt as one user message, temperature 0) and
 "milmmt" (MiLMMT's model-card completion prompt). One request per sentence,
 all of an utterance's sentences at once; vLLM batches them.
 
+Latin letters in Khmer and Lao: Gemma sometimes writes a word, or its end, in
+Latin letters there. An answer with Latin letters that are not in words of the
+source is asked for once more with a line about it, for LLMMT_LATIN_RETRY_S (3)
+seconds at most, and the answer with fewer of them is used. 0 turns it off.
+
 Context (?context=1, server/translation_context.py): as for Hy-MT2, the pieces
 before this one (at most two) and the newest translation into the target go
 ABOVE the instruction, marked as context only; the sentence to translate stays
@@ -75,6 +80,7 @@ llmmt from its translator lists (its next translator serves).
 """
 import json
 import os
+import re
 import threading
 import time
 import urllib.error
@@ -95,6 +101,11 @@ NAMES = {
 }
 TIMEOUT_S = 30
 HEALTH_EVERY_S = 30
+# Languages whose own script is not Latin and into which Gemma now and then writes a word, or half of one, in Latin
+# letters: such an answer is asked for once more, for at most LATIN_RETRY_S (chat servers only).
+OWN_SCRIPT = {"km", "lo"}
+LATIN_RETRY_S = float(os.environ.get("LLMMT_LATIN_RETRY_S") or 3)
+LATIN = re.compile(r"[A-Za-z\u00c0-\u024f]+")
 HEALTH_TIMEOUT_S = 2
 
 
@@ -141,6 +152,12 @@ def _context(context, tgt):
     return pieces, previous
 
 
+def foreign_latin(text, source):
+    """The Latin letters in `text` that are in words its source does not have (names and acronyms it has may stay)."""
+    known = {w.casefold() for w in LATIN.findall(source)}
+    return sum(len(w) for w in LATIN.findall(text) if w.casefold() not in known)
+
+
 def _pack(context):
     """The connection's prompt pack (server/gathering.py), or None."""
     return (context or {}).get("setting")
@@ -161,7 +178,7 @@ def context_head(context, src, tgt):
     return head + (CONTEXT_TRANSLATION.format(b=b, translation=previous) if previous else "")
 
 
-def request(style, model, sentence, src, tgt, context=None):
+def request(style, model, sentence, src, tgt, context=None, own_script=False):
     """(path, body) for one sentence. `context` as in engines/base.py; None
     gives exactly the prompt the engine has always sent."""
     a, b = NAMES.get(src, src), NAMES.get(tgt, tgt)
@@ -176,6 +193,9 @@ def request(style, model, sentence, src, tgt, context=None):
         head += CONTEXT_PIECES.format(a=a, pieces="\n".join(pieces))
     if previous:
         head += CONTEXT_TRANSLATION.format(b=b, translation=previous)
+    if own_script:     # the second question of LlmMT.call
+        head += (f"Write every word in {b} letters. Latin letters are only for names and abbreviations that are "
+                 f"written with them in the {a} text.\n\n")
     pack = _pack(context)
     if pack and pack["prompt"]:   # the pack's own instruction, {text} last (gathering.make_pack checks it)
         text = head + pack["prompt"].replace("{src}", a).replace("{tgt}", b).replace("{text}", sentence.strip())
@@ -315,7 +335,29 @@ class LlmMT(Translator):
         req = urllib.request.Request(url + path, data=json.dumps(body).encode(),
                                      headers={"content-type": "application/json"})
         with urllib.request.urlopen(req, timeout=TIMEOUT_S) as r:
-            return answer(style, json.loads(r.read()))
+            first = answer(style, json.loads(r.read()))
+        if style != "chat" or tgt not in OWN_SCRIPT or LATIN_RETRY_S <= 0 or not foreign_latin(first, sentence):
+            return first
+        return self.in_own_script(first, server, sentence, src, tgt, context)
+
+    def in_own_script(self, first, server, sentence, src, tgt, context):
+        """`first` has Latin letters its source does not: the answer to asking once more, if that has fewer of them
+        and is about as long; else `first`. Whatever goes wrong here costs LATIN_RETRY_S and nothing else."""
+        style, url, model = server
+        path, body = request(style, model, sentence, src, tgt, context, own_script=True)
+        req = urllib.request.Request(url + path, data=json.dumps(body).encode(),
+                                     headers={"content-type": "application/json"})
+        second = ""
+        try:
+            with urllib.request.urlopen(req, timeout=LATIN_RETRY_S) as r:
+                second = answer(style, json.loads(r.read()))
+        except Exception as e:
+            print(f"[stack] llmmt {src}->{tgt} second question failed ({why(e)})", flush=True)
+        better = (foreign_latin(second, sentence) < foreign_latin(first, sentence)
+                  and len(first) / 2 <= len(second) <= len(first) * 2)
+        print(f"[stack] llmmt {src}->{tgt} wrote Latin letters: asked again, {'better' if better else 'kept the first'}",
+              flush=True)
+        return second if better else first
 
     def ask(self, src, tgt, prompt):
         """One prompt, as is, to the chat server src -> tgt goes to (simultaneous mode's agree policy,

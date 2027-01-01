@@ -12,6 +12,12 @@ import pytest
 import agree
 
 
+@pytest.fixture(autouse=True)
+def word_by_word(monkeypatch):
+    """Most of these tests follow single words; how many are spoken at a time has tests of its own."""
+    monkeypatch.setattr(agree, "AGREE_MIN_WORDS", 1)
+
+
 def scripted(*answers):
     """ask() that returns these translations in turn, and records the prompts."""
     it, seen = iter(answers), []
@@ -355,3 +361,67 @@ def test_gemma_stopping_in_mid_turn_costs_no_words(srv, monkeypatch):
     monkeypatch.setattr(pipe, "ask", ask)
     said = play(srv, monkeypatch, pipe, ["es"], turns, gap=0.01)
     assert text(said, "es") == " ".join(turns).upper() and pipe.asked <= 7       # none in the turns after
+
+
+# ------------------------------------------------------------ how much is spoken at a time
+
+def spoken_pieces(answers, finish=None, lang="Spanish", each=1, minimum=4):
+    agree.AGREE_MIN_WORDS = minimum                # put back by word_by_word
+    t = agree.AgreeTurn(scripted(*answers, *([finish] if finish is not None else [])), "English", lang)
+    out = [t.step(["w"] * each * (n + 1)) for n in range(len(answers))]
+    return t, out
+
+
+def test_a_few_words_wait_for_more():
+    t, out = spoken_pieces(["cuando", "cuando viven", "cuando viven juntos", "cuando viven juntos aprenden mucho",
+                            "cuando viven juntos aprenden mucho más"])
+    assert out == ["", "", "", "", "cuando viven juntos aprenden mucho"]
+    assert " ".join(t.spoken) == out[-1]
+
+
+def test_a_sentences_end_does_not_wait():
+    assert spoken_pieces(["Muy bien. Vamos", "Muy bien. Vamos ahora"])[1] == ["", "Muy bien."]
+    assert spoken_pieces(["El Dr. Pérez", "El Dr. Pérez"])[1] == ["", ""]            # an abbreviation is not one
+
+
+@pytest.mark.parametrize("lang, text, cut", [
+    ("Spanish", "todos nosotros vamos juntos a la", 4), ("French", "nous allons tous ensemble dans les", 4),
+    ("Portuguese", "nós todos vamos juntos para a", 4), ("Italian", "noi andiamo tutti insieme con gli", 4),
+    ("Romanian", "noi mergem toți împreună la", 4), ("Spanish", "vamos juntos a la", 0), ("Russian", "мы все идём и", 4)])
+def test_a_piece_does_not_end_on_a_word_that_leans_on_the_next(lang, text, cut):
+    assert spoken_pieces([text, text], lang=lang)[1] == ["", " ".join(text.split()[:cut])]
+
+
+def test_the_cap_speaks_few_words_too():
+    n = agree.AGREE_MAX_PENDING
+    _, out = spoken_pieces(["Hola", "Hola", "Hola a"], each=(n + 3) // 3)
+    assert out == ["", "", "Hola"]                 # forced; the "a" still waits for its noun
+    _, out = spoken_pieces(["de", "de la"], each=n)
+    assert out == ["", "de la"]                    # nothing else there is to say
+
+
+def test_chinese_has_no_spaces_to_count():
+    assert spoken_pieces(["我们今天一起学习新的东西", "我们今天一起学习新的东西"], lang="Chinese")[1][1]
+    assert not spoken_pieces(["我们", "我们"], lang="Chinese")[1][1]
+
+
+def test_what_waits_is_said_at_the_end():
+    t, out = spoken_pieces(["uno dos tres cuatro", "uno dos tres cuatro cinco", "uno dos tres cuatro cinco seis"],
+                           "cinco seis siete.")
+    assert out == ["", "uno dos tres cuatro", ""]                # "cinco" is agreed, and waits
+    assert t.finish("...", None) == "cinco seis siete."
+    t, out = spoken_pieces(["uno dos", "uno dos tres"])
+    assert out == ["", ""] and t.finish("one two three", lambda s: "uno dos tres") == "uno dos tres"
+    # ...also when the last call fails
+    t, out = spoken_pieces(["uno dos tres cuatro", "uno dos tres cuatro cinco", "uno dos tres cuatro cinco seis"],
+                           OSError("down"))
+    assert t.finish("w w w x", lambda s: f"<{s}>") == "cinco seis <x>"
+
+
+@pytest.mark.parametrize("minimum", [2, 4, 7])
+@pytest.mark.parametrize("slow", [0, 0.01, 0.05])
+def test_every_word_once_however_many_at_a_time(srv, monkeypatch, minimum, slow):
+    monkeypatch.setattr(agree, "AGREE_MIN_WORDS", minimum)
+    turns = turns_of(4, 14)
+    said = play(srv, monkeypatch, Echo(slow=slow), ["es"], turns)
+    assert text(said, "es") == " ".join(turns).upper()

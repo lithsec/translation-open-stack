@@ -22,10 +22,15 @@
 # beside the rounding. Gemma takes GEMMA_GB, as vLLM's share GEMMA_GB / total:
 #   w4   32: 23.5 that is not cache (weights 19.8, the rest for running) and 8 or more of cache. One request of
 #        8192 tokens, the longest allowed, needs 5-7; a sentence takes a few hundred, so some 30 fit at once.
-#   fp8  44: 12 more of weights (31.7), the same cache. Less than 42 would not hold the longest request.
+#   fp8  49 where there is room, 44 at least: 12 more of weights (31.7), and 36 in all that is not cache. The
+#        choice of weights and card goes by the 44; what the card has beyond that, up to 49, is more cache: more
+#        sentences at once. Its cache is given to vLLM as a size (--kv-cache-memory-bytes), not left to be measured:
+#        vLLM counts as its own what the stack loads meanwhile, and a first start on a 96 GB card (January 2027)
+#        found too little left for one request, where the second, with the stack loaded, had 8.4 and needed about 5.
 # Sizes are nvidia-smi's MiB / 1024, rounded down: a 96 GB card is 95 here, an H100 NVL 93, an 80 GB card 79 or 80.
 # One GPU: total >= stack + Gemma + 2, so w4 on 80 GB (45 + 32 + 2 = 79), and with the 7B on 96 GB (53 + 32 + 2 = 87).
-# fp8 (45 + 44 + 2 = 91, with the 7B 99) needs less when it replaces Hy-MT2 (HYMT, below).
+# fp8 (45 + 44 + 2 = 91, with the 7B 99) needs less when it replaces Hy-MT2 (HYMT, below): then it has its 49 on an
+# H100 NVL (37 + 49 + 4 = 90 of 93), and with the 7B 46 on a 96 GB card (45 + 46 + 4 = 95) and 44 on the NVL.
 # Several GPUs: Gemma goes on the last one, if it has GEMMA_GB + 4 (+ 16 with STACK_PROFILE=cuda-2gpu, which puts
 # recognition and the voices there).
 #
@@ -94,6 +99,7 @@ GEMMA_QUANT="${GEMMA_QUANT:-w4}"
 GEMMA_MAX_LEN="${GEMMA_MAX_LEN:-8192}"
 GEMMA_MODEL="google/gemma-4-31B-it-qat-w4a16-ct"   # the id languages.toml's lines name, whatever the weights
 SPARE_GB=2
+FP8_GB=49 FP8_LEAST_GB=44 FP8_NOT_CACHE_GB=36
 AUTO_FP8_SPARE_GB=4
 MILMMT_MODEL="xiaomi-research/MiLMMT-46-12B-v1.0"
 serves() { [[ ",${LANGS:-$1},${SRCS:-$1}," == *",$1,"* ]]; }      # all 25 when neither is set
@@ -122,15 +128,17 @@ room() {      # GB [SPARE]
   if [ "$n" -ge 2 ] && [ "${GB[$((n - 1))]}" -ge $(($1 + 4 + shared)) ]; then echo $((n - 1))
   elif [ "$n" -ge 1 ] && [ "${GB[0]}" -ge $((STACK_GB + $1 + ${2:-$SPARE_GB})) ]; then echo 0; fi
 }
-with_hymt=$STACK_GB
+with_hymt=$STACK_GB SPARE=$SPARE_GB grow=0
 # fp8 takes Hy-MT2's place, unless HYMT=1.
 case "$GEMMA_QUANT" in auto|fp8) [ "$HYMT" != auto ] || STACK_GB=$((STACK_GB - HYMT_GB)) ;; esac
 if [ "$GEMMA_QUANT" = auto ]; then
-  if [ -n "$(room "${GEMMA_GB:-44}" "$AUTO_FP8_SPARE_GB")" ]; then GEMMA_QUANT=fp8; else GEMMA_QUANT=w4 STACK_GB=$with_hymt; fi
+  if [ -n "$(room "${GEMMA_GB:-$FP8_LEAST_GB}" "$AUTO_FP8_SPARE_GB")" ]; then GEMMA_QUANT=fp8 SPARE=$AUTO_FP8_SPARE_GB; else GEMMA_QUANT=w4 STACK_GB=$with_hymt; fi
 fi
 case "$GEMMA_QUANT" in
   w4)  GEMMA_WEIGHTS=$GEMMA_MODEL; GEMMA_GB="${GEMMA_GB:-32}" LEAST_GB=28 ;;
-  fp8) GEMMA_WEIGHTS="RedHatAI/gemma-4-31B-it-FP8-dynamic"; GEMMA_GB="${GEMMA_GB:-44}" LEAST_GB=40 ;;
+  fp8) GEMMA_WEIGHTS="RedHatAI/gemma-4-31B-it-FP8-dynamic" LEAST_GB=40
+       [ -n "${GEMMA_GB:-}" ] || grow=1
+       GEMMA_GB="${GEMMA_GB:-$FP8_LEAST_GB}" ;;
   *) echo "== llmmt: GEMMA_QUANT must be w4 or fp8, or auto (got '$GEMMA_QUANT')"; exit 1 ;;
 esac
 # A pod that serves others' volumes starts unattended: a forced Gemma still has to fit there.
@@ -161,9 +169,18 @@ if [ "${EDITION:-nonprofit}" = commercial ]; then
   if [ "${#models[@]}" -eq 0 ]; then echo "== llmmt: nothing to start in commercial"; exit 0; fi
 fi
 total=${GB[$gpu]:-96}
+if [ "$grow" = 1 ]; then       # fp8 takes what the card has left, from its least to FP8_GB
+  if [ "$gpu" -ge 1 ]; then beside=20; else beside=$((STACK_GB + SPARE)); fi     # cuda-2gpu's 16 + 4, as in room()
+  left=$((total - beside))
+  [ "$left" -le "$FP8_GB" ] || left=$FP8_GB
+  [ "$left" -le "$GEMMA_GB" ] || GEMMA_GB=$left
+fi
 # vLLM's share of the card: GEMMA_GB of it, or most of a card of its own.
 if [ "${#GB[@]}" -ge 2 ] && [ "${STACK_PROFILE:-}" != cuda-2gpu ]; then util=$([ "${#models[@]}" -ge 2 ] && echo 0.42 || echo 0.85)
 else util=$(awk -v g="$GEMMA_GB" -v t="$total" 'BEGIN { printf "%.2f", g / t }'); fi
+if [ "$GEMMA_QUANT" = fp8 ] && [ "$util" = 0.85 ]; then util=0.92; fi      # a 48 GB card of its own: 44 of it
+# cache_of SHARE: the bytes of cache fp8 is told to take at that share; nothing (vLLM measures) for a share too small.
+cache_of() { awk -v s="$1" -v t="$total" -v o="$FP8_NOT_CACHE_GB" 'BEGIN { c = s * t - o; if (c >= 6) printf "%.0f", c * 1024 * 1024 * 1024 }'; }
 echo "== llmmt: ${models[*]} on GPU $gpu (${total} GB, vLLM share $util); Gemma weights $GEMMA_QUANT; log $LLMMT_LOG"
 [ "${LLMMT_DRY_RUN:-0}" = 1 ] && exit 0
 # From here, its download included: without Hy-MT2 the server's /health waits for it (server.py, GemmaWait).
@@ -171,9 +188,13 @@ case " ${models[*]} " in *" gemma "*) state starting ;; esac
 
 # vllm_serve SHARE MAX_LEN: what both starts run, in the background. Its log is this start's alone.
 vllm_serve() {
+  local fixed=()
+  if [ "$port" = 8101 ] && [ "$GEMMA_QUANT" = fp8 ]; then
+    local cache; cache="$(cache_of "$1")"; [ -z "$cache" ] || fixed=(--kv-cache-memory-bytes "$cache")
+  fi
   nohup "${OWN_GROUP[@]}" vllm serve "$serve" ${rev:+--revision "$rev" --tokenizer-revision "$rev"} \
     --port "$port" --host 127.0.0.1 --gpu-memory-utilization "$1" \
-    --max-model-len "$2" --enable-prefix-caching \
+    --max-model-len "$2" ${fixed[@]+"${fixed[@]}"} --enable-prefix-caching \
     --no-enable-log-requests --no-enable-log-outputs --no-log-error-stack ${names[@]+"${names[@]}"} > "$log" 2>&1 < /dev/null &
 }
 stack_loaded() { curl -s -o /dev/null -m 5 http://127.0.0.1:8790/health; }     # any answer: it may be 503, waiting for us
@@ -201,8 +222,8 @@ look_after() {
     done
     end_group "$pid"
     if [ -n "$up" ] && [ $((SECONDS - up)) -ge 300 ]; then tries=0; else tries=$((tries + 1)); fi
-    # Only these words of its log: a crash can quote what it was translating.
-    why="$(grep -oE 'Free memory on device \([^)]*\)( on startup)? is less than desired|CUDA out of memory|No available memory for the cache blocks|larger than the available KV cache memory' "$log" | tail -n 1 || true)"
+    # Only these words and sizes of its log: a crash can quote what it was translating.
+    why="$(grep -oE 'Free memory on device \([^)]*\)( on startup)? is less than desired|CUDA out of memory|No available memory for the cache blocks|(\(?[0-9.]+ GiB KV cache is needed, which is )?larger than the available KV cache memory( \([0-9.]+ GiB\))?' "$log" | tail -n 1 || true)"
     echo "== $(date -u +%T) $model stopped (${why:-see $log}), $tries of ${LLMMT_TRIES:-4}"
     if [ "$tries" -ge "${LLMMT_TRIES:-4}" ]; then
       [ "$HYMT" != 0 ] || echo "== without Hy-MT2 and Gemma, MADLAD translates every language: HYMT=1 at the next start brings Hy-MT2 back"

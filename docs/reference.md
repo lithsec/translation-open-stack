@@ -39,7 +39,7 @@ environment (RunPod).
 | `SRCS` | all 25 | Languages people may speak. |
 | `EDITION` | `nonprofit` | `nonprofit`, `commercial` or `both` ([licences.md §2](licences.md#2-editions-what-edition-changes); `both`: each connection is translated and voiced by its token's edition, [user guide](user-guide.md#one-server-for-both-editions)). |
 | `COMMERCIAL_ALLOW_UNCLEAR` | unset | `1` = admit every ❓ item in commercial at once, with a loud warning at start-up and in `check`. Prefer `[licence_review]`. |
-| `LLMMT` | `auto` | RunPod start (`scripts/start-llmmt.sh`): `auto` = start Gemma 4 31B in vLLM on :8101 when a GPU has room beside the stack (one card of 80 GB+, or 96 GB+ with `OMNI_LARGE=1`; or the last of several cards); `gemma`, `milmmt` or `gemma,milmmt` = those without the check; `0` = none. With `EDITION=commercial`, Gemma only: `milmmt` is skipped (MiLMMT-46 is under the Gemma terms, left out of commercial). Also `LLMMT_LOG` (`/workspace/logs/<pod id>/llmmt.log` on RunPod), `VLLM_VENV` (`/opt/vllm-venv` in the image, else `/workspace/vllm-venv`), `GEMMA_GB` (`32`; `44` with fp8), `GEMMA_MAX_LEN` (`8192` tokens, the longest request with its answer: a prompt pack may be 32,000 characters). With `STACK_UNTRUSTED_VOLUME=1` or `STACK_DOWNLOAD=1`, a vLLM that dies or is not up after `LLMMT_START_S` (`1200`) seconds is started again, `LLMMT_TRIES` (`4`) times in all, with the memory that is free; `GET /status` says how it went ([protocol](dev/protocol.md#connect)). |
+| `LLMMT` | `auto` | RunPod start (`scripts/start-llmmt.sh`): `auto` = start Gemma 4 31B in vLLM on :8101 when a GPU has room beside the stack (one card of 80 GB+, or 96 GB+ with `OMNI_LARGE=1`; or the last of several cards); `gemma`, `milmmt` or `gemma,milmmt` = those without the check; `0` = none. With `EDITION=commercial`, Gemma only: `milmmt` is skipped (MiLMMT-46 is under the Gemma terms, left out of commercial). Also `LLMMT_LOG` (`/workspace/logs/<pod id>/llmmt.log` on RunPod), `VLLM_VENV` (`/opt/vllm-venv` in the image, else `/workspace/vllm-venv`), `GEMMA_GB` (`32`; with fp8 `49`, or what the card has left down to `44`), `GEMMA_MAX_LEN` (`8192` tokens, the longest request with its answer: a prompt pack may be 32,000 characters). With `STACK_UNTRUSTED_VOLUME=1` or `STACK_DOWNLOAD=1`, a vLLM that dies or is not up after `LLMMT_START_S` (`1200`) seconds is started again, `LLMMT_TRIES` (`4`) times in all, with the memory that is free; `GET /status` says how it went ([protocol](dev/protocol.md#connect)). |
 | `GEMMA_QUANT` | `w4` | Gemma 4's weights: `w4` (4-bit), `fp8` (8-bit, [below](#translators-per-direction)), or `auto`: fp8 where it has room and 4 GB stay free, else w4, else none. |
 | `HYMT` | `auto` | Hy-MT2: `auto` = loaded, except when the RunPod start chooses Gemma's 8-bit weights: then Gemma takes its directions, into and out of each language, MADLAD stands in until Gemma answers and when it stops, and about 8 GB of GPU memory is free for Gemma. `1` = always loaded; `0` = never. Without it `/health` waits for the Gemma this start is starting, `STACK_GEMMA_WAIT_S` (`600`) seconds at most. |
 | `LLMMT_HEALTH` | `1` | `0` = don't check the `llmmt` servers; treat every one as up. |
@@ -149,6 +149,8 @@ package, and then every Hugging Face download fails.
 | `LITHOS_STREAM_REST` | `clause` | In an `agree` room, what the directions that cannot agree do, and all of them while Gemma does not answer: `clause`, or `sentence` = wait for the end of a sentence or of the turn. Each language waits alone. |
 | `LITHOS_CONTEXT` | `0` | `1` = clients that do not send `?context=` get the previous pieces as context; `?context=0` still turns it off. |
 | `LITHOS_AGREE_MAX_PENDING` | `10` | Agree: past this many untranslated words, the latest translation is spoken whole. |
+| `LITHOS_AGREE_MIN_WORDS` | `4` | Agree: agreed words wait until there are this many, or a sentence ends, and a piece does not end on an article, preposition or conjunction (es fr pt it ro). `1` = speak each at once, wherever that ends. |
+| `LLMMT_LATIN_RETRY_S` | `3` | A Khmer or Lao translation by a chat server (Gemma) with Latin letters its source does not have is asked for once more, for this many seconds at most; `0` = never. |
 | `LITHOS_AGREE_MAX_CALLS` | `8` | Agree: translation calls per turn before it waits for the end. |
 | `LITHOS_MT_BEAM` | `4` | MADLAD beam size. |
 | `LITHOS_TTS_WORKERS` | `8` | Voice synthesis threads. |
@@ -246,7 +248,7 @@ vllm serve xiaomi-research/MiLMMT-46-12B-v1.0 --port 8102 ...
 ~32 GB of weights) instead of the 4-bit build. On a private domain test it scored as full precision did, and out of English
 into Khmer far above 4-bit (major errors 7% against 43%; Hy-MT2 11%); elsewhere the three were close
 (`eval/2026-12-gemma-precision-domain`). So Khmer names `llmmt_weights = "fp8"`: the stack reads from the server's
-`/v1/models` which build it serves, and translates into Khmer with Hy-MT2 unless it is this one. It takes 44 GB, and
+`/v1/models` which build it serves, and translates into Khmer with Hy-MT2 unless it is this one. It takes 49 GB (44 at least), and
 Hy-MT2 is then not loaded (`HYMT`): beside the other 37 GB of the stack it fits an H100 NVL (94 GB) or a 96 GB card, also
 with Omnilingual's 7B, or a GPU of its own of 48 GB, not one 80 GB card. By hand, serve it under both ids:
 

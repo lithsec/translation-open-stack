@@ -3,7 +3,7 @@
 Simultaneous mode's default speaks a turn clause by clause: the committed words are cut at a sentence end, a comma
 after STREAM_COMMA_WORDS, or STREAM_MAX_WORDS, and each piece is translated on its own. Agree lets the translator
 decide instead. At each pass that commits new words, Gemma translates the whole turn so far; only the words two
-successive translations agree on, beyond what is already spoken, are spoken. A word is never taken back. When the
+successive translations agree on, beyond what is already spoken, are spoken, a few at a time (AGREE_MIN_WORDS). A word is never taken back. When the
 turn ends, one call completes the translation given what was spoken.
 
 Measured on recorded streaming recognition, en<->es and en<->fr (eval/2026-10-llm-commit-policy): with MAI's
@@ -18,7 +18,7 @@ AGREE_TARGETS / AGREE_SOURCES_TO_EN: the others in the room keep the clause rule
 """
 import os
 
-from engines.common import why
+from engines.common import SENTENCE_STOPS, ends_abbreviation, why
 
 # Out of English: targets whose translation settles from the start before the sentence ends (lithos-server
 # src/agree.ts AGREE_TARGETS; es and fr measured live here, eval/2026-10-agree-live). Not the verb-late targets
@@ -32,6 +32,22 @@ AGREE_SOURCES_TO_EN = frozenset({"es", "fr"})
 # More untranslated words than this and the latest translation is spoken whole, agreed or not: without it a turn of
 # irregular pauses could hold 13-17 s of speech (the eval's slowest tenth).
 AGREE_MAX_PENDING = int(os.environ.get("LITHOS_AGREE_MAX_PENDING", 10))
+# Agreed words wait until there are this many to speak (each piece is a voice clip of its own), unless they end a
+# sentence. 1: each is spoken as soon as it is agreed, wherever that leaves the piece's end.
+AGREE_MIN_WORDS = int(os.environ.get("LITHOS_AGREE_MIN_WORDS") or 4)
+# ...and a piece does not end on one of these, by the target's name as the prompts give it.
+DANGLING = {name: frozenset(words.split()) for name, words in {
+    "Spanish": "el la los las lo un una unos unas al del a ante bajo con contra de desde en entre hacia hasta para por "
+               "según sin sobre y e o u ni que si pero porque cuando como mi tu su mis tus sus",
+    "French": "le la les un une des du au aux à de en dans par pour sur sous avec sans chez vers entre et ou ni mais "
+              "que qui si car donc quand comme mon ma mes ton ta tes son sa ses notre votre leur leurs ce cet cette ces",
+    "Portuguese": "o a os as um uma uns umas ao aos à às do da dos das no na nos nas de em com para por pelo pela "
+                  "pelos pelas sem sobre até entre e ou nem que se mas porque quando como meu minha seu sua seus suas",
+    "Italian": "il lo la i gli le un uno una al allo alla ai agli alle del dello della dei degli delle nel nello nella "
+               "nei negli nelle dal dalla sul sulla di a da in con su per tra fra e ed o né che se ma perché quando come",
+    "Romanian": "un o niște al a ai ale cel cea cei cele de la în din pe cu fără pentru prin spre sub despre până între "
+                "și sau ori nici că să dacă dar iar când ca cum",
+}.items()}
 # Translation calls a turn may make before it waits for the end (one at the end is always made).
 AGREE_MAX_CALLS = int(os.environ.get("LITHOS_AGREE_MAX_CALLS", 8))
 
@@ -51,6 +67,30 @@ def lcp(a, b):
             break
         n += 1
     return n
+
+
+def size(words):
+    """How many words these are. Chinese has no spaces: two of its characters count as one."""
+    return sum(max(1, sum("\u3400" <= c <= "\u9fff" for c in w) // 2) for w in words)
+
+
+def piece(words, b, forced=False):
+    """How many of these agreed words into `b` to speak now: AGREE_MIN_WORDS or more, without words at the end that
+    lean on the next one; else up to a sentence's end; else none. `forced`: as many as there are, but for those."""
+    if AGREE_MIN_WORDS <= 1:
+        return len(words)
+    n, leaning = len(words), DANGLING.get(b, ())
+    while n and words[n - 1].lower() in leaning:
+        n -= 1
+    if forced:
+        return n or len(words)
+    if size(words[:n]) >= AGREE_MIN_WORDS:
+        return n
+    for i in range(n, 0, -1):
+        w = words[i - 1].rstrip("\"'\u201d\u2019\u00bb)]\u300d\u300f\uff09")
+        if w and w[-1] in SENTENCE_STOPS and not ends_abbreviation(w):
+            return i
+    return 0
 
 
 def prefix_prompt(a, b, so_far):
@@ -98,12 +138,16 @@ class AgreeTurn:
             return ""
         prev, self.last, self.last_of = self.last, tr, list(committed)
         upto = lcp(tr, prev)
-        if len(committed) - self.covered_n > AGREE_MAX_PENDING:
+        forced = len(committed) - self.covered_n > AGREE_MAX_PENDING
+        if forced:
             upto = len(tr)     # too much waiting: speak the latest translation
         # Only a continuation of what was spoken: a translation that rewrites the spoken start waits.
         if lcp(tr, self.spoken) < len(self.spoken) or upto <= len(self.spoken):
             return ""
         out = tr[len(self.spoken):upto]
+        out = out[:piece(out, self.b, forced)]      # the rest is not spoken: a later step, or the end, says it
+        if not out:
+            return ""
         self.spoken += out
         self.covered_n, self.covered = len(committed), list(committed)
         return " ".join(out)
