@@ -167,10 +167,10 @@ def parse_request(q, pipe, setting_claim=None):
     if room is not None and not ROOM_ID_RE.fullmatch(room):
         raise BadRequest("room must be 1-64 letters, digits, '-' or '_'")
 
-    # Simultaneous mode's commit policy (?stream=1 rooms): "clause" (the default), "sentence" or "agree" (agree.py).
+    # Simultaneous mode's commit policy (?stream=1 rooms): "clause" (the default), "sentence", "guarded" or "agree" (agree.py).
     policy = arg("policy") or STREAM_POLICY
     if policy not in STREAM_POLICIES:
-        raise BadRequest(f"policy {clean(policy, 24)!r} is not understood; use clause, sentence or agree")
+        raise BadRequest(f"policy {clean(policy, 24)!r} is not understood; use clause, sentence, guarded or agree")
 
     # The prompt pack (gathering.py): the token's "setting" claim, else ?setting= naming an open one. Refused:
     # an unknown or closed pack, or a ?setting= that differs from the claim.

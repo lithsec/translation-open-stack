@@ -173,7 +173,8 @@ class Recognizer(Engine):
     def transcribe(self, pcm16k, lang, want_segments=False):
         """Text heard in 16 kHz float32 audio; with want_segments, (text,
         [(segment_text, end_s), ...]) for streaming-mode buffer trimming ([]
-        if the engine has no segment times). Return "" for non-speech: the
+        if the engine has no segment times). want_segments="words" (the policy
+        "guarded") may add a third item to each: its words' (start_s, end_s). Return "" for non-speech: the
         caller treats empty text as nothing said. Filter noise with
         engines.common.is_nonspeech() as Whisper and Omnilingual do."""
         raise NotImplementedError

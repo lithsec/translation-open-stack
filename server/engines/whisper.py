@@ -20,6 +20,19 @@ from engines.common import is_nonspeech, content_units, ct2_device, SHORT_NOISE_
 SEG_STATS = bool(os.environ.get("LITHOS_SEG_STATS"))
 
 
+def word_times(segment):
+    """(start, end) for each word of a segment's text as split() gives them, or None for each when they do not match
+    (Whisper's words begin with a space; what has none belongs to the one before)."""
+    times = []
+    for w in segment.words or []:
+        if times and not w.word.startswith(" "):
+            times[-1] = times[-1][0], w.end
+        else:
+            times.append((w.start, w.end))
+    n = len(segment.text.split())
+    return times if len(times) == n else [None] * n
+
+
 @register
 class Whisper(Recognizer):
     name = "whisper"
@@ -93,7 +106,8 @@ class Whisper(Recognizer):
         # never digitally silent, and whisper fills hum it cannot parse with
         # CONFIDENT sign-offs from captioned video ("Thank you") that
         # no_speech_threshold never catches.
-        opts = dict(beam_size=1, condition_on_previous_text=False,
+        # want_segments="words": each segment also brings its words' times (about 10% more time for a pass).
+        opts = dict(beam_size=1, condition_on_previous_text=False, word_timestamps=want_segments == "words",
                     no_speech_threshold=0.6, temperature=0,
                     vad_filter=True,
                     vad_parameters=dict(min_silence_duration_ms=300))
@@ -131,6 +145,7 @@ class Whisper(Recognizer):
                 print(f"[stack] dropped short noise (p={no_speech:.2f}): "
                       f"{len(sg.text.strip())} chars", flush=True)
                 continue
-            kept.append((sg.text.strip(), float(getattr(sg, "end", 0.0))))
-        text = " ".join(t for t, _ in kept).strip()
+            kept.append((sg.text.strip(), float(getattr(sg, "end", 0.0)))
+                        + ((word_times(sg),) if want_segments == "words" else ()))
+        text = " ".join(k[0] for k in kept).strip()
         return (text, kept) if want_segments else text
