@@ -22,6 +22,11 @@
 # stock PyTorch image the Python packages are reinstalled each boot (~3 min);
 # the stack's own image (Dockerfile) has them baked in and skips that. Models
 # stay on the volume either way.
+#
+# Several pods may run from one volume at once (docs/user-guide.md, "Several pods on one volume"): each
+# logs to /workspace/logs/<pod id>/ (this script's output too: /workspace/stack.log, which the start command
+# above names, then only says where), and what is built or downloaded once is built by one pod while the
+# others wait (scripts/volume.sh).
 set -euo pipefail
 # RunPod's PyTorch image sets HF_HUB_ENABLE_HF_TRANSFER=1 without the hf_transfer package,
 # and then EVERY Hugging Face download fails ("hf_transfer ... not available"). That quietly
@@ -32,17 +37,33 @@ SCRIPTS="$(cd "$DIR/.." && pwd)"               # scripts
 ROOT="$(cd "$DIR/../.." && pwd)"               # the repository (/workspace/translation-open-stack)
 # shellcheck source=../profile-env.sh
 . "$SCRIPTS/profile-env.sh"                    # STACK_PROFILE's [env] defaults
-STACK_SIGNING_KEY="${STACK_SIGNING_KEY:-$(cat /workspace/.stack-signing-key 2>/dev/null || true)}"
-STACK_TOKEN="${STACK_TOKEN:-$(cat /workspace/.stack-token 2>/dev/null || true)}"
+# shellcheck source=../volume.sh
+. "$SCRIPTS/volume.sh"                         # W, LOG_DIR, vlock
+# The start command sends every pod's output to the one $W/stack.log, and each pod that starts empties it.
+# So leave a pointer there and go on in this pod's own file.
+if [ "$LOG_DIR" != "$W" ] && python3 -c 'import os, sys; sys.exit(not os.path.samestat(os.fstat(1), os.stat(sys.argv[1])))' \
+     "$W/stack.log" 2>/dev/null && { : > "$LOG_DIR/stack.log"; } 2>/dev/null; then
+  echo "== $(date -u) pod $RUNPOD_POD_ID logs to $LOG_DIR/stack.log" >> "$W/stack.log"
+  exec > "$LOG_DIR/stack.log" 2>&1
+fi
+prune_logs
+STACK_SIGNING_KEY="${STACK_SIGNING_KEY:-$(cat "$W/.stack-signing-key" 2>/dev/null || true)}"
+STACK_TOKEN="${STACK_TOKEN:-$(cat "$W/.stack-token" 2>/dev/null || true)}"
 # No credential at all: make a random token once, keep it on the volume, and
 # print it here (the pod's log, which only its owner sees). The RunPod template
 # relies on this so a deploy needs no setup; the stack is never open.
 if [ -z "$STACK_SIGNING_KEY" ] && [ -z "$STACK_TOKEN" ]; then
-  if [ -n "${RUNPOD_POD_ID:-}" ] && [ -d /workspace ]; then
-    STACK_TOKEN=$(python3 -c "import secrets; print(secrets.token_hex(32))")
-    (umask 077; printf '%s\n' "$STACK_TOKEN" > /workspace/.stack-token)
-    echo "== no STACK_TOKEN set: made one, saved in /workspace/.stack-token (it's reused on every start)"
-    MADE_TOKEN=1
+  if [ -n "${RUNPOD_POD_ID:-}" ] && [ -d "$W" ]; then
+    vlock token
+    STACK_TOKEN="$(cat "$W/.stack-token" 2>/dev/null || true)"     # another pod may have just made it
+    if [ -z "$STACK_TOKEN" ]; then
+      STACK_TOKEN=$(python3 -c "import secrets; print(secrets.token_hex(32))")
+      (umask 077; printf '%s\n' "$STACK_TOKEN" > "$W/.stack-token.tmp")
+      mv "$W/.stack-token.tmp" "$W/.stack-token"
+      echo "== no STACK_TOKEN set: made one, saved in $W/.stack-token (it's reused on every start)"
+      MADE_TOKEN=1
+    fi
+    vunlock token
   else
     echo "no STACK_SIGNING_KEY or STACK_TOKEN — refusing: the stack is reachable from the internet on RunPod" >&2
     exit 1
@@ -53,12 +74,12 @@ if [ -n "${RUNPOD_POD_ID:-}" ]; then
   # Printed only the time it's made; later: cat /workspace/.stack-token in the pod's terminal.
   [ "${MADE_TOKEN:-0}" = 1 ] && echo "== access key: $STACK_TOKEN"
 fi
-export STACK_SIGNING_KEY STACK_TOKEN HF_HOME=/workspace/hf-cache
+export STACK_SIGNING_KEY STACK_TOKEN HF_HOME="$W/hf-cache"
 # Caches that otherwise land on the container disk, wiped on every stop, and are
 # downloaded again on every start: Omnilingual's weights (fairseq2, ~3 GB) and
 # Silero VAD (torch hub). On the volume, as the Docker entrypoint keeps them.
-export TORCH_HOME="${TORCH_HOME:-/workspace/torch-cache}"
-export FAIRSEQ2_CACHE_DIR="${FAIRSEQ2_CACHE_DIR:-/workspace/fairseq2-cache}"
+export TORCH_HOME="${TORCH_HOME:-$W/torch-cache}"
+export FAIRSEQ2_CACHE_DIR="${FAIRSEQ2_CACHE_DIR:-$W/fairseq2-cache}"
 LANGS="${LANGS:-en,es,fr,pt,de,ru,uk,zh,ja,km,lo,ht,ar,hi,vi,ko,tl,fa,id,tr,bn,ur,it,sw,ro}"
 SRCS="${SRCS:-en,es,fr,pt,de,ru,uk,it,zh,ja,ko,sw,km,lo,ht,ar,hi,vi,tl,fa,id,tr,bn,ur,ro}"
 # Gemma 4 (and MiLMMT) in vLLM for the llmmt directions, when the GPU has room: in the background and first,
@@ -68,9 +89,9 @@ bash "$SCRIPTS/start-llmmt.sh" || echo "== llmmt: start failed; its directions u
 echo "== $(date -u) provisioning"
 python3 -c "import faster_whisper, kokoro, piper" 2>/dev/null || bash "$DIR/provision-runpod.sh" "$LANGS"
 # The idle stop runs whether or not the provisioner did (a prebuilt image skips it).
-if ! pgrep -f "idle-stop[.]sh" >/dev/null; then nohup bash "$SCRIPTS/idle-stop.sh" >/workspace/idle-stop.log 2>&1 & fi
+if ! pgrep -f "idle-stop[.]sh" >/dev/null; then LOG_DIR="$LOG_DIR" nohup bash "$SCRIPTS/idle-stop.sh" >"$LOG_DIR/idle-stop.log" 2>&1 & fi
 # Piper voices for LANGS; files already on the volume are kept.
-VOICES_DIR=/workspace/voices bash "$SCRIPTS/fetch-voices.sh" "$LANGS"
+VOICES_DIR="$W/voices" bash "$SCRIPTS/fetch-voices.sh" "$LANGS"
 bash "$SCRIPTS/prepare-mt.sh"
 bash "$SCRIPTS/prepare-voices.sh"
 # Report to the Lithos server once the models are loaded (or that the stack died
@@ -79,19 +100,29 @@ bash "$SCRIPTS/prepare-voices.sh"
 # that can use /workspace/.stack-report-url); unset or empty: no report, and
 # nothing leaves the pod. Signed with the stack's own key, audience "report", so
 # the stack itself refuses the token as a connection credential.
-STACK_REPORT_URL="${STACK_REPORT_URL-$(cat /workspace/.stack-report-url 2>/dev/null || true)}"
+STACK_REPORT_URL="${STACK_REPORT_URL-$(cat "$W/.stack-report-url" 2>/dev/null || true)}"
 report() {
   [ -n "$STACK_SIGNING_KEY" ] && [ -n "$STACK_REPORT_URL" ] || return 0
   tok=$(cd "$ROOT/server" && python3 -c "import os, stack_auth; print(stack_auth.sign(os.environ['STACK_SIGNING_KEY'], 'pod:' + os.environ.get('RUNPOD_POD_ID', '?'), 300, aud=stack_auth.AUD_REPORT))")
   curl -s -m 20 -X POST "$STACK_REPORT_URL" -H "Authorization: Bearer $tok" \
     -H "content-type: application/json" -d "{\"ok\": $1, \"detail\": \"$2\"}" >/dev/null || true
 }
+# The server's own first start downloads what the steps above did not (the recognisers, language ID, Silero)
+# into caches every pod uses, and not every library locks its downloads. So one pod at a time, until it
+# serves, and only until this set of models has started once.
+SEEN="$W/.locks/started-$(cat "$ROOT/languages.toml" "${STACK_CONFIG:-/dev/null}" 2>/dev/null \
+  | { cat; echo "${EDITION:-} ${STACK_PROFILE:-} ${OMNI_LARGE:-} ${MADLAD:-} $LANGS $SRCS"; } | cksum | tr ' ' -)"
+if [ ! -e "$SEEN" ]; then vlock first-start; fi
 (
   for _ in $(seq 1 180); do   # up to 30 minutes
     sleep 10
-    if curl -sf -m 5 http://127.0.0.1:8790/health >/dev/null; then report true ""; exit 0; fi
-    if ! pgrep -f "$SCRIPTS/run[.]sh|$ROOT/server/server[.]py" >/dev/null; then report false "The stack stopped while starting."; exit 0; fi
+    if curl -sf -m 5 http://127.0.0.1:8790/health >/dev/null; then
+      touch "$SEEN" 2>/dev/null || true
+      vunlock first-start; report true ""; exit 0
+    fi
+    if ! pgrep -f "$SCRIPTS/run[.]sh|$ROOT/server/server[.]py" >/dev/null; then vunlock first-start; report false "The stack stopped while starting."; exit 0; fi
   done
+  vunlock first-start
   report false "The stack didn't load within 30 minutes."
 ) &
 

@@ -9,7 +9,7 @@ languages' chains, and every failure falls back to the rest of the chain.
 """
 from engines import register
 from engines.base import Voice
-from engines.common import to_pcm16
+from engines.common import to_pcm16, why
 
 CLONE_LANGS = ("en", "es", "fr", "pt")
 
@@ -67,5 +67,5 @@ class CosyVoice(Voice):
             pcm = np.concatenate(chunks)
             return to_pcm16(pcm, int(self.clone.sample_rate))
         except Exception as e:
-            print(f"[stack] clone failed ({e}) — Piper fallback")
+            print(f"[stack] clone failed ({why(e)}) — Piper fallback")
             return None

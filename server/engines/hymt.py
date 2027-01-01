@@ -30,7 +30,7 @@ import threading
 
 from engines import register
 from engines.base import Translator
-from engines.common import join_sentences
+from engines.common import join_sentences, why
 
 # Code -> the language name its prompt uses (the model card's 36 plus English).
 HYMT_NAMES = {
@@ -141,5 +141,5 @@ class HyMT(Translator):
             n = len(sentences)
             return {lg: join_sentences(texts[i * n:(i + 1) * n], lg) for i, lg in enumerate(targets)}
         except Exception as e:
-            print(f"[stack] Hy-MT2 failed ({e}) — MADLAD instead", flush=True)
+            print(f"[stack] Hy-MT2 failed ({why(e)}) — MADLAD instead", flush=True)
             return {}

@@ -66,7 +66,9 @@ class MadladWhole(Translator):
         """{lang: translation}. Called from a worker thread, possibly while
         another utterance is being translated: keep no per-call state on self,
         or hold a lock (engines/hymt.py does). A target left out, or "", is
-        translated by MADLAD instead, whole; raising does that for all."""
+        translated by MADLAD instead, whole; raising does that for all.
+        Never print the text, or an exception's message: the log keeps no
+        speech (len(text), and engines.common.why(e), may be printed)."""
         whole = text if text is not None else " ".join(sentences)
         if len(whole.split()) > self.max_words:
             # Too long for one prompt: MADLAD's own sentence-by-sentence path.

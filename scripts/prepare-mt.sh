@@ -28,6 +28,8 @@ W="${STACK_HOME:-/workspace}"
 DIR="$(cd "$(dirname "$0")" && pwd)"
 # shellcheck source=profile-env.sh
 . "$DIR/profile-env.sh"
+# shellcheck source=volume.sh
+. "$DIR/volume.sh"
 CFG="$DIR/../server/stack_config.py"
 DEST="${MT_DIR:-$W/mt}"
 # The full-precision downloads: the container disk on a pod (/root); beside the models elsewhere.
@@ -57,6 +59,7 @@ snapshot() {
   python3 -c 'import sys; from huggingface_hub import snapshot_download as s
 print(s(sys.argv[1], revision=sys.argv[2], allow_patterns=["*.json", "*.safetensors", "spiece.model"]))' "$1" "$2"
 }
+vlock mt     # one pod builds; the others find its builds below. Until this script ends.
 mkdir -p "$DEST" "$SCRATCH"
 export HF_HOME="$SCRATCH/hf"
 # The Docker image already has these; a bare pod needs them.

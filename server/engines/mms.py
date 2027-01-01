@@ -6,7 +6,7 @@ session usually needs one of them. Last in the chain, behind Piper.
 """
 from engines import register
 from engines.base import Voice
-from engines.common import peak_normalise, to_pcm16, trim_silence
+from engines.common import peak_normalise, to_pcm16, trim_silence, why
 
 
 @register
@@ -61,5 +61,5 @@ class MMS(Voice):
             # on the Haitian samples (7% of the audio), trimmed to 60/80 ms.
             return to_pcm16(trim_silence(peak_normalise(pcm), native), native)
         except Exception as e:
-            print(f"[stack] MMS {lang} failed ({e}) — text only")
+            print(f"[stack] MMS {lang} failed ({why(e)}) — text only")
             return None

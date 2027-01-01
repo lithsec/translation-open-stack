@@ -16,6 +16,12 @@ DIR="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$DIR/.." && pwd)"   # the repository: voices/voxcpm/ lives there
 VENV="${VOXCPM_VENV:-$W/venv_voxcpm}"
 export HF_HOME="${HF_HOME:-$W/hf-cache}"
+# One pod installs at a time, until this script ends. (The image build has only this script, and no volume.)
+if [ "${VOXCPM_VENV_ONLY:-0}" != 1 ]; then
+  # shellcheck source=volume.sh
+  . "$DIR/volume.sh"
+  vlock voxcpm
+fi
 # The engine: nano-vllm-voxcpm (MIT), VoxCPM2 batched on one GPU (server/voxcpm_service.py).
 # A venv from before it (OpenBMB's `voxcpm` package, one voice at a time) is rebuilt.
 NANO_VLLM_VOXCPM=2.0.5

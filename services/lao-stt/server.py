@@ -641,6 +641,16 @@ def warmup(models):
     models.new_vad().prob(noise[:ep_mod.FRAME])
 
 
+def quiet_libraries():
+    """Call once the models are loaded: a library's own log line or a thread's
+    traceback may quote what it was given, and this service logs no speech.
+    log() lines (types, counts and times) are all that is printed."""
+    import logging
+    import threading
+    logging.disable(logging.CRITICAL)
+    threading.excepthook = lambda a: log(f"a thread died: {a.exc_type.__name__}")
+
+
 async def main():
     mode = auth_mode()
     if mode is None:
@@ -671,6 +681,7 @@ async def main():
         return None
 
     port = int(os.environ.get("PORT", "8080"))
+    quiet_libraries()
     async with websockets.serve(lambda ws: handle(ws, models), "0.0.0.0", port, max_size=MAX_FRAME_BYTES,
                                 ping_interval=None, process_request=http):
         log(f"ready on :{port} ({mode}; up to {max_connections()} streams; started in {time.time() - t0:.1f}s)")

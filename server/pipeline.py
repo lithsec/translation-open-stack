@@ -19,7 +19,7 @@ from concurrent.futures import ThreadPoolExecutor
 import stack_config
 from engines.base import Context, VAD_RATE
 from engines.manager import EngineSet
-from engines.common import hf_snapshot
+from engines.common import hf_snapshot, why
 
 # Per-language model choices (voice chain, recogniser, translator): the defaults
 # in stack_config.py, overridden by languages.toml / $STACK_CONFIG. Nothing below
@@ -366,7 +366,7 @@ class Pipeline:
         try:
             words = rec.words(pcm16k, src)
         except Exception as e:
-            print(f"[stack] sentence cut: ASR failed ({e})", flush=True)
+            print(f"[stack] sentence cut: ASR failed ({why(e)})", flush=True)
             return None
         if words is None:
             return None

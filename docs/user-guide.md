@@ -10,6 +10,8 @@ the [reference](reference.md); licences are in [licences.md](licences.md).
 - [Install on your own GPU (Docker)](#install-on-your-own-gpu-docker)
 - [Install without Docker (Linux: NVIDIA or AMD)](#install-without-docker-linux-nvidia-or-amd)
 - [Run on your own RunPod pod](#run-on-your-own-runpod-pod)
+- [Several pods on one volume](#several-pods-on-one-volume)
+- [What the server keeps](#what-the-server-keeps)
 - [Connect apps](#connect-apps)
 - [Choose the edition](#choose-the-edition)
 - [Pick languages](#pick-languages)
@@ -223,7 +225,7 @@ weights download on first start; GPL programs ship with licence and source in
    in the pod's terminal shows it again.
 4. **Wait** 30-60 minutes the first time, a few minutes after that. It is
    ready at `[stack] ready on :8790`. Gemma 4 joins about 20-30 minutes after
-   the first start (`[stack] llmmt: ... answering`; log: `/workspace/llmmt.log`).
+   the first start (`[stack] llmmt: ... answering`; log: `/workspace/logs/<pod-id>/llmmt.log`).
 5. Put the URL and the access key in your app ([Connect apps](#connect-apps)).
 
 The pod stops itself when idle (step 7 below).
@@ -258,7 +260,8 @@ The same setup on the stock image.
      `MADLAD` and the rest of the [reference](reference.md#environment-variables).
 5. **Wait for it.** First start: 30-60 minutes. Later: ~3 minutes of package
    installs on the stock image, then 2-5 minutes loading models.
-   `tail -f /workspace/stack.log` shows progress; it is ready at
+   `tail -f /workspace/logs/<pod-id>/stack.log` shows progress
+   (`/workspace/stack.log` names the file); it is ready at
    `[stack] ready on :8790`.
 6. **Connect.** The address is `wss://<pod-id>-8790.proxy.runpod.net`. The pod
    ID is on the pod's card in the console; its **Connect** panel lists the
@@ -279,6 +282,55 @@ to that URL once the models are loaded. Unset, nothing leaves the pod.
 
 **The pod runs as root**, because RunPod's `/start.sh` (its SSH server) and
 volume mount need it. The Docker path runs as uid 10001.
+
+### Several pods on one volume
+
+Pods in the volume's data center can run from it at the same time, each
+with the same start command:
+
+- **Logs** are per pod: `/workspace/logs/<pod-id>/`. A pod that starts deletes
+  the logs of pods that have not run for 7 days (`LOG_KEEP_DAYS`).
+- **One-time work** (the translators, virtualenvs, voices, vLLM and its first
+  compile, the first download of the models) is done by one pod while the
+  others wait and say so in their log. If the pod that was doing it is
+  stopped, another takes over after about 3 minutes.
+- **The access key** the pods make for themselves is one key for all of them.
+
+Run the same version of the stack on all of them: a version that needs other
+packages or models rebuilds the shared ones under the pods that are running.
+The locks are tested with several processes on one disk, not yet on a RunPod
+network volume.
+
+## What the server keeps
+
+**It writes none of the audio, recognised text, translations or prompts it
+handles to a disk or a log.** They are in memory while a connection uses them.
+
+| | |
+|---|---|
+| Audio, recognised text, translations, speech | In memory only: the turn being heard, about 45 s in a live Khmer or Lao room, and with `?context=1` the previous pieces. vLLM also holds recent prompts in GPU memory (its prefix cache) until others replace them or it stops. |
+| Logs | Times, lengths, counts, languages, errors (their type and place in the code, never their message), and the token's subject, which whoever issues tokens chooses. A room's id appears as a random stand-in, a typed gathering name not at all, a prompt pack sent over `/prompts` as a hash. Other libraries' messages are replaced by where they came from, since some quote the text they were given. |
+| Prompt packs | Sent over `/prompts`: in memory until a restart. In your `STACK_SETTINGS` file: yours, where you put it. |
+| On the volume | Models, voices, virtualenvs, compile caches, logs, and the access key if the pod made one. |
+
+vLLM (pinned to 0.31.0) does not log prompts or outputs by default;
+`scripts/start-llmmt.sh` also switches both off by name, and its usage
+reports. Core dumps are off for what `scripts/run.sh` and that script start.
+No debug option writes speech. `tests/test_keeps_nothing.py` runs marked text
+and audio through the server with fake models, failing ones included, and
+fails if any of it is printed or written.
+
+What this does **not** cover:
+
+- **Whoever runs the machine, and the company that hosts the GPU, can
+  technically reach audio and text while it runs**: both have access to its
+  memory, and the operator can change the code.
+- The apps that connect, a proxy in front of the server, and a translator or
+  voice service you point it at elsewhere keep what they keep.
+- **Logs written by earlier versions** could hold short pieces of recognised
+  text and room names. Delete them once after updating: `/workspace/stack.log`
+  and the other `*.log` files there. They also remain wherever else you
+  collected them (a pod's Logs panel, `docker compose logs`).
 
 ## Connect apps
 

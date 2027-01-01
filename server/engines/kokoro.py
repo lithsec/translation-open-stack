@@ -12,10 +12,11 @@ device that sits idle between utterances rather than the CPU Piper competes
 for. Piper stays behind it as the fallback.
 """
 import os
+import sys
 
 from engines import register
 from engines.base import Voice, RATE
-from engines.common import hf_snapshot, peak_normalise, to_pcm16
+from engines.common import hf_snapshot, peak_normalise, to_pcm16, why
 
 
 @register
@@ -59,6 +60,11 @@ class Kokoro(Voice):
             import numpy as np
             if code not in self.pipelines:
                 self.pipelines[code] = self._pipeline(code)
+                # misaki's English reader print()s a word it has no reading for,
+                # and the log keeps no speech. It is the module's only print.
+                misaki = sys.modules.get("misaki.en")
+                if misaki is not None:
+                    misaki.print = lambda *a, **kw: None
             pipe, voices = self.pipelines[code]
             # Kokoro's pipeline is not thread-safe: one language's sentences go
             # through it one at a time (lock_policy "language").
@@ -75,7 +81,7 @@ class Kokoro(Voice):
             # same defect measured on MMS (Haitian was 11dB down).
             return to_pcm16(peak_normalise(pcm), RATE)
         except Exception as e:
-            print(f"[stack] Kokoro {lang} failed ({e}) — falling back", flush=True)
+            print(f"[stack] Kokoro {lang} failed ({why(e)}) — falling back", flush=True)
             return None
 
     def _pipeline(self, code):

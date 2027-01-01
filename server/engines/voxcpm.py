@@ -57,7 +57,7 @@ from urllib.parse import urlparse
 
 from engines import register
 from engines.base import Voice, RATE
-from engines.common import to_pcm16
+from engines.common import to_pcm16, why
 
 DEFAULT_MAX_INFLIGHT = 1   # an instance whose /health does not say (X-Max-Inflight)
 OVERFLOW_LOG_S = 10.0
@@ -356,13 +356,13 @@ class VoxCPM(Voice):
                 if e.code == 503:    # busy with another client's sentence: the next instance
                     ok = None
                     continue
-                print(f"[stack] VoxCPM2 {lang} failed on {inst.name} ({e}) — falling back", flush=True)
+                print(f"[stack] VoxCPM2 {lang} failed on {inst.name} ({why(e)}) — falling back", flush=True)
                 return None
             except OSError as e:     # refused, reset, timed out: the instance, not the sentence
                 unreachable = True
-                print(f"[stack] VoxCPM2 {lang} failed on {inst.name} ({e})", flush=True)
+                print(f"[stack] VoxCPM2 {lang} failed on {inst.name} ({why(e)})", flush=True)
             except Exception as e:
-                print(f"[stack] VoxCPM2 {lang} failed on {inst.name} ({e}) — falling back", flush=True)
+                print(f"[stack] VoxCPM2 {lang} failed on {inst.name} ({why(e)}) — falling back", flush=True)
                 return None
             finally:
                 self.release(inst, ok=ok, unreachable=unreachable)
@@ -433,12 +433,12 @@ class VoxCPM(Voice):
                 # Refused, reset, timed out: the service died or hung. Before any audio the
                 # sentence can still go to the next instance; mid-sentence it ends here.
                 unreachable = True
-                print(f"[stack] VoxCPM2 {lang} stream {'broke' if started else 'failed'} on {inst.name} ({e})",
+                print(f"[stack] VoxCPM2 {lang} stream {'broke' if started else 'failed'} on {inst.name} ({why(e)})",
                       flush=True)
                 if started:
                     return
             except Exception as e:
-                print(f"[stack] VoxCPM2 {lang} stream {'broke' if started else 'failed'} on {inst.name} ({e})"
+                print(f"[stack] VoxCPM2 {lang} stream {'broke' if started else 'failed'} on {inst.name} ({why(e)})"
                       + ("" if started else " — falling back"), flush=True)
                 if started:
                     return

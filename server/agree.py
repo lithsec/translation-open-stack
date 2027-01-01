@@ -17,6 +17,8 @@ AGREE_TARGETS / AGREE_SOURCES_TO_EN: the others in the room keep the clause rule
 """
 import os
 
+from engines.common import why
+
 # Out of English: targets whose translation settles from the start before the sentence ends (lithos-server
 # src/agree.ts AGREE_TARGETS; es and fr measured live here, eval/2026-10-agree-live). Not the verb-late targets
 # Live Translation lets agree anyway (de, hi, tr): live on the stack en->de lost 6.6 points to whole utterances
@@ -88,7 +90,7 @@ class AgreeTurn:
         try:
             tr = self.ask(prefix_prompt(self.a, self.b, " ".join(committed))).split()
         except Exception as e:
-            print(f"[stack] agree {self.a}->{self.b} failed ({e}): the end of the turn translates the rest", flush=True)
+            print(f"[stack] agree {self.a}->{self.b} failed ({why(e)}): the end of the turn translates the rest", flush=True)
             self.failed = True
             return ""
         prev, self.last = self.last, tr
@@ -111,7 +113,7 @@ class AgreeTurn:
         try:
             rest = self.ask(finish_prompt(self.a, self.b, sentence, " ".join(self.spoken)))
         except Exception as e:
-            print(f"[stack] agree {self.a}->{self.b} finish failed ({e})", flush=True)
+            print(f"[stack] agree {self.a}->{self.b} finish failed ({why(e)})", flush=True)
             return ""
         rest = rest.strip().strip('"').strip()
         self.spoken += rest.split()

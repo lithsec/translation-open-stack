@@ -31,6 +31,9 @@ REPO="$(awk '$1 == "repo" { print $2 }' "$LOCK")"
 REV="$(awk '$1 == "revision" { print $2 }' "$LOCK")"
 [[ "$REV" =~ ^[0-9a-f]{40}$ ]] || { echo "ERROR: $LOCK: no 40-hex revision" >&2; exit 1; }
 BASE="https://huggingface.co/$REPO/resolve/$REV"
+# shellcheck source=volume.sh
+. "$DIR/volume.sh"
+vlock voices     # one pod fetches at a time, until this script ends
 mkdir -p "$DEST"
 
 sha256() { if command -v sha256sum >/dev/null; then sha256sum "$1"; else shasum -a 256 "$1"; fi | cut -d' ' -f1; }

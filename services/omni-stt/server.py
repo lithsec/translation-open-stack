@@ -160,6 +160,7 @@ for p in (HERE, os.path.join(HERE, "..", "..", "server")):
     if os.path.isdir(os.path.join(p, "engines")):
         sys.path.insert(0, os.path.abspath(p))
         break
+from engines.common import hush_libraries, why  # noqa: E402
 import partials  # noqa: E402  (beside this file, as omni_batch is)
 import ctc_stream  # noqa: E402
 
@@ -918,7 +919,7 @@ class Models:
             self.voices = voices
             print(f"[stt] voices ready in {time.time() - t0:.0f}s", flush=True)
         except BaseException as e:  # SystemExit from Voices included: /listen carries on without them
-            self.voices_error = f"{type(e).__name__}: {clean(e, 200)}"
+            self.voices_error = f"{type(e).__name__}: {clean(e, 200)}"   # at load: no speech in it
             print(f"[stt] voices failed to load: {self.voices_error}", flush=True)
         finally:
             self.voices_ready.set()
@@ -1447,7 +1448,7 @@ class Batcher:
         self.crashes.append(now)
         while self.crashes and now - self.crashes[0] > self.CRASH_WINDOW_S:
             self.crashes.popleft()
-        print(f"[stt] model worker failed ({type(e).__name__}: {clean(e, 120)}); failed {len(jobs)} "
+        print(f"[stt] model worker failed ({why(e)}); failed {len(jobs)} "
               f"waiting utterances; {len(self.crashes)} in {self.CRASH_WINDOW_S}s", flush=True)
         if len(self.crashes) >= self.CRASH_LIMIT:
             print("[stt] model worker keeps failing: exiting for a fresh instance", flush=True)
@@ -1475,7 +1476,7 @@ class Batcher:
             if len(jobs) == 1:
                 outcomes = [(None, e)]
             else:
-                print(f"[stt] a batch of {len(jobs)} ({kind}) failed ({type(e).__name__}: {clean(e, 120)}); "
+                print(f"[stt] a batch of {len(jobs)} ({kind}) failed ({why(e)}); "
                       f"retrying one by one", flush=True)
                 outcomes = []
                 for item, (_, _, _, fut) in zip(items, jobs):
@@ -1591,7 +1592,7 @@ async def handle(ws, models, sub="open"):
         except ctc_stream.BadParam as e:
             raise BadRequest(str(e))
     except BadRequest as e:
-        print(f"[stt] {clean(sub, 24)}: refused: {clean(e, 200)}", flush=True)
+        print(f"[stt] {clean(sub, 24)}: refused: a parameter it does not accept", flush=True)
         await ws.send(json.dumps({"type": "error", "detail": str(e)}))
         await ws.close(code=CLOSE_BAD_REQUEST, reason="bad request")
         return
@@ -1625,7 +1626,7 @@ async def handle(ws, models, sub="open"):
                 said = await recognise(models, item, langs, transcribe,
                                        lambda m: ws.send(json.dumps(m, ensure_ascii=False)), batcher)
             except Exception as e:  # one bad utterance must not end the session
-                print(f"[stt] {who}: recognition failed: {type(e).__name__}: {clean(e, 200)}", flush=True)
+                print(f"[stt] {who}: recognition failed: {why(e)}", flush=True)
                 await ws.send(json.dumps({"type": "error", "detail": "recognition failed for one utterance"}))
                 continue
             heard["busy_s"] += time.monotonic() - t0
@@ -1833,7 +1834,7 @@ async def handle_speak(ws, voices, sub="open", env=None, edition=None):
         except Exception as e:  # one bad request must not end the socket
             if type(e).__name__.startswith("Connection"):
                 raise
-            print(f"[stt] {who}: speech failed: {type(e).__name__}: {clean(e, 200)}", flush=True)
+            print(f"[stt] {who}: speech failed: {why(e)}", flush=True)
             await send({"type": "error", **({"id": req_id} if req_id is not None else {}),
                         "detail": "speech failed"})
             continue
@@ -1883,9 +1884,9 @@ async def guarded(ws, models):
             await ws.close(code=CLOSE_EDITION, reason=f"this server does not serve the {ed} edition")
             return
     limits = SPEAK_LIMITS if path == "/speak" else LIMITS
-    why = limits.admit(sub)
-    if why:
-        await ws.close(code=CLOSE_BUSY, reason=why)
+    full = limits.admit(sub)
+    if full:
+        await ws.close(code=CLOSE_BUSY, reason=full)
         return
     try:
         if path == "/speak":
@@ -1901,7 +1902,7 @@ async def guarded(ws, models):
         else:
             await handle(ws, models, sub)
     except Exception as e:
-        print(f"[stt] client ended: {type(e).__name__}: {clean(e, 200)}", flush=True)
+        print(f"[stt] client ended: {why(e)}", flush=True)
     finally:
         limits.release(sub)
 
@@ -1933,6 +1934,7 @@ async def main():
     print("[stt] starting", flush=True)
     models = Models(defer_voices=True)
     warmup(models)
+    hush_libraries()                # from here on a library's message may quote speech
     models.start_voices()           # only now: nothing else is building a model (Models.__init__)
     global LIMITS, SPEAK_LIMITS
     import stack_auth

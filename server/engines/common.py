@@ -2,6 +2,7 @@
 non-speech filter. Moved here unchanged from server.py (2026-09-29), so every
 engine gets the same seams, the same levels and the same filtering. The
 Omnilingual repetition guard joined them from services/omni-stt (2026-10-22)."""
+import hashlib
 import os
 import re
 
@@ -12,6 +13,89 @@ def hf_snapshot(repo, revision, **kw):
     """A pinned Hugging Face snapshot's local path (from the cache when it is there)."""
     from huggingface_hub import snapshot_download
     return snapshot_download(repo, revision=revision, **kw)
+
+
+# ---------------------------------------------------------------- what the log may say
+#
+# The server keeps none of the audio or text it handles (docs/user-guide.md,
+# "What the server keeps"), and its output goes to a log file. So no line may
+# carry speech, recognised text, a translation, a prompt or a gathering's name:
+# lengths and timings only. Nor may it carry an exception's message, which is
+# often the input quoted back. tests/test_keeps_nothing.py checks both.
+
+def why(e):
+    """An exception as the log may show it: its type, a status code or system
+    error if it has one, and the line that raised it. Never its message."""
+    parts = []
+    inner = getattr(e, "reason", None)          # URLError wraps the socket's error
+    if isinstance(inner, BaseException) and inner is not e:
+        parts.append(why(inner))
+    code = getattr(e, "code", None)
+    if isinstance(code, int) and not isinstance(code, bool):
+        parts.append(f"code {code}")
+    if isinstance(e, OSError) and isinstance(e.errno, int):
+        parts.append(os.strerror(e.errno))
+    tb = e.__traceback__
+    while tb is not None and tb.tb_next is not None:
+        tb = tb.tb_next
+    if tb is not None:
+        parts.append(f"{os.path.basename(tb.tb_frame.f_code.co_filename)}:{tb.tb_lineno}")
+    return type(e).__name__ + (f" ({', '.join(parts)})" if parts else "")
+
+
+_TAG_KEY = os.urandom(16)
+
+
+def log_tag(name):
+    """A short stand-in for a name a client chose (a room id, which may be the
+    gathering's name): the same for the life of this process, so its lines can
+    be told apart, and not computable from the name by anyone else."""
+    return hashlib.blake2b(str(name).encode("utf-8", "replace"), key=_TAG_KEY, digest_size=4).hexdigest()
+
+
+def hush_libraries():
+    """Call once the models are loaded, before the first client. From here on a
+    library's own log line, warning or traceback shows where it came from and
+    never what it said: several quote the text they were given (Coqui logs the
+    sentence when a character is not in its vocabulary, pocket-tts and Piper's
+    phonemisers likewise)."""
+    import logging
+    import sys
+    import threading
+    import warnings
+
+    def record(name, level, path, line, msg, args, exc_info, func=None, sinfo=None, **kw):
+        kind = ""
+        if exc_info:
+            e = exc_info[1] if isinstance(exc_info, tuple) else exc_info
+            kind = f", {why(e)}" if isinstance(e, BaseException) else ""
+        said = f"{name} ({os.path.basename(str(path))}:{line}{kind}): message withheld, it may quote speech"
+        return logging.LogRecord(name, level, path, line, said, (), None, func, None, **kw)
+
+    logging.setLogRecordFactory(record)
+
+    def warned(message, category, filename, lineno, file=None, line=None):
+        print(f"{os.path.basename(str(filename))}:{lineno}: {category.__name__}: message withheld",
+              file=sys.stderr, flush=True)
+
+    warnings.showwarning = warned
+
+    def died(kind, e, tb=None):
+        if kind is not None and issubclass(kind, KeyboardInterrupt):
+            return
+        print(f"[stack] unhandled {why(e) if e is not None else getattr(kind, '__name__', 'error')}",
+              file=sys.stderr, flush=True)
+
+    sys.excepthook = died
+    threading.excepthook = lambda a: None if a.exc_type is SystemExit else died(a.exc_type, a.exc_value)
+    sys.unraisablehook = lambda a: died(a.exc_type, a.exc_value)
+
+    loguru = sys.modules.get("loguru")
+    if loguru is not None:
+        loguru.logger.remove()
+        # A function format: loguru adds neither the message nor a traceback to it.
+        loguru.logger.add(sys.stderr, level="WARNING", backtrace=False, diagnose=False,
+                          format=lambda r: "{level} {name}:{line}: message withheld\n")
 
 
 # ---------------------------------------------------------------- devices

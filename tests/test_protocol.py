@@ -30,6 +30,7 @@ tools/smoke.py's concurrency case on a GPU stack.
 import asyncio
 import json
 import os
+import re
 import socket
 import subprocess
 import sys
@@ -639,7 +640,8 @@ def test_prompt_packs_for_the_key_holder_only(stack):
     assert kind == "hello" and hello["setting"] == "ours", hello
     with open(stack["log"]) as f:
         log = f.read()
-    assert "Setting: a test meeting" not in log and "registered ours" in log   # ids and hashes only
+    assert "Setting: a test meeting" not in log and not re.search(r"\bours\b", log)     # the hash only
+    assert f"registered pack {put['pack']['sha']}" in log
     # A pod restart forgets registered packs: the claim then names nothing, and the client is told so.
     run(prompts(admin, {"type": "delete", "id": "ours"}))
     first, code = run(refusal(f"{base}/translate?lang=es", tok))

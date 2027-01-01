@@ -229,6 +229,10 @@ you still want.
    False: the pipeline then falls back. *Loud beats silent*: a silent
    fallback has served degraded audio for days
    ([lessons-learned §10](lessons-learned.md#10-how-problems-were-found)).
+   Once it serves, an engine **never prints text or an exception's message**
+   (`{e}` often quotes its input): a length, or `why(e)` from
+   `engines/common.py` (type, status code, file and line).
+   `tests/test_keeps_nothing.py` fails otherwise.
 4. **Warm-up.** Before "ready" the server transcribes a second of silence and
    translates and speaks one sentence in every language, so CUDA compilation is
    paid at start, not by the first listener. Lazy per-language loading (as

@@ -27,6 +27,7 @@ stop_pod() {
 MAX_S=$(( ${STACK_MAX_UPTIME_H:-8} * 3600 ))
 BOOT=$(date +%s)   # this starts at pod boot; /proc/uptime would be the HOST's uptime
 while sleep 60; do
+  [ -z "${LOG_DIR:-}" ] || touch "$LOG_DIR/.alive" 2>/dev/null   # this pod runs: keep its logs (volume.sh)
   if [ $(( $(date +%s) - BOOT )) -gt "$MAX_S" ]; then
     stop_pod "pod up ${STACK_MAX_UPTIME_H:-8}h, regardless of use"
   fi

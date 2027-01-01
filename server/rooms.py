@@ -10,7 +10,7 @@ Part of the server (server/server.py is the entry point).
 import asyncio, json, os, time
 
 from engines.base import RATE, VAD_RATE
-from engines.common import float_to_pcm16
+from engines.common import float_to_pcm16, log_tag, why
 from translation_context import TranslationMemory
 from pipeline import (PASSTHROUGH_MIN_CONF, PASSTHROUGH_MIN_S, STREAM_PASS_MS, STREAM_MAX_WORDS,
                       STREAM_MIN_WORDS, STREAM_COMMA_WORDS, STREAM_TRIM, STREAM_TRIM_S,
@@ -158,7 +158,7 @@ async def room_heartbeat(room, room_id):
                 print(f"[stack] room {room_id}: {state}", flush=True)
                 last = state
         except Exception as e:
-            print(f"[stack] heartbeat failed: {e}", flush=True)
+            print(f"[stack] heartbeat failed: {why(e)}", flush=True)
             return
 
 
@@ -178,7 +178,7 @@ async def room_worker(pipe, room, src):
                 await room_pass(pipe, room, audio, src, job[2],
                                 job[3] if len(job) > 3 else None)
         except Exception as e:
-            print(f"[stack] {job[0]} failed: {e}", flush=True)
+            print(f"[stack] {job[0]} failed: {why(e)}", flush=True)
 
 
 async def room_utterance(pipe, room, utterance, src, heard=None):
@@ -283,7 +283,7 @@ async def room_utterance(pipe, room, utterance, src, heard=None):
             try:
                 audio = await asyncio.wrap_future(fut)
             except Exception as e:
-                print(f"[stack] tts failed ({lg}): {e}", flush=True)
+                print(f"[stack] tts failed ({lg}): {why(e)}", flush=True)
                 continue
             if audio:
                 if i == 0:
@@ -409,7 +409,7 @@ async def room_speak(pipe, room, lg, w, tr):
         try:
             audio = await asyncio.wrap_future(fut)
         except Exception as e:
-            print(f"[stack] tts failed ({lg}): {e}", flush=True)
+            print(f"[stack] tts failed ({lg}): {why(e)}", flush=True)
             continue
         if audio:
             try:
@@ -695,7 +695,7 @@ async def handle_room(ws, pipe, key, lang, src, stream=False, priority=False, co
     edition is part of the key, so a room's voices are always its members' edition."""
     import numpy as np
 
-    room_id = f"{clean(key[0], 24)}/{key[1]}"   # for the log; the id itself is validated
+    room_id = f"{clean(key[0], 24)}/{log_tag(key[1])}"   # for the log: a room's id can be the gathering's name
     room = ROOMS.get(key)
     if room is None:
         room = ROOMS[key] = Room(key[2] if len(key) > 2 else None)

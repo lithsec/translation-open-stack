@@ -107,7 +107,12 @@ async def handle_streaming(ws, pipe, src, lang, edition=None, memory=None):
 
 
 class BadRequest(ValueError):
-    """A query parameter this server does not accept; the message is for the client."""
+    """A query parameter this server does not accept; the message is for the
+    client (it quotes what was sent). The log names the parameter only."""
+
+    @property
+    def param(self):
+        return str(self).split(" ", 1)[0]
 
 
 def _code(value):
@@ -181,6 +186,13 @@ def parse_request(q, pipe, setting_claim=None):
             "policy": policy}
 
 
+def pack_label(req):
+    """A connection's prompt pack for the log: the pack's hash, not its id (an
+    issuer may name one after the gathering); for a typed name not even that,
+    since the hash of a name can be found by trying names."""
+    return "custom" if req["setting_id"] == "custom" else req["setting"]["sha"]
+
+
 async def handle(ws, pipe, sub="open", edition=None, setting_claim=None):
     """One connection, from the subject guarded() admitted, served in `edition`
     (connection_edition: whose translators and voices it gets)."""
@@ -193,7 +205,7 @@ async def handle(ws, pipe, sub="open", edition=None, setting_claim=None):
     try:
         req = parse_request(q, pipe, setting_claim)
     except BadRequest as e:
-        print(f"[stack] {clean(sub, 24)}: refused request: {clean(e, 200)}", flush=True)
+        print(f"[stack] {clean(sub, 24)}: refused request: {e.param}", flush=True)
         await ws.send(json.dumps({"type": "error", "detail": str(e)}))
         await ws.close(code=CLOSE_BAD_REQUEST, reason="bad request")
         return
@@ -221,7 +233,7 @@ async def handle(ws, pipe, sub="open", edition=None, setting_claim=None):
         hello["setting"] = req["setting_id"]
     await ws.send(json.dumps(hello))
     print(f"[stack] client: {src} -> {lang}" + (" (context)" if req["context"] else "")
-          + (f" (setting {req['setting_id']} {req['setting']['sha']})" if req["setting"] else ""))
+          + (f" (setting {pack_label(req)})" if req["setting"] else ""))
 
     if req["room"]:
         # Shared-pipeline mode (see Room). src is fixed per room. The room is
@@ -341,7 +353,7 @@ async def handle_prompts(ws, who):
       {"type": "delete", "id": "<id>"}                                      -> {"type": "ok", "deleted": bool}
       {"type": "list"}                                                      -> {"type": "packs", "packs": [...]}
     Anything else, or a bad pack: {"type": "error", "detail": ...}, and the socket stays open. Only ids and
-    hashes are ever logged or answered: a pack's text stays in memory."""
+    hashes are ever answered and only hashes logged: a pack's text stays in memory."""
     reg = gathering.registry()
     async for msg in ws:
         try:
@@ -354,13 +366,13 @@ async def handle_prompts(ws, who):
             kind = m.get("type") if isinstance(m, dict) else None
             if kind == "put":
                 pack = reg.put(m.get("id"), m.get("line"), m.get("prompt"), m.get("lines"))
-                print(f"[stack] prompts: {clean(who, 24)} registered {pack['id']} {pack['sha']} "
+                print(f"[stack] prompts: {clean(who, 24)} registered pack {pack['sha']} "
                       f"({pack['chars']} chars)", flush=True)
                 reply = {"type": "ok", "pack": pack}
             elif kind == "delete":
                 gone = reg.delete(m.get("id")) if isinstance(m.get("id"), str) else False
                 if gone:
-                    print(f"[stack] prompts: {clean(who, 24)} deleted {clean(m['id'], 32)}", flush=True)
+                    print(f"[stack] prompts: {clean(who, 24)} deleted a pack", flush=True)
                 reply = {"type": "ok", "deleted": gone}
             elif kind == "list":
                 reply = {"type": "packs", "packs": reg.listing()}
