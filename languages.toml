@@ -411,16 +411,19 @@ madlad = "sw"
 [sw.commercial]
 voxcpm = true
 
-# Romanian: Hy-MT2 does not support it either, so MADLAD 7B translates into it;
-# a Romanian speaker pivots through MADLAD <2en> (server.py). Gemma tied MADLAD
-# both ways live (eval/2026-10-de-ru-ro). Hearing it: Omnilingual's 7B card where
+# Romanian: Hy-MT2 does not support it either. Gemma 4 both ways, MADLAD 7B behind it:
+# typed, 84.2 against MADLAD's 81.7 into Romanian and 95.8 against 94.2 into English; live
+# they tied (eval/2026-10-de-ru-ro), and Gemma also takes the previous pieces as context
+# and the agree policy (server/agree.py). Hearing it: Omnilingual's 7B card where
 # it is loaded (2.8% of characters wrong, every diacritic kept), else Whisper
 # large-v3 (3.8%, 4.9% of diacritics lost); not the 300M card (5.5%).
 [ro]
 piper = "ro_RO-mihai-medium"
 asr = "omni:ron_Latn"
 omni = "large-only"
-translator = "madlad"
+translator = ["llmmt", "madlad"]
+llmmt = "chat http://127.0.0.1:8101/v1 google/gemma-4-31B-it-qat-w4a16-ct"
+translator_to_en = ["llmmt", "madlad"]
 madlad = "ro"
 
 # Haitian Creole has no Piper or Kokoro voice. Fatiman-TTS-v2 (CC-BY-4.0, Pocket TTS

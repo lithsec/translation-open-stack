@@ -112,6 +112,13 @@ STREAM_COMMA_WORDS = int(os.environ.get("LITHOS_STREAM_COMMA_WORDS", 6))
 # The commit policy when a client names none (?policy=): "clause", the rules above, or "agree", where the
 # translator decides (agree.py). Agree runs only on the directions Gemma serves and agree.eligible() takes.
 STREAM_POLICY = os.environ.get("LITHOS_STREAM_POLICY", "clause")
+# What the other directions of an agree room do (and all of them while Gemma is down): "clause", the rules above, or
+# "sentence": wait for the end of a sentence, or of the turn (rooms.py, sentence_end). A clause rule room has none.
+STREAM_REST = os.environ.get("LITHOS_STREAM_REST") or "clause"
+# Whether a client that does not send ?context= gets the previous pieces as context (translation_context.py).
+CONTEXT_DEFAULT = os.environ.get("LITHOS_CONTEXT", "0").lower() not in ("0", "", "false")
+if STREAM_REST not in ("clause", "sentence"):
+    raise SystemExit(f"LITHOS_STREAM_REST must be clause or sentence (got {STREAM_REST!r})")
 # Buffer trimming (LITHOS_TRIM=1): once a turn's buffer passes STREAM_TRIM_S,
 # cut it at the end of the SECOND-to-last whisper segment (the last may still
 # move) and carry the cut segments forward as fixed text, as whisper_streaming

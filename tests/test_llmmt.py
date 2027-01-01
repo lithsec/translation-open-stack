@@ -289,6 +289,25 @@ def khmer(ids):
     return e
 
 
+def test_an_agree_call_that_finds_the_server_gone_takes_it_out_at_once():
+    """So the next turn of a room asks nobody, instead of failing until the next look (pipeline.agree_turn)."""
+    e, a, _ = engine()
+    e.ctx.table["es"] = {"llmmt": f"chat http://127.0.0.1:{_dead_port()}/v1 g4"}
+    e.ctx.table["fr"] = {"llmmt": f"chat http://127.0.0.1:{a}/v1 g4"}
+    for lang in ("es", "fr"):
+        e._up[e.server_for("en", lang)] = True      # as the last look found it
+    for lang, text in (("es", "x\n\nHello."), ("fr", "x\n\nFAIL")):
+        assert e.supports_pair("en", lang)
+        try:
+            e.ask("en", lang, text)
+        except Exception:
+            pass
+        else:
+            raise AssertionError("the call should have failed")
+    assert not e.supports_pair("en", "es")
+    assert e.supports_pair("en", "fr")          # it answered, if with an error
+
+
 def test_khmer_goes_to_gemma_only_with_its_8_bit_weights(monkeypatch):
     """By what the server says it serves, not by the id the line names; and only INTO Khmer."""
     fp8 = khmer([GEMMA, "RedHatAI/gemma-4-31B-it-FP8-dynamic"])

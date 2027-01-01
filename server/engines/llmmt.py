@@ -328,8 +328,13 @@ class LlmMT(Translator):
                 "max_tokens": 600, "chat_template_kwargs": {"enable_thinking": False}}
         req = urllib.request.Request(url + "/chat/completions", data=json.dumps(body).encode(),
                                      headers={"content-type": "application/json"})
-        with urllib.request.urlopen(req, timeout=TIMEOUT_S) as r:
-            return answer(style, json.loads(r.read()))
+        try:
+            with urllib.request.urlopen(req, timeout=TIMEOUT_S) as r:
+                return answer(style, json.loads(r.read()))
+        except urllib.error.URLError as e:
+            if not isinstance(e, urllib.error.HTTPError):
+                self._set(server, False)     # unreachable: no turn agrees until it answers again (agree_turn)
+            raise
 
     def translate(self, sentences, src, targets, text=None, context=None):
         out, others, jobs = {}, [], {}

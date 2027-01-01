@@ -360,6 +360,11 @@ _ABBREVIATION = re.compile(r"(?:\b(?:[A-Za-z]\.){1,3}|\b(?:Mr|Mrs|Ms|Dr|Prof|St|
                            r"Lt|Col|Capt|Sgt|No|vs|approx|e\.g|i\.e)\.)$")
 
 
+def ends_abbreviation(text):
+    """Whether the full stop that ends `text` is an abbreviation's ("Dr.", "U.S."), not a sentence's."""
+    return bool(_ABBREVIATION.search(text))
+
+
 def _rejoin_abbreviations(parts):
     out = []
     for p in parts:

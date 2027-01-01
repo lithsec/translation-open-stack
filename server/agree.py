@@ -13,7 +13,8 @@ and 68.8 and 89.0 for whole sentences, first audio 4.4-4.9 s into a sentence aga
 src/agree.ts), with the target list below.
 
 Only directions Gemma serves (the target's llmmt, or the source's for into English) agree, and only those in
-AGREE_TARGETS / AGREE_SOURCES_TO_EN: the others in the room keep the clause rule.
+AGREE_TARGETS / AGREE_SOURCES_TO_EN: the others in the room keep the clause rule, or wait for whole sentences
+(LITHOS_STREAM_REST=sentence), and so do all of them while Gemma does not answer.
 """
 import os
 
@@ -78,6 +79,8 @@ class AgreeTurn:
         self.last = []          # the previous translation of the turn so far
         self.asked_n = 0        # committed source words at the last call
         self.covered_n = 0      # committed source words at the last time something was spoken
+        self.covered = []       # and those words
+        self.last_of = []       # the committed source words `last` translates
         self.calls = 0
         self.failed = False     # a failed call ends agree for this turn: the end translates the rest
 
@@ -93,7 +96,7 @@ class AgreeTurn:
             print(f"[stack] agree {self.a}->{self.b} failed ({why(e)}): the end of the turn translates the rest", flush=True)
             self.failed = True
             return ""
-        prev, self.last = self.last, tr
+        prev, self.last, self.last_of = self.last, tr, list(committed)
         upto = lcp(tr, prev)
         if len(committed) - self.covered_n > AGREE_MAX_PENDING:
             upto = len(tr)     # too much waiting: speak the latest translation
@@ -102,7 +105,7 @@ class AgreeTurn:
             return ""
         out = tr[len(self.spoken):upto]
         self.spoken += out
-        self.covered_n = len(committed)
+        self.covered_n, self.covered = len(committed), list(committed)
         return " ".join(out)
 
     def finish(self, sentence, translate_whole):
@@ -113,8 +116,22 @@ class AgreeTurn:
         try:
             rest = self.ask(finish_prompt(self.a, self.b, sentence, " ".join(self.spoken)))
         except Exception as e:
-            print(f"[stack] agree {self.a}->{self.b} finish failed ({why(e)})", flush=True)
-            return ""
+            print(f"[stack] agree {self.a}->{self.b} finish failed ({why(e)}): what was said since is translated "
+                  "by itself", flush=True)
+            return self.finish_without(sentence.split(), translate_whole)
         rest = rest.strip().strip('"').strip()
         self.spoken += rest.split()
         return rest
+
+    def finish_without(self, words, translate_whole):
+        """The rest when the last call failed: what the latest translation has beyond what was spoken (nothing, if
+        it rewrote that), then the source words after the ones it translates, by themselves."""
+        from rooms import resume_point
+        n, rest, done = len(self.spoken), [], self.covered
+        if self.last[:n] == self.spoken:
+            rest, done = self.last[n:], self.last_of
+        left = " ".join(words[resume_point(done, words):])
+        if left:
+            rest = rest + (translate_whole(left) or "").split()
+        self.spoken += rest
+        return " ".join(rest)

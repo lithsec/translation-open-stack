@@ -12,11 +12,11 @@ Part of the server (server/server.py is the entry point).
 import asyncio, json, os, time
 
 from engines.base import RATE, VAD_RATE
-from engines.common import float_to_pcm16, log_tag, why
+from engines.common import SENTENCE_STOPS, ends_abbreviation, float_to_pcm16, log_tag, why
 from lanes import MAX_PENDING_UTTERANCES, Lane, Piece, Utterance
 from translation_context import TranslationMemory
 from pipeline import (PASSTHROUGH_MIN_CONF, PASSTHROUGH_MIN_S, STREAM_PASS_MS, STREAM_MAX_WORDS,
-                      STREAM_MIN_WORDS, STREAM_COMMA_WORDS, STREAM_TRIM, STREAM_TRIM_S,
+                      STREAM_MIN_WORDS, STREAM_COMMA_WORDS, STREAM_REST, STREAM_TRIM, STREAM_TRIM_S,
                       SWITCH_MIN_CONF, SWITCH_FREE_S, TRAILING_KEEP_MS,
                       endpointing, min_speech_ms, short_turn, common_prefix_words, forced_cut)
 from connection import AudioMeter, Fanout, clean, send_json, send_speech, too_fast
@@ -372,7 +372,8 @@ async def room_speak(pipe, room, lg, w, tr, end=" "):
 
 async def room_flush(pipe, room, words, final):
     """Hand each language's lane what the committed words allow: by the room's policy for the directions that agree
-    (agree.py), by whole clauses for the rest (room_clause_flush).
+    (agree.py), by whole clauses, or whole sentences (STREAM_REST), for the rest (room_clause_flush). Those are also
+    all of them while Gemma does not answer.
 
     A member whose language is the one being spoken is served the microphone at the turn boundary, not a
     piece-by-piece re-speak of their own words."""
@@ -386,7 +387,7 @@ async def room_flush(pipe, room, words, final):
         room_agree_flush(pipe, room, words, final, [(lg, w) for lg, w in members if room.agree.get(lg) is not None])
         members = [(lg, w) for lg, w in members if room.agree.get(lg) is None]
     if members:
-        room_clause_flush(pipe, room, words, final, members)
+        room_clause_flush(pipe, room, words, final, members, room.policy == "agree" and STREAM_REST == "sentence")
 
 
 def room_agree_flush(pipe, room, words, final, members):
@@ -398,8 +399,19 @@ def room_agree_flush(pipe, room, words, final, members):
                                           turn=room.agree[lg]))
 
 
-def room_clause_flush(pipe, room, words, final, members):
-    """Have the committed words that complete a clause translated and spoken.
+def sentence_end(words):
+    """How many of these words are whole sentences. An end at the last word does not count yet: a recogniser also
+    puts a full stop where the audio it has so far stops, and takes it back when the speaker goes on."""
+    for i in range(len(words) - 2, -1, -1):
+        w = words[i].rstrip("\"'\u201d\u2019\u00bb)]\u300d\u300f\uff09")
+        if w and w[-1] in SENTENCE_STOPS and not ends_abbreviation(w):
+            return i + 1
+    return 0
+
+
+def room_clause_flush(pipe, room, words, final, members, sentences=False):
+    """Have the committed words that complete a clause translated and spoken; with `sentences`, only those that
+    complete a sentence, or the turn (whose length is capped: max_utterance_s).
 
     Audio cannot be un-said, so only COMMITTED words get here, and only whole
     clauses: MT reorders across a clause boundary, so half a clause is not
@@ -418,11 +430,17 @@ def room_clause_flush(pipe, room, words, final, members):
     for i, w in enumerate(pending):
         if w and w[-1] in ".!?":
             clause_end = i + 1
+    if final:
+        clause_end = len(pending)       # no later pass says what comes after the last break
+    elif sentences:
+        clause_end = sentence_end(pending)
+        if clause_end < STREAM_MIN_WORDS:
+            return
     if not clause_end and len(pending) >= STREAM_COMMA_WORDS:
         for i, w in enumerate(pending):
             if w and w[-1] in ",;:":
                 clause_end = i + 1
-    if not clause_end and (final or len(pending) >= STREAM_MAX_WORDS):
+    if not clause_end and len(pending) >= STREAM_MAX_WORDS:
         clause_end = len(pending)
     # A comma two words in is not a clause worth speaking on its own. Measured
     # on a read-aloud: flushing at every punctuation mark produced fragments

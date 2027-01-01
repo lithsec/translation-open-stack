@@ -57,7 +57,7 @@ class Utterance:
 
 class Piece:
     """Words for one language. `words`, `final` and `turn`: a step of the agree policy (agree.py), whose turn's
-    state is turn["turn"], made when its first step is translated."""
+    state is turn["turn"], made when its first step is translated; turn["begun"] from when that one is taken."""
 
     def __init__(self, src, text, ws, utterance=None, words=None, final=False, turn=None):
         self.src, self.text, self.ws, self.utterance = src, text, list(ws), utterance
@@ -89,7 +89,10 @@ class Lane:
         self.waiting.append(piece)
         self.unfinished += 1
         while len(self.waiting) > (MAX_PENDING_UTTERANCES if piece.utterance else MAX_PENDING_CLAUSES):
-            old = self.waiting.popleft()
+            # Not a turn of the agree policy that is under way (only one can be): its start may have been spoken, and
+            # the piece that waits is its end.
+            old = next(p for p in self.waiting if not (p.turn and p.turn.get("begun")))
+            self.waiting.remove(old)
             print(f"[stack] room {self.room.name}: {self.lang} behind, dropped "
                   + (f"{old.utterance.speech_s:.1f}s utterance" if old.utterance else
                      f"{len(old.text.split())} words"), flush=True)
@@ -104,6 +107,8 @@ class Lane:
     def _next(self):
         """The oldest piece, with the clauses behind it that can be translated as one with it."""
         piece = self.waiting.popleft()
+        if piece.turn is not None:
+            piece.turn["begun"] = True
         while (self.waiting and piece.utterance is None and piece.turn is None
                and self.waiting[0].utterance is None and self.waiting[0].turn is None
                and self.waiting[0].src == piece.src

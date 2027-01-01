@@ -60,7 +60,7 @@ from pipeline import (  # noqa: F401
     LANG_CONFIG, LANG_CONFIG_SRC, _T, MODELS, DEVICES, LICENCE_REVIEW,
     LONG_ENDPOINT_MS, endpointing, SHORT_TURN_HOLD_MS, min_speech_ms, short_turn,
     SENTENCE_CUT, PASSTHROUGH_MIN_CONF, PASSTHROUGH_MIN_S, STREAM_PASS_MS, STREAM_MAX_WORDS,
-    STREAM_MIN_WORDS, STREAM_COMMA_WORDS, STREAM_POLICY, STREAM_TRIM, STREAM_TRIM_S,
+    STREAM_MIN_WORDS, STREAM_COMMA_WORDS, STREAM_POLICY, STREAM_REST, CONTEXT_DEFAULT, STREAM_TRIM, STREAM_TRIM_S,
     SWITCH_MIN_CONF, SWITCH_FREE_S, TRAILING_KEEP_MS,
     LANG_TO_MADLAD, KOKORO_VOICES, VOXCPM_LANGS, COQUI_VOICES, PIPER_VOICES, MMS_VOICES, MADLAD_ONLY,
     TTS_POOL, Pipeline, quietest_cut, common_prefix_words, forced_cut)
@@ -352,6 +352,9 @@ async def main():
     srcs = [l.strip() for l in args.srcs.split(",") if l.strip()]
     print(f"[stack] language config: {LANG_CONFIG_SRC}")
     print(f"[stack] edition: {args.edition}", flush=True)
+    print(f"[stack] simultaneous rooms, unless a client asks: policy {STREAM_POLICY}"
+          + (f" ({STREAM_REST} where a direction cannot agree)" if STREAM_POLICY == "agree" else "")
+          + f"; context {'on' if CONTEXT_DEFAULT else 'off'}", flush=True)
     import gathering   # STACK_SETTINGS is read now: a malformed file stops the start
     packs = gathering.registry().listing()
     print(f"[stack] prompt packs: custom, " + ", ".join(f"{p['id']}{'' if p['open'] else ' (closed)'}" for p in packs)
