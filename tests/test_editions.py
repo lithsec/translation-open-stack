@@ -23,7 +23,7 @@ KEY = "k" * 32
 LANGS = ["en", "es", "ko", "ht", "km"]
 
 
-def _sets(share=True):
+def _sets(share=True, recognizers=None, langs=LANGS):
     """(nonprofit set, commercial set) as server.py builds them for EDITION=both,
     from the real voice engines, without loading a model."""
     voxcpm_shared = {}
@@ -33,10 +33,10 @@ def _sets(share=True):
         import copy
         table = copy.deepcopy(c.DEFAULTS)
         return Context(device="cpu", models=c.MODEL_DEFAULTS, table=table, tables=c.tables(table),
-                       langs=LANGS, srcs=LANGS,
+                       langs=langs, srcs=langs,
                        options={"edition": ed, "kokoro": True, "mms": True, "coqui": True, "espeak": True,
                                 "voxcpm": "http://127.0.0.1:9", "voxcpm_shared": voxcpm_shared})
-    classes = {"recognizer": {"whisper": FakeWhisper, "omni": FakeOmni},
+    classes = {"recognizer": {"whisper": FakeWhisper, "omni": FakeOmni, **(recognizers or {})},
                "translator": {"madlad": FakeMadlad, "hymt": FakeHyMT},
                "voice": dict(reg["voice"])}
     np_set = EngineSet(ctx("nonprofit"), classes=classes)
@@ -49,7 +49,7 @@ def _sets(share=True):
             if eng.name == "piper":
                 eng.tts = {l: object() for l in eng.names}
             if eng.name == "espeak":
-                eng.langs = set(LANGS)
+                eng.langs = set(langs)
     return np_set, c_set, names
 
 
@@ -93,7 +93,7 @@ def _check_connection_edition(ce):
 
 def test_both_sets_share_recognisers_translators_and_identical_voices():
     np_set, c_set, names = _sets()
-    assert c_set.engines["recognizer"] is np_set.engines["recognizer"]
+    assert c_set.engines["recognizer"] == np_set.engines["recognizer"]
     for name, eng in np_set.engines["translator"].items():   # no llmmt here: every translator is shared
         assert c_set.engines["translator"][name] is eng, name
     assert "kokoro" in names and "espeak" in names
@@ -258,7 +258,7 @@ def test_nonprofit_lao_uses_gemma_while_milmmt_is_down():
 
 def test_translators_and_recognisers_are_shared_not_loaded_twice():
     np_set, c_set = _translation_sets()
-    assert c_set.engines["recognizer"] is np_set.engines["recognizer"]
+    assert c_set.engines["recognizer"] == np_set.engines["recognizer"]
     for name in ("madlad", "hymt"):
         assert c_set.engines["translator"][name] is np_set.engines["translator"][name], name
     # llmmt holds per-language server lines and the editions' differ (Lao's): its own client (no weights).
@@ -294,16 +294,30 @@ def _pipeline(np_set, c_set):
     return pipe
 
 
-def test_a_commercial_room_does_not_hear_through_a_recogniser_its_edition_leaves_out():
-    # EDITION=both loads the live recognisers once, in the non-profit set. krama's licence is unclear.
+def test_both_sets_are_built_with_the_live_recognisers_on(monkeypatch, capsys):
+    """EDITION=both on a server where krama and FastConformer Lao run. krama's licence is unclear: the commercial set
+    is built without it (it used to refuse to start), and its rooms do not hear through it."""
     from engines import live_stt
-    np_set, c_set = _translation_sets()
-    krama, fclao = (cls.__new__(cls) for cls in (live_stt.Krama, live_stt.FcLao))
-    np_set.live_for = lambda src: {"km": krama, "lo": fclao}.get(src)
+    for cls in (live_stt.Krama, live_stt.FcLao):
+        monkeypatch.setenv(cls.url_env, "http://127.0.0.1:9")
+    monkeypatch.setenv("LIVE_STT_TOKEN", "t")
+    np_set, c_set, _ = _sets(recognizers={"krama": live_stt.Krama, "fclao": live_stt.FcLao}, langs=LANGS + ["lo"])
+    assert set(np_set.engines["recognizer"]) == {"whisper", "omni", "krama", "fclao"}
+    assert set(c_set.engines["recognizer"]) == {"whisper", "omni", "fclao"}
+    assert "commercial: not sharing recognizer krama" in capsys.readouterr().out
+    for name, eng in c_set.engines["recognizer"].items():
+        assert eng is np_set.engines["recognizer"][name]
+    for eng in np_set.engines["recognizer"].values():
+        eng.available = True
     pipe = _pipeline(np_set, c_set)
+    krama, fclao = (np_set.engines["recognizer"][n] for n in ("krama", "fclao"))
     assert pipe.live_for("km", "nonprofit") is krama and pipe.live_for("lo", "nonprofit") is fclao
     assert pipe.live_for("km", "commercial") is None and pipe.live_for("lo", "commercial") is fclao
     assert pipe.live_for("km", None) is None            # no edition in the token: served as commercial
+    for lang in LANGS + ["lo"]:                         # whole utterances: the same recogniser in both
+        assert c_set.recognizer_for(lang) is np_set.recognizer_for(lang)
+    c_set._report()
+    c_set._licence_log()
 
 
 def test_the_pipeline_translates_in_the_connections_edition():

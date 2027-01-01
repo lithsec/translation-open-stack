@@ -47,6 +47,7 @@
 # --enable-log-outputs are off; its access log has paths only); they are switched off here by name so that
 # neither another default nor an environment variable of the pod's can turn them on.
 set -uo pipefail
+MODELS_TOKEN="${STACK_MODELS_TOKEN:-}"; unset STACK_MODELS_TOKEN      # for model_lock.py below, not for vLLM
 # shellcheck source=volume.sh
 . "$(cd "$(dirname "$0")" && pwd)/volume.sh"   # W, LOG_DIR, vlock
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -156,9 +157,11 @@ echo "== llmmt: ${models[*]} on GPU $gpu (${total} GB, vLLM share $util); Gemma 
     lock() { python3 "$ROOT/server/model_lock.py" "$@"; }
     serve="$model" rev="$(lock revision "$model")"
     if [ "${STACK_UNTRUSTED_VOLUME:-0}" = 1 ]; then
-      # Checked as it is copied from the volume; the copy is served, by its path and under its usual name.
+      # Checked as it is copied from the volume, or downloaded; the copy is served, by its path and under its usual name.
       code=0
-      STACK_REFUSED_FILE="$W/refused-llmmt" lock stage --volume "$STACK_VOLUME" --to "$W" --sections "$section" || code=$?
+      from=(--volume "$STACK_VOLUME"); [ "${STACK_DOWNLOAD:-0}" != 1 ] || from+=(--download)
+      STACK_MODELS_TOKEN="$MODELS_TOKEN" STACK_REFUSED_FILE="$W/refused-llmmt" \
+        python3 "$ROOT/server/model_lock.py" stage "${from[@]}" --to "$W" --sections "$section" || code=$?
       if [ "$code" = 3 ]; then mv "$W/refused-llmmt" "$STACK_REFUSED_FILE"; exit 1; fi     # untrusted-start.sh stops the stack
       if [ "$code" != 0 ]; then echo "== llmmt: $m is left out (above)"; continue; fi
       serve="$W/$(lock dir "$section")" rev=""

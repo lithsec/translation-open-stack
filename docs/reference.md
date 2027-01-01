@@ -110,7 +110,10 @@ environment (RunPod).
 |---|---|---|
 | `STACK_HOME` | `/workspace` | Where models, voices and caches live: a pod's volume, or any folder on your own machine ([install without Docker](user-guide.md#install-without-docker-linux-nvidia-or-amd)). The paths below default to folders in it. |
 | `STACK_UNTRUSTED_VOLUME` | `0` | `1` = the volume is data other pods may have changed: programs from the image only, every model file checked against `models.lock` and copied to `STACK_LOCAL` before it is loaded, `.stack-signing-key`, `.stack-token` and `.stack-report-url` never read from it, nothing written to it ([user guide](user-guide.md#a-volume-you-share-with-pods-you-do-not-trust)). The stack's image only. Anything but `0` or `1` stops the start. |
-| `STACK_LOCAL` | `/var/lib/stack` | With `STACK_UNTRUSTED_VOLUME=1`: the folder on the container's disk for the checked models, caches and logs (`stack.log`, `logs/`). |
+| `STACK_DOWNLOAD` | `0` | `1` = as `STACK_UNTRUSTED_VOLUME=1`, but no volume is needed: what a volume does not have is downloaded at each start, and checked ([user guide](user-guide.md#a-pod-with-no-volume)). |
+| `STACK_MODELS_URL`, `STACK_MODELS_TOKEN` | unset | With `STACK_DOWNLOAD=1`: a mirror with each file at `<url>/<sha256>` (https), asked first, and the bearer token for it. MADLAD 7B and live Lao are only there. |
+| `STACK_REFUSED_MIN` | `5` | RunPod, with either of them: a pod that refused to start, or whose server stopped twice while starting, stops after this many minutes. |
+| `STACK_LOCAL` | `/var/lib/stack` | With `STACK_UNTRUSTED_VOLUME=1` or `STACK_DOWNLOAD=1`: the folder on the container's disk for the checked models, caches and logs (`stack.log`, `logs/`). |
 | `STACK_FILL` | `0` | `1` = fill the volume with every model file these settings load, check it, and stop, instead of serving (`scripts/fill-volume.sh`). Wins over `STACK_UNTRUSTED_VOLUME`. `HF_TOKEN` is used for the live Lao recogniser only. |
 | `FILL_STOP` | `1` | With `STACK_FILL=1` on RunPod: `0` = leave the pod running afterwards. |
 | `SILERO_HUB_DIR`, `KRAMA_CODE` | the image's `/opt/silero-vad`, `/opt/krama/krama_asr.py` | The code those two models come with, in the image. Unset, or at another revision: from torch hub or the volume as before; krama's runs only if its sha256 is the pinned one. |

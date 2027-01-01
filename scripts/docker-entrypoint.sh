@@ -12,11 +12,11 @@ set -euo pipefail
 SCRIPTS="$(cd "$(dirname "$0")" && pwd)"
 # A volume to fill, or one that is only data because other pods write it too: their own scripts, before anything
 # here touches the volume.
-case "${STACK_FILL:-0}${STACK_UNTRUSTED_VOLUME:-0}" in
-  00) ;;
-  1[01]) exec bash "$SCRIPTS/fill-volume.sh" ;;
-  01) exec bash "$SCRIPTS/untrusted-start.sh" ;;
-  *) echo "STACK_FILL and STACK_UNTRUSTED_VOLUME must be 0 or 1" >&2; exit 1 ;;
+case "${STACK_FILL:-0}${STACK_UNTRUSTED_VOLUME:-0}${STACK_DOWNLOAD:-0}" in
+  000) ;;
+  1[01][01]) exec bash "$SCRIPTS/fill-volume.sh" ;;
+  0[01][01]) exec bash "$SCRIPTS/untrusted-start.sh" ;;
+  *) echo "STACK_FILL, STACK_UNTRUSTED_VOLUME and STACK_DOWNLOAD must be 0 or 1" >&2; exit 1 ;;
 esac
 # RunPod's PyTorch image sets HF_HUB_ENABLE_HF_TRANSFER=1 without the hf_transfer package,
 # and then EVERY Hugging Face download fails ("hf_transfer ... not available"). That quietly

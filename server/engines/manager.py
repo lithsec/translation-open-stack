@@ -92,7 +92,12 @@ class EngineSet:
             share["translator"] = set(share_from.shareable_translators(ctx.table))
         for kind in engines.KINDS:
             if share_from is not None and kind == "recognizer":
-                self.engines[kind] = share_from.engines[kind]
+                # As with any shared engine, not one this edition leaves out (krama): its rooms use the next.
+                for name, eng in share_from.engines[kind].items():
+                    if name in licences.PER_ITEM or self._allowed(name, None, type(eng)):
+                        self.engines[kind][name] = eng
+                    else:
+                        print(f"[licence] {self.edition}: not sharing {kind} {name}", flush=True)
                 continue
             for name, cls in classes.get(kind, {}).items():
                 shared = share_from is not None and name in share.get(kind, ()) and name in share_from.engines[kind]
@@ -309,7 +314,7 @@ class EngineSet:
 
     def may_hear(self, eng):
         """Whether this set's edition allows a recogniser another edition's set loaded (EDITION=both)."""
-        return self._allowed(eng.name, None, type(eng))
+        return self.engines["recognizer"].get(eng.name) is eng
 
     # ------------------------------------------------------------ translation
 

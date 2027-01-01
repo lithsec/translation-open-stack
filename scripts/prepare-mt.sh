@@ -79,7 +79,7 @@ M3="${MADLAD3_DIR:-$W/madlad-ct2}"
 if [ "${MADLAD:-7b}" = 3b ] && ! built "$M3" "$MADLAD3_REPO" "$MADLAD3_REV" model.bin; then
   echo "== MADLAD-400 3B -> CTranslate2 int8"
   src=$(snapshot "$MADLAD3_REPO" "$MADLAD3_REV")
-  ct2-transformers-converter --model "$src" --quantization int8 --output_dir "$M3.tmp" \
+  python3 "$DIR/ct2-convert.py" --model "$src" --quantization int8 --output_dir "$M3.tmp" \
     --copy_files spiece.model tokenizer_config.json special_tokens_map.json added_tokens.json --force
   printf '%s @ %s\nApache 2.0. Converted with ct2-transformers-converter --quantization int8.\n' "$MADLAD3_REPO" "$MADLAD3_REV" \
     > "$M3.tmp/PROVENANCE.txt"
@@ -89,7 +89,7 @@ fi
 if [ "${MADLAD:-7b}" != 3b ] && ! built "$DEST/madlad7b-ct2" "$MADLAD_REPO" "$MADLAD_REV" model.bin; then
   echo "== MADLAD-400 7B -> CTranslate2 int8"
   src=$(snapshot "$MADLAD_REPO" "$MADLAD_REV")
-  ct2-transformers-converter --model "$src" --quantization int8 --output_dir "$DEST/madlad7b-ct2.tmp" \
+  python3 "$DIR/ct2-convert.py" --model "$src" --quantization int8 --output_dir "$DEST/madlad7b-ct2.tmp" \
     --copy_files spiece.model tokenizer_config.json special_tokens_map.json added_tokens.json --force
   printf '%s @ %s\nApache 2.0. Converted with ct2-transformers-converter --quantization int8.\n' "$MADLAD_REPO" "$MADLAD_REV" \
     > "$DEST/madlad7b-ct2.tmp/PROVENANCE.txt"

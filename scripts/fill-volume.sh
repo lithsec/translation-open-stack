@@ -9,7 +9,7 @@
 # Which models: as a start with the same LANGS, EDITION, OMNI_LARGE, ... would load, and Gemma 4 for GEMMA_QUANT
 # (w4; fp8; auto: both; LLMMT=0: none). No GPU is needed. Two models are made here from their pinned releases,
 # because nobody publishes them in the form the stack runs:
-#   MADLAD 7B   33 GB of download to the container's disk (MT_SCRATCH), then CTranslate2 int8
+#   MADLAD 7B   33 GB of download to the container's disk (MT_SCRATCH), then CTranslate2 int8 (18 GB of memory)
 #   Lao         FastConformer, exported to ONNX. Its repository is gated: accept its terms on Hugging Face and give
 #               HF_TOKEN, here only. Without it Lao keeps Omnilingual's turns. The token is never written down.
 # FILL_STOP=0 leaves the pod running when done. Exit status 0: everything is there and right.

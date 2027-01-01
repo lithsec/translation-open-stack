@@ -187,6 +187,8 @@ jobs:
           print("loaded offline from the checked copies:", tuple(out.waveform.shape))
           PY
           SH
+          # STACK_DOWNLOAD=1's way to the same files, with no volume.
+          docker run --rm lithos-stack:ci python3 server/model_lock.py stage --download --to /var/lib/stack --sections lid,silero-onnx,mms-tgl
 
       # docker-compose.yml runs the stack as the image's unprivileged user; the
       # image's default user stays root for RunPod (see the Dockerfile).

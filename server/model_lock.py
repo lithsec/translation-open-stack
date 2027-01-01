@@ -6,6 +6,7 @@ written. With STACK_UNTRUSTED_VOLUME=1 the start (scripts/untrusted-start.sh) lo
 
     python3 server/model_lock.py stage --volume /workspace --to /var/lib/stack    # what this configuration loads
     python3 server/model_lock.py stage --volume ... --to ... --sections gemma-w4  # named sections
+    python3 server/model_lock.py stage --download --to ...      # from the network; a volume's right files first
     python3 server/model_lock.py fill --volume /workspace       # download what is missing or wrong, then check
     python3 server/model_lock.py verify --volume /workspace     # check only
     python3 server/model_lock.py revision google/gemma-...      # the locked revision of a repository
@@ -14,6 +15,10 @@ written. With STACK_UNTRUSTED_VOLUME=1 the start (scripts/untrusted-start.sh) lo
 the copy its name only when the hash is the locked one. The stack then loads the copy. So there is no moment
 between the check and the load in which another pod can change a file: what was checked is what is loaded. Files
 the lock does not name are never read, whatever they are called.
+
+With --download (STACK_DOWNLOAD=1) no volume is needed. A file is fetched from $STACK_MODELS_URL/<sha256>, sent
+"Authorization: Bearer $STACK_MODELS_TOKEN", else from the lock's own address, which never sees that token. What was
+written is what is hashed, so a wrong or broken mirror can only cost time. Nothing here logs the token.
 
 Exit status: 0 done; 3 a file is not the locked one; 4 a file is missing, or this configuration names a model the
 lock does not; 5 anything else (no space, no volume). On 3, 4 and 5 the reason is also written to
@@ -32,11 +37,14 @@ bytes each time. Piper's voices are in voices.lock. Standard library only.
 import argparse
 import concurrent.futures as cf
 import hashlib
+import http.client
 import os
 import stat
 import sys
 import threading
 import time
+import urllib.error
+import urllib.parse
 import urllib.request
 from collections import deque, namedtuple
 
@@ -309,6 +317,218 @@ def verify(files, volume, workers=WORKERS):
     return {f: bad for f, bad in found.items() if bad}
 
 
+# ---------------------------------------------------------------- without a volume: from the network
+
+RANGE = 128 << 20            # one request's part of a large file (few requests: Hugging Face counts them)
+CONNECTIONS = 24
+STALL_S = 20                 # no byte for this long, or to connect
+SLOW = (60, 50_000)          # after 60 s, less than 50 kB/s is a stall too
+MIRROR_TRIES, TRIES = 3, 8   # in a row, before the next source; before giving up when there is none
+MIRROR_GIVE_UP = 40          # failures in a row, over all files: the mirror is down, or refuses the token
+AGENT = {"User-Agent": "translation-open-stack"}       # some hosts refuse urllib's own
+NOT_DOWNLOADED = "could not be downloaded"
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """urllib would send the Authorization header on to wherever it is redirected."""
+    def redirect_request(self, *args, **kw):
+        return None
+
+
+class Mirror:
+    """$STACK_MODELS_URL: one address per file, by its sha256."""
+    def __init__(self, url, token):
+        u = urllib.parse.urlsplit(url)
+        if not u.hostname or u.query or u.username or not (
+                u.scheme == "https" or u.scheme == "http" and u.hostname in ("127.0.0.1", "localhost")):
+            raise Refused(OTHER, "STACK_MODELS_URL must be an https address")
+        if token and not (token.isascii() and token.isprintable() and " " not in token):
+            raise Refused(OTHER, "STACK_MODELS_TOKEN is not a token")
+        self.url, self._token = url.rstrip("/"), token
+        self.opener = urllib.request.build_opener(_NoRedirect)
+        self.failures, self.off, self.lock = 0, False, threading.Lock()
+
+    def request(self, f):
+        r = urllib.request.Request(f"{self.url}/{f.sha256}", headers=AGENT)
+        if self._token:
+            r.add_unredirected_header("Authorization", f"Bearer {self._token}")
+        return r
+
+    def result(self, ok):
+        with self.lock:
+            self.failures = 0 if ok else self.failures + 1
+            if self.failures >= MIRROR_GIVE_UP and not self.off:
+                self.off = True
+                print("[models] the mirror does not answer as it should: using the other addresses", flush=True)
+
+
+class _Gone(Exception):
+    """Nowhere left to get this file from; str() is why."""
+
+
+class _Fetch:
+    """One file's download: its sources in order, shared by its ranges, so that one source given up on is given up
+    on for all of them."""
+    def __init__(self, f, mirror, count):
+        self.f, self.count, self.stop = f, count, threading.Event()
+        self.mirror, self.skip, self.used, self.why = mirror, set(), set(), "no address for it"
+
+    def source(self):
+        if self.mirror and "mirror" not in self.skip and not (self.mirror.off and self.f.url):
+            return "mirror"
+        if self.f.url and "origin" not in self.skip:
+            return "origin"
+        raise _Gone(self.why)
+
+    def _read(self, where, fd, pos, end):
+        """One request: write from `pos` on, yielding how far it is after each piece. end None: the whole file."""
+        req = self.mirror.request(self.f) if where == "mirror" else urllib.request.Request(self.f.url, headers=AGENT)
+        if pos or end != self.f.size:
+            req.add_header("Range", f"bytes={pos}-" + ("" if end is None else str(end - 1)))
+        ranged = req.has_header("Range")
+        send = self.mirror.opener.open if where == "mirror" else urllib.request.urlopen
+        with send(req, timeout=STALL_S) as r:
+            at = r.headers.get("Content-Range", "") if r.status == 206 else "bytes 0-"
+            if r.status not in (200, 206) or not at.startswith(f"bytes {pos}-") or (ranged and pos and r.status != 206):
+                raise OSError("did not send the part asked for")
+            length = r.headers.get("Content-Length")
+            limit = end if end is not None else pos + int(length) if length else None
+            if (limit or 0) > (end if end is not None else VOICE_MAX):
+                raise OSError("is too large")
+            buf, t0, start = memoryview(bytearray(1 << 20)), time.monotonic(), pos
+            while limit is None or pos < limit:
+                if self.stop.is_set():
+                    raise _Gone(self.why)
+                n = r.readinto(buf if limit is None else buf[:min(len(buf), limit - pos)])
+                if not n:
+                    if limit is None:
+                        break
+                    raise OSError("the connection ended early")
+                if pos + n > (limit or VOICE_MAX):
+                    raise OSError("is too large")
+                done = 0
+                while done < n:
+                    done += os.pwrite(fd, buf[done:n], pos + done)
+                pos += n
+                self.count(n)
+                yield pos
+                dt = time.monotonic() - t0
+                if dt > SLOW[0] and (pos - start) / dt < SLOW[1]:
+                    raise OSError("is too slow")
+
+    def part(self, fd, start, end):
+        """Get [start, end), going on from where a broken connection stopped. Returns where it ended."""
+        pos, tries = start, {"mirror": 0, "origin": 0}
+        while not self.stop.is_set():
+            where = self.source()
+            self.used.add(where)
+            if end is None and not tries[where]:
+                pos = start                # the size is not known: never one source's beginning and another's end
+            try:
+                for pos in self._read(where, fd, pos, end):
+                    tries[where] = 0       # it moves: count only failures in a row
+                    if where == "mirror" and self.mirror.failures:
+                        self.mirror.result(True)
+                return pos
+            except urllib.error.HTTPError as e:
+                why, final, wait = f"HTTP {e.code}", e.code not in (408, 425, 429) and e.code < 500, e.headers.get("Retry-After")
+                e.close()
+            except (OSError, http.client.HTTPException, ValueError) as e:
+                why, final, wait = str(getattr(e, "reason", e)) or type(e).__name__, False, None
+            tries[where] += 1
+            self.why = f"{'the mirror' if where == 'mirror' else urllib.parse.urlsplit(self.f.url).hostname}: {why}"
+            if where == "mirror" and why != "HTTP 404":
+                self.mirror.result(False)
+            if final or tries[where] >= (MIRROR_TRIES if where == "mirror" and self.f.url else TRIES):
+                self.skip.add(where)
+                continue
+            self.stop.wait(min(30, int(wait)) if wait and wait.isdigit() else min(30, 2 ** (tries[where] - 1)))
+        raise _Gone(self.why)
+
+
+def get(f, part, mirror, connections, count=lambda n: None):
+    """Download a locked file to `part`, on this container's own disk, and hash what was written. None, or why not."""
+    skip = set()
+    while True:
+        job = _Fetch(f, mirror, count)
+        job.skip |= skip
+        futs = []
+        fd = os.open(part, os.O_RDWR | os.O_CREAT | os.O_TRUNC, 0o644)
+        try:
+            ends = [None] if f.size is None else [min(p + RANGE, f.size) for p in range(0, f.size, RANGE)] or [0]
+            starts = [0] + ends[:-1]
+            futs = [connections.submit(job.part, fd, a, b) for a, b in zip(starts, ends)]
+            h = hashlib.sha256()
+            for a, fut in zip(starts, futs):
+                end = fut.result()
+                while a < end:
+                    b = os.pread(fd, min(CHUNK, end - a), a)
+                    if not b:
+                        raise _Gone("the disk lost what was written")
+                    h.update(b)
+                    a += len(b)
+            if h.hexdigest() == f.sha256:
+                return None
+            why = f"the bytes are not the locked ones (sha256 {h.hexdigest()})"
+            if "mirror" in job.used and f.url and "origin" not in job.skip:
+                print(f"[models] {f.path} from the mirror: {why}; trying its own address", flush=True)
+                skip = {"mirror"}
+                continue
+            return f"{NOT_DOWNLOADED}: {why}"
+        except _Gone as e:
+            return f"{NOT_DOWNLOADED}: {e}"
+        finally:
+            job.stop.set()
+            for fut in futs:
+                fut.cancel()
+            cf.wait(futs)                          # nothing may still be writing when it closes
+            os.close(fd)
+
+
+def stage_from_network(files, volume, dest, mirror, workers=WORKERS):
+    """As stage(), but what the volume does not have right (or all, without one) is downloaded."""
+    left = {}
+    if volume and os.path.isdir(volume):
+        left = stage(files, volume, dest, workers)
+    else:
+        left = {f: "missing" for f in files}
+    for f, why in left.items():
+        if why != "missing":
+            print(f"[models] {f.path} on {volume} {why}: not used", flush=True)
+    total, t0, got, lock = sum(f.size or 0 for f in left), time.monotonic(), [0], threading.Lock()
+
+    def count(n):
+        with lock:
+            got[0] += n
+    done = threading.Event()
+
+    def progress():
+        while not done.wait(15):
+            print(f"[models] downloaded {got[0] / 1e9:.1f} of {total / 1e9:.1f} GB "
+                  f"({got[0] / 1e6 / (time.monotonic() - t0):.0f} MB/s)", flush=True)
+
+    with cf.ThreadPoolExecutor(CONNECTIONS) as connections:
+        def job(f, readers):
+            to = os.path.join(dest, f.path)
+            if os.path.isfile(to) and checked(to, f, None, readers) is None:
+                return None
+            os.makedirs(os.path.dirname(to), exist_ok=True)
+            part = to + ".part"
+            try:
+                why = get(f, part, mirror, connections, count)
+                if why is None:
+                    os.replace(part, to)
+                return why
+            finally:
+                if os.path.exists(part):
+                    os.unlink(part)
+        threading.Thread(target=progress, daemon=True).start()
+        try:
+            return {f: why for f, why in _run(list(left), job, workers).items() if why}
+        finally:
+            done.set()
+
+
 # ---------------------------------------------------------------- filling the volume
 
 def _own_dir(volume, path):
@@ -393,11 +613,15 @@ def select(lock, a):
 def report(bad, where):
     """Raise Refused for what is wrong; a wrong file before a missing one. Optional sections that are only
     missing (no file of theirs is another one) are returned instead, to go on without."""
-    wrong = {f: w for f, w in bad.items() if w != "missing"}
+    absent = lambda w: w == "missing" or w.startswith(NOT_DOWNLOADED)  # noqa: E731
+    wrong = {f: w for f, w in bad.items() if not absent(w)}
     if wrong:
         raise Refused(MISMATCH, f"{len(wrong)} model file(s) on {where} are not the ones in models.lock: "
                       + "; ".join(f"{f.path} {w}" for f, w in sorted(wrong.items())[:5]))
     need = sorted(f.path for f in bad if f.section not in OPTIONAL)
+    if need and where is None:
+        raise Refused(MISSING, f"{len(need)} model file(s) {NOT_DOWNLOADED}: " + "; ".join(
+            f"{f.path} ({w[len(NOT_DOWNLOADED) + 2:]})" for f, w in sorted(bad.items()) if f.path in need[:5]))
     if need:
         raise Refused(MISSING, f"{len(need)} model file(s) are missing on {where} (fill it: STACK_FILL=1): "
                       + ", ".join(need[:5]))
@@ -410,6 +634,7 @@ def main(argv=None):
     ap.add_argument("item", nargs="?", help="revision: a repository; dir: a section")
     ap.add_argument("--volume")
     ap.add_argument("--to")
+    ap.add_argument("--download", action="store_true", help="stage: get what the volume does not have")
     ap.add_argument("--sections", help="comma separated; default: what this environment's configuration loads")
     a = ap.parse_args(argv)
     sys.path.insert(0, HERE)
@@ -426,7 +651,10 @@ def main(argv=None):
             for n in names:
                 print(f"{n:20} {sum(f.size for f in lock[n].files) / 1e9:7.2f} GB  {lock[n].ref} {lock[n].revision}")
             return 0
-        if not a.volume or not os.path.isdir(a.volume):
+        token = os.environ.pop("STACK_MODELS_TOKEN", "")
+        url = os.environ.get("STACK_MODELS_URL", "")
+        mirror = Mirror(url, token) if a.download and url else None
+        if not (a.download and a.cmd == "stage") and (not a.volume or not os.path.isdir(a.volume)):
             raise Refused(OTHER, f"no volume at {a.volume}")
         total, t0 = sum(f.size or 0 for f in files), time.time()
         print(f"[models] {a.cmd}: {len(files)} files, {total / 1e9:.1f} GB ({', '.join(names)}, Piper voices)"
@@ -439,12 +667,12 @@ def main(argv=None):
             if free < total - have + (1 << 30):
                 raise Refused(OTHER, f"{a.to} has {free / 1e9:.0f} GB free; the models need {(total - have) / 1e9:.0f} GB "
                               "more: give the container a larger disk")
-            bad = stage(files, a.volume, a.to)
+            bad = stage_from_network(files, a.volume, a.to, mirror) if a.download else stage(files, a.volume, a.to)
         elif a.cmd == "fill":
             bad = fill(files, a.volume, lambda s: print(f"[models] {s}", flush=True))
         else:
             bad = verify(files, a.volume)
-        without = report(bad, a.volume)
+        without = report(bad, None if a.download else a.volume)
         dt = max(time.time() - t0, 1e-3)
         print(f"[models] {a.cmd}: done in {dt:.0f} s ({total / 1e6 / dt:.0f} MB/s)", flush=True)
         for s in sorted(without):
@@ -453,7 +681,8 @@ def main(argv=None):
                 for f in lock[s].files:
                     if os.path.exists(os.path.join(a.to, f.path)):
                         os.unlink(os.path.join(a.to, f.path))
-            print(f"[models] WARNING: {s} is not on the volume: going on without it", flush=True)
+            why = next((w for f, w in bad.items() if f.section == s and w != "missing"), "is not on the volume")
+            print(f"[models] WARNING: {s} {why}: going on without it", flush=True)
         return MISSING if a.sections and without else 0
     except Refused as e:
         code, why = e.code, str(e)

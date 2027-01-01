@@ -83,8 +83,8 @@ exec sleep 60
     started = []
 
     def start(**more):
-        e = env(volume, "pod1", path, STACK_UNTRUSTED_VOLUME="1", STACK_LOCAL=str(own), LANGS="en,km,lo", SRCS="en,km,lo",
-                VOXCPM="0", STACK_CONSOLE=str(tmp_path / "console"), **{"LLMMT": "0", **more})
+        e = env(volume, "pod1", path, STACK_LOCAL=str(own), LANGS="en,km,lo", SRCS="en,km,lo", VOXCPM="0",
+                STACK_CONSOLE=str(tmp_path / "console"), **{"STACK_UNTRUSTED_VOLUME": "1", "LLMMT": "0", **more})
         # bash's own children: a group of their own, so that all of them end with the test
         p = subprocess.Popen(["bash", "-c", START.format(repo=repo, volume=volume).replace("exec sleep 0", "wait")],
                              env=e, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
@@ -191,6 +191,71 @@ def test_a_program_on_the_volume_is_refused(pod, name):
     pod(STACK_TOKEN="t", **{name: str(pod.volume / "venv")})
     assert until(lambda: health(pod.port)[0] == 503), pod.log()
     assert name.encode() in health(pod.port)[1]
+
+
+def test_without_a_volume_everything_is_downloaded_and_the_token_goes_no_further(pod):
+    """STACK_DOWNLOAD=1 with an empty /workspace; vLLM's weights too. Nothing started afterwards has the token."""
+    import http.server
+    import threading
+
+    class Mirror(http.server.BaseHTTPRequestHandler):
+        asked = set()
+
+        def do_GET(self):
+            ok = self.headers.get("Authorization") == "Bearer models-secret" and self.path == f"/m/{RIGHT}"
+            self.asked.add((self.path, ok))
+            self.send_response(200 if ok else 403)
+            self.send_header("content-length", "5" if ok else "0")
+            self.end_headers()
+            self.wfile.write(b"right" if ok else b"")
+
+        def log_message(self, *a):
+            pass
+    web = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Mirror)
+    threading.Thread(target=web.serve_forever, daemon=True).start()
+    for p in pod.volume.iterdir():
+        shutil.rmtree(p) if p.is_dir() else p.unlink()
+    venv = pod.own.parent / "venv" / "bin"
+    venv.mkdir(parents=True)
+    for n in ("vllm", "python"):
+        (venv / n).write_text(f'#!/bin/sh\necho "{n} $* token=$STACK_MODELS_TOKEN." >> {pod.own}/vllm.ran\n')
+        (venv / n).chmod(0o755)
+    for n in ("run.sh", "idle-stop.sh"):
+        f = pod.repo / "scripts" / n
+        f.write_text(f.read_text().replace("\n", f'\nenv > {pod.own}/{n}.env\n', 1))
+    pod(STACK_TOKEN="t", STACK_UNTRUSTED_VOLUME="0", STACK_DOWNLOAD="1", STACK_MODELS_TOKEN="models-secret",
+        STACK_MODELS_URL=f"http://127.0.0.1:{web.server_address[1]}/m", LLMMT="auto", VLLM_VENV=str(venv.parent),
+        LLMMT_GPUS_GB="96", LLMMT_POLL_S="0.2", GEMMA_QUANT="auto")
+    assert until(lambda: "ready after" in pod.console() and "vllm serve" in read(pod.own / "vllm.ran")), pod.log()
+    import model_lock
+    lock = model_lock.read()
+    for s in CORE + ("krama", "fclao", "gemma-fp8"):
+        assert tree(pod.own / lock[s].dir), s
+    assert not (pod.own / lock["gemma-w4"].dir).exists()
+    assert Mirror.asked == {(f"/m/{RIGHT}", True)}
+    assert os.listdir(pod.volume) == ["stack.log"] and read(pod.volume / "stack.log") == ""
+    for log in (pod.log(), pod.console(), read(pod.own / "vllm.ran"), read(pod.own / "run.sh.env"), read(pod.own / "idle-stop.sh.env"),
+                *(read(p) for p in (pod.own / "logs").rglob("*.log"))):
+        assert "models-secret" not in log
+    web.shutdown()
+    web.server_close()
+
+
+@pytest.mark.parametrize("times", [1, 9])
+def test_a_server_that_stops_while_starting_is_tried_once_more_then_refused(pod, times):
+    f = pod.repo / "scripts" / "run.sh"
+    f.write_text(f.read_text().replace("\n", f"""
+n=$(( $(cat {pod.own}/starts 2>/dev/null || echo 0) + 1 )); echo $n > {pod.own}/starts
+[ $n -gt {times} ] || {{ echo "Traceback: a secret sentence"; exit 1; }}
+""", 1))
+    pod(STACK_TOKEN="t", STACK_POLL_S="0.1")
+    if times == 1:
+        assert until(lambda: "ready after" in pod.console()), pod.log()
+        return
+    assert until(lambda: health(pod.port)[0] == 503), pod.log()
+    reason = json.loads(health(pod.port)[1])["reason"]
+    assert "stopped twice while it started (exit 1)" in reason and "sentence" not in reason + pod.console()
+    assert read(pod.own / "starts") == "2\n" and read(pod.own / "refused")       # idle-stop.sh stops the pod by it
 
 
 def test_the_switches_are_0_or_1(pod):

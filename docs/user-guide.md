@@ -12,6 +12,7 @@ the [reference](reference.md); licences are in [licences.md](licences.md).
 - [Run on your own RunPod pod](#run-on-your-own-runpod-pod)
 - [Several pods on one volume](#several-pods-on-one-volume)
 - [A volume you share with pods you do not trust](#a-volume-you-share-with-pods-you-do-not-trust)
+- [A pod with no volume](#a-pod-with-no-volume)
 - [What the server keeps](#what-the-server-keeps)
 - [Connect apps](#connect-apps)
 - [Choose the edition](#choose-the-edition)
@@ -318,7 +319,7 @@ a pod of the published image treats the volume as data that may be wrong:
   sha256. The pod copies each to its own disk, checks it while it copies, and
   loads only the copy, so a file changed later does no harm. If a file differs,
   or one it needs is missing, the pod **refuses to start**: `/health` answers
-  503 with the reason, and the pod stops after `STACK_IDLE_MIN` minutes. Two
+  503 with the reason, and the pod stops after `STACK_REFUSED_MIN` (5) minutes. Two
   things may be missing without a refusal, since the stack serves without them:
   Gemma 4 and the live Lao recogniser.
 - **Keys**: `STACK_SIGNING_KEY`, `STACK_TOKEN` and `STACK_REPORT_URL` come from
@@ -330,7 +331,7 @@ a pod of the published image treats the volume as data that may be wrong:
 **1. Fill the volume once.** Start a pod of the same image with the volume at
 `/workspace`, the start command of step 2, `STACK_FILL=1`, and the `LANGS`, `EDITION` and other model
 settings the serving pods will have (`GEMMA_QUANT=auto` fetches both builds of
-Gemma). It needs no GPU, and about 60 GB of container disk. It downloads every
+Gemma). It needs no GPU, 32 GB of memory and about 60 GB of container disk. It downloads every
 file, makes the two models nobody publishes ready-made (MADLAD 7B, live Lao),
 checks everything, says so in its log and stops. For live Lao, accept
 [the model's terms](https://huggingface.co/LuoYiSULIXAY/fastconformer-streaming-lao)
@@ -355,6 +356,34 @@ What remains: another pod can still delete or damage files, and then the next
 start refuses. That costs you a start, not your users' speech. And it does not
 protect a running pod from whoever runs it
 ([What the server keeps](#what-the-server-keeps)).
+
+A server that stops while it is starting is started once more; if it stops
+again, the pod refuses as above instead of running on with nothing in it.
+
+### A pod with no volume
+
+Many data centers have no network volumes. With `STACK_DOWNLOAD=1` a pod of the
+published image needs none: it does all that `STACK_UNTRUSTED_VOLUME=1` does,
+but downloads each model file to its own disk, and checks it there, on every
+start. If a volume is attached, the files on it that are right are used first.
+
+Most files come from their own public addresses. Two cannot: MADLAD 7B and live
+Lao are made by a fill, and nobody publishes them in that form. Without MADLAD the
+pod refuses, so you need a **mirror** of your own:
+
+- `STACK_MODELS_URL=https://<host>/<path>`: each file is
+  `GET <STACK_MODELS_URL>/<its sha256>`. Support `Range` requests. Put there at
+  least what the fill made in `mt/madlad7b-ct2` and `models/fc-lao`, each file
+  under its sha256 in `models.lock`; with all files there, a start does not
+  depend on anybody else's servers.
+- `STACK_MODELS_TOKEN`: sent to that host as `Authorization: Bearer`, and to no
+  other, not even through a redirect. It is used only while the pod starts, and is
+  taken out of the environment before the server and vLLM run.
+
+A file the mirror does not have, refuses or is too slow with comes from its own
+address. Container disk: 100 GB. A start downloads about 45 GB before the models
+load, and Gemma's 23 or 33 GB in the background. Mind the models' licences when
+you host copies ([licences.md](licences.md)).
 
 ## What the server keeps
 
