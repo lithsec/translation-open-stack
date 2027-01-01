@@ -149,13 +149,14 @@ jobs:
                 \"numpy\", numpy.__version__, \"scipy\", scipy.__version__)
           "
             "$VOXCPM_VENV/bin/python" -c "import nanovllm_voxcpm, soundfile; print(\"nano-vllm-voxcpm ok\")"
-            "$VLLM_VENV/bin/python" -c "import torch, vllm, vllm._C_stable_libtorch; print(\"vllm\", vllm.__version__, \"torch\", torch.__version__)"
+            "$VLLM_VENV/bin/python" -c "import torch, vllm, vllm.entrypoints.cli.serve; print(\"vllm\", vllm.__version__, \"torch\", torch.__version__)"
             (cd services/krama-stt && "$KRAMA_VENV/bin/python" -c "import krama_batch as k; print(\"krama code ok:\", k.load_krama_asr(\"/none\").__file__)")
           '
 
       # STACK_UNTRUSTED_VOLUME=1 on a volume that is not right: nothing loads, /health is 503 with the reason, and
       # the volume is as it was. Then a few small models for real: filled, checked, copied, and loaded offline.
       - name: An untrusted volume is checked, and refused
+        if: ${{ !cancelled() }}
         run: |
           mkdir -p vol/models && echo planted > vol/models/silero_vad.onnx && echo secret-from-the-volume > vol/.stack-token
           find vol -type f | sort | xargs sha256sum > before.txt
