@@ -252,10 +252,10 @@ class AlignTurn:
 
     def piece(self, words):
         """How many of these words to speak now: to the last sentence end, if fewer than MIN_WORDS follow it; not inside
-        a name (two capitals, or an initial)."""
+        a name (two capitals, or an initial), nor after an opening quote."""
         n, leaning = len(words), LEANING.get(self.lang, ())
         texts = [w for w, _, _ in words] + [self.following]
-        while n and (texts[n - 1].lower() in leaning or INITIAL.fullmatch(texts[n - 1])
+        while n and (texts[n - 1].lower() in leaning or not WORD.search(texts[n - 1]) or INITIAL.fullmatch(texts[n - 1])
                      or (texts[n - 1][:1].isupper() and texts[n][:1].isupper() and texts[n - 1][-1].isalpha())):
             n -= 1
         end = next((i for i in range(n, 0, -1) if ends_sentence(texts[i - 1]) and not INITIAL.fullmatch(texts[i - 1])), 0)

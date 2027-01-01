@@ -79,6 +79,7 @@ def test_a_piece_ends_at_a_sentence_end_and_not_inside_a_name():
     assert piece("la casa era vieja. Nosotros siempre vivimos cerca") == "la casa era vieja. Nosotros siempre vivimos cerca"
     assert piece("ayer por la noche vino Ana", "Torres") == "ayer por la noche vino"
     assert piece("ayer por la noche vino Ana T.", "Torres") == "ayer por la noche vino"
+    assert piece("ayer por la noche dijo: «", "vamos") == "ayer por la noche dijo:"
     assert piece("ayer por la noche vino Ana", "con") == "ayer por la noche vino Ana"
 
 
