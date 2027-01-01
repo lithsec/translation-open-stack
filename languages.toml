@@ -25,6 +25,8 @@
 #   llmmt       "<style> <url> <model>"    the LLM server for this language's pairs, or a list
 #               of them in priority order: the first that answers (and, in commercial, may
 #               load) serves, e.g. [lo]: MiLMMT-46, then Gemma 4.
+#   llmmt_weights  "fp8"                   into this language, only an LLM server whose list of models
+#               (GET <url>/models) names one with this in its id; else the next translator.
 #
 # Translators per direction (eval/2026-10-full-stack, live on two clip sets): Gemma 4 31B
 # out of English into es pt fr ja km, for ja -> en, and both ways for ht; MiLMMT-46 12B
@@ -464,9 +466,12 @@ long_utterance_s = 8
 long_endpoint_ms = 500
 max_utterance_s = 15
 min_speech_ms = 2500
-# Out of English Hy-MT2 (MADLAD if it fails), not Gemma: Gemma 4 left English phrases untranslated and slipped Burmese letters into Khmer
-# (blind adequacy 4.04, 60% major errors, against Hy-MT2's 4.52 and 4%; eval/2026-12-open-new-models).
-translator = "hymt"
+# Into Khmer: Gemma 4 only while its 8-bit weights are served (llmmt_weights), else Hy-MT2. The 4-bit Gemma left English
+# phrases untranslated and slipped Burmese letters into Khmer (60% major errors against Hy-MT2's 4%,
+# eval/2026-12-open-new-models); on a domain test 8-bit had 7%, Hy-MT2 11%, 4-bit 43% (eval/2026-12-gemma-precision-domain),
+# and Hy-MT2 takes 5-10 s for a sentence of 10-20 words, longer than it takes to say.
+translator = ["llmmt", "hymt"]
+llmmt_weights = "fp8"
 llmmt = "chat http://127.0.0.1:8101/v1 google/gemma-4-31B-it-qat-w4a16-ct"
 translator_to_en = "hymt"
 madlad = "km"

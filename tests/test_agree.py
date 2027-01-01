@@ -126,9 +126,9 @@ def test_room_mixes_agree_and_clause_members(srv, monkeypatch):
     pipe = FakePipe(scripted("Hola a", "Hola a todos", "y bienvenidos."))
 
     async def turn():
-        await srv.room_flush(pipe, room, "Hello every".split(), False)
-        await srv.room_flush(pipe, room, "Hello everyone and".split(), False)
-        await srv.room_flush(pipe, room, "Hello everyone and welcome.".split(), True)
+        for words, final in (("Hello every", False), ("Hello everyone and", False), ("Hello everyone and welcome.", True)):
+            await srv.room_flush(pipe, room, words.split(), final)
+            await room.drain()
     asyncio.run(turn())
     es = [tr for lg, tr in said if lg == "es"]
     ja = [tr for lg, tr in said if lg == "ja"]

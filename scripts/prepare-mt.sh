@@ -38,6 +38,7 @@ if [ -w /root ]; then SCRATCH="${MT_SCRATCH:-/root/mt-build}"; else SCRATCH="${M
 # nf4: 4-bit with bitsandbytes (~5.5 GB of GPU memory; NVIDIA). bf16: full precision, no bitsandbytes (~15 GB).
 HYMT_QUANT="${HYMT_QUANT:-nf4}"
 case "$HYMT_QUANT" in nf4|bf16) ;; *) echo "HYMT_QUANT must be nf4 or bf16 (got '$HYMT_QUANT')" >&2; exit 1 ;; esac
+[ "${HYMT:-auto}" != 0 ] || MT_ONLY=madlad      # a start that will not load it (run.sh)
 # Pinned upstream revisions (languages.toml [models]): change them deliberately, never float to "main".
 HYMT_REPO="$(python3 "$CFG" get models.hymt.repo)";         HYMT_REV="$(python3 "$CFG" get models.hymt.revision)"
 MADLAD_REPO="$(python3 "$CFG" get models.madlad.repo)";     MADLAD_REV="$(python3 "$CFG" get models.madlad.revision)"
@@ -79,7 +80,7 @@ M3="${MADLAD3_DIR:-$W/madlad-ct2}"
 if [ "${MADLAD:-7b}" = 3b ] && ! built "$M3" "$MADLAD3_REPO" "$MADLAD3_REV" model.bin; then
   echo "== MADLAD-400 3B -> CTranslate2 int8"
   src=$(snapshot "$MADLAD3_REPO" "$MADLAD3_REV")
-  ct2-transformers-converter --model "$src" --quantization int8 --output_dir "$M3.tmp" \
+  python3 "$DIR/ct2-convert.py" --model "$src" --quantization int8 --output_dir "$M3.tmp" \
     --copy_files spiece.model tokenizer_config.json special_tokens_map.json added_tokens.json --force
   printf '%s @ %s\nApache 2.0. Converted with ct2-transformers-converter --quantization int8.\n' "$MADLAD3_REPO" "$MADLAD3_REV" \
     > "$M3.tmp/PROVENANCE.txt"
@@ -89,7 +90,7 @@ fi
 if [ "${MADLAD:-7b}" != 3b ] && ! built "$DEST/madlad7b-ct2" "$MADLAD_REPO" "$MADLAD_REV" model.bin; then
   echo "== MADLAD-400 7B -> CTranslate2 int8"
   src=$(snapshot "$MADLAD_REPO" "$MADLAD_REV")
-  ct2-transformers-converter --model "$src" --quantization int8 --output_dir "$DEST/madlad7b-ct2.tmp" \
+  python3 "$DIR/ct2-convert.py" --model "$src" --quantization int8 --output_dir "$DEST/madlad7b-ct2.tmp" \
     --copy_files spiece.model tokenizer_config.json special_tokens_map.json added_tokens.json --force
   printf '%s @ %s\nApache 2.0. Converted with ct2-transformers-converter --quantization int8.\n' "$MADLAD_REPO" "$MADLAD_REV" \
     > "$DEST/madlad7b-ct2.tmp/PROVENANCE.txt"

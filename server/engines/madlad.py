@@ -23,6 +23,7 @@ import os
 
 from engines import register
 from engines.base import Translator
+from engines.batcher import Batcher
 from engines.common import ct2_device, is_gpu, join_sentences
 
 # Beam width for MT. Greedy decoding falls into local traps on short
@@ -50,6 +51,7 @@ class Madlad(Translator):
         self.tags = dict(ctx.tables.get("LANG_TO_MADLAD", {}))
         self.ct2 = None
         self.mt = None
+        self._batcher = Batcher(self._decode, "madlad")
 
     def tag(self, lang):
         return self.tags.get(lang, lang)
@@ -132,6 +134,16 @@ class Madlad(Translator):
         return out
 
     def generate(self, prompts):
+        """One output per prompt, decoded with whatever else waits, from any room (engines/batcher.py)."""
+        return self._batcher.call(prompts)
+
+    def _decode(self, prompts, done):
+        # The same prompt once: a room's languages each ask for the same English pivot.
+        unique = list(dict.fromkeys(prompts))
+        out = dict(zip(unique, self._decode_unique(unique)))
+        return [out[p] for p in prompts]
+
+    def _decode_unique(self, prompts):
         """MADLAD over a batch of prompts, one output per prompt."""
         import torch
         inp = self.mt_tok(prompts, return_tensors="pt", padding=True).to(self.device)

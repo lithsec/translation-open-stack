@@ -127,6 +127,11 @@ jobs:
             python3 -m pip install -q pytest
             python3 -m pytest -q -p no:cacheprovider tests/test_stack_auth.py tests/test_stack_config.py \
                 tests/test_nonspeech.py tests/test_streaming.py tests/test_engines.py tests/test_capacity.py
+            # Hy-MT2's shared batches, on a tiny model through the transformers this image has.
+            python3 -m pytest -q -p no:cacheprovider tests/test_lanes.py -k hymt
+            # EDITION=both builds both engine sets, with krama running (a start on a GPU once died here), and what
+            # the start chooses for each card.
+            python3 -m pytest -q -p no:cacheprovider tests/test_editions.py tests/test_start_llmmt.py
             python3 server/stack_config.py check
             # What a published image owes: the GPL licence and source, and the licence page.
             test -s licences/GPL-3.0.txt && test -s licences/README.txt && test -s docs/licences.md
@@ -187,6 +192,15 @@ jobs:
           print("loaded offline from the checked copies:", tuple(out.waveform.shape))
           PY
           SH
+          # STACK_DOWNLOAD=1's way to the same files, with no volume.
+          docker run --rm lithos-stack:ci python3 server/model_lock.py stage --download --to /var/lib/stack --sections lid,silero-onnx,mms-tgl
+          # And bytes that are not the locked ones are refused: the same download against another checksum.
+          docker run --rm lithos-stack:ci bash -euo pipefail -c '
+            f=models/silero_vad.onnx
+            sed -i -E "/silero_vad.onnx/ s/^[0-9a-f]{8}/00000000/" models.lock
+            code=0; python3 server/model_lock.py stage --download --to /tmp/m --sections silero-onnx > out.txt 2>&1 || code=$?
+            cat out.txt
+            [ "$code" != 0 ] && grep -q "silero_vad.onnx" out.txt && grep -q "sha256" out.txt && [ ! -e "/tmp/m/$f" ] && echo "wrong bytes refused"'
 
       # docker-compose.yml runs the stack as the image's unprivileged user; the
       # image's default user stays root for RunPod (see the Dockerfile).

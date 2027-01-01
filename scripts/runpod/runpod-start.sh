@@ -29,7 +29,7 @@
 # others wait (scripts/volume.sh).
 #
 # STACK_UNTRUSTED_VOLUME=1: untrusted-start.sh instead, for a volume pods of other people write too. STACK_FILL=1:
-# fill-volume.sh instead, which puts the models there. Then use the image's own copy of this script, /opt/stack/...
+# fill-volume.sh instead, which puts the models there. STACK_DOWNLOAD=1: untrusted-start.sh, and no volume is needed. Then use the image's own copy of this script, /opt/stack/...
 set -euo pipefail
 DIR="$(cd "$(dirname "$0")" && pwd)"          # scripts/runpod
 SCRIPTS="$(cd "$DIR/.." && pwd)"               # scripts
@@ -37,11 +37,11 @@ ROOT="$(cd "$DIR/../.." && pwd)"               # the repository (/workspace/tran
 cd "$ROOT"                                     # Python imports from where it starts
 # A volume to fill, or one that is only data because other pods write it too: their own scripts, before anything
 # here touches the volume.
-case "${STACK_FILL:-0}${STACK_UNTRUSTED_VOLUME:-0}" in
-  00) ;;
-  1[01]) exec bash "$SCRIPTS/fill-volume.sh" ;;
-  01) exec bash "$SCRIPTS/untrusted-start.sh" ;;
-  *) echo "STACK_FILL and STACK_UNTRUSTED_VOLUME must be 0 or 1" >&2; exit 1 ;;
+case "${STACK_FILL:-0}${STACK_UNTRUSTED_VOLUME:-0}${STACK_DOWNLOAD:-0}" in
+  000) ;;
+  1[01][01]) exec bash "$SCRIPTS/fill-volume.sh" ;;
+  0[01][01]) exec bash "$SCRIPTS/untrusted-start.sh" ;;
+  *) echo "STACK_FILL, STACK_UNTRUSTED_VOLUME and STACK_DOWNLOAD must be 0 or 1" >&2; exit 1 ;;
 esac
 # RunPod's PyTorch image sets HF_HUB_ENABLE_HF_TRANSFER=1 without the hf_transfer package,
 # and then EVERY Hugging Face download fails ("hf_transfer ... not available"). That quietly
@@ -105,6 +105,10 @@ SRCS="${SRCS:-en,es,fr,pt,de,ru,uk,it,zh,ja,ko,sw,km,lo,ht,ar,hi,vi,tl,fa,id,tr,
 # Gemma 4 (and MiLMMT) in vLLM for the llmmt directions, when the GPU has room: in the background and first,
 # so its install, download and compile (~20-30 min the first time) overlap the stack's own first start; the stack
 # serves on Hy-MT2 / MADLAD until vLLM answers, then moves those directions over (LLMMT=0: none).
+# With Gemma at 8 bits Hy-MT2 is not built or loaded (HYMT=auto, start-llmmt.sh): then MADLAD serves until it answers.
+HYMT="$(LANGS="$LANGS" SRCS="$SRCS" bash "$SCRIPTS/start-llmmt.sh" hymt)"
+export HYMT STACK_LLMMT_STATE="$LOG_DIR/llmmt-state"
+rm -f "$STACK_LLMMT_STATE"
 bash "$SCRIPTS/start-llmmt.sh" || echo "== llmmt: start failed; its directions use Hy-MT2 or MADLAD"
 echo "== $(date -u) provisioning"
 python3 -c "import faster_whisper, kokoro, piper" 2>/dev/null || bash "$DIR/provision-runpod.sh" "$LANGS"

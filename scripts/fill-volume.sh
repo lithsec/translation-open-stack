@@ -9,7 +9,7 @@
 # Which models: as a start with the same LANGS, EDITION, OMNI_LARGE, ... would load, and Gemma 4 for GEMMA_QUANT
 # (w4; fp8; auto: both; LLMMT=0: none). No GPU is needed. Two models are made here from their pinned releases,
 # because nobody publishes them in the form the stack runs:
-#   MADLAD 7B   33 GB of download to the container's disk (MT_SCRATCH), then CTranslate2 int8
+#   MADLAD 7B   33 GB of download to the container's disk (MT_SCRATCH), then CTranslate2 int8 (18 GB of memory)
 #   Lao         FastConformer, exported to ONNX. Its repository is gated: accept its terms on Hugging Face and give
 #               HF_TOKEN, here only. Without it Lao keeps Omnilingual's turns. The token is never written down.
 # FILL_STOP=0 leaves the pod running when done. Exit status 0: everything is there and right.
@@ -18,6 +18,9 @@ DIR="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$DIR/.." && pwd)"
 cd "$ROOT" || exit 1
 export STACK_HOME="${STACK_HOME:-/workspace}"
+# RunPod's PyTorch image sets HF_HUB_ENABLE_HF_TRANSFER=1 without the hf_transfer package, and then every download
+# of the two builds below fails. Here, not only in the start scripts: they hand over before they get to it.
+python3 -c "import hf_transfer" 2>/dev/null || export HF_HUB_ENABLE_HF_TRANSFER=0
 # shellcheck source=profile-env.sh
 . "$DIR/profile-env.sh"
 # shellcheck source=volume.sh

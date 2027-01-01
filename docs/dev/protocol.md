@@ -39,12 +39,31 @@ starts the stack for your apps). A signed token's payload is `{"sub", "iat", "ex
 path segment (`wss://HOST/<token>/translate?...`) or as `?key=<token>`, but a
 URL ends up in proxy and server logs, so prefer the header. A bad or missing
 token closes the socket; the server logs `refused: bad or missing token`.
-`GET /health` needs no token and answers 200 once the models are loaded.
+`GET /health` needs no token and answers 200 once the models are loaded. On a start
+without Hy-MT2 (`HYMT`) it then still answers 503, `{"ok": false, "status": "starting",
+"reason": "..."}`, until Gemma answers, is given up, or 10 minutes have passed
+(`STACK_GEMMA_WAIT_S`). A pod that refused to start says `"error": "refused to start"`.
 `GET /clients` answers only a token signed with this stack's `STACK_SIGNING_KEY`
 for the audience `"status"` (in the `Authorization` header; anything else gets
 404): `{"total": n, "subjects": {"<token subject>": connections}}`, the
 connections open now. A deployment's server reads it before stopping a shared
 pod, so one client can't stop the stack under another's room.
+`GET /status` answers the same token only: which translators are up. `/health`
+stays 200 while the stack can translate at all, so look here for Gemma:
+
+```json
+{"into": {"nonprofit": {"es": "llmmt", "km": "hymt"}},
+ "from": {"nonprofit": {"es": "hymt", "km": "hymt"}},
+ "translators": {"hymt": true, "llmmt": true, "madlad": true},
+ "llm_servers": [{"model": "...", "up": true, "serves": ["<each id it lists>"]}],
+ "gemma": "serving w4"}
+```
+
+`into` is what translates from English into each language now, `from` into English,
+per edition. With no `hymt` among the translators (`HYMT=0`, which a start with 8-bit
+Gemma chooses), `madlad` everywhere means Gemma is not up. `gemma` is what
+`start-llmmt.sh` last said, where the start keeps it: `off`, `no room`,
+`starting`, `serving w4`, `serving fp8`, `retrying` or `failed`; elsewhere it is absent.
 
 Each token subject may hold `STACK_MAX_PER_CLIENT` connections (default 30),
 the server `STACK_MAX_CONNECTIONS` in total (60), and a connection lasts at
@@ -143,8 +162,15 @@ transcriptions of identical audio.
 
 With `?room=main`, connections share one pipeline. The FIRST connection is the
 primary and drives it; the others have their audio drained and discarded, and
-receive their own language's output. One VAD, one ASR, one batched translation,
-TTS per language.
+receive their own language's output. One VAD, one ASR, then each language is
+translated and spoken on its own (the models batch what arrives together).
+
+**Languages do not wait for each other.** A language's `transcript` and audio are
+sent as soon as its own are ready, always in the order of the speech. So the
+`inputTranscript` of the next utterance can come before a slow language's
+`transcript` of this one. A language slower than the speaker drops its own oldest
+utterances (more than 3 waiting); with `stream=1` the clauses that wait are first
+translated as one piece. The others lose nothing.
 
 **Use a room whenever one microphone serves several languages.** It is the
 difference between the last language arriving 15 s after the first and all of

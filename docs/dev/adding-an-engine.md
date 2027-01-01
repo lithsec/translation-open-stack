@@ -84,7 +84,9 @@ What the pipeline does around them (`server/engines/manager.py`):
   `supports(lang)`, else Whisper.
 - **Translation**: targets are grouped by their `translator` (default `hymt`;
   a list is tried in order, the first running engine that can do the pair
-  wins); each engine gets **one batched call** with all its targets. A target
+  wins); each engine gets **one batched call** with all its targets, and the
+  engines run at the same time. A room calls once per language, so several
+  calls can come at once. A target
   no listed engine can serve goes to MADLAD. A target the
   engine leaves out of its answer, or maps to `""`, is translated by MADLAD
   (whole utterance); an exception does that for every target of that call
@@ -262,7 +264,8 @@ connections run at once. So:
 - **Translators and recognisers** are called concurrently too (a room's
   priority decode overlaps the rest; solo connections overlap each other). If
   the model is not safe to call from two threads, hold a lock of your own for
-  the decode (`engines/hymt.py` does). Keep no per-call state on `self`.
+  the decode, or better, hand the calls to a `Batcher` (`engines/batcher.py`), which
+  decodes them together (`engines/hymt.py`, `engines/madlad.py`). Keep no per-call state on `self`.
 - Anything built lazily on first use (a per-language pipeline) can race on its
   first two calls; build it in `load()` if that matters.
 

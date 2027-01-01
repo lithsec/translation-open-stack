@@ -304,3 +304,10 @@ def test_kramas_code_runs_only_as_pinned(tmp_path, monkeypatch):
     monkeypatch.setattr(kb, "PT_CODE_SHA256", hashlib.sha256(b"ran = True").hexdigest())
     monkeypatch.setitem(__import__("sys").modules, "krama_asr", None)
     assert kb.load_krama_asr(str(tmp_path)).ran
+
+
+def test_without_hymt_its_files_are_not_fetched():
+    lock = ml.read()
+    a, b = ml.needed(lock, {}), ml.needed(lock, {"HYMT": "0"})
+    assert set(a[0]) - set(b[0]) == {"hymt"} and a[1:] == b[1:] and "hymt" in lock
+    assert ml.needed(lock, {"HYMT": "1"}) == a

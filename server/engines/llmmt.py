@@ -40,6 +40,14 @@ list. A call that cannot connect marks its server down and goes to the next
 server line at once (MADLAD when there is none). Each change is logged.
 LLMMT_HEALTH=0 skips the checks and treats every named server as up.
 
+Weights: `llmmt_weights = "fp8"` in a language's table sends into that language
+only to a server whose /models lists a model id with that in it (any case). The
+4-bit and the 8-bit Gemma both answer to the id in the server lines, and
+scripts/start-llmmt.sh serves the 8-bit one under its own name as well. Khmer
+needs it: out of English 7% of the 8-bit Gemma's translations had a major error,
+43% of the 4-bit one's (eval/2026-12-gemma-precision-domain). Without a server
+that fits, and with LLMMT_HEALTH=0, the language's next translator serves.
+
 Styles: "chat" (the shootout's prompt as one user message, temperature 0) and
 "milmmt" (MiLMMT's model-card completion prompt). One request per sentence,
 all of an utterance's sentences at once; vLLM batches them.
@@ -90,15 +98,17 @@ HEALTH_EVERY_S = 30
 HEALTH_TIMEOUT_S = 2
 
 
-def server_answers(url, timeout=HEALTH_TIMEOUT_S):
-    """Does an HTTP server answer at this base url? Any status counts."""
+def server_models(url, timeout=HEALTH_TIMEOUT_S):
+    """The model ids an OpenAI-compatible server at this base url lists, lower case; None when nothing answers
+    there. Any status counts as an answer, and an answer that is not a list as no ids."""
     try:
-        with urllib.request.urlopen(url + "/models", timeout=timeout):
-            return True
-    except urllib.error.HTTPError:
-        return True
+        with urllib.request.urlopen(url + "/models", timeout=timeout) as r:
+            reply = json.loads(r.read())
+        return frozenset(str(m["id"]).lower() for m in reply["data"])
+    except (urllib.error.HTTPError, ValueError, KeyError, TypeError):
+        return frozenset()
     except Exception:
-        return False
+        return None
 
 
 def server_lines(value):
@@ -214,6 +224,7 @@ class LlmMT(Translator):
         # Calls in flight across every room (each room sends all its targets at once; vLLM batches them).
         self.pool = ThreadPoolExecutor(max_workers=int(os.environ.get("LLMMT_WORKERS", "64")))
         self._up = {}
+        self._models = {}      # server -> the ids it lists
         self._servers = self._configured()
         self._checks = os.environ.get("LLMMT_HEALTH", "1") != "0"
         self.check_servers()
@@ -248,10 +259,16 @@ class LlmMT(Translator):
         else:
             print(f"[stack] llmmt: {url} ({model}) not answering — {langs} use their next server line or "
                   f"translator (checking every {HEALTH_EVERY_S} s)", flush=True)
+        if os.environ.get("HYMT") == "0" and not any(self._up.values()):
+            print("[stack] llmmt: no server answers and Hy-MT2 is not loaded (HYMT=0): MADLAD translates everything",
+                  flush=True)
 
     def check_servers(self):
         for server in self._servers:
-            self._set(server, server_answers(server[1]) if self._checks else True)
+            models = server_models(server[1]) if self._checks else frozenset()
+            if models is not None:
+                self._models[server] = models     # before _set: a pair must not reach weights it may not use
+            self._set(server, models is not None)
 
     def _watch(self):
         while True:
@@ -261,10 +278,20 @@ class LlmMT(Translator):
     def _is_up(self, server):
         return getattr(self, "_up", {}).get(server, not getattr(self, "_checks", False))
 
+    def _fits(self, server, tgt):
+        """Whether the server has the weights `tgt` asks for (llmmt_weights), when it asks for any."""
+        want = self.ctx.table.get(tgt, {}).get("llmmt_weights")
+        return not want or any(want.lower() in m for m in getattr(self, "_models", {}).get(server, ()))
+
+    def status(self):
+        """For GET /status: each server's model, whether it answers, and the ids it lists."""
+        return [{"model": s[2], "up": self._is_up(s), "serves": sorted(self._models.get(s, ()))}
+                for s in self._servers]
+
     def supports_pair(self, src, tgt):
         """Only while a server this pair may go to answers (and one is named)."""
         server = self.server_for(src, tgt)
-        return server is not None and self._is_up(server)
+        return server is not None and self._is_up(server) and self._fits(server, tgt)
 
     def supports_source(self, lang):
         return True   # reads Haitian Creole and Lao itself: no English pivot
@@ -278,9 +305,9 @@ class LlmMT(Translator):
         return []
 
     def server_for(self, src, tgt):
-        """The first of the pair's servers that answers; the first named when none does; None when none is named."""
+        """The first of the pair's servers that answers (and has the weights tgt asks for); the first named when none does; None when none is named."""
         servers = self.servers_for(src, tgt)
-        return next((s for s in servers if self._is_up(s)), servers[0] if servers else None)
+        return next((s for s in servers if self._is_up(s) and self._fits(s, tgt)), servers[0] if servers else None)
 
     def call(self, server, sentence, src, tgt, context=None):
         style, url, model = server

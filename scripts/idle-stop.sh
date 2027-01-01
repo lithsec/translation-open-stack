@@ -32,10 +32,10 @@ while sleep 60; do
     stop_pod "pod up ${STACK_MAX_UPTIME_H:-8}h, regardless of use"
   fi
   # It refused to start (untrusted-start.sh): long enough for whoever started it to read why.
-  if [ -n "${STACK_REFUSED_FILE:-}" ] && [ -n "$(find "$STACK_REFUSED_FILE" -mmin "+${STACK_IDLE_MIN:-15}" 2>/dev/null)" ]; then
-    stop_pod "the stack refused to start ${STACK_IDLE_MIN:-15}m ago"
+  if [ -n "${STACK_REFUSED_FILE:-}" ] && [ -n "$(find "$STACK_REFUSED_FILE" -mmin "+$((${STACK_REFUSED_MIN:-5} - 1))" 2>/dev/null)" ]; then
+    stop_pod "the stack refused to start ${STACK_REFUSED_MIN:-5}m ago"
   fi
-  # Still loading: not idle. The 15 minutes count from "ready", not from boot.
+  # Still loading, or waiting for Gemma (503, server.py GemmaWait): not idle. The 15 minutes count from "ready", not from boot.
   curl -sf -m 5 http://127.0.0.1:8790/health >/dev/null 2>&1 || { rm -f "$S"; continue; }
   # -H: no header line. Without it the header alone matched "any output", so the
   # pod never looked idle and never stopped (found 2026-09-28: an idle pod kept billing).

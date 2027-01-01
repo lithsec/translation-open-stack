@@ -3,14 +3,17 @@ Rooms (?room=): one speaker's audio, translated once per listener language and
 fanned out. Room and ROOMS (the rooms open now, keyed by token subject), the
 connection that joins one (handle_room: primary, promotion when it leaves),
 and what a room does with its audio: an utterance at a time (room_utterance:
-passthrough, priority decode) or, in simultaneous mode (?stream=1), a pass at a
-time (room_pass: LocalAgreement, trimming, the clause and agree policies).
+passthrough) or, in simultaneous mode (?stream=1), a pass at a time (room_pass:
+LocalAgreement, trimming, the clause and agree policies). Both end by handing
+the words to each listening language's Lane (lanes.py), which translates and
+speaks them while the room listens on.
 Part of the server (server/server.py is the entry point).
 """
 import asyncio, json, os, time
 
 from engines.base import RATE, VAD_RATE
 from engines.common import float_to_pcm16, log_tag, why
+from lanes import MAX_PENDING_UTTERANCES, Lane, Piece, Utterance
 from translation_context import TranslationMemory
 from pipeline import (PASSTHROUGH_MIN_CONF, PASSTHROUGH_MIN_S, STREAM_PASS_MS, STREAM_MAX_WORDS,
                       STREAM_MIN_WORDS, STREAM_COMMA_WORDS, STREAM_TRIM, STREAM_TRIM_S,
@@ -31,8 +34,9 @@ class Room:
     streams the same microphone to a session per target language. Without
     this, the fanout bench transcribed the identical clip seven times and
     queued seven MT decodes single-file; the last language came back ~15s
-    after the first. With it: VAD once, ASR once, ONE batched MT generate,
-    TTS in parallel. The first connection in the room drives the audio;
+    after the first. With it: VAD once, ASR once, and each language
+    translated and spoken on its own (Lane), the models batching what arrives
+    together. The first connection in the room drives the audio;
     the rest have their (identical) audio drained and discarded.
 
     A room belongs to ONE token subject: ROOMS is keyed by (subject, ?room=),
@@ -41,7 +45,8 @@ class Room:
     listen to the same language; each gets the output, and one leaving takes
     only itself out."""
 
-    def __init__(self, edition=None):
+    def __init__(self, edition=None, name="?"):
+        self.name = name           # for the log
         self.edition = edition     # whose translators and voices the room uses (EDITION=both: per room)
         self.members = {}          # ws -> lang, in joining order
         self.primary = None        # the connection whose audio we process
@@ -89,12 +94,15 @@ class Room:
         self.trimmed_audio = []
         self.turn_gen = 0
         self.turn_src = None      # language of the turn in progress
+        # language -> Lane: what each has still to translate and say.
+        self.lanes = {}
         # Connections that said ?priority=1 — the room's PA feed. Their
-        # languages are translated in their own decode, ahead of the batch.
+        # languages are translated before others that wait for the same model.
         self.priority_ws = set()
-        # The previous pieces for the translator (?context=1 on the primary, a
-        # room-wide setting like `stream`; translation_context.py). Off here;
-        # the primary replaces it when it joins.
+        # Whether the translator gets the previous pieces (?context=1 on the
+        # primary, a room-wide setting like `stream`), and the prompt pack. Each
+        # lane keeps a memory of its own with these settings. Off here; the
+        # primary replaces it when it joins.
         self.context = TranslationMemory(False)
         # Live hearing (?stream=1 with a fixed km/lo source whose table names a live recogniser):
         # the open engines.live_stt.LiveStream, the microphone audio it was fed (for the relay)
@@ -108,6 +116,21 @@ class Room:
         if self.live is not None:
             self.live.close()
         self.live, self.live_audio, self.live_base = None, None, 0
+
+    def lane(self, pipe, lang):
+        if lang not in self.lanes:
+            self.lanes[lang] = Lane(pipe, self, lang)
+        return self.lanes[lang]
+
+    def close_lanes(self):
+        for lane in self.lanes.values():
+            lane.close()
+        self.lanes = {}
+
+    async def drain(self):
+        """Wait until every language has said what it was given (tests)."""
+        while any(lane.unfinished for lane in self.lanes.values()):
+            await asyncio.sleep(0.002)
 
     @property
     def priority(self):
@@ -131,10 +154,6 @@ class Room:
 ROOMS = {}
 
 
-# Utterances waiting on the pipeline before we start shedding the oldest.
-MAX_PENDING_UTTERANCES = 3
-
-
 async def room_heartbeat(room, room_id):
     """Say what the room is doing every few seconds.
 
@@ -150,7 +169,8 @@ async def room_heartbeat(room, room_id):
             qsize = room.queue.qsize() if room.queue else -1
             state = (
                 f"members={len(room.members)} primary={'yes' if room.primary else 'NONE'} "
-                f"queue={qsize} buf={len(room.buf) / VAD_RATE:.1f}s "
+                f"queue={qsize} waiting={','.join(f'{lg}:{len(x.waiting)}' for lg, x in room.lanes.items() if x.waiting) or 0} "
+                f"buf={len(room.buf) / VAD_RATE:.1f}s "
                 f"speech_seen={room.speech_seen} quiet={room.quiet_ms:.0f}ms "
                 f"worker={'alive' if room.worker and not room.worker.done() else 'DEAD'}"
             )
@@ -271,83 +291,12 @@ async def room_utterance(pipe, room, utterance, src, heard=None):
         stage["passthrough"] = time.perf_counter() - t0
     if not others:
         stage["done"] = time.perf_counter() - t0
-        print("[stack] utterance %.1fs speech | " % (len(utterance) / VAD_RATE)
-              + " ".join(f"{k} {v:.2f}s" for k, v in stage.items()), flush=True)
+        Utterance(len(utterance) / VAD_RATE, stage, t0, 0).print()
         return
-    members = others      # (lang, [ws]), one entry per language
-    async def stream_to(lg, w, tr):
-        """Send each sentence the moment it is ready, in order, to everyone
-        listening to lg (w: their connections)."""
-        out = Fanout(w)
-        for i, fut in enumerate(pipe.synthesise_futures(tr, lg, room.edition)):
-            try:
-                audio = await asyncio.wrap_future(fut)
-            except Exception as e:
-                print(f"[stack] tts failed ({lg}): {why(e)}", flush=True)
-                continue
-            if audio:
-                if i == 0:
-                    stage[f"tts1[{lg}]"] = time.perf_counter() - t0
-                try:
-                    await send_speech(out, audio)
-                except Exception:
-                    return
-
-    # One batched decode runs until the LONGEST output finishes, so a language
-    # nobody in the room is listening to holds up the one they are. The
-    # connection that feeds the PA marks itself (?priority=1); it gets its own
-    # small decode first and starts speaking while the rest are still being
-    # translated. Costs a little total GPU, buys the only latency the room
-    # actually experiences.
-    prio = room.priority
-    order = sorted(range(len(members)), key=lambda i: members[i][0] not in prio)
-    # The previous pieces, for a room that asked (?context=1): the same context
-    # for both decodes of this piece, remembered once they are both done.
-    context = room.context.before(this_src)
-    if prio and any(members[i][0] in prio for i in order):
-        first = [i for i in order if members[i][0] in prio]
-        rest = [i for i in order if members[i][0] not in prio]
-        translations = [None] * len(members)
-        got = await loop.run_in_executor(
-            None, pipe.translate_batch, text, [members[i][0] for i in first], this_src, context,
-            room.edition)
-        for i, tr in zip(first, got):
-            translations[i] = tr
-        stage["mt1"] = time.perf_counter() - t0
-        for i in first:
-            await send_json(members[i][1], {"type": "transcript", "delta": translations[i]})
-        speaking = [asyncio.create_task(stream_to(*members[i], translations[i])) for i in first]
-        if rest:
-            got = await loop.run_in_executor(
-                None, pipe.translate_batch, text, [members[i][0] for i in rest], this_src, context,
-                room.edition)
-            for i, tr in zip(rest, got):
-                translations[i] = tr
-            for i in rest:
-                await send_json(members[i][1], {"type": "transcript", "delta": translations[i]})
-        stage["mt"] = time.perf_counter() - t0
-        room.context.after(this_src, text, {members[i][0]: translations[i] for i in range(len(members))})
-        await asyncio.gather(*speaking,
-                             *[stream_to(*members[i], translations[i]) for i in rest])
-        stage["done"] = time.perf_counter() - t0
-        print("[stack] utterance %.1fs speech | " % (len(utterance) / VAD_RATE)
-              + " ".join(f"{k} {v:.2f}s" for k, v in stage.items()), flush=True)
-        return
-    langs = [lg for lg, _ in members]
-    translations = await loop.run_in_executor(None, pipe.translate_batch, text, langs, this_src, context,
-                                              room.edition)
-    room.context.after(this_src, text, dict(zip(langs, translations)))
-    stage["mt"] = time.perf_counter() - t0
-    for (lg, w), tr in zip(members, translations):
-        await send_json(w, {"type": "transcript", "delta": tr})
-
-    await asyncio.gather(*[
-        stream_to(lg, w, tr) for (lg, w), tr in zip(members, translations)
-    ])
-    stage["done"] = time.perf_counter() - t0
-    spoken = len(utterance) / VAD_RATE
-    print("[stack] utterance %.1fs speech | " % spoken
-          + " ".join(f"{k} {v:.2f}s" for k, v in stage.items()), flush=True)
+    # Each language from here on its own: a slow one holds neither the others nor the next utterance.
+    utterance_ = Utterance(len(utterance) / VAD_RATE, stage, t0, len(others))
+    for lg, ws_ in others:
+        room.lane(pipe, lg).put(Piece(this_src, text, ws_, utterance_))
 
 
 def trim_point(seg_ends, buf_s, trim_s):
@@ -398,13 +347,14 @@ def resume_point(spoken, words):
     return min(len(spoken), len(words))
 
 
-async def room_speak(pipe, room, lg, w, tr):
-    """Send one piece of translation, text then speech, to everyone listening to lg (w)."""
-    out = Fanout(w)
+async def room_speak(pipe, room, lg, w, tr, end=" "):
+    """Send one piece of translation, text then speech, to everyone listening to lg (w): each sentence the
+    moment it is ready, in order. When its first audio was ready (perf_counter), or None."""
+    out, first = Fanout(w), None
     try:
-        await out.send(json.dumps({"type": "transcript", "delta": tr + " "}))
+        await out.send(json.dumps({"type": "transcript", "delta": tr + end}))
     except Exception:
-        return
+        return first
     for fut in pipe.synthesise_futures(tr, lg, room.edition):
         try:
             audio = await asyncio.wrap_future(fut)
@@ -412,14 +362,16 @@ async def room_speak(pipe, room, lg, w, tr):
             print(f"[stack] tts failed ({lg}): {why(e)}", flush=True)
             continue
         if audio:
+            first = first or time.perf_counter()
             try:
                 await send_speech(out, audio)
             except Exception:
-                return
+                break
+    return first
 
 
 async def room_flush(pipe, room, words, final):
-    """Translate and speak what the committed words allow: by the room's policy for the directions that agree
+    """Hand each language's lane what the committed words allow: by the room's policy for the directions that agree
     (agree.py), by whole clauses for the rest (room_clause_flush).
 
     A member whose language is the one being spoken is served the microphone at the turn boundary, not a
@@ -428,50 +380,31 @@ async def room_flush(pipe, room, words, final):
     if room.policy == "agree" and members:
         for lg, _ in members:
             if lg not in room.agree:
-                # Made at the turn's first pass with any words; None: this direction keeps the clause rule.
-                room.agree[lg] = pipe.agree_turn(room.turn_src, lg, room.context.before(room.turn_src),
-                                                room.edition)
-        agreeing = [(lg, w) for lg, w in members if room.agree.get(lg) is not None]
-        if agreeing:
-            await room_agree_flush(pipe, room, words, final, agreeing,
-                                   only_agree=len(agreeing) == len(members))
+                # Decided at the turn's first pass with any words; None: this direction keeps the clause rule. The
+                # lane makes the turn itself, once it has said the one before (whose words are its context).
+                room.agree[lg] = {} if pipe.agree_turn(room.turn_src, lg, None, room.edition) else None
+        room_agree_flush(pipe, room, words, final, [(lg, w) for lg, w in members if room.agree.get(lg) is not None])
         members = [(lg, w) for lg, w in members if room.agree.get(lg) is None]
     if members:
-        await room_clause_flush(pipe, room, words, final, members)
+        room_clause_flush(pipe, room, words, final, members)
 
 
-async def room_agree_flush(pipe, room, words, final, members, only_agree):
+def room_agree_flush(pipe, room, words, final, members):
     """The agree policy for these members (agree.AgreeTurn per language): speak what two successive translations
     of the turn so far agree on; at the end of the turn, the rest."""
-    loop = asyncio.get_running_loop()
-    text = " ".join(words)
-
-    def one(lg):
-        turn = room.agree[lg]
-        if final:
-            return turn.finish(text, lambda t: pipe.translate_batch(t, [lg], room.turn_src,
-                                                                     room.context.before(room.turn_src),
-                                                                     room.edition)[0])
-        return turn.step(words)
-
-    if not words:
-        return
-    outs = await asyncio.gather(*[loop.run_in_executor(None, one, lg) for lg, _ in members])
-    if final and only_agree:
-        # The whole turn as each language heard it, for the next turn's context (a room that also has
-        # clause-rule members records their clauses instead).
-        room.context.after(room.turn_src, text, {lg: " ".join(room.agree[lg].spoken) for lg, _ in members})
-    await asyncio.gather(*[room_speak(pipe, room, lg, w, tr) for (lg, w), tr in zip(members, outs) if tr])
+    if words:
+        for lg, w in members:
+            room.lane(pipe, lg).put(Piece(room.turn_src, " ".join(words), w, words=words, final=final,
+                                          turn=room.agree[lg]))
 
 
-async def room_clause_flush(pipe, room, words, final, members):
-    """Translate and speak the committed words that complete a clause.
+def room_clause_flush(pipe, room, words, final, members):
+    """Have the committed words that complete a clause translated and spoken.
 
     Audio cannot be un-said, so only COMMITTED words get here, and only whole
     clauses: MT reorders across a clause boundary, so half a clause is not
     half a translation, it is a wrong one.
     """
-    loop = asyncio.get_running_loop()
     pending = words[resume_point(room.spoken_words, words):]
     if not pending:
         return
@@ -504,12 +437,8 @@ async def room_clause_flush(pipe, room, words, final, members):
     segment = " ".join(pending[:clause_end])
     room.spoken_words.extend(pending[:clause_end])
     room.translated_n += clause_end
-    langs = [lg for lg, _ in members]
-    context = room.context.before(room.turn_src)    # the previous clauses, for ?context=1
-    translations = await loop.run_in_executor(None, pipe.translate_batch, segment, langs, room.turn_src,
-                                              context, room.edition)
-    room.context.after(room.turn_src, segment, dict(zip(langs, translations)))
-    await asyncio.gather(*[room_speak(pipe, room, lg, w, tr) for (lg, w), tr in zip(members, translations)])
+    for lg, w in members:
+        room.lane(pipe, lg).put(Piece(room.turn_src, segment, w))
 
 
 async def room_pass(pipe, room, audio, src, final, ctx=None):
@@ -698,7 +627,7 @@ async def handle_room(ws, pipe, key, lang, src, stream=False, priority=False, co
     room_id = f"{clean(key[0], 24)}/{log_tag(key[1])}"   # for the log: a room's id can be the gathering's name
     room = ROOMS.get(key)
     if room is None:
-        room = ROOMS[key] = Room(key[2] if len(key) > 2 else None)
+        room = ROOMS[key] = Room(key[2] if len(key) > 2 else None, room_id)
     room.members[ws] = lang
     if priority:
         room.priority_ws.add(ws)
@@ -836,6 +765,7 @@ async def handle_room(ws, pipe, key, lang, src, stream=False, priority=False, co
                 if room.worker:
                     room.worker.cancel()
                     room.worker = None
+                room.close_lanes()
                 if room.heartbeat:
                     room.heartbeat.cancel()
                     room.heartbeat = None
