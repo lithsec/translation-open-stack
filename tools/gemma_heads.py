@@ -105,8 +105,7 @@ def score(args):
     from transformers import AutoModelForCausalLM, AutoTokenizer
     src, tgt = args.pair.split("-")
     tok = AutoTokenizer.from_pretrained(args.model)
-    model = AutoModelForCausalLM.from_pretrained(args.model, dtype="auto", device_map=args.device,
-                                                 attn_implementation="eager").eval()
+    model = AutoModelForCausalLM.from_pretrained(args.model, dtype="auto", attn_implementation="eager").eval().to(args.device)
     cases = []
     for pair in json.loads(args.words.read_text()):
         laid = lay_out(tok, pair, (NAMES[src], NAMES[tgt]))
