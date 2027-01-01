@@ -71,6 +71,20 @@ def test_one_pod_at_a_time(tmp_path):
     assert until(lambda: os.listdir(tmp_path / ".locks") == [])
 
 
+def test_one_pod_at_a_time_whatever_mkdir_says(tmp_path):
+    """The mkdir of Ubuntu 26.04 (uutils) succeeds when another process makes the directory first."""
+    path = tmp_path / "bin"
+    path.mkdir()
+    (path / "mkdir").write_text('#!/bin/sh\nexec /bin/mkdir -p "$@"\n')
+    (path / "mkdir").chmod(0o755)
+    work = ('vlock build; [ ! -e "$W/inside" ] || echo OVERLAP; touch "$W/inside"; sleep 0.3; rm "$W/inside"; '
+            'echo done >> "$W/turns"')
+    pods = [sh(LOCK + work, env(tmp_path, f"pod{i}", path)) for i in range(5)]
+    outs = [p.communicate(timeout=60)[0] for p in pods]
+    assert all(p.returncode == 0 for p in pods) and "OVERLAP" not in "".join(outs), outs
+    assert read(tmp_path / "turns").count("done") == 5
+
+
 def test_a_long_job_keeps_its_lock_and_a_dead_pods_is_taken_over(tmp_path):
     a = sh(LOCK + 'vlock build; echo in; sleep 6; echo out', env(tmp_path, "a"))
     assert a.stdout.readline() == "in\n"

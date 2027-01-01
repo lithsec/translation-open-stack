@@ -6,10 +6,11 @@
 #   vunlock NAME       vunlock, when the script ends, or when the process that took it is gone.
 #   prune_logs         delete the logs of pods that have not run for LOG_KEEP_DAYS (7).
 #
-# The lock is a directory, $W/.locks/NAME: mkdir either makes it or fails, on a network file system too
-# (flock is not passed on between machines by every one of them). Its holder writes a counter into it every
-# VLOCK_BEAT_S; a counter that has not moved for VLOCK_STALE_S, by the waiter's own clock, means that the
-# holder's pod was stopped, and the lock is taken over.
+# The lock is a directory, $W/.locks/NAME, and belongs to whoever creates the file "claim" in it: an exclusive
+# create has one winner, on a network file system too (flock is not passed on between machines by every one of
+# them). mkdir alone is not enough: the one in Ubuntu 26.04 (uutils) can succeed for two at once.
+# Its holder writes a counter into it every VLOCK_BEAT_S; a counter that has not moved for VLOCK_STALE_S, by
+# the waiter's own clock, means that the holder's pod was stopped, and the lock is taken over.
 W="${STACK_HOME:-/workspace}"
 LOG_KEEP_DAYS="${LOG_KEEP_DAYS:-7}"
 VLOCK_BEAT_S="${VLOCK_BEAT_S:-10}"
@@ -51,6 +52,8 @@ _vlock_state() {
   inode="$(ls -di "$1" 2>/dev/null)" || return 0
   echo "${inode%% /*} $(_vlock_read "$1/owner") $(_vlock_read "$1/beat")"
 }
+# Make the directory and claim it: true for one caller only. (noclobber opens with O_EXCL, in bash itself.)
+_vlock_take() { mkdir "$1" 2>/dev/null && (set -C; : > "$1/claim") 2>/dev/null; }
 # Out of the way in one step, then deleted: its holder may be writing into it.
 _vlock_drop() {
   local gone="$1.gone.$RANDOM$RANDOM"
@@ -66,7 +69,7 @@ vlock() {
     return 0
   fi
   seen="$(_vlock_state "$lock")"
-  until mkdir "$lock" 2>/dev/null; do
+  until _vlock_take "$lock"; do
     if [ ! -d "$lock" ] && [ "$guard" -gt 10 ]; then
       echo "note: cannot make $lock: going on without it" >&2
       return 0
@@ -85,14 +88,14 @@ vlock() {
     fi
     if [ "$still" -ge "$VLOCK_STALE_S" ]; then
       # One waiter at a time may take it over, and only the lock it watched: another may have been quicker.
-      if mkdir "$lock.break" 2>/dev/null; then
+      if _vlock_take "$lock.break"; then
         if [ "$(_vlock_state "$lock")" = "$seen" ]; then
           echo "== the '$1' lock was left by a pod that stopped ($(_vlock_read "$lock/owner")): taking it over"
           _vlock_drop "$lock"
         fi
-        rmdir "$lock.break" 2>/dev/null || true
+        _vlock_drop "$lock.break"
       elif [ "$still" -ge $((VLOCK_STALE_S * 2)) ]; then
-        rmdir "$lock.break" 2>/dev/null || true      # its maker stopped halfway
+        _vlock_drop "$lock.break"      # its maker stopped halfway
       fi
     fi
   done
