@@ -120,7 +120,7 @@ class FakeEngine:
 def test_room_pieces_carry_their_audio_and_a_failure_hands_back():
     async def run():
         eng = FakeEngine()
-        pipe = types.SimpleNamespace(live_for=lambda src: eng if src == "km" else None)
+        pipe = types.SimpleNamespace(live_for=lambda src, ed=None: eng if src == "km" else None)
         room = rooms.Room()
         room.queue = asyncio.Queue()
         rooms.start_live(pipe, room, "km", "t/r")
@@ -159,7 +159,7 @@ def test_room_keeps_a_bounded_relay_buffer():
         eng = FakeEngine()
         room = rooms.Room()
         room.queue = asyncio.Queue()
-        rooms.start_live(types.SimpleNamespace(live_for=lambda s: eng), room, "km", "t/r")
+        rooms.start_live(types.SimpleNamespace(live_for=lambda s, ed=None: eng), room, "km", "t/r")
         block = np.zeros(1536, dtype=np.float32)
         for _ in range(int(60 * 16000 / 1536)):          # a minute of speech
             rooms.feed_live(room, block)

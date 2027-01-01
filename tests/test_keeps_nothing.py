@@ -345,7 +345,8 @@ STARTUP = {
     ("services/omni-stt/server.py", "_load_voices"), ("services/omni-stt/server.py", "main"),
     ("services/omni-stt/duo/router.py", "main"), ("services/lowres-gpu/lowres.py", "_echo"),
 }
-COMMAND_LINE = {"server/stack_config.py", "server/licences.py"}     # what they print is the configuration
+# What they print is the configuration; model_lock.py writes model files, before anything is served.
+COMMAND_LINE = {"server/stack_config.py", "server/licences.py", "server/model_lock.py"}
 STARTUP_FUNCTIONS = {"load", "warmup", "fetch", "check", "_report", "_licence_log", "log"}   # log(msg): its callers are read
 SKIP = ("bench.py", "export_onnx.py", "__pycache__", "client.mjs")      # tools, not the services
 

@@ -67,12 +67,16 @@ if [[ ",$WANT," == *,fclao,* ]]; then
         echo "      set HF_TOKEN, then run bash scripts/prepare-live-stt.sh (Lao keeps Omnilingual's turns)" >&2
         exit 0
       fi
-      EXP="$(mktemp -d "$W/fclao-export.XXXXXX")"
+      EXP="$(mktemp -d "${FCLAO_TMP:-$W}/fclao-export.XXXXXX")"
       echo "== FastConformer Lao export (NeMo, throwaway venv in $EXP) -> $OUT"
+      rm -rf "$OUT.new"
       python3 -m venv "$EXP/venv"
       "$EXP/venv/bin/pip" -q install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
       "$EXP/venv/bin/pip" -q install -r "$ROOT/services/lao-stt/requirements-export.txt"
-      (cd "$ROOT/services/lao-stt" && "$EXP/venv/bin/python" -u export_onnx.py "$OUT")
+      (cd "$ROOT/services/lao-stt" && "$EXP/venv/bin/python" -u export_onnx.py "$OUT.new")
+      # A new directory each time: onnx adds to a weights file it finds, so an export that was cut short once
+      # would leave one twice the size.
+      rm -rf "$OUT"; mv "$OUT.new" "$OUT"
       rm -rf "$EXP"
     fi
     MODEL_DIR="$OUT" SILERO_PATH="$SILERO" python3 -u "$ROOT/services/lao-stt/server.py" --fetch

@@ -193,12 +193,15 @@ def pods(tmp_path):
     for d in (repo, volume, path):
         d.mkdir()
     shutil.copytree(SCRIPTS, repo / "scripts")
-    shutil.copy(os.path.join(ROOT, "languages.toml"), repo)
+    shutil.copytree(os.path.join(ROOT, "server"), repo / "server", ignore=shutil.ignore_patterns("__pycache__"))
+    for f in ("languages.toml", "models.lock", "constraints-vllm.txt"):
+        shutil.copy(os.path.join(ROOT, f), repo)
 
     def stub(p, code):
         p.write_text("#!/usr/bin/env bash\n" + code)
         p.chmod(0o755)
-    for name in ("fetch-voices.sh", "prepare-mt.sh", "prepare-voices.sh", "idle-stop.sh"):
+    for name in ("fetch-voices.sh", "prepare-mt.sh", "prepare-voices.sh", "prepare-live-stt.sh",
+                 "prepare-fatiman.sh", "idle-stop.sh"):
         stub(repo / "scripts" / name, f'echo "{name} ran"\n')
     # The server: says it starts, serves (curl below) once its models are "downloaded".
     stub(repo / "scripts" / "run.sh", '''
@@ -318,7 +321,7 @@ exec {sys.executable} "$@"
         out = read(f)
         for flag in ("--no-enable-log-requests", "--no-enable-log-outputs", "--no-log-error-stack",
                      "VLLM_DEBUG_LOG_API_SERVER_RESPONSE=False", "VLLM_LOGGING_LEVEL=INFO", "VLLM_NO_USAGE_STATS=1",
-                     "core 0"):
+                     "core 0", "--revision 52f3f65bc7a02d555763bc923bd1d9094898219d"):
             assert flag in out, out
         assert "OVERLAP" not in out
     assert read(volume / "installs").count("installed") == 1

@@ -39,7 +39,8 @@ environment (RunPod).
 | `SRCS` | all 25 | Languages people may speak. |
 | `EDITION` | `nonprofit` | `nonprofit`, `commercial` or `both` ([licences.md §2](licences.md#2-editions-what-edition-changes); `both`: each connection is translated and voiced by its token's edition, [user guide](user-guide.md#one-server-for-both-editions)). |
 | `COMMERCIAL_ALLOW_UNCLEAR` | unset | `1` = admit every ❓ item in commercial at once, with a loud warning at start-up and in `check`. Prefer `[licence_review]`. |
-| `LLMMT` | `auto` | RunPod start (`scripts/start-llmmt.sh`): `auto` = start Gemma 4 31B in vLLM on :8101 when a GPU has room beside the stack (one card of 80 GB+, or 96 GB+ with `OMNI_LARGE=1`; or the last of several cards); `gemma`, `milmmt` or `gemma,milmmt` = those without the check; `0` = none. With `EDITION=commercial`, Gemma only: `milmmt` is skipped (MiLMMT-46 is under the Gemma terms, left out of commercial). Also `LLMMT_LOG` (`/workspace/logs/<pod id>/llmmt.log` on RunPod), `VLLM_VENV` (`/workspace/vllm-venv`), `GEMMA_GB` (`36`). |
+| `LLMMT` | `auto` | RunPod start (`scripts/start-llmmt.sh`): `auto` = start Gemma 4 31B in vLLM on :8101 when a GPU has room beside the stack (one card of 80 GB+, or 96 GB+ with `OMNI_LARGE=1`; or the last of several cards); `gemma`, `milmmt` or `gemma,milmmt` = those without the check; `0` = none. With `EDITION=commercial`, Gemma only: `milmmt` is skipped (MiLMMT-46 is under the Gemma terms, left out of commercial). Also `LLMMT_LOG` (`/workspace/logs/<pod id>/llmmt.log` on RunPod), `VLLM_VENV` (`/opt/vllm-venv` in the image, else `/workspace/vllm-venv`), `GEMMA_GB` (`36`; `48` with fp8). |
+| `GEMMA_QUANT` | `w4` | Gemma 4's weights: `w4` (4-bit), `fp8` (8-bit, [below](#translators-per-direction)), or `auto`: fp8 where it has room, else w4, else none. |
 | `LLMMT_HEALTH` | `1` | `0` = don't check the `llmmt` servers; treat every one as up. |
 | `LLMMT_WORKERS` | `64` | Concurrent requests to the `llmmt` servers. |
 | `MADLAD` | `7b` | `3b` = the smaller fallback translator, for a 32 GB card (`[models.madlad3b]`). |
@@ -108,6 +109,12 @@ environment (RunPod).
 | Variable | Default | Meaning |
 |---|---|---|
 | `STACK_HOME` | `/workspace` | Where models, voices and caches live: a pod's volume, or any folder on your own machine ([install without Docker](user-guide.md#install-without-docker-linux-nvidia-or-amd)). The paths below default to folders in it. |
+| `STACK_UNTRUSTED_VOLUME` | `0` | `1` = the volume is data other pods may have changed: programs from the image only, every model file checked against `models.lock` and copied to `STACK_LOCAL` before it is loaded, `.stack-signing-key`, `.stack-token` and `.stack-report-url` never read from it, nothing written to it ([user guide](user-guide.md#a-volume-you-share-with-pods-you-do-not-trust)). The stack's image only. Anything but `0` or `1` stops the start. |
+| `STACK_LOCAL` | `/var/lib/stack` | With `STACK_UNTRUSTED_VOLUME=1`: the folder on the container's disk for the checked models, caches and logs (`stack.log`, `logs/`). |
+| `STACK_FILL` | `0` | `1` = fill the volume with every model file these settings load, check it, and stop, instead of serving (`scripts/fill-volume.sh`). Wins over `STACK_UNTRUSTED_VOLUME`. `HF_TOKEN` is used for the live Lao recogniser only. |
+| `FILL_STOP` | `1` | With `STACK_FILL=1` on RunPod: `0` = leave the pod running afterwards. |
+| `SILERO_HUB_DIR`, `KRAMA_CODE` | the image's `/opt/silero-vad`, `/opt/krama/krama_asr.py` | The code those two models come with, in the image. Unset, or at another revision: from torch hub or the volume as before; krama's runs only if its sha256 is the pinned one. |
+| `HYMT_LOAD_NF4` | `0` | `1` = load Hy-MT2 from its release weights and quantise while loading, instead of from a prepared nf4 build. `STACK_UNTRUSTED_VOLUME=1` sets it. |
 | `HYMT_QUANT` | `nf4` | How `prepare-mt.sh` builds Hy-MT2 and `run.sh` loads it: `nf4` (4-bit, bitsandbytes, ~5.5 GB of GPU memory) or `bf16` (full precision, ~15 GB, no bitsandbytes: AMD). |
 | `HF_HOME` | `/workspace/hf-cache` | Hugging Face cache on the volume. |
 | `TORCH_HOME`, `FAIRSEQ2_CACHE_DIR` | `/workspace/torch-cache`, `/workspace/fairseq2-cache` | Silero VAD's and Omnilingual's caches on the volume, so a start doesn't download them again (~3 GB). |
@@ -354,7 +361,9 @@ heavy imports out of module level).
 | `scripts/fetch-voices.sh <langs>` | Downloads and verifies the edition's Piper voices for these languages ([Piper voices](#piper-voices-voiceslock)). |
 | `scripts/prepare-mt.sh` | Builds the translators from their pinned revisions; rebuilds on a revision change. |
 | `scripts/prepare-voices.sh` | VoxCPM2's virtualenv, weights and reference voices. |
-| `scripts/idle-stop.sh` | Stops an idle RunPod pod (started by `runpod-start.sh`). |
+| `scripts/untrusted-start.sh`, `scripts/fill-volume.sh` | The starts behind `STACK_UNTRUSTED_VOLUME=1` and `STACK_FILL=1`, which both start scripts hand over to. The second also runs by hand. |
+| `scripts/lock-models.py` | Writes `models.lock` ([Model files](#model-files-modelslock)). |
+| `scripts/idle-stop.sh` | Stops an idle RunPod pod, or one that refused to start (started by `runpod-start.sh`). |
 | `scripts/lock-voices.py [voice ...] [--revision <commit>]` | Writes `voices.lock`: adds voices, or moves to another upstream commit. |
 
 ### Tools
@@ -660,6 +669,31 @@ checks the hash against the sha256 Hugging Face records for that commit, so a
 corrupted download can't be locked in. Standard library only. Review the diff
 before committing it.
 
+### Model files: `models.lock`
+
+`models.lock` names every model file the stack loads, in any edition, with its
+repository, exact revision, size and sha256. Pods with
+`STACK_UNTRUSTED_VOLUME=1` load nothing else, and `scripts/fill-volume.sh`
+fills a volume from it. An ordinary start takes only the revisions of Gemma,
+MiLMMT, MMS and Coqui from it. Prefer safetensors when adding a model: a pickled file
+(language ID, Omnilingual, Kokoro, Silero) can run code when it is loaded, so its
+hash is what keeps it safe.
+
+Two models are built, not downloaded: MADLAD 7B (CTranslate2 int8) and
+FastConformer Lao (ONNX). The fill builds them again, and accepts only the same
+bytes. A build that differs is kept aside as `<folder>.unchecked`, and the log
+says how to record it. Not in the lock: Omnilingual's 7B card (`OMNI_LARGE=1`) and
+MADLAD 3B (`MADLAD=3b`); with them an untrusted start refuses.
+
+```bash
+python3 server/model_lock.py list                          # what these settings load
+python3 server/model_lock.py verify --volume /workspace    # check a volume
+python3 scripts/lock-models.py                             # lock the revisions languages.toml now names
+```
+
+`constraints-vllm.txt` pins vLLM's environment (`/opt/vllm-venv`) as
+`constraints.txt` does the stack's.
+
 ### Models, images and downloads
 
 | What | Pinned by | Where |
@@ -737,7 +771,7 @@ don't hand it out ([licences.md §10](licences.md#10-before-you-deploy-commercia
 | `languages.toml` | Which model serves each language, and every shared model's pinned revision (`[models]`); edit this one. |
 | `profiles/` | Hardware profiles: devices, smaller models and script defaults per setup ([Profiles](#profiles-and-devices)). |
 | `Dockerfile`, `docker-compose.yml`, `.env.example` | The Docker path. |
-| `constraints.txt`, `constraints-voxcpm.txt`, `voices.lock` | The pins ([Pins and the supply chain](#pins-and-the-supply-chain)). |
+| `constraints.txt`, `constraints-voxcpm.txt`, `constraints-vllm.txt`, `voices.lock`, `models.lock` | The pins ([Pins and the supply chain](#pins-and-the-supply-chain)). |
 | `server/` | The server (`server.py`, the entry point, with `pipeline.py`, `connection.py`, `rooms.py` and `handlers.py`), config (`stack_config.py`), tokens (`stack_auth.py`), licences as data (`licences.py`), the VoxCPM2 service, and the rest: every file in the [module map](dev/architecture.md#module-map). |
 | `server/engines/` | The recognisers, translators and voices, one file each, and the routing between them ([adding-an-engine.md](dev/adding-an-engine.md)). |
 | `services/omni-stt/` | A stand-alone Omnilingual recognition service ([its README](../services/omni-stt/README.md)). |

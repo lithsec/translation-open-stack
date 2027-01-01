@@ -294,6 +294,18 @@ def _pipeline(np_set, c_set):
     return pipe
 
 
+def test_a_commercial_room_does_not_hear_through_a_recogniser_its_edition_leaves_out():
+    # EDITION=both loads the live recognisers once, in the non-profit set. krama's licence is unclear.
+    from engines import live_stt
+    np_set, c_set = _translation_sets()
+    krama, fclao = (cls.__new__(cls) for cls in (live_stt.Krama, live_stt.FcLao))
+    np_set.live_for = lambda src: {"km": krama, "lo": fclao}.get(src)
+    pipe = _pipeline(np_set, c_set)
+    assert pipe.live_for("km", "nonprofit") is krama and pipe.live_for("lo", "nonprofit") is fclao
+    assert pipe.live_for("km", "commercial") is None and pipe.live_for("lo", "commercial") is fclao
+    assert pipe.live_for("km", None) is None            # no edition in the token: served as commercial
+
+
 def test_the_pipeline_translates_in_the_connections_edition():
     pipe = _pipeline(*_translation_sets())
     ServedLlm.sent = []

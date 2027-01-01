@@ -11,6 +11,7 @@ the [reference](reference.md); licences are in [licences.md](licences.md).
 - [Install without Docker (Linux: NVIDIA or AMD)](#install-without-docker-linux-nvidia-or-amd)
 - [Run on your own RunPod pod](#run-on-your-own-runpod-pod)
 - [Several pods on one volume](#several-pods-on-one-volume)
+- [A volume you share with pods you do not trust](#a-volume-you-share-with-pods-you-do-not-trust)
 - [What the server keeps](#what-the-server-keeps)
 - [Connect apps](#connect-apps)
 - [Choose the edition](#choose-the-edition)
@@ -208,7 +209,7 @@ weights download on first start; GPL programs ship with licence and source in
    it in vLLM beside the stack (`LLMMT`, see
    [reference](reference.md#translators-per-direction)). Until it answers, and
    on a 48 GB card, its directions use Hy-MT2 or MADLAD. The pod's own 100 GB
-   volume holds the models (Gemma 4 and vLLM take about 30 GB of it).
+   volume holds the models (Gemma 4 takes about 23 GB of it).
    Optional, under **Edit template**: `EDITION`, `STACK_IDLE_MIN`, `LLMMT`,
    `LANGS` / `SRCS`, or your own `STACK_TOKEN`. Or attach a **network volume**
    of 100 GB+ instead, so the models outlive the pod and a new pod in that
@@ -301,6 +302,60 @@ packages or models rebuilds the shared ones under the pods that are running.
 The locks are tested with several processes on one disk, not yet on a RunPod
 network volume.
 
+These pods trust each other: each loads models, and by hand also runs programs
+and reads keys, that another may have written. For pods that serve different
+people, read on.
+
+### A volume you share with pods you do not trust
+
+RunPod cannot attach a network volume read-only, so a pod that somebody broke
+into can change what the next pod finds there. With `STACK_UNTRUSTED_VOLUME=1`
+a pod of the published image treats the volume as data that may be wrong:
+
+- **Programs** all come from the image: vLLM, Silero's code, every virtualenv.
+  Nothing on the volume is run or installed.
+- **Models** are the files `models.lock` and `voices.lock` name, by size and
+  sha256. The pod copies each to its own disk, checks it while it copies, and
+  loads only the copy, so a file changed later does no harm. If a file differs,
+  or one it needs is missing, the pod **refuses to start**: `/health` answers
+  503 with the reason, and the pod stops after `STACK_IDLE_MIN` minutes. Two
+  things may be missing without a refusal, since the stack serves without them:
+  Gemma 4 and the live Lao recogniser.
+- **Keys**: `STACK_SIGNING_KEY`, `STACK_TOKEN` and `STACK_REPORT_URL` come from
+  the pod's environment only. `.stack-signing-key`, `.stack-token` and
+  `.stack-report-url` on the volume are never read, and no key is made.
+- **Written files** (logs, caches, compiled kernels, locks) go to
+  `/var/lib/stack` on the container's disk. Nothing is written to the volume.
+
+**1. Fill the volume once.** Start a pod of the same image with the volume at
+`/workspace`, the start command of step 2, `STACK_FILL=1`, and the `LANGS`, `EDITION` and other model
+settings the serving pods will have (`GEMMA_QUANT=auto` fetches both builds of
+Gemma). It needs no GPU, and about 60 GB of container disk. It downloads every
+file, makes the two models nobody publishes ready-made (MADLAD 7B, live Lao),
+checks everything, says so in its log and stops. For live Lao, accept
+[the model's terms](https://huggingface.co/LuoYiSULIXAY/fastconformer-streaming-lao)
+and set `HF_TOKEN` (a RunPod secret) on this pod only; a serving pod never
+needs one. Run it again after an update of the image, or to repair a volume.
+For both builds of Gemma and every model, give the volume 150 GB.
+
+**2. Start the serving pods** with `STACK_UNTRUSTED_VOLUME=1`, a key in the
+environment, and this start command, which keeps even the first line of log off
+the volume:
+
+```
+bash -c 'bash /opt/stack/scripts/runpod/runpod-start.sh > /var/log/stack-start.log 2>&1 & exec /start.sh'
+```
+
+Container disk: 80 GB, or 100 GB with Gemma at 8 bits. Each start copies about
+45 GB, and Gemma's 23 GB (33 GB at 8 bits) in the background while the rest
+already serves. How long that takes depends on the volume: at 300 MB/s, an
+assumption we have not measured on RunPod, 2.5 minutes before the models load.
+
+What remains: another pod can still delete or damage files, and then the next
+start refuses. That costs you a start, not your users' speech. And it does not
+protect a running pod from whoever runs it
+([What the server keeps](#what-the-server-keeps)).
+
 ## What the server keeps
 
 **It writes none of the audio, recognised text, translations or prompts it
@@ -311,7 +366,7 @@ handles to a disk or a log.** They are in memory while a connection uses them.
 | Audio, recognised text, translations, speech | In memory only: the turn being heard, about 45 s in a live Khmer or Lao room, and with `?context=1` the previous pieces. vLLM also holds recent prompts in GPU memory (its prefix cache) until others replace them or it stops. |
 | Logs | Times, lengths, counts, languages, errors (their type and place in the code, never their message), and the token's subject, which whoever issues tokens chooses. A room's id appears as a random stand-in, a typed gathering name not at all, a prompt pack sent over `/prompts` as a hash. Other libraries' messages are replaced by where they came from, since some quote the text they were given. |
 | Prompt packs | Sent over `/prompts`: in memory until a restart. In your `STACK_SETTINGS` file: yours, where you put it. |
-| On the volume | Models, voices, virtualenvs, compile caches, logs, and the access key if the pod made one. |
+| On the volume | Models, voices, virtualenvs, logs, and the access key if the pod made one. With `STACK_UNTRUSTED_VOLUME=1`: models and voices only, and the pod writes nothing there. |
 
 vLLM (pinned to 0.31.0) does not log prompts or outputs by default;
 `scripts/start-llmmt.sh` also switches both off by name, and its usage
@@ -773,6 +828,16 @@ pod's terminal, then restart the pod.
 The next start re-checks every Piper voice against `voices.lock` and rebuilds
 a translator whose pinned revision changed. Run the
 [smoke test](#verify-with-the-smoke-test) if models or dependencies moved.
+
+**From an image before 2027-01:** nothing needs setting. vLLM is now in the
+image, so `/workspace/vllm-venv` and `/workspace/vllm-cache` are no longer used
+and you can delete them (about 10 GB). Gemma 4, MMS and Coqui are now fixed to
+one revision each; if your volume holds another, it downloads once more. On
+RunPod the first start now also fetches the live Khmer recogniser (0.7 GB),
+Fatiman (Haitian Creole's voice) and, with `HF_TOKEN` set, the live Lao one.
+With `EDITION=both`, a commercial room no longer uses the live Khmer recogniser,
+whose licence is unclear ([licences.md §4](licences.md#4-speech-detection-and-recognition)).
+Gemma 4 now leaves 5 GB for those two, which an 80 GB card still has.
 
 ## Troubleshooting
 

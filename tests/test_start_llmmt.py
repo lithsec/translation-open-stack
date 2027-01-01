@@ -27,7 +27,7 @@ def test_one_card_needs_room_beside_the_stack():
     assert "gemma on GPU 0 (95 GB, vLLM share 0.38)" in plan("95", OMNI_LARGE="1", EDITION="commercial")
     assert "no room" in plan("80", OMNI_LARGE="1")       # the 7B's 20 GB leaves too little on 80 GB
     assert "no room" in plan("92", OMNI_LARGE="1")       # 53 + 36 + 4 = 93
-    assert "gemma on GPU 0 (80 GB, vLLM share 0.45)" in plan("80")   # without the 7B: 33 + 36 + 4 <= 80
+    assert "gemma on GPU 0 (80 GB, vLLM share 0.45)" in plan("80")   # without the 7B: 38 + 36 + 4 <= 80
     assert "no room" in plan("")                          # no GPU seen
 
 
@@ -59,12 +59,41 @@ def test_commercial_starts_gemma_not_milmmt():
 
 def test_gemma_fp8_needs_48_gb_of_room():
     """GEMMA_QUANT=fp8 (eval/2026-12-gemma-precision-domain): ~32 GB of weights, so GEMMA_GB 48 by default."""
-    assert "gemma on GPU 0 (95 GB, vLLM share 0.51); Gemma weights fp8" in plan("95", GEMMA_QUANT="fp8")  # 33+48+4
+    assert "gemma on GPU 0 (95 GB, vLLM share 0.51); Gemma weights fp8" in plan("95", GEMMA_QUANT="fp8")  # 38+48+4
     assert "no room" in plan("95", GEMMA_QUANT="fp8", OMNI_LARGE="1")   # 53 + 48 + 4 = 105
-    assert "no room" in plan("80", GEMMA_QUANT="fp8")                   # 33 + 48 + 4 = 85
+    assert "no room" in plan("80", GEMMA_QUANT="fp8")                   # 38 + 48 + 4 = 90
     assert "no room" in plan("48 48", GEMMA_QUANT="fp8")                # its own card needs 48 + 4
     assert "gemma on GPU 1 (80 GB, vLLM share 0.85); Gemma weights fp8" in plan("48 80", GEMMA_QUANT="fp8")
     assert "Gemma weights w4" in plan("96")
+
+
+def test_the_live_recognisers_are_counted():
+    """krama (Khmer, 4 GB on the GPU) and Fatiman (Haitian Creole's voice, 1 GB) are in the stack's share when this
+    start runs them; FastConformer Lao is on the CPU."""
+    def stack(**env):
+        return plan("10", **env).split("beside the stack's ")[1].split(" GB")[0]
+    assert stack() == "38" and stack(EDITION="both") == "38"
+    assert stack(EDITION="commercial") == "34" and stack(EDITION="commercial", KRAMA="1") == "38"
+    assert stack(LANGS="en,lo", SRCS="en,lo") == "33"
+    assert stack(LANGS="en", SRCS="km") == "37" and stack(LANGS="en,km", SRCS="en", LIVE_STT="0") == "33"
+    assert stack(KRAMA_GPU_MEM_GB="5.5", FATIMAN="0") == "39"
+    assert "no room" in plan("77") and "gemma on GPU 0" in plan("78")
+
+
+def test_gemma_auto_takes_the_best_that_fits():
+    for edition in ("nonprofit", "commercial", "both"):
+        def auto(gpus, **env):
+            return plan(gpus, GEMMA_QUANT="auto", EDITION=edition, **env)
+        assert "gemma on GPU 0 (95 GB, vLLM share 0.51); Gemma weights fp8" in auto("95")
+        assert "gemma on GPU 0 (80 GB, vLLM share 0.45); Gemma weights w4" in auto("80")
+        assert "Gemma weights w4" in auto("95", OMNI_LARGE="1")
+        assert "no room" in auto("48")
+        assert "gemma on GPU 1 (48 GB, vLLM share 0.85); Gemma weights w4" in auto("48 48")
+
+
+def test_an_unattended_start_never_forces_gemma_in():
+    assert "no room" in plan("48", LLMMT="gemma", STACK_UNTRUSTED_VOLUME="1")
+    assert "gemma on GPU 0" in plan("80", LLMMT="gemma", STACK_UNTRUSTED_VOLUME="1")
 
 
 def test_gemma_quant_is_checked():

@@ -27,14 +27,26 @@
 # logs to /workspace/logs/<pod id>/ (this script's output too: /workspace/stack.log, which the start command
 # above names, then only says where), and what is built or downloaded once is built by one pod while the
 # others wait (scripts/volume.sh).
+#
+# STACK_UNTRUSTED_VOLUME=1: untrusted-start.sh instead, for a volume pods of other people write too. STACK_FILL=1:
+# fill-volume.sh instead, which puts the models there. Then use the image's own copy of this script, /opt/stack/...
 set -euo pipefail
+DIR="$(cd "$(dirname "$0")" && pwd)"          # scripts/runpod
+SCRIPTS="$(cd "$DIR/.." && pwd)"               # scripts
+ROOT="$(cd "$DIR/../.." && pwd)"               # the repository (/workspace/translation-open-stack)
+cd "$ROOT"                                     # Python imports from where it starts
+# A volume to fill, or one that is only data because other pods write it too: their own scripts, before anything
+# here touches the volume.
+case "${STACK_FILL:-0}${STACK_UNTRUSTED_VOLUME:-0}" in
+  00) ;;
+  1[01]) exec bash "$SCRIPTS/fill-volume.sh" ;;
+  01) exec bash "$SCRIPTS/untrusted-start.sh" ;;
+  *) echo "STACK_FILL and STACK_UNTRUSTED_VOLUME must be 0 or 1" >&2; exit 1 ;;
+esac
 # RunPod's PyTorch image sets HF_HUB_ENABLE_HF_TRANSFER=1 without the hf_transfer package,
 # and then EVERY Hugging Face download fails ("hf_transfer ... not available"). That quietly
 # disabled language ID on launcher-started pods: every source was served as English (2026-09-29).
 python3 -c "import hf_transfer" 2>/dev/null || export HF_HUB_ENABLE_HF_TRANSFER=0
-DIR="$(cd "$(dirname "$0")" && pwd)"          # scripts/runpod
-SCRIPTS="$(cd "$DIR/.." && pwd)"               # scripts
-ROOT="$(cd "$DIR/../.." && pwd)"               # the repository (/workspace/translation-open-stack)
 # shellcheck source=../profile-env.sh
 . "$SCRIPTS/profile-env.sh"                    # STACK_PROFILE's [env] defaults
 # shellcheck source=../volume.sh
@@ -102,6 +114,14 @@ if ! pgrep -f "idle-stop[.]sh" >/dev/null; then LOG_DIR="$LOG_DIR" nohup bash "$
 VOICES_DIR="$W/voices" bash "$SCRIPTS/fetch-voices.sh" "$LANGS"
 bash "$SCRIPTS/prepare-mt.sh"
 bash "$SCRIPTS/prepare-voices.sh"
+# What hears Khmer and Lao live, and Haitian Creole's first voice, as docker-entrypoint.sh prepares them: once.
+# Without one of them its language keeps the recogniser or voice it had.
+if [ "${LIVE_STT:-1}" = 1 ] && [[ ",$LANGS,$SRCS," == *,km,* || ",$LANGS,$SRCS," == *,lo,* ]]; then
+  LANGS="$LANGS,$SRCS" bash "$SCRIPTS/prepare-live-stt.sh" || echo "note: live recognisers not prepared: km and lo keep Omnilingual's turns"
+fi
+if [ "${FATIMAN:-1}" = 1 ] && [[ ",$LANGS," == *,ht,* ]]; then
+  bash "$SCRIPTS/prepare-fatiman.sh" || echo "note: Fatiman not prepared: Haitian Creole keeps Coqui OpenBible / MMS"
+fi
 # Report to the Lithos server once the models are loaded (or that the stack died
 # first), so whoever asked for it gets a push. Only when STACK_REPORT_URL names
 # where (the Lithos launcher sets it on the pods it creates; a pod created before
@@ -109,12 +129,8 @@ bash "$SCRIPTS/prepare-voices.sh"
 # nothing leaves the pod. Signed with the stack's own key, audience "report", so
 # the stack itself refuses the token as a connection credential.
 STACK_REPORT_URL="${STACK_REPORT_URL-$(cat "$W/.stack-report-url" 2>/dev/null || true)}"
-report() {
-  [ -n "$STACK_SIGNING_KEY" ] && [ -n "$STACK_REPORT_URL" ] || return 0
-  tok=$(cd "$ROOT/server" && python3 -c "import os, stack_auth; print(stack_auth.sign(os.environ['STACK_SIGNING_KEY'], 'pod:' + os.environ.get('RUNPOD_POD_ID', '?'), 300, aud=stack_auth.AUD_REPORT))")
-  curl -s -m 20 -X POST "$STACK_REPORT_URL" -H "Authorization: Bearer $tok" \
-    -H "content-type: application/json" -d "{\"ok\": $1, \"detail\": \"$2\"}" >/dev/null || true
-}
+# shellcheck source=../report.sh
+. "$SCRIPTS/report.sh"
 # The server's own first start downloads what the steps above did not (the recognisers, language ID, Silero)
 # into caches every pod uses, and not every library locks its downloads. So one pod at a time, until it
 # serves, and only until this set of models has started once.

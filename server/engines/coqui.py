@@ -8,7 +8,7 @@ obligation, but a redistributable one.
 """
 from engines import register
 from engines.base import Voice
-from engines.common import is_gpu, on_device, peak_normalise, to_pcm16, trim_silence, why
+from engines.common import is_gpu, locked_revision, on_device, peak_normalise, to_pcm16, trim_silence, why
 
 
 @register
@@ -47,10 +47,11 @@ class Coqui(Voice):
             from TTS.utils.synthesizer import Synthesizer
             if lang not in self.synths:
                 repo = self.repos[lang]
-                cfg = hf_hub_download(repo, "config.json")
-                ckpt = hf_hub_download(repo, "model_last.pth")
+                rev = locked_revision(repo)
+                cfg = hf_hub_download(repo, "config.json", revision=rev)
+                ckpt = hf_hub_download(repo, "model_last.pth", revision=rev)
                 try:
-                    spk = hf_hub_download(repo, "speakers.pth")
+                    spk = hf_hub_download(repo, "speakers.pth", revision=rev)
                 except Exception:
                     spk = None
                 # Coqui only ever says "cuda": on_device makes that the configured card.
