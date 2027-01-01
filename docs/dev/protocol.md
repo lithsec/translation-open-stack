@@ -93,11 +93,11 @@ most `STACK_MAX_SESSION_MIN` minutes (360).
 | `src` | no (default `en`) | source language (`en` or one of `--srcs`), or `auto` to identify it per utterance |
 | `room` | no | share ONE pipeline across connections — see below. 1-64 letters, digits, `-` or `_` |
 | `stream` | no | `1` = simultaneous mode: commit and speak clauses while the speaker is still talking. In a room whose `src` is `km` or `lo` (not `auto`) and whose language table names a live recogniser (`krama = true`, `fclao = true`) that is running, the room streams its microphone to it and each piece it ends at a pause (0.5 s, or 12 s at most) is translated and voiced at once, as one utterance (`inputTranscript`, then the translations); if the recogniser fails the room hears with its own turns and tries again 30 s later |
-| `policy` | no | with `stream=1` in a room: `clause` (the default, or `LITHOS_STREAM_POLICY`) cuts the committed words into clauses; `agree` lets Gemma decide: only what two successive translations of the turn so far agree on is spoken (`server/agree.py`). Agree runs on the directions Gemma serves that it lists; the rest keep `clause`. The primary connection's value counts |
+| `policy` | no | with `stream=1` in a room: `clause` (the default, or `LITHOS_STREAM_POLICY`) cuts the committed words into clauses; `agree` lets Gemma decide: only what two successive translations of the turn so far agree on is spoken (`server/agree.py`). Agree runs on the directions Gemma serves that it lists; the rest keep `clause` (or wait for whole sentences: `LITHOS_STREAM_REST=sentence`). The primary connection's value counts |
 | `priority` | no | `1` = translate this language ahead of the others in the room |
 | `route` | no | `to` (the only value; no room) = translate whatever is spoken INTO `lang` and skip speech already in `lang`: one connection per direction of a two-way conversation |
 | `cands` | no | with `src=auto`, no room: the only languages the conversation uses, e.g. `en,es`. Detection chooses among these instead of every language the server knows. At most 8, each a language the server knows |
-| `context` | no | `1` = give the translator the previous pieces as context — see [Context from the previous pieces](#context-from-the-previous-pieces). Off by default; in a room, the primary connection's value counts |
+| `context` | no | `1` = give the translator the previous pieces as context — see [Context from the previous pieces](#context-from-the-previous-pieces). Off by default (`LITHOS_CONTEXT=1` turns it on for clients that do not send it; `0` turns it off); in a room, the primary connection's value counts |
 | `setting` | no | a prompt pack before every chat translator's prompt — see [What the gathering is](#what-the-gathering-is): `school`, `government`, `custom` (with `setting_name`) or an open id the server's `STACK_SETTINGS` file adds. A signed token's `"setting"` claim chooses one instead (and may name a closed pack). Unset by default; in a room, the primary connection's value counts |
 | `setting_name` | with `setting=custom` | the gathering's name, at most 80 characters (cleaned to one line) |
 
@@ -216,7 +216,7 @@ with the stack's own translators:
   is kept).
 - **When it is forgotten**: when the source language changes (the `src` you
   connected with, or the `route` detected per utterance), and after 30 s
-  without a translated piece. A room keeps one memory, set by the primary
+  without a translated piece. Each language of a room keeps its own, set by the primary
   connection's `context` value, like `stream`.
 - **Which translators use it**: the prompted ones, **Hy-MT2** and **llmmt**
   (Gemma 4, MiLMMT), which get it in the prompt marked as context only

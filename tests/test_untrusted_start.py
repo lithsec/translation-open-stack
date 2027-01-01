@@ -227,13 +227,16 @@ def test_without_a_volume_everything_is_downloaded_and_the_token_goes_no_further
         f.write_text(f.read_text().replace("\n", f'\nenv > {pod.own}/{n}.env\n', 1))
     pod(STACK_TOKEN="t", STACK_UNTRUSTED_VOLUME="0", STACK_DOWNLOAD="1", STACK_MODELS_TOKEN="models-secret",
         STACK_MODELS_URL=f"http://127.0.0.1:{web.server_address[1]}/m", LLMMT="auto", VLLM_VENV=str(venv.parent),
-        LLMMT_GPUS_GB="96", LLMMT_POLL_S="0.2", GEMMA_QUANT="auto")
+        LLMMT_GPUS_GB="96", LLMMT_POLL_S="0.2", GEMMA_QUANT="auto", LITHOS_STREAM_POLICY="agree",
+        LITHOS_STREAM_REST="sentence", LITHOS_CONTEXT="1")
     assert until(lambda: "ready after" in pod.console() and "vllm serve" in read(pod.own / "vllm.ran")), pod.log()
     import model_lock
     lock = model_lock.read()
     for s in [s for s in CORE if s != "hymt"] + ["krama", "fclao", "gemma-fp8"]:
         assert tree(pod.own / lock[s].dir), s
     assert not (pod.own / lock["hymt"].dir).exists() and "HYMT=0\n" in read(pod.own / "run.sh.env")   # Gemma's 8 bits
+    for line in ("LITHOS_STREAM_POLICY=agree", "LITHOS_STREAM_REST=sentence", "LITHOS_CONTEXT=1"):
+        assert line in read(pod.own / "run.sh.env").splitlines()        # the server is run.sh's child
     assert not (pod.own / lock["gemma-w4"].dir).exists()
     assert Mirror.asked == {(f"/m/{RIGHT}", True)}
     assert os.listdir(pod.volume) == ["stack.log"] and read(pod.volume / "stack.log") == ""

@@ -146,6 +146,8 @@ package, and then every Hugging Face download fails.
 | `LITHOS_STREAM_COMMA_WORDS` | `6` | Simultaneous mode: words before a comma is accepted as a boundary. |
 | `LITHOS_TRIM`, `LITHOS_TRIM_S` | off, `8` | Simultaneous mode: trim a turn's buffer past this many seconds. |
 | `LITHOS_STREAM_POLICY` | `clause` | Simultaneous mode's default commit policy for rooms that don't pass `?policy=`: `clause` or `agree` (`server/agree.py`). |
+| `LITHOS_STREAM_REST` | `clause` | In an `agree` room, what the directions that cannot agree do, and all of them while Gemma does not answer: `clause`, or `sentence` = wait for the end of a sentence or of the turn. Each language waits alone. |
+| `LITHOS_CONTEXT` | `0` | `1` = clients that do not send `?context=` get the previous pieces as context; `?context=0` still turns it off. |
 | `LITHOS_AGREE_MAX_PENDING` | `10` | Agree: past this many untranslated words, the latest translation is spoken whole. |
 | `LITHOS_AGREE_MAX_CALLS` | `8` | Agree: translation calls per turn before it waits for the end. |
 | `LITHOS_MT_BEAM` | `4` | MADLAD beam size. |
