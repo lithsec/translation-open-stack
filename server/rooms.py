@@ -11,6 +11,8 @@ Part of the server (server/server.py is the entry point).
 """
 import asyncio, json, os, time
 
+import guarded
+
 from engines.base import RATE, VAD_RATE
 from engines.common import ends_sentence, float_to_pcm16, log_tag, why
 from lanes import MAX_PENDING_UTTERANCES, Lane, Piece, Utterance
@@ -76,7 +78,7 @@ class Room:
         # cough cannot make itself the room's language.
         self.lid_commit = None
         # Simultaneous mode, decided by whoever opens the room (?stream=1), and its commit
-        # policy (?policy=): "clause", "sentence" or "agree" (agree.py: lang -> AgreeTurn for this turn).
+        # policy (?policy=): "clause", "sentence", "guarded" (guarded.py) or "agree" (agree.py: lang -> AgreeTurn for this turn).
         self.stream = False
         self.policy = "clause"
         self.agree = {}
@@ -370,10 +372,12 @@ async def room_speak(pipe, room, lg, w, tr, end=" "):
     return first
 
 
-async def room_flush(pipe, room, words, final):
+async def room_flush(pipe, room, words, final, heard=None, times=None):
     """Hand each language's lane what the committed words allow: by the room's policy for the directions that agree
     (agree.py), by whole clauses, or whole sentences (STREAM_REST), for the rest (room_clause_flush). Those are also
     all of them while Gemma does not answer. Policy "sentence": whole sentences for every language.
+    Policy "guarded": for English speech guarded.py, which also looks at the words that are not sure yet (`heard`, all
+    of this pass) and their `times`; for other speech, whole sentences.
 
     A member whose language is the one being spoken is served the microphone at the turn boundary, not a
     piece-by-piece re-speak of their own words."""
@@ -387,8 +391,9 @@ async def room_flush(pipe, room, words, final):
         room_agree_flush(pipe, room, words, final, [(lg, w) for lg, w in members if room.agree.get(lg) is not None])
         members = [(lg, w) for lg, w in members if room.agree.get(lg) is None]
     if members:
-        sentences = room.policy == "sentence" or (room.policy == "agree" and STREAM_REST == "sentence")
-        room_clause_flush(pipe, room, words, final, members, sentences)
+        guard = (heard or words, times) if room.policy == "guarded" and room.turn_src == "en" else None
+        sentences = room.policy in ("sentence", "guarded") or (room.policy == "agree" and STREAM_REST == "sentence")
+        room_clause_flush(pipe, room, words, final, members, sentences, guard)
 
 
 def room_agree_flush(pipe, room, words, final, members):
@@ -409,9 +414,10 @@ def sentence_end(words):
     return 0
 
 
-def room_clause_flush(pipe, room, words, final, members, sentences=False):
+def room_clause_flush(pipe, room, words, final, members, sentences=False, guard=None):
     """Have the committed words that complete a clause translated and spoken; with `sentences`, only those that
-    complete a sentence, or the turn (whose length is capped: max_utterance_s).
+    complete a sentence, or the turn (whose length is capped: max_utterance_s); with `guard` (all words of the pass,
+    and their times), those up to where guarded.py allows.
 
     Audio cannot be un-said, so only COMMITTED words get here, and only whole
     clauses: MT reorders across a clause boundary, so half a clause is not
@@ -432,6 +438,11 @@ def room_clause_flush(pipe, room, words, final, members, sentences=False):
             clause_end = i + 1
     if final:
         clause_end = len(pending)       # no later pass says what comes after the last break
+    elif guard:
+        spoken = len(words) - len(pending)
+        clause_end = guarded.cut(guard[0], spoken, len(words), STREAM_MIN_WORDS, guard[1]) - spoken
+        if clause_end <= 0:
+            return
     elif sentences:
         clause_end = sentence_end(pending)
         if clause_end < STREAM_MIN_WORDS:
@@ -507,7 +518,10 @@ async def room_pass(pipe, room, audio, src, final, ctx=None):
 
     fixed = (ctx or {}).get("fixed") or []
     text, segs = await loop.run_in_executor(
-        None, lambda: pipe.transcribe(audio, room.turn_src, want_segments=True))
+        None, lambda: pipe.transcribe(
+            audio, room.turn_src, want_segments="words" if room.policy == "guarded" and room.turn_src == "en" else True))
+    times = [None] * len(fixed) + [t for s in segs for t in (s[2] if len(s) > 2 else [None] * len(s[0].split()))]
+    segs = [s[:2] for s in segs]
     # With trimming, `audio` is only the tail of the turn; the fixed words are
     # transcription whose audio has already left the window. Prepending them
     # keeps everything downstream -- LocalAgreement, the clause gate, the
@@ -529,7 +543,7 @@ async def room_pass(pipe, room, audio, src, final, ctx=None):
             except Exception:
                 pass
     spoke = room.translated_n
-    await room_flush(pipe, room, committed, final)
+    await room_flush(pipe, room, committed, final, words, times if len(times) == len(words) else None)
 
     # Trim AFTER speaking, so it never delays a commit. Only on an interim
     # pass, only in the turn the audio came from (gen), and only at the end of

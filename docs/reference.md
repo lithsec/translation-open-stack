@@ -145,7 +145,7 @@ package, and then every Hugging Face download fails.
 | `LITHOS_STREAM_MIN_WORDS` | `4` | Simultaneous mode: shortest clause spoken by itself, unless the turn is over. |
 | `LITHOS_STREAM_COMMA_WORDS` | `6` | Simultaneous mode: words before a comma is accepted as a boundary. |
 | `LITHOS_TRIM`, `LITHOS_TRIM_S` | off, `8` | Simultaneous mode: trim a turn's buffer past this many seconds. |
-| `LITHOS_STREAM_POLICY` | `clause` | Simultaneous mode's default commit policy for rooms that don't pass `?policy=`: `clause`, `sentence` (every language waits for the end of a sentence or of the turn) or `agree` (`server/agree.py`). Anything else stops the start. |
+| `LITHOS_STREAM_POLICY` | `clause` | Simultaneous mode's default commit policy for rooms that don't pass `?policy=`: `clause`, `sentence` (every language waits for the end of a sentence or of the turn), `guarded` (English speech: as `clause`, but never inside a phrase, and a full stop counts only once the next word is heard, `server/guarded.py`; other speech as `sentence`) or `agree` (`server/agree.py`). Anything else stops the start. |
 | `LITHOS_STREAM_REST` | `clause` | In an `agree` room, what the directions that cannot agree do, and all of them while Gemma does not answer: `clause`, or `sentence` = wait for the end of a sentence or of the turn. Each language waits alone. |
 | `LITHOS_CONTEXT` | `0` | `1` = clients that do not send `?context=` get the previous pieces as context; `?context=0` still turns it off. |
 | `LITHOS_AGREE_MAX_PENDING` | `10` | Agree: past this many untranslated words, the latest translation is spoken whole. |

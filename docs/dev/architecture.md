@@ -29,6 +29,7 @@ each, chosen per language in `languages.toml`:
 | `server/handlers.py` | One connection after `guarded` admits it: `handle` (`parse_request` validates the query, the hello) and the solo paths, utterance mode (`route=to`, `cands`) and `--streaming` (`handle_streaming`). |
 | `server/audio_in.py` | `AudioIn`: buffers client audio per connection and hands out fixed 16 kHz blocks (stateful 24 to 16 kHz resampling), so the result never depends on message size; `vad_block`; `QuietBoost` for a quiet talker after a loud one. |
 | `server/agree.py` | The `?policy=agree` commit policy for simultaneous mode: speak only what two successive Gemma translations of the turn agree on. Which directions may agree (`AGREE_TARGETS`, `AGREE_SOURCES_TO_EN`). |
+| `server/guarded.py` | The `?policy=guarded` commit policy for simultaneous mode: where a piece of English speech may end. |
 | `server/translation_context.py` | `TranslationMemory`: the previous pieces and translations a `?context=1` connection or room gives its translator, bounded, forgotten on a language change or after 30 s idle. |
 | `server/stack_auth.py` | Who may connect: signed tokens (`STACK_SIGNING_KEY`, with an audience claim) or one static token (`STACK_TOKEN`). |
 | `server/stack_config.py` | Reads and validates `languages.toml` (language tables, `[models]`, `[devices]`, profiles) against the registered engines, applies the edition; `check`, `engines`, `docs`, `get`, `piper`, `uses`, `voxcpm-plan`, `profiles`, `profile`, `profile-env` for people and scripts. |
