@@ -12,7 +12,7 @@ Part of the server (server/server.py is the entry point).
 import asyncio, json, os, time
 
 from engines.base import RATE, VAD_RATE
-from engines.common import SENTENCE_STOPS, ends_abbreviation, float_to_pcm16, log_tag, why
+from engines.common import ends_sentence, float_to_pcm16, log_tag, why
 from lanes import MAX_PENDING_UTTERANCES, Lane, Piece, Utterance
 from translation_context import TranslationMemory
 from pipeline import (PASSTHROUGH_MIN_CONF, PASSTHROUGH_MIN_S, STREAM_PASS_MS, STREAM_MAX_WORDS,
@@ -76,7 +76,7 @@ class Room:
         # cough cannot make itself the room's language.
         self.lid_commit = None
         # Simultaneous mode, decided by whoever opens the room (?stream=1), and its commit
-        # policy (?policy=): "clause" or "agree" (agree.py: lang -> AgreeTurn for this turn).
+        # policy (?policy=): "clause", "sentence" or "agree" (agree.py: lang -> AgreeTurn for this turn).
         self.stream = False
         self.policy = "clause"
         self.agree = {}
@@ -373,7 +373,7 @@ async def room_speak(pipe, room, lg, w, tr, end=" "):
 async def room_flush(pipe, room, words, final):
     """Hand each language's lane what the committed words allow: by the room's policy for the directions that agree
     (agree.py), by whole clauses, or whole sentences (STREAM_REST), for the rest (room_clause_flush). Those are also
-    all of them while Gemma does not answer.
+    all of them while Gemma does not answer. Policy "sentence": whole sentences for every language.
 
     A member whose language is the one being spoken is served the microphone at the turn boundary, not a
     piece-by-piece re-speak of their own words."""
@@ -387,7 +387,8 @@ async def room_flush(pipe, room, words, final):
         room_agree_flush(pipe, room, words, final, [(lg, w) for lg, w in members if room.agree.get(lg) is not None])
         members = [(lg, w) for lg, w in members if room.agree.get(lg) is None]
     if members:
-        room_clause_flush(pipe, room, words, final, members, room.policy == "agree" and STREAM_REST == "sentence")
+        sentences = room.policy == "sentence" or (room.policy == "agree" and STREAM_REST == "sentence")
+        room_clause_flush(pipe, room, words, final, members, sentences)
 
 
 def room_agree_flush(pipe, room, words, final, members):
@@ -403,8 +404,7 @@ def sentence_end(words):
     """How many of these words are whole sentences. An end at the last word does not count yet: a recogniser also
     puts a full stop where the audio it has so far stops, and takes it back when the speaker goes on."""
     for i in range(len(words) - 2, -1, -1):
-        w = words[i].rstrip("\"'\u201d\u2019\u00bb)]\u300d\u300f\uff09")
-        if w and w[-1] in SENTENCE_STOPS and not ends_abbreviation(w):
+        if ends_sentence(words[i]):
             return i + 1
     return 0
 

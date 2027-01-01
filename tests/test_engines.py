@@ -336,6 +336,26 @@ def test_translation_matches_the_old_code():
                         assert sorted(es.engines["translator"]["madlad"].calls) == sorted(ref_mad.calls), (src, text, langs)
 
 
+def test_text_in_a_script_the_language_does_not_have_is_heard_again_or_dropped(capsys):
+    from engines.common import wrong_script
+    assert wrong_script("صباح الخير", "ht") and wrong_script("доброе утро", "en") and wrong_script("おはよう", "es")
+    assert not wrong_script("Bonjou tout moun, ñandú, tiếng Việt", "ht") and not wrong_script("", "en")
+    assert not wrong_script("She wrote مرحبا on the board today", "en") and not wrong_script("3, 4.", "fr")
+    assert not wrong_script("صباح الخير", "ar") and not wrong_script("NASA", "km")       # not a Latin language: never
+    es, arabic = make_set(srcs=("en", "ht")), "صباح الخير"
+    omni, whisper = es.recognizer_for("ht"), es.engines["recognizer"]["whisper"]
+    assert omni.name == "omni"
+    hears = lambda text: lambda pcm, src, want_segments=False: (text, [(text, 1.0)]) if want_segments else text  # noqa: E731
+    omni.transcribe, whisper.transcribe = hears(arabic), hears("Bonjou.")
+    assert es.transcribe(b"", "ht") == "Bonjou." and es.transcribe(b"", "ht", True) == ("Bonjou.", [("Bonjou.", 1.0)])
+    whisper.transcribe = hears(arabic)
+    for src in ("ht", "en"):
+        assert es.transcribe(b"", src) == "" and es.transcribe(b"", src, True) == ("", [])
+    assert arabic not in capsys.readouterr().out
+    omni.transcribe = hears("Bonjou tout moun.")
+    assert es.transcribe(b"", "ht") == "Bonjou tout moun."
+
+
 def test_pivot_goes_through_english():
     es = make_set()
     es.translate_batch("Bonjou tout moun. Mèsi anpil pou vini.", ["es"], "ht")

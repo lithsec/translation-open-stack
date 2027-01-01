@@ -202,11 +202,51 @@ def test_sentence_end_of_the_committed_words(srv):
 
 
 @pytest.mark.parametrize("rest", ["clause", "sentence"])
-@pytest.mark.parametrize("policy", ["clause", "agree"])
+@pytest.mark.parametrize("policy", ["clause", "sentence", "agree"])
 def test_the_end_of_the_turn_leaves_no_words_behind(srv, monkeypatch, rest, policy):
     """The last pass may bring a sentence's end and words after it; both are said."""
     said = words_of(srv, [("It was late.", False), ("It was late. We went home and", True)], rest, policy, monkeypatch)
     assert " ".join(said) == "It was late. We went home and"
+
+
+@pytest.mark.parametrize("rest", ["clause", "sentence"])
+def test_policy_sentence_waits_in_every_language(srv, monkeypatch, rest):
+    """Also in a language that could agree, which makes no agree calls; each language gets every word once."""
+    monkeypatch.setattr(srv.rooms, "STREAM_REST", rest)
+    asks, given = [], {}
+
+    class Pipe(FakePipe):
+        def agree_turn(self, *a, **k):
+            asks.append(a)
+
+        def translate_batch(self, text, langs, *a, **k):
+            for lg in langs:
+                given.setdefault(lg, []).append(text)
+            return [text] * len(langs)
+
+    async def run():
+        room = srv.Room()
+        room.policy, room.turn_src = "sentence", "en"
+        room.members = {"ws-es": "es", "ws-ja": "ja", "ws-km": "km"}
+        n = (LONG + " It rained all day, and then").split()
+        for i in range(1, len(n) + 1):
+            await srv.room_flush(Pipe(scripted()), room, n[:i], i == len(n))
+            await room.drain()
+        room.close_lanes()
+    asyncio.run(run())
+    assert given == {lg: [LONG, "It rained all day, and then"] for lg in ("es", "ja", "km")} and not asks
+
+
+def test_policy_sentence_is_understood(srv, monkeypatch):
+    import handlers
+
+    def policy(**q):
+        return handlers.parse_request({"lang": ["es"], **{k: [v] for k, v in q.items()}}, None)["policy"]
+    assert policy() == "clause" and policy(policy="sentence") == "sentence"
+    monkeypatch.setattr(handlers, "STREAM_POLICY", "sentence")
+    assert policy() == "sentence" and policy(policy="clause") == "clause"
+    with pytest.raises(handlers.BadRequest):
+        policy(policy="sentences")
 
 
 def test_rest_and_context_defaults(srv, monkeypatch):

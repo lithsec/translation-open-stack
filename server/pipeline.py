@@ -109,9 +109,13 @@ STREAM_MAX_WORDS = int(os.environ.get("LITHOS_STREAM_MAX_WORDS", 8))
 STREAM_MIN_WORDS = int(os.environ.get("LITHOS_STREAM_MIN_WORDS", 4))
 # Words that must pile up before a mere comma is accepted as a boundary.
 STREAM_COMMA_WORDS = int(os.environ.get("LITHOS_STREAM_COMMA_WORDS", 6))
-# The commit policy when a client names none (?policy=): "clause", the rules above, or "agree", where the
-# translator decides (agree.py). Agree runs only on the directions Gemma serves and agree.eligible() takes.
-STREAM_POLICY = os.environ.get("LITHOS_STREAM_POLICY", "clause")
+# The commit policy when a client names none (?policy=): "clause", the rules above; "sentence": every language waits
+# for the end of a sentence, or of the turn (rooms.py, sentence_end); or "agree", where the translator decides
+# (agree.py). Agree runs only on the directions Gemma serves and agree.eligible() takes.
+STREAM_POLICIES = ("clause", "sentence", "agree")
+STREAM_POLICY = os.environ.get("LITHOS_STREAM_POLICY") or "clause"
+if STREAM_POLICY not in STREAM_POLICIES:
+    raise SystemExit(f"LITHOS_STREAM_POLICY must be clause, sentence or agree (got {STREAM_POLICY!r})")
 # What the other directions of an agree room do (and all of them while Gemma is down): "clause", the rules above, or
 # "sentence": wait for the end of a sentence, or of the turn (rooms.py, sentence_end). A clause rule room has none.
 STREAM_REST = os.environ.get("LITHOS_STREAM_REST") or "clause"

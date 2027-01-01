@@ -235,6 +235,10 @@ def test_without_a_volume_everything_is_downloaded_and_the_token_goes_no_further
     for s in [s for s in CORE if s != "hymt"] + ["krama", "fclao", "gemma-fp8"]:
         assert tree(pod.own / lock[s].dir), s
     assert not (pod.own / lock["hymt"].dir).exists() and "HYMT=0\n" in read(pod.own / "run.sh.env")   # Gemma's 8 bits
+    # 8-bit Gemma: 49 GB, 13 of them a cache of a fixed size, which what the stack loads meanwhile cannot shrink.
+    ran = read(pod.own / "vllm.ran")
+    assert "--gpu-memory-utilization 0.51 --max-model-len 8192 --kv-cache-memory-bytes " in ran, ran
+    assert 12.5 < int(ran.split("--kv-cache-memory-bytes ")[1].split()[0]) / 2**30 < 13.5
     for line in ("LITHOS_STREAM_POLICY=agree", "LITHOS_STREAM_REST=sentence", "LITHOS_CONTEXT=1"):
         assert line in read(pod.own / "run.sh.env").splitlines()        # the server is run.sh's child
     assert not (pod.own / lock["gemma-w4"].dir).exists()
@@ -301,7 +305,7 @@ exec sleep 60
     # what vLLM said on the 80 GB card while the stack was still loading; then there is room: the same again
     ("ValueError: Free memory on device (35.4/79.25 GiB) on startup is less than desired GPU memory utilization", 45000, "0.40", 8192),
     ("ValueError: Free memory on device (30.0/79.25 GiB) is less than desired", 32000, "0.37", 4096),        # less is free
-    ("ValueError: To serve at least one request (5.2 GiB KV cache is needed), larger than the available KV cache memory", 45000,
+    ("ValueError: (5.23 GiB KV cache is needed, which is larger than the available KV cache memory (4.1 GiB). Try", 45000,
      "0.40", 4096),
     ("KeyError: 'a secret sentence'", 45000, "0.40", 8192)])
 def test_gemma_is_started_again_with_what_is_free(pod, error, free, share, length):
@@ -320,7 +324,9 @@ case "$*" in *:8101/*) [ -e "$STACK_HOME/gemma-up" ] ;; *) [ -e "$STACK_HOME/up"
     first, second = read(pod.own / "vllm.ran").splitlines()
     assert "--gpu-memory-utilization 0.40 --max-model-len 8192" in first
     assert f"--gpu-memory-utilization {share} --max-model-len {length}" in second
-    assert "secret" not in read(pod.own / "logs/pod1/llmmt.log")
+    log = read(pod.own / "logs/pod1/llmmt.log")
+    assert "secret" not in log and "--kv-cache" not in first + second          # 4 bits: measured, as before
+    assert "5.23" not in error or "5.23 GiB KV cache is needed, which is larger than the available KV cache memory (4.1 GiB)" in log
 
 
 def test_gemma_that_never_starts_is_given_up_and_said_so(pod):

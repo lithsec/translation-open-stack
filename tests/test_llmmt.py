@@ -14,6 +14,7 @@ from engines import llmmt
 from engines.base import Context
 
 SEEN = []
+SCRIPT = []         # the next answers, when a test sets them (a number: seconds to keep one waiting)
 
 
 class Fake(BaseHTTPRequestHandler):
@@ -33,6 +34,20 @@ class Fake(BaseHTTPRequestHandler):
         SEEN.append((self.server.server_port, self.path, body))
         if "SLOW" in json.dumps(body):
             time.sleep(0.4)
+        if SCRIPT:
+            reply = SCRIPT.pop(0)
+            if isinstance(reply, float):
+                time.sleep(reply)
+                reply = "late"
+            data = json.dumps({"choices": [{"message": {"content": reply}, "text": reply}]}).encode()
+            self.send_response(200)
+            self.send_header("content-length", str(len(data)))
+            self.end_headers()
+            try:
+                self.wfile.write(data)
+            except OSError:
+                pass                 # nobody waited
+            return
         if "FAIL" in json.dumps(body):
             self.send_response(500)
             self.end_headers()
@@ -406,3 +421,95 @@ def test_health_does_not_wait_for_a_gemma_that_will_not_come(srv, tmp_path, monk
     assert _waiting(srv, tmp_path, monkeypatch, "starting", hymt="1")[0].ready
     assert _waiting(srv, tmp_path, monkeypatch, "starting", hymt="auto")[0].ready
     assert _waiting(srv, tmp_path, monkeypatch, "starting", limit="0")[0].ready     # the limit
+
+
+# ------------------------------------------------- Latin letters in Khmer and Lao
+
+KM, KM2 = "នាងជាគ្រូបង្រៀនថ្មី", "នាងជាគ្រូបង្រៀន"
+
+
+def asked(tgt, text, *answers, src="en"):
+    """(the translation, how many questions it took) when the server gives these answers."""
+    e, a, _ = engine()
+    e.ctx.table["km"] = {"llmmt": f"chat http://127.0.0.1:{a}/v1 g4"}
+    SEEN.clear()
+    SCRIPT[:] = answers
+    try:
+        return e.translate([text], src, [tgt])[tgt], len(SEEN)
+    finally:
+        SCRIPT.clear()
+
+
+def test_latin_letters_in_khmer_are_asked_about_once():
+    assert asked("km", "She is a new teacher.", KM + "professorថ្មី", KM) == (KM, 2)
+    first, second = (b["messages"][0]["content"] for _, _, b in SEEN)
+    assert "Latin" not in first and "Write every word in Khmer letters" in second
+    assert second.endswith("\n\nShe is a new teacher.")
+    assert asked("km", "She is a new teacher.", KM) == (KM, 1)
+
+
+def test_names_and_acronyms_of_the_source_stay():
+    for word in ("NASA", "Maria", "iPhone"):
+        assert asked("km", f"{word} is here.", f"{KM} {word}", "unused") == (f"{KM} {word}", 1)
+    assert asked("km", "Maria est là.", KM + " Maria", "unused", src="fr") == (KM + " Maria", 1)
+
+
+def test_the_better_answer_is_kept():
+    for second in (KM + " professora", "", "ខ", KM * 4):     # no better; nothing; cut short; ran on
+        assert asked("km", "She is a new teacher.", KM + " professor", second) == (KM + " professor", 2)
+    assert asked("km", "She is a new teacher.", KM + " professor nova", KM + " nova") == (KM + " nova", 2)
+
+
+def test_the_second_question_is_short(monkeypatch, capsys):
+    monkeypatch.setattr(llmmt, "LATIN_RETRY_S", 0.1)
+    t0 = time.monotonic()
+    assert asked("km", "She is a new teacher.", KM + " professor", 1.0) == (KM + " professor", 2)
+    assert time.monotonic() - t0 < 0.8
+    out = capsys.readouterr().out
+    assert "kept the first" in out and "professor" not in out and "not answering" not in out    # the server stays up
+    monkeypatch.setattr(llmmt, "LATIN_RETRY_S", 0)
+    assert asked("km", "She is a new teacher.", KM + " professor")[1] == 1
+
+
+def test_other_languages_and_milmmt_are_not_asked_again():
+    assert asked("ht", "She is a new teacher.", "Li se yon pwofesè") == ("Li se yon pwofesè", 1)
+    assert asked("lo", "She is a new teacher.", "ນາງ professor") == ("ນາງ professor", 1)          # engine(): MiLMMT
+
+
+# ------------------------------------------------- answers that are not translations
+
+def test_what_is_written_around_a_translation_is_cut():
+    from engines.common import only_translation as cut
+    for extra in ("\n\n***\n\n*(Note: it is polite.)*", " (Note: it is polite.)", "\n\nNote: it is polite.", "\n**Note:** polite",
+                  " *(Nota: es formal.)*", "\n\nRemarque : c'est poli.", "\n---\nAnything", "\n\n# Notes", " Translator's note: x",
+                  "\n* *Hola* is informal"):
+        assert cut("Buenos días a todos." + extra, "Good morning, all.") == "Buenos días a todos.", extra
+    assert cut("早上好。（注：正式）", "Good morning.") == "早上好。" and cut("***\n(Note: none.)", "Hi.") == ""
+    # what a speaker says stays
+    for text in ("Take note of the time.", "She sang one note: a high C.", "It is 5 - 3 = 2.", "They evolve at ****** and **** here.", "He came (not by car).", "A well-known (and noted) man.",
+                 "Notable people came.", "Il a noté: rien.", "Nothing is missing.", "The notary (Mr. Brown) came."):
+        assert cut(text, "x") == text, text
+    # in front of it
+    for opening in ("The text provided is in Arabic, not Haitian Creole. Translated into English, it reads: ",
+                    "Here is the translation:\n\n", "Translation: ", "**English translation:** ", "Translated into English: ",
+                    "This sentence appears to be in Spanish, not French. It means: ", "The given text is incomplete. It reads: "):
+        assert cut(opening + "The bus leaves at nine.", "x") == "The bus leaves at nine.", opening
+        assert cut(opening + '"The bus leaves at nine."', "x") == "The bus leaves at nine.", opening
+    for only in ("The text provided is in Arabic, not Haitian Creole.", "I'm sorry, but I can't translate this.",
+                 "I cannot provide a translation.", "The provided text is empty.",
+                 "The provided text is not in Persian; it appears to be a mix of characters. Please provide the correct text."):
+        assert cut(only, "x") == "", only
+    for text in ("The text is short: read it.", "This sentence is long.", "I'm sorry that you could not come.", "Here is the book: take it.",
+                 "I can't come today.", "The translation was good.", "He translated into the night.", "The source of the river is in Peru."):
+        assert cut(text, "x") == text, text
+    assert cut("Nota: traigan agua.", "Note: bring water.") == "Nota: traigan agua."
+
+
+def test_an_answer_that_is_no_translation_goes_to_the_next_translator(capsys):
+    assert asked("ht", "Hello.", "Bonjou.\n\n(Note: a greeting.)") == ("Bonjou.", 1)
+    e, a, _ = engine()
+    for bad in ("***\n(Note: nothing to translate.)", "I am sorry, but I can not translate this text. " * 5):
+        SCRIPT[:] = [bad]
+        assert e.translate(["Hello."], "en", ["ht"]) == {}            # the manager has MADLAD translate it
+        assert "not a translation, not used" in capsys.readouterr().out
+    SCRIPT.clear()
