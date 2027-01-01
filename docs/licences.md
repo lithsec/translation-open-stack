@@ -423,6 +423,9 @@ every version pinned by `constraints.txt` and `constraints-voxcpm.txt`
 | [nano-vllm-voxcpm](https://github.com/a710128/nanovllm-voxcpm) (VoxCPM2's engine, in its own virtualenv) | MIT | ✅ | With [flash-attn](https://github.com/Dao-AILab/flash-attention) (BSD-3-Clause), the prebuilt wheel pinned by hash in `scripts/prepare-voices.sh`, and torchcodec (BSD-3-Clause). |
 | [onnxruntime](https://github.com/microsoft/onnxruntime), [spaCy](https://github.com/explosion/spaCy) + [`en_core_web_sm`](https://huggingface.co/spacy/en_core_web_sm) | MIT | ✅ | |
 | torch, torchaudio, numpy, scipy, websockets | BSD-style | ✅ | |
+| [vLLM](https://github.com/vllm-project/vllm) (Gemma 4's server, in its own virtualenv) | Apache 2.0 | ✅ | Not patched. `services/gemma-attention` extends its example hidden-states connector by import. |
+| [WMT24++](https://huggingface.co/datasets/google/wmt24pp) (parallel text), [multilingual BERT](https://huggingface.co/google-bert/bert-base-multilingual-cased) (word aligner, code and weights) | Apache 2.0 | ✅ | Used once by `tools/gemma_heads.py` to find attention heads for the `alignatt` policy. Neither is downloaded by the stack or is in the image; the heads' numbers are. |
+| [AlignAtt4LLM](https://github.com/QuentinFuxa/AlignAtt4LLM) (the method of the `alignatt` policy) | MIT | ✅ | The idea only, from its [paper](https://arxiv.org/abs/2606.03967): no code, heads or data of it are used. |
 | Base image [`runpod/pytorch`](https://hub.docker.com/r/runpod/pytorch) | Ubuntu packages + NVIDIA CUDA (NVIDIA's CUDA licence) | ⚠️ | Relevant only if you redistribute the image. |
 
 **What the GPL components mean, plainly.**

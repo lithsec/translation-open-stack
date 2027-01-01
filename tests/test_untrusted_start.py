@@ -188,6 +188,30 @@ def test_gemma_is_served_from_the_checked_copy(pod):
     assert "--served-model-name google/gemma-4-31B-it-qat-w4a16-ct RedHatAI/" in ran
 
 
+def test_gemma_is_told_to_keep_what_its_heads_read_for_alignatt(pod):
+    venv = pod.own.parent / "venv" / "bin"
+    venv.mkdir(parents=True)
+    for n in ("vllm", "python"):
+        (venv / n).write_text(f'#!/bin/sh\nfor a in "$@"; do echo "$a"; done >> {pod.own}/{n}.args\n'
+                              f'echo "$PYTHONPATH" > {pod.own}/{n}.path\n')
+        (venv / n).chmod(0o755)
+    heads = pod.own.parent / "heads.json"
+    heads.write_text('{"pairs": {"en-es": {"heads": "33.17,31.5"}}}')
+    pod(STACK_TOKEN="t", LLMMT="auto", VLLM_VENV=str(venv.parent), LLMMT_GPUS_GB="96", LLMMT_POLL_S="0.2",
+        GEMMA_QUANT="auto", LITHOS_STREAM_POLICY="alignatt", LITHOS_ALIGNATT_HEADS=str(heads))
+    assert until(lambda: read(pod.own / "vllm.path")), pod.log()
+    args = read(pod.own / "vllm.args").splitlines()
+    value = {a: b for a, b in zip(args, args[1:]) if a.startswith("--")}
+    assert json.loads(value["--speculative-config"]) == {
+        "method": "extract_hidden_states", "num_speculative_tokens": 1,
+        "draft_model_config": {"hf_config": {"eagle_aux_hidden_state_layer_ids": [31, 33]}}}
+    kv = json.loads(value["--kv-transfer-config"])
+    assert kv["kv_connector_extra_config"]["heads"] == "31.5,33.17" and kv["kv_connector_module_path"] == "gemma_attention"
+    assert "--no-enable-chunked-prefill" in args and value["--max-num-batched-tokens"] == value["--max-model-len"]
+    assert 11.5 < int(value["--kv-cache-memory-bytes"]) / 2**30 < 12.5         # 1 GB less than without
+    assert str(pod.repo / "services" / "gemma-attention") in read(pod.own / "vllm.path")
+
+
 @pytest.mark.parametrize("name", ["VLLM_VENV", "KRAMA_VENV", "SILERO_HUB_DIR"])
 def test_a_program_on_the_volume_is_refused(pod, name):
     pod(STACK_TOKEN="t", **{name: str(pod.volume / "venv")})

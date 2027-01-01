@@ -111,11 +111,12 @@ STREAM_MIN_WORDS = int(os.environ.get("LITHOS_STREAM_MIN_WORDS", 4))
 STREAM_COMMA_WORDS = int(os.environ.get("LITHOS_STREAM_COMMA_WORDS", 6))
 # The commit policy when a client names none (?policy=): "clause", the rules above; "sentence": every language waits
 # for the end of a sentence, or of the turn (rooms.py, sentence_end); or "agree", where the translator decides
-# (agree.py). Agree runs only on the directions Gemma serves and agree.eligible() takes.
-STREAM_POLICIES = ("clause", "sentence", "agree")
+# (agree.py). Agree runs only on the directions Gemma serves and agree.eligible() takes. "alignatt" (alignatt.py) is a
+# trial: what Gemma's attention says can be spoken already, for the pairs with calibrated heads; "sentence" for others.
+STREAM_POLICIES = ("clause", "sentence", "agree", "alignatt")
 STREAM_POLICY = os.environ.get("LITHOS_STREAM_POLICY") or "clause"
 if STREAM_POLICY not in STREAM_POLICIES:
-    raise SystemExit(f"LITHOS_STREAM_POLICY must be clause, sentence or agree (got {STREAM_POLICY!r})")
+    raise SystemExit(f"LITHOS_STREAM_POLICY must be clause, sentence, agree or alignatt (got {STREAM_POLICY!r})")
 # What the other directions of an agree room do (and all of them while Gemma is down): "clause", the rules above, or
 # "sentence": wait for the end of a sentence, or of the turn (rooms.py, sentence_end). A clause rule room has none.
 STREAM_REST = os.environ.get("LITHOS_STREAM_REST") or "clause"
@@ -460,6 +461,22 @@ class Pipeline:
         names = llmmt.NAMES
         return agree.AgreeTurn(lambda prompt: eng.ask(src, lang, prompt), names.get(src, src),
                                names.get(lang, lang), llmmt.context_head(context, src, lang))
+
+    def align_turn(self, src, lang, context=None, edition=None, whole=None):
+        """An alignatt.AlignTurn for src -> lang when that pair has calibrated heads and Gemma (llmmt, a chat server)
+        translates it now in `edition`; None, and whole sentences, otherwise."""
+        import alignatt
+        from engines import llmmt
+        heads = alignatt.heads_for(src, lang)
+        if heads is None:
+            return None
+        eng = self.voices(edition).translator_for(lang, src)
+        server = eng.server_for(src, lang) if getattr(eng, "name", None) == "llmmt" else None
+        if server is None or server[0] != "chat" or "gemma" not in server[2].lower():
+            return None
+        pack, names = (context or {}).get("setting"), llmmt.NAMES
+        return alignatt.AlignTurn(alignatt.Gemma(server[1], server[2], heads, pack["salt"] if pack else None), whole,
+                                  names.get(src, src), names.get(lang, lang), lang, llmmt.context_head(context, src, lang))
 
     def synthesise_futures(self, text, lang, edition=None, speeds=None):
         """This utterance's audio, one future per sentence, in order (engines/manager.py),

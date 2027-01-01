@@ -61,7 +61,7 @@ class Utterance:
 
 
 class Piece:
-    """Words for one language. `words`, `final` and `turn`: a step of the agree policy (agree.py), whose turn's
+    """Words for one language. `words`, `final` and `turn`: a step of the agree or alignatt policy, whose turn's
     state is turn["turn"], made when its first step is translated; turn["begun"] from when that one is taken."""
 
     def __init__(self, src, text, ws, utterance=None, words=None, final=False, turn=None):
@@ -159,7 +159,9 @@ class Lane:
             self.memory.after(p.src, p.text, {lang: out})
             return out
         if "turn" not in p.turn:
-            p.turn["turn"] = self.pipe.agree_turn(p.src, lang, context, room.edition)
+            p.turn["turn"] = (self.pipe.align_turn(p.src, lang, context, room.edition, whole)
+                              if p.turn.get("policy") == "alignatt" else
+                              self.pipe.agree_turn(p.src, lang, context, room.edition))
         turn = p.turn["turn"]
         if not p.final:
             return turn.step(p.words) if turn else ""
@@ -178,6 +180,8 @@ class Lane:
             how = {"end": ""} if piece.utterance else {}
             if self.pace:
                 how["pace"] = self.pace
+            if piece.turn and piece.turn.get("policy") == "alignatt":
+                how["piece"] = True
             try:
                 first_audio = await rooms.room_speak(self.pipe, self.room, self.lang, piece.ws, text, **how)
             except Exception as e:

@@ -12,7 +12,7 @@ Part of the server (server/server.py is the entry point).
 import asyncio, json, os, time
 
 from engines.base import RATE, VAD_RATE
-from engines.common import ends_sentence, float_to_pcm16, log_tag, voice_sentences, why
+from engines.common import ends_sentence, float_to_pcm16, log_tag, trim_piece, voice_sentences, why
 from lanes import MAX_PENDING_UTTERANCES, Lane, Piece, Utterance
 from translation_context import TranslationMemory
 from pipeline import (PASSTHROUGH_MIN_CONF, PASSTHROUGH_MIN_S, STREAM_PASS_MS, STREAM_MAX_WORDS,
@@ -76,7 +76,7 @@ class Room:
         # cough cannot make itself the room's language.
         self.lid_commit = None
         # Simultaneous mode, decided by whoever opens the room (?stream=1), and its commit
-        # policy (?policy=): "clause", "sentence" or "agree" (agree.py: lang -> AgreeTurn for this turn).
+        # policy (?policy=): "clause", "sentence", "agree" or "alignatt" (agree.py, alignatt.py: lang -> that turn's state).
         self.stream = False
         self.policy = "clause"
         # Simultaneous mode only, the opener's too: a language whose voice is behind is spoken faster (pace.py).
@@ -349,10 +349,11 @@ def resume_point(spoken, words):
     return min(len(spoken), len(words))
 
 
-async def room_speak(pipe, room, lg, w, tr, end=" ", pace=None):
+async def room_speak(pipe, room, lg, w, tr, end=" ", pace=None, piece=False):
     """Send one piece of translation, text then speech, to everyone listening to lg (w): each sentence the
     moment it is ready, in order. When its first audio was ready (perf_counter), or None. `pace`: this language's
-    (pace.py), which says how fast and is told what was said."""
+    (pace.py), which says how fast and is told what was said. `piece`: of the alignatt policy, whose clips follow
+    one another within a sentence (trim_piece)."""
     out, first = Fanout(w), None
     try:
         await out.send(json.dumps({"type": "transcript", "delta": tr + end}))
@@ -361,9 +362,13 @@ async def room_speak(pipe, room, lg, w, tr, end=" ", pace=None):
     said = voice_sentences(tr)
     speeds = pace.speeds(said) if pace else []
     how = {"speeds": speeds} if pace else {}
-    for i, fut in enumerate(pipe.synthesise_futures(tr, lg, room.edition, **how)):
+    futures = list(pipe.synthesise_futures(tr, lg, room.edition, **how))
+    texts = said if len(said) == len(futures) else [""] * (len(futures) - 1) + [tr]      # what each clip says
+    for i, (fut, text) in enumerate(zip(futures, texts)):
         try:
             audio = await asyncio.wrap_future(fut)
+            if piece and isinstance(audio, bytes) and len(audio) % 2 == 0:
+                audio = trim_piece(audio, text, RATE)
         except Exception as e:
             print(f"[stack] tts failed ({lg}): {why(e)}", flush=True)
             continue
@@ -385,20 +390,22 @@ async def room_flush(pipe, room, words, final):
     """Hand each language's lane what the committed words allow: by the room's policy for the directions that agree
     (agree.py), by whole clauses, or whole sentences (STREAM_REST), for the rest (room_clause_flush). Those are also
     all of them while Gemma does not answer. Policy "sentence": whole sentences for every language.
+    Policy "alignatt": whole sentences for those that have no calibrated heads (alignatt.py).
 
     A member whose language is the one being spoken is served the microphone at the turn boundary, not a
     piece-by-piece re-speak of their own words."""
     members = [(lg, ws_) for lg, ws_ in room.groups().items() if lg != room.turn_src]
-    if room.policy == "agree" and members:
+    if room.policy in ("agree", "alignatt") and members:
+        made = pipe.agree_turn if room.policy == "agree" else pipe.align_turn
         for lg, _ in members:
             if lg not in room.agree:
                 # Decided at the turn's first pass with any words; None: this direction keeps the clause rule. The
                 # lane makes the turn itself, once it has said the one before (whose words are its context).
-                room.agree[lg] = {} if pipe.agree_turn(room.turn_src, lg, None, room.edition) else None
+                room.agree[lg] = {"policy": room.policy} if made(room.turn_src, lg, None, room.edition) else None
         room_agree_flush(pipe, room, words, final, [(lg, w) for lg, w in members if room.agree.get(lg) is not None])
         members = [(lg, w) for lg, w in members if room.agree.get(lg) is None]
     if members:
-        sentences = room.policy == "sentence" or (room.policy == "agree" and STREAM_REST == "sentence")
+        sentences = room.policy in ("sentence", "alignatt") or (room.policy == "agree" and STREAM_REST == "sentence")
         room_clause_flush(pipe, room, words, final, members, sentences)
 
 
