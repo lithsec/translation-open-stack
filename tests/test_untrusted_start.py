@@ -213,3 +213,26 @@ def test_fill_keeps_what_is_right_and_reports(pod):
     log = read(pod.volume / "stack.log")
     assert "NOT done" in log and "madlad: could not be made" in log and "hf_secret" not in log
     assert (pod.volume / "mt/madlad7b-ct2.replaced/model.bin").read_bytes() == b"wrong"
+
+
+@pytest.mark.parametrize("by_hand", (False, True))
+def test_fill_downloads_without_hf_transfer(pod, by_hand):
+    """The base image sets HF_HUB_ENABLE_HF_TRANSFER=1 and has no hf_transfer: every Hugging Face download then fails."""
+    for name in ("prepare-mt.sh", "prepare-live-stt.sh"):
+        (pod.repo / "scripts" / name).write_text(f'echo "{name} $HF_HUB_ENABLE_HF_TRANSFER" >> {pod.volume}/transfer\n')
+    (pod.path / "runpodctl").write_text("#!/bin/sh\n")
+    (pod.path / "runpodctl").chmod(0o755)
+    (pod.path / "python3").write_text(f"""#!/usr/bin/env bash
+[ "$*" != "-c import hf_transfer" ] || exit 1
+exec {sys.executable} "$@"
+""")
+    for built in ("mt/madlad7b-ct2", "models/fc-lao"):
+        shutil.rmtree(pod.volume / built)
+    more = dict(HF_TOKEN="hf_x", HF_HUB_ENABLE_HF_TRANSFER="1")
+    if by_hand:
+        subprocess.run(["bash", str(pod.repo / "scripts/fill-volume.sh")], timeout=60, stdout=subprocess.DEVNULL,
+                       env=env(pod.volume, "pod1", pod.path, LANGS="en,km,lo", SRCS="en,km,lo", LLMMT="0", VOXCPM="0",
+                               STACK_CONSOLE="/dev/null", **more))
+    else:
+        pod(STACK_FILL="1", **more).wait(timeout=60)
+    assert read(pod.volume / "transfer") == "prepare-mt.sh 0\nprepare-live-stt.sh 0\n"

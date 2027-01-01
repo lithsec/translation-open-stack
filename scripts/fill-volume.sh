@@ -18,6 +18,9 @@ DIR="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$DIR/.." && pwd)"
 cd "$ROOT" || exit 1
 export STACK_HOME="${STACK_HOME:-/workspace}"
+# RunPod's PyTorch image sets HF_HUB_ENABLE_HF_TRANSFER=1 without the hf_transfer package, and then every download
+# of the two builds below fails. Here, not only in the start scripts: they hand over before they get to it.
+python3 -c "import hf_transfer" 2>/dev/null || export HF_HUB_ENABLE_HF_TRANSFER=0
 # shellcheck source=profile-env.sh
 . "$DIR/profile-env.sh"
 # shellcheck source=volume.sh
