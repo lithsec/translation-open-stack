@@ -12,7 +12,7 @@
 # (/opt/stack/licences, scripts/collect-gpl-source.sh).
 name: Stack image
 
-# Manual only (Actions → Stack image → Run workflow). The image is ~23 GB and
+# Manual only (Actions → Stack image → Run workflow). The image is ~32 GB and
 # the build is long; running it on every push spent Actions minutes nobody
 # asked for. Build it when you mean to. The quick checks (unit tests, config,
 # shell syntax) run on every push and PR in checks.yml.

@@ -35,7 +35,7 @@ the [reference](reference.md); licences are in [licences.md](licences.md).
 | GPU | **NVIDIA, 48 GB** (RTX 6000 Ada, RTX PRO 5000/6000, L40, L40S, A6000) for all 25 languages: the stack holds ~33 GB before anyone speaks. **32 GB** (RTX 5090, RTX PRO 4500) works with `MADLAD=3b` or without VoxCPM2; see [Fitting a 32 GB card](#fitting-a-32-gb-card). **80 GB+** also runs Gemma 4 for the directions it translates best. Smaller cards aren't supported. |
 | OS | Linux with the NVIDIA driver (570 or newer, for CUDA 12.8), or Windows 11 with **WSL2** and the NVIDIA driver for WSL. **Macs can't run it** ([AMD and Mac](#amd-and-mac)). |
 | Software | Docker Engine with the Compose plugin (or Docker Desktop on Windows) and the **NVIDIA Container Toolkit**. |
-| Disk | ~23 GB for the image, **~38 GB** for the models (kept), and ~48 GB more *during the first start only*, while the translators are built. ~150 GB free is comfortable. |
+| Disk | ~32 GB for the image, **~38 GB** for the models (kept), and ~48 GB more *during the first start only*, while the translators are built. ~160 GB free is comfortable. |
 | CPU / RAM | 8+ cores (Piper voices run on the CPU), 32 GB+ RAM. |
 | Network | Internet for the first start (downloads ~60 GB). After that, only your apps need to reach it. |
 
