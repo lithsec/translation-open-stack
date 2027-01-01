@@ -107,7 +107,8 @@ SRCS="${SRCS:-en,es,fr,pt,de,ru,uk,it,zh,ja,ko,sw,km,lo,ht,ar,hi,vi,tl,fa,id,tr,
 # serves on Hy-MT2 / MADLAD until vLLM answers, then moves those directions over (LLMMT=0: none).
 # With Gemma at 8 bits Hy-MT2 is not built or loaded (HYMT=auto, start-llmmt.sh): then MADLAD serves until it answers.
 HYMT="$(LANGS="$LANGS" SRCS="$SRCS" bash "$SCRIPTS/start-llmmt.sh" hymt)"
-export HYMT
+export HYMT STACK_LLMMT_STATE="$LOG_DIR/llmmt-state"
+rm -f "$STACK_LLMMT_STATE"
 bash "$SCRIPTS/start-llmmt.sh" || echo "== llmmt: start failed; its directions use Hy-MT2 or MADLAD"
 echo "== $(date -u) provisioning"
 python3 -c "import faster_whisper, kokoro, piper" 2>/dev/null || bash "$DIR/provision-runpod.sh" "$LANGS"

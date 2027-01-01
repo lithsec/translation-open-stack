@@ -101,7 +101,7 @@ def _espeak_dir():
     return d
 
 
-def _start_stack(edition=None, voices_needed=("en_US-lessac-medium.onnx", "es_ES-davefx-medium.onnx"), extra_env=None):
+def _start_stack(edition=None, voices_needed=("en_US-lessac-medium.onnx", "es_ES-davefx-medium.onnx"), extra_env=None, until=200):
     """Start server.py on CPU with stand-in models; yield its address, stop it after."""
     voices = os.path.join(CACHE, "voices")
     fetched = subprocess.run(["bash", os.path.join(ROOT, "scripts", "fetch-voices.sh"), "en,es"],
@@ -137,8 +137,11 @@ def _start_stack(edition=None, voices_needed=("en_US-lessac-medium.onnx", "es_ES
                 pytest.fail(f"server exited with {proc.returncode}:\n{tail}")
             try:
                 with urllib.request.urlopen(f"http://127.0.0.1:{port}/health", timeout=2) as r:
-                    if r.status == 200:
+                    if r.status == until:
                         break
+            except urllib.error.HTTPError as e:
+                if e.code == until:
+                    break
             except OSError:
                 pass
             if time.time() > deadline:
@@ -312,8 +315,8 @@ def test_health(stack):
         assert r.read().decode().strip() == "ok"
 
 
-def _clients(port, token=None):
-    req = urllib.request.Request(f"http://127.0.0.1:{port}/clients",
+def _clients(port, token=None, path="/clients"):
+    req = urllib.request.Request(f"http://127.0.0.1:{port}{path}",
                                  headers={"Authorization": f"Bearer {token}"} if token else {})
     try:
         with urllib.request.urlopen(req, timeout=5) as r:
@@ -605,6 +608,29 @@ def test_both_editions_on_one_stack(stack_both):
         assert r["said"].strip() and r["frames"], (ed, r)
     log = open(stack_both["log"], encoding="utf-8").read()
     assert "commercial voices: sharing" in log, log[-2000:]
+
+
+def test_health_says_starting_while_gemma_is_awaited(tmp_path):
+    """HYMT=0 with a Gemma on its way: /health 503 "starting", /status answers; once Gemma is given up, 200."""
+    state = tmp_path / "gemma"
+    state.write_text("retrying\n")
+    started = _start_stack(extra_env={"HYMT": "0", "STACK_LLMMT_STATE": str(state)}, until=503)
+    try:
+        port = next(started)["port"]
+        status = stack_auth.sign(SIGNING_KEY, "lithos:status", 60, aud=stack_auth.AUD_STATUS)
+        with pytest.raises(urllib.error.HTTPError) as e:
+            urllib.request.urlopen(f"http://127.0.0.1:{port}/health", timeout=5)
+        body = json.loads(e.value.read())
+        assert e.value.code == 503 and body["status"] == "starting" and "error" not in body
+        assert _clients(port, path="/status")[0] == 404
+        code, report = _clients(port, status, "/status")
+        assert code == 200 and report["gemma"] == "retrying" and report["into"]["nonprofit"]["es"] == "madlad"
+        state.write_text("failed\n")
+        time.sleep(2.5)
+        with urllib.request.urlopen(f"http://127.0.0.1:{port}/health", timeout=5) as r:
+            assert r.status == 200
+    finally:
+        started.close()
 
 
 def test_prompt_packs_for_the_key_holder_only(stack):

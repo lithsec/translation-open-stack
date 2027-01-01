@@ -152,9 +152,60 @@ async def guarded(ws, pipe):
         LIMITS.release(sub)
 
 
+class GemmaWait:
+    """Whether /health may say ready. Without Hy-MT2 (HYMT=0) every language that Gemma serves is on MADLAD until it
+    answers, so a room should not start yet: /health answers 503, "starting", for up to STACK_GEMMA_WAIT_S (600)
+    seconds after the stack is loaded, or until start-llmmt.sh has given Gemma up. Only where start-llmmt.sh is
+    starting it ($STACK_LLMMT_STATE says so). Once ready, always ready: a Gemma that stops later changes nothing
+    here. Connections are served meanwhile."""
+
+    def __init__(self, pipe):
+        self.pipe, self.began = pipe, time.monotonic()
+        self.limit = float(os.environ.get("STACK_GEMMA_WAIT_S", "600"))
+        self.ready = os.environ.get("HYMT") != "0"
+        self.look()
+
+    def look(self):
+        if self.ready:
+            return
+        state = gemma_state() or ""
+        servers = [s for vs in self.pipe.voice_sets.values() if (llm := vs.get("translator", "llmmt"))
+                   for s in llm.status()]
+        if any(s["up"] and "gemma-4" in s["model"] for s in servers):
+            self._go("Gemma answers")
+        elif not state.startswith(("starting", "retrying", "serving")):
+            self._go(f"Gemma will not come ({state or 'not started here'}): MADLAD translates")
+        elif time.monotonic() - self.began >= self.limit:
+            self._go(f"Gemma did not answer in {self.limit:.0f} s: MADLAD translates until it does")
+
+    def _go(self, why_):
+        self.ready = True
+        print(f"[stack] /health: ready. {why_}", flush=True)
+
+    async def watch(self, every_s=1.0):
+        if not self.ready:
+            print(f"[stack] /health: 503 while Gemma starts, for {self.limit:.0f} s at most (HYMT=0)", flush=True)
+        while not self.ready:
+            await asyncio.sleep(every_s)
+            self.look()
+
+    def body(self):
+        return json.dumps({"ok": False, "status": "starting", "reason": "the stack is loaded and waits for Gemma, its "
+                           f"translator, for {max(0, self.limit - (time.monotonic() - self.began)):.0f} s at most"}) + "\n"
+
+
+def gemma_state():
+    """What start-llmmt.sh last said of Gemma (one word or two; scripts/start-llmmt.sh, state), or None."""
+    try:
+        with open(os.environ.get("STACK_LLMMT_STATE", "")) as f:
+            return f.read(40).strip()
+    except OSError:
+        return None
+
+
 def status_report(pipe):
     """GET /status: which translator serves each language now (out of and into English, per edition), the LLM servers'
-    state, and what start-llmmt.sh last said of Gemma (one word, scripts/start-llmmt.sh, state)."""
+    state, and what start-llmmt.sh last said of Gemma."""
     out = {"into": {ed: {lg: vs.translator_for(lg, "en").name for lg in pipe.langs if lg != "en"}
                     for ed, vs in pipe.voice_sets.items()},
            "from": {ed: {lg: vs.translator_for("en", lg).name for lg in pipe.srcs if lg != "en"}
@@ -164,12 +215,8 @@ def status_report(pipe):
     for vs in pipe.voice_sets.values():
         llm = vs.get("translator", "llmmt")
         out["llm_servers"] += [x for x in (llm.status() if llm else []) if x not in out["llm_servers"]]
-    try:
-        with open(os.environ.get("STACK_LLMMT_STATE", "")) as f:
-            out["gemma"] = f.read(40).strip()
-    except OSError:
-        pass
-    return out
+    state = gemma_state()
+    return {**out, "gemma": state} if state is not None else out
 
 
 def warmup(pipe, langs):
@@ -350,16 +397,21 @@ async def main():
 
     import websockets
     from http import HTTPStatus
+    wait = GemmaWait(pipe)
 
     def health(connection, request):
         # Plain GET /health answers 200 once models are loaded (the port only
         # opens after warm-up), so a launcher can tell "pod up" from "ready"
-        # without a token or a WebSocket. It reveals nothing else.
+        # without a token or a WebSocket. It reveals nothing else. 503 while GemmaWait waits.
+        if request.path == "/health" and not wait.ready:
+            r = connection.respond(HTTPStatus.SERVICE_UNAVAILABLE, wait.body())
+            r.headers["Content-Type"] = "application/json"
+            return r
         if request.path == "/health":
             return connection.respond(HTTPStatus.OK, "ok\n")
         # GET /clients: who is connected now, for the deployment's key holder only (a "status" token), so the Lithos
         # server can refuse to stop a pod another room is using. Anyone else gets 404, as before. GET /status, for the
-        # same holder: which translators are up. /health stays 200 without Gemma: the stack translates without it.
+        # same holder: which translators are up. Once ready, /health stays 200 without Gemma: the stack translates without it.
         if request.path in ("/clients", "/status"):
             if stack_auth.status_subject(request.headers) is None:
                 return connection.respond(HTTPStatus.NOT_FOUND, "not found\n")
@@ -372,6 +424,7 @@ async def main():
     async with websockets.serve(lambda ws: guarded(ws, pipe), "0.0.0.0", args.port,
                                 max_size=MAX_FRAME_BYTES, ping_interval=None, process_request=health):
         print(f"[stack] ready on :{args.port} for {langs}")
+        await wait.watch()
         await asyncio.Future()
 
 

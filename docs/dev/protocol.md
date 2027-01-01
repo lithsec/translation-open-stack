@@ -39,7 +39,10 @@ starts the stack for your apps). A signed token's payload is `{"sub", "iat", "ex
 path segment (`wss://HOST/<token>/translate?...`) or as `?key=<token>`, but a
 URL ends up in proxy and server logs, so prefer the header. A bad or missing
 token closes the socket; the server logs `refused: bad or missing token`.
-`GET /health` needs no token and answers 200 once the models are loaded.
+`GET /health` needs no token and answers 200 once the models are loaded. On a start
+without Hy-MT2 (`HYMT`) it then still answers 503, `{"ok": false, "status": "starting",
+"reason": "..."}`, until Gemma answers, is given up, or 10 minutes have passed
+(`STACK_GEMMA_WAIT_S`). A pod that refused to start says `"error": "refused to start"`.
 `GET /clients` answers only a token signed with this stack's `STACK_SIGNING_KEY`
 for the audience `"status"` (in the `Authorization` header; anything else gets
 404): `{"total": n, "subjects": {"<token subject>": connections}}`, the

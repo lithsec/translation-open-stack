@@ -40,7 +40,8 @@
 # 32,000 characters (server/gathering.py), so 8192 stays. A shorter limit frees no cache; it only lets vLLM start
 # with less, so a start that found too little memory is tried again with 4096 (below).
 #
-# GEMMA_QUANT  auto: fp8 where it has room, else w4, else none: for pods that get whatever card is free.
+# GEMMA_QUANT  auto: fp8 where it has room and 4 GB stay free (not 2), else w4, else none: for pods that get
+#           whatever card is free. So 85 on one card, 93 with the 7B (an H100 NVL), and never an 80 GB card.
 #           w4 (default): Google's 4-bit QAT weights (google/gemma-4-31B-it-qat-w4a16-ct, ~20 GB).
 #           fp8: RedHatAI/gemma-4-31B-it-FP8-dynamic (Apache-2.0, ~32 GB). On a domain test it scored as full
 #           precision did and far above 4-bit out of English into Khmer (major errors 7% against 43%); into English
@@ -69,7 +70,8 @@ MODELS_TOKEN="${STACK_MODELS_TOKEN:-}"; unset STACK_MODELS_TOKEN      # for mode
 . "$(cd "$(dirname "$0")" && pwd)/volume.sh"   # W, LOG_DIR, vlock
 # shellcheck source=group.sh
 . "$(cd "$(dirname "$0")" && pwd)/group.sh"    # OWN_GROUP, end_group
-state() { [ -z "${STACK_LLMMT_STATE:-}" ] || echo "$*" > "$STACK_LLMMT_STATE"; }
+# Renamed into place: the server must not read it half written, as nothing.
+state() { [ -z "${STACK_LLMMT_STATE:-}" ] || { echo "$*" > "$STACK_LLMMT_STATE.new" && mv -f "$STACK_LLMMT_STATE.new" "$STACK_LLMMT_STATE"; }; }
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 HYMT="${HYMT:-auto}"
 case "$HYMT" in auto|0|1) ;; *) echo "== llmmt: HYMT must be auto, 1 or 0 (got '$HYMT')" >&2; exit 1 ;; esac
@@ -92,6 +94,7 @@ GEMMA_QUANT="${GEMMA_QUANT:-w4}"
 GEMMA_MAX_LEN="${GEMMA_MAX_LEN:-8192}"
 GEMMA_MODEL="google/gemma-4-31B-it-qat-w4a16-ct"   # the id languages.toml's lines name, whatever the weights
 SPARE_GB=2
+AUTO_FP8_SPARE_GB=4
 MILMMT_MODEL="xiaomi-research/MiLMMT-46-12B-v1.0"
 serves() { [[ ",${LANGS:-$1},${SRCS:-$1}," == *",$1,"* ]]; }      # all 25 when neither is set
 STACK_GB=37
@@ -113,17 +116,17 @@ read -r -a GB <<< "$gpus"
 models=() gpu="" util=""
 # A card that holds Gemma at $1 GB: its own, the last of several (profiles/cuda-2gpu puts recognition and the
 # voices, ~16 GB, there too), or the one it shares with the whole stack. Nothing when there is none.
-room() {
+room() {      # GB [SPARE]
   local n=${#GB[@]} shared=0
   [ "${STACK_PROFILE:-}" = cuda-2gpu ] && shared=16
   if [ "$n" -ge 2 ] && [ "${GB[$((n - 1))]}" -ge $(($1 + 4 + shared)) ]; then echo $((n - 1))
-  elif [ "$n" -ge 1 ] && [ "${GB[0]}" -ge $((STACK_GB + $1 + SPARE_GB)) ]; then echo 0; fi
+  elif [ "$n" -ge 1 ] && [ "${GB[0]}" -ge $((STACK_GB + $1 + ${2:-$SPARE_GB})) ]; then echo 0; fi
 }
 with_hymt=$STACK_GB
 # fp8 takes Hy-MT2's place, unless HYMT=1.
 case "$GEMMA_QUANT" in auto|fp8) [ "$HYMT" != auto ] || STACK_GB=$((STACK_GB - HYMT_GB)) ;; esac
 if [ "$GEMMA_QUANT" = auto ]; then
-  if [ -n "$(room "${GEMMA_GB:-44}")" ]; then GEMMA_QUANT=fp8; else GEMMA_QUANT=w4 STACK_GB=$with_hymt; fi
+  if [ -n "$(room "${GEMMA_GB:-44}" "$AUTO_FP8_SPARE_GB")" ]; then GEMMA_QUANT=fp8; else GEMMA_QUANT=w4 STACK_GB=$with_hymt; fi
 fi
 case "$GEMMA_QUANT" in
   w4)  GEMMA_WEIGHTS=$GEMMA_MODEL; GEMMA_GB="${GEMMA_GB:-32}" LEAST_GB=28 ;;
@@ -163,6 +166,8 @@ if [ "${#GB[@]}" -ge 2 ] && [ "${STACK_PROFILE:-}" != cuda-2gpu ]; then util=$([
 else util=$(awk -v g="$GEMMA_GB" -v t="$total" 'BEGIN { printf "%.2f", g / t }'); fi
 echo "== llmmt: ${models[*]} on GPU $gpu (${total} GB, vLLM share $util); Gemma weights $GEMMA_QUANT; log $LLMMT_LOG"
 [ "${LLMMT_DRY_RUN:-0}" = 1 ] && exit 0
+# From here, its download included: without Hy-MT2 the server's /health waits for it (server.py, GemmaWait).
+case " ${models[*]} " in *" gemma "*) state starting ;; esac
 
 # vllm_serve SHARE MAX_LEN: what both starts run, in the background. Its log is this start's alone.
 vllm_serve() {
@@ -171,6 +176,7 @@ vllm_serve() {
     --max-model-len "$2" --enable-prefix-caching \
     --no-enable-log-requests --no-enable-log-outputs --no-log-error-stack ${names[@]+"${names[@]}"} > "$log" 2>&1 < /dev/null &
 }
+stack_loaded() { curl -s -o /dev/null -m 5 http://127.0.0.1:8790/health; }     # any answer: it may be 503, waiting for us
 answers() { curl -sf -m 5 "http://127.0.0.1:$1/health" > /dev/null; }
 
 # Keep one model served (see the top). Its own subshell, so that the variables are its own.
@@ -204,7 +210,7 @@ look_after() {
     fi
     state retrying
     # The stack takes most of its memory as it loads: measure what is free after that.
-    for _ in $(seq 1 90); do answers 8790 && break; sleep "${LLMMT_POLL_S:-10}"; done
+    for _ in $(seq 1 90); do stack_loaded && break; sleep "${LLMMT_POLL_S:-10}"; done
     case "$why" in
       '') continue ;;
       *cache*) len=4096; continue ;;       # a share that is too small, not too large

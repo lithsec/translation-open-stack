@@ -347,3 +347,43 @@ def test_without_hymt_gemma_takes_its_directions_and_madlad_is_behind_it(monkeyp
         t = c.apply_edition(table, ed, {})[0]
         for lang in ("es", "fr", "pt", "de", "uk", "km"):
             assert t[lang]["translator"] == t[lang]["translator_to_en"] == ["llmmt", "madlad"], (ed, lang)
+
+
+def _waiting(srv, tmp_path, monkeypatch, state, limit="600", hymt="0"):
+    from types import SimpleNamespace as NS
+    up = {"up": False}
+    llm = NS(status=lambda: [{"model": GEMMA, **up}, {"model": "xiaomi-research/MiLMMT", "up": True}])
+    f = tmp_path / "state"
+    if state:
+        f.write_text(state + "\n")
+    monkeypatch.setenv("STACK_LLMMT_STATE", str(f))
+    monkeypatch.setenv("HYMT", hymt)
+    monkeypatch.setenv("STACK_GEMMA_WAIT_S", limit)
+    return srv.GemmaWait(NS(voice_sets={"nonprofit": NS(get=lambda kind, name: llm)})), up, f
+
+
+def test_health_waits_for_gemma_without_hymt(srv, tmp_path, monkeypatch):
+    for state in ("starting", "retrying", "serving fp8"):       # serving: our own check has not seen it yet
+        w, up, f = _waiting(srv, tmp_path, monkeypatch, state)
+        w.look()
+        body = json.loads(w.body())
+        assert not w.ready and body["status"] == "starting" and "refused" not in str(body)
+        up["up"] = True
+        w.look()
+        assert w.ready
+        up["up"] = False
+        f.write_text("retrying\n")
+        w.look()
+        assert w.ready                                          # once ready, always
+
+
+def test_health_does_not_wait_for_a_gemma_that_will_not_come(srv, tmp_path, monkeypatch):
+    w, _, f = _waiting(srv, tmp_path, monkeypatch, "retrying")
+    f.write_text("failed\n")                                    # the fourth try failed
+    w.look()
+    assert w.ready
+    for state in ("failed", "off", "no room", ""):
+        assert _waiting(srv, tmp_path / ("x" if not state else "."), monkeypatch, state)[0].ready, state
+    assert _waiting(srv, tmp_path, monkeypatch, "starting", hymt="1")[0].ready
+    assert _waiting(srv, tmp_path, monkeypatch, "starting", hymt="auto")[0].ready
+    assert _waiting(srv, tmp_path, monkeypatch, "starting", limit="0")[0].ready     # the limit

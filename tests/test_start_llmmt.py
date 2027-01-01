@@ -87,8 +87,12 @@ def test_gemma_auto_takes_the_best_that_fits():
         def auto(gpus, **env):
             return plan(gpus, GEMMA_QUANT="auto", EDITION=edition, **env)
         assert "gemma on GPU 0 (95 GB, vLLM share 0.46); Gemma weights fp8" in auto("95")
-        # An 80 GB card: 4 bits. Commercial runs no krama: 33 without Hy-MT2, and 8 bits just fit (33 + 44 + 2).
-        assert ("Gemma weights fp8" if edition == "commercial" else "vLLM share 0.40); Gemma weights w4") in auto("80")
+        # An 80 GB card: 4 bits, in commercial too, where 8 bits would fit with 2 to spare but not 4.
+        assert "gemma on GPU 0 (80 GB, vLLM share 0.40); Gemma weights w4" in auto("80")
+        assert "Gemma weights fp8" in auto("93", OMNI_LARGE="1")              # 45 + 44 + 4: an H100 NVL with the 7B
+        least = 81 if edition == "commercial" else 85
+        assert "Gemma weights fp8" in auto(str(least)) and "Gemma weights w4" in auto(str(least - 1))
+        assert plan("80", "hymt", GEMMA_QUANT="auto", EDITION=edition).strip() == "1"
         assert "Gemma weights fp8" in auto("95", OMNI_LARGE="1")
         assert "Gemma weights w4" in auto("95", OMNI_LARGE="1", HYMT="1")
         assert "no room" in auto("74")             # w4 stands beside Hy-MT2, and counts it
@@ -121,8 +125,8 @@ def test_hymt_is_left_out_only_for_gemma_at_8_bits(tmp_path):
         assert hymt("48 95", GEMMA_QUANT=quant, LLMMT="gemma,milmmt") == "0"
     assert hymt("95") == "1" and hymt("95", HYMT="0") == "0" and hymt("") == "1"
     # The start itself, once told, chooses the same.
-    assert "Gemma weights fp8" in plan("83", GEMMA_QUANT="auto", HYMT="0")
-    assert "Gemma weights w4" in plan("83", GEMMA_QUANT="auto", HYMT="1")
+    assert "Gemma weights fp8" in plan("85", GEMMA_QUANT="auto", HYMT="0")
+    assert "Gemma weights w4" in plan("85", GEMMA_QUANT="auto", HYMT="1")
     # An unattended pod without vLLM installs none, so Gemma will not come.
     assert hymt("95", GEMMA_QUANT="fp8", STACK_UNTRUSTED_VOLUME="1", VLLM_VENV=str(tmp_path)) == "1"
     (tmp_path / "bin").mkdir()
