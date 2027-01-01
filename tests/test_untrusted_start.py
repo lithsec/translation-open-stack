@@ -335,7 +335,8 @@ case "$*" in *:8101/*) exit 1 ;; *) [ -e "$STACK_HOME/up" ] ;; esac
     assert until(lambda: read(pod.own / "llmmt-state") == "failed\n"), pod.log() + read(pod.own / "logs/pod1/llmmt.log")
     shares = [x.split("--gpu-memory-utilization ")[1].split()[0] for x in read(pod.own / "vllm.ran").splitlines()]
     assert shares == ["0.40", "0.40", "0.39", "0.38"]
-    assert "ready after" in pod.console() and "REFUSED" not in pod.console()       # the stack serves without it
+    assert until(lambda: "ready after" in pod.console()), pod.log()       # the stack serves without it
+    assert "REFUSED" not in pod.log()
 
 
 def test_the_switches_are_0_or_1(pod):
