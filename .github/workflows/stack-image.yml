@@ -127,7 +127,7 @@ jobs:
             python3 -m pip install -q pytest
             python3 -m pytest -q -p no:cacheprovider tests/test_stack_auth.py tests/test_stack_config.py \
                 tests/test_nonspeech.py tests/test_streaming.py tests/test_engines.py tests/test_capacity.py
-            # Hy-MT2's shared batches, on a tiny model through the transformers this image has.
+            # The shared batches of Hy-MT2, on a tiny model through the transformers this image has.
             python3 -m pytest -q -p no:cacheprovider tests/test_lanes.py -k hymt
             # EDITION=both builds both engine sets, with krama running (a start on a GPU once died here), and what
             # the start chooses for each card.

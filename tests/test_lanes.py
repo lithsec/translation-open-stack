@@ -6,6 +6,8 @@ batches instead of queueing (engines/batcher.py). Translators are stand-ins that
 """
 import asyncio
 import json
+import random
+import re
 import threading
 import time
 from concurrent.futures import Future
@@ -70,6 +72,12 @@ def texts(log, lang):
     return [x for lg, x, _ in log if lg == lang and isinstance(x, str) and "<" in x]
 
 
+def said(log, lang):
+    """The sentences' numbers as `lang` got them. In simultaneous mode clauses that wait are translated as one piece,
+    in any language whose thread was not quick enough, so how many pieces there are is a matter of timing."""
+    return [int(n) for n in re.findall(r"number (\d+)", " ".join(texts(log, lang)))]
+
+
 AUDIO = np.zeros(32000, dtype=np.float32)
 
 
@@ -93,11 +101,11 @@ def test_a_slow_language_makes_only_itself_late(srv, mode):
     assert heard < SLOW / 2                                    # the recogniser's passes waited for nobody
     for lg in ("es", "fr"):
         at = [t - t0 for x, _, t in log if x == lg]
-        assert len(texts(log, lg)) == 3 and max(at) < SLOW / 2, at       # all of it said before Khmer's first
+        assert said(log, lg) == [1, 2, 3] and max(at) < SLOW / 2, at       # all of it said before Khmer's first
     want = [f"Sentence number {n} is here." for n in (1, 2, 3)]
-    assert texts(log, "es") == [f"es<{x}>" for x in want]
     if mode == "utterance":
-        assert texts(log, "km") == [f"km<{x}>" for x in want]
+        for lg in ("es", "km", "fr"):
+            assert texts(log, lg) == [f"{lg}<{x}>" for x in want]
     else:       # it caught up: the clauses that waited went as one
         assert texts(log, "km") == [f"km<{want[0]}>", f"km<{want[1]} {want[2]}>"] or \
             texts(log, "km") == [f"km<{' '.join(want)}>"]
@@ -105,6 +113,30 @@ def test_a_slow_language_makes_only_itself_late(srv, mode):
     for lg in ("es", "km", "fr"):
         mine = [x for l, x, _ in log if l == lg and (isinstance(x, bytes) or "<" in x)]
         assert all(b == f"audio {a}".encode() for a, b in zip(mine[::2], mine[1::2])) and len(mine) % 2 == 0
+
+
+@pytest.mark.parametrize("seed", range(20))
+def test_no_words_are_lost_or_said_twice_whatever_the_timing(srv, seed):
+    """Simultaneous mode, each translation taking a random while: fewer clauses than may wait, so none is dropped."""
+    rnd = random.Random(seed)
+
+    class P(Pipe):
+        def translate_batch(self, text, langs, src=None, context=None, edition=None, priority=False):
+            time.sleep(rnd.choice([0, 0, 0.001, 0.004, 0.012]))
+            return [f"{langs[0]}<{text}>"]
+
+    async def run():
+        room, log = room_of(srv, ["es", "km", "fr"])
+        pipe = P()
+        for _ in range(10):
+            await srv.room_pass(pipe, room, AUDIO, "en", True)
+            await asyncio.sleep(rnd.choice([0, 0, 0.003]))
+        await room.drain()
+        room.close_lanes()
+        return log
+    log = asyncio.run(run())
+    for lg in ("es", "km", "fr"):
+        assert said(log, lg) == list(range(1, 11)), texts(log, lg)
 
 
 def test_a_language_too_far_behind_drops_its_own_oldest(srv, capsys):
