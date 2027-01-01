@@ -58,10 +58,18 @@ if [ -z "$STACK_SIGNING_KEY" ] && [ -z "$STACK_TOKEN" ]; then
     STACK_TOKEN="$(cat "$W/.stack-token" 2>/dev/null || true)"     # another pod may have just made it
     if [ -z "$STACK_TOKEN" ]; then
       STACK_TOKEN=$(python3 -c "import secrets; print(secrets.token_hex(32))")
-      (umask 077; printf '%s\n' "$STACK_TOKEN" > "$W/.stack-token.tmp")
-      mv "$W/.stack-token.tmp" "$W/.stack-token"
-      echo "== no STACK_TOKEN set: made one, saved in $W/.stack-token (it's reused on every start)"
-      MADE_TOKEN=1
+      tmp="$W/.stack-token.$VLOCK_ME.tmp"
+      (umask 077; printf '%s\n' "$STACK_TOKEN" > "$tmp")
+      # ln fails when the file is there, so the first token stays even if the lock did not hold. An empty file,
+      # or a volume without hard links: mv.
+      ln "$tmp" "$W/.stack-token" 2>/dev/null || [ -s "$W/.stack-token" ] || mv "$tmp" "$W/.stack-token"
+      rm -f "$tmp"
+      made="$STACK_TOKEN"
+      STACK_TOKEN="$(cat "$W/.stack-token")"
+      if [ "$STACK_TOKEN" = "$made" ]; then
+        echo "== no STACK_TOKEN set: made one, saved in $W/.stack-token (it's reused on every start)"
+        MADE_TOKEN=1
+      fi
     fi
     vunlock token
   else

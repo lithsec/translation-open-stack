@@ -35,8 +35,15 @@ prune_logs() {
     -o -name fatiman.log -o -name krama.log -o -name fclao.log -o -name idle-stop.log \) -delete 2>/dev/null || true
 }
 
-# Running, and not a zombie (a container's first process may never collect them).
-_vlock_alive() { case "$(ps -o stat= -p "$1" 2>/dev/null)" in ''|*Z*) return 1 ;; *) return 0 ;; esac; }
+# Running, and not a zombie (a container's first process may never collect them). No answer from ps is not
+# "gone": ps can fail on a busy machine, or be missing, and a lock in use must not be dropped for that.
+_vlock_alive() {
+  case "$(ps -o stat= -p "$1" 2>/dev/null)" in
+    *Z*) return 1 ;;
+    '') kill -0 "$1" 2>/dev/null ;;
+    *) return 0 ;;
+  esac
+}
 _vlock_read() { cat "$1" 2>/dev/null || true; }
 # Which lock this is (a new one has another inode), whose, and its latest beat; empty when there is none.
 _vlock_state() {
@@ -52,7 +59,7 @@ _vlock_drop() {
 VLOCK_HELD=""
 
 vlock() {
-  local lock="$VLOCK_DIR/$1" owner pid seen now waited=0 still=0 guard=0
+  local lock="$VLOCK_DIR/$1" owner pid beat seen now waited=0 still=0 guard=0
   [ -d "$W" ] || return 0          # no volume: nothing is shared
   if ! mkdir -p "$VLOCK_DIR" 2>/dev/null || [ ! -w "$VLOCK_DIR" ]; then
     echo "note: cannot write to $VLOCK_DIR: going on without the '$1' lock" >&2
@@ -95,7 +102,9 @@ vlock() {
   pid="$(_vlock_read "$lock/pid")"
   owner="$VLOCK_ME $pid $RANDOM$RANDOM$RANDOM"
   { echo "$owner" > "$lock/owner"; } 2>/dev/null || true
-  (
+  # Started from a subshell, so it is no job of this shell: bash loses track of a disowned one that is killed,
+  # and then complains ("wait_for: No record of process") from an unrelated command.
+  beat="$( (
     n=0
     while _vlock_alive "$pid"; do
       [ "$(_vlock_read "$lock/owner")" = "$owner" ] || exit 0     # released, or taken over
@@ -103,9 +112,8 @@ vlock() {
       sleep "$VLOCK_BEAT_S"
     done
     [ "$(_vlock_read "$lock/owner")" = "$owner" ] && _vlock_drop "$lock"
-  ) < /dev/null > /dev/null 2>&1 &
-  VLOCK_HELD="$VLOCK_HELD$1|$!|$owner"$'\n'
-  disown $!
+  ) < /dev/null > /dev/null 2>&1 & echo $!)"
+  VLOCK_HELD="$VLOCK_HELD$1|$beat|$owner"$'\n'
   trap vunlock_all EXIT
 }
 

@@ -24,7 +24,8 @@ START = ("bash {repo}/scripts/runpod/runpod-start.sh > {volume}/stack.log 2>&1 &
 def env(volume, pod=None, path=None, **more):
     e = {k: v for k, v in os.environ.items()
          if not k.startswith(("STACK_", "RUNPOD_", "VLOCK_", "LLMMT", "VOXCPM", "HF_")) and k != "LOG_DIR"}
-    e.update(STACK_HOME=str(volume), VLOCK_BEAT_S="0.2", VLOCK_STALE_S="3", **more)
+    e.update(STACK_HOME=str(volume), VLOCK_BEAT_S="0.2", VLOCK_STALE_S="3")
+    e.update(more)
     if pod:
         e["RUNPOD_POD_ID"] = pod
     if path:
@@ -88,6 +89,21 @@ def test_a_long_job_keeps_its_lock_and_a_dead_pods_is_taken_over(tmp_path):
                env(tmp_path, f"p{i}")) for i in range(3)]
     out = "".join(p.communicate(timeout=60)[0] for p in pods)
     assert out.count("mine") == 3 and out.count("taking it over") == 1 and "OVERLAP" not in out, out
+
+
+def test_a_failing_ps_does_not_drop_a_lock_in_use(tmp_path):
+    """ps can fail on a busy machine, or be missing from the image: that says nothing about the holder."""
+    path = tmp_path / "bin"
+    path.mkdir()
+    (path / "ps").write_text("#!/bin/sh\nexit 1\n")
+    (path / "ps").chmod(0o755)
+    a = sh(LOCK + 'vlock build; echo in; sleep 2; touch "$W/done"', env(tmp_path, "a", path))
+    assert a.stdout.readline() == "in\n"
+    b = sh(LOCK + 'vlock build; [ -e "$W/done" ] || echo OVERLAP; echo mine', env(tmp_path, "b", path))
+    out = b.communicate(timeout=60)[0]
+    a.communicate(timeout=10)
+    assert out.endswith("mine\n") and "OVERLAP" not in out, out
+    assert until(lambda: not (tmp_path / ".locks" / "build").exists(), 10)      # and a holder that ended lets go
 
 
 def test_a_killed_holder_lets_go(tmp_path):
@@ -191,25 +207,27 @@ sleep 5
 
 def start(pods, pod, **more):
     repo, volume, path = pods
+    # No pod stops here, so no lock may go stale, however slow this machine is.
     return subprocess.Popen(["bash", "-c", START.format(repo=repo, volume=volume)],
-                            env=env(volume, pod, path, **more), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                            env=env(volume, pod, path, **{"VLOCK_STALE_S": "60", **more}), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
 def test_two_pods_start_together_with_the_start_command_unchanged(pods):
     _, volume, _ = pods
-    for p in (start(pods, "aaa"), start(pods, "bbb")):
+    for p in (start(pods, "pod-x"), start(pods, "pod-y")):
         p.wait(10)
-    logs = {p: volume / "logs" / p / "stack.log" for p in ("aaa", "bbb")}
+    logs = {p: volume / "logs" / p / "stack.log" for p in ("pod-x", "pod-y")}
     assert until(lambda: all("ready" in read(f) for f in logs.values()), 60), {p: read(f) for p, f in logs.items()}
     text = {p: read(f) for p, f in logs.items()}
-    for me, other in (("aaa", "bbb"), ("bbb", "aaa")):       # each has its own whole log, and only its own
+    for me, other in (("pod-x", "pod-y"), ("pod-y", "pod-x")):       # each has its own whole log, and only its own
         assert f"server of {me}" in text[me] and other not in text[me].replace(f"({other} ", ""), text[me]
         assert "prepare-mt.sh ran" in text[me]
     assert "OVERLAP" not in "".join(text.values())            # one first start at a time
     assert sum("waiting for another pod on this volume: first-start" in t for t in text.values()) == 1
     # One token, made once, which both use.
     token = read(volume / ".stack-token").strip()
-    assert re.fullmatch(r"[0-9a-f]{64}", token) and all(f"token {token}" in t for t in text.values())
+    assert re.fullmatch(r"[0-9a-f]{64}", token), token
+    assert all(f"token {token}" in t for t in text.values()), (token, text)
     assert sum("made one" in t for t in text.values()) == 1
     assert (volume / ".stack-token").stat().st_mode & 0o077 == 0
     # The shared file only says where.
@@ -218,11 +236,36 @@ def test_two_pods_start_together_with_the_start_command_unchanged(pods):
     # Later starts of the same models do not wait.
     assert until(lambda: not (volume / ".locks" / "first-start").exists(), 20)
     assert [f for f in os.listdir(volume / ".locks") if f.startswith("started-")]
-    start(pods, "ccc", STACK_TOKEN="t").wait(10)
-    log = volume / "logs" / "ccc" / "stack.log"
+    start(pods, "pod-z", STACK_TOKEN="t").wait(10)
+    log = volume / "logs" / "pod-z" / "stack.log"
     assert until(lambda: "ready" in read(log), 20), read(log)
     assert "waiting" not in read(log)
     assert until(lambda: "ready" in read(log))
+
+
+def test_one_token_even_without_the_lock(pods):
+    """Both pods find no token, and no lock keeps them apart: the first one saved is the one both use."""
+    repo, volume, path = pods
+    with open(repo / "scripts" / "volume.sh", "a") as f:
+        f.write("vlock() { :; }\nvunlock() { :; }\n")
+    # Each makes its token only when the other is about to as well.
+    (path / "python3").write_text(f'''#!/usr/bin/env bash
+case "$*" in
+  *"import hf_transfer"*|*"import faster_whisper"*) exit 0 ;;
+  *token_hex*) touch "$STACK_HOME/making-$RUNPOD_POD_ID"
+    for _ in $(seq 200); do [ "$(ls "$STACK_HOME" | grep -c making-)" = 2 ] && break; /bin/sleep 0.05; done ;;
+esac
+exec {sys.executable} "$@"
+''')
+    for p in [start(pods, "pod-x"), start(pods, "pod-y")]:
+        p.wait(10)
+    logs = [volume / "logs" / p / "stack.log" for p in ("pod-x", "pod-y")]
+    assert until(lambda: all("server of" in read(f) for f in logs), 60), [read(f) for f in logs]
+    token, text = read(volume / ".stack-token").strip(), [read(f) for f in logs]
+    assert re.fullmatch(r"[0-9a-f]{64}", token) and all(f"token {token}" in t for t in text), (token, text)
+    assert sum("made one" in t for t in text) == 1
+    assert (volume / ".stack-token").stat().st_mode & 0o077 == 0
+    assert not [f for f in os.listdir(volume) if f.endswith(".tmp")]
 
 
 def test_without_a_pod_id_the_log_stays_where_it_was(pods):
@@ -251,11 +294,11 @@ touch "$STACK_HOME/compiling"; /bin/sleep 2; rm "$STACK_HOME/compiling"; touch "
 fi
 exec {sys.executable} "$@"
 ''')
-    for pod in ("aaa", "bbb"):
+    for pod in ("pod-x", "pod-y"):
         subprocess.run(["bash", str(repo / "scripts" / "start-llmmt.sh")], check=True, stdout=subprocess.DEVNULL,
                        env=env(volume, pod, path, LLMMT="gemma", LLMMT_GPUS_GB="96", LLMMT_POLL_S="0.2",
                                VLLM_DEBUG_LOG_API_SERVER_RESPONSE="True", VLLM_LOGGING_LEVEL="DEBUG"))
-    logs = [volume / "logs" / p / "llmmt-gemma.log" for p in ("aaa", "bbb")]
+    logs = [volume / "logs" / p / "llmmt-gemma.log" for p in ("pod-x", "pod-y")]
     assert until(lambda: all("core" in read(f) for f in logs), 40), [read(f.parent / "llmmt.log") for f in logs]
     for f in logs:
         out = read(f)
