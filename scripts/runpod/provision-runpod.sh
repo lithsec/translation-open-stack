@@ -22,6 +22,8 @@ LANGS="${1:-es,fr,pt}"
 DIR="$(cd "$(dirname "$0")" && pwd)"          # scripts/runpod
 SCRIPTS="$(cd "$DIR/.." && pwd)"               # scripts
 ROOT="$(cd "$DIR/../.." && pwd)"               # the repository
+# shellcheck source=../volume.sh
+. "$SCRIPTS/volume.sh"                         # W, LOG_DIR, vlock
 
 # Python packages: scripts/install-deps.sh (shared with the Dockerfile, so a pod and the
 # image are built from the same pins in the same order).
@@ -36,21 +38,24 @@ bash "$SCRIPTS/install-deps.sh"
 # no longer needs a throwaway venv — that dance existed only because the pin
 # was stuck at 4.46.3, which rejects the converter's dtype= argument.
 CFG="$ROOT/server/stack_config.py"   # languages.toml [models]: repos and pinned revisions
-if [ ! -f /workspace/madlad-ct2/model.bin ]; then
+vlock mt     # prepare-mt.sh's lock: it builds the same directory
+if [ ! -f "$W/madlad-ct2/model.bin" ]; then
   echo "converting MADLAD to CTranslate2 int8 (one-off, ~10 min)…"
   M3_REPO="$(python3 "$CFG" get models.madlad3b.repo)"; M3_REV="$(python3 "$CFG" get models.madlad3b.revision)"
   # Values reach Python through argv, never spliced into its source.
-  { src=$(HF_HOME=/workspace/hf-cache python3 -c 'import sys; from huggingface_hub import snapshot_download as s
+  { src=$(HF_HOME="$W/hf-cache" python3 -c 'import sys; from huggingface_hub import snapshot_download as s
 print(s(sys.argv[1], revision=sys.argv[2], allow_patterns=["*.json", "*.safetensors", "spiece.model"]))' "$M3_REPO" "$M3_REV") &&
-    HF_HOME=/workspace/hf-cache ct2-transformers-converter \
+    HF_HOME="$W/hf-cache" ct2-transformers-converter \
       --model "$src" \
-      --output_dir /workspace/madlad-ct2 --quantization int8 --force &&
+      --output_dir "$W/madlad-ct2.tmp" --quantization int8 --force &&
     printf '%s @ %s\nApache 2.0. Converted with ct2-transformers-converter --quantization int8.\n' "$M3_REPO" "$M3_REV" \
-      > /workspace/madlad-ct2/PROVENANCE.txt; } \
+      > "$W/madlad-ct2.tmp/PROVENANCE.txt" &&
+    rm -rf "$W/madlad-ct2" && mv "$W/madlad-ct2.tmp" "$W/madlad-ct2"; } \
     || echo "WARNING: CT2 conversion failed — start without --mt-ct2 (slower MT)"
 else
-  echo "CTranslate2 MADLAD already present ($(du -sh /workspace/madlad-ct2 | cut -f1))"
+  echo "CTranslate2 MADLAD already present ($(du -sh "$W/madlad-ct2" | cut -f1))"
 fi
+vunlock mt
 
 # ---- warm cache on the network volume ----------------------------------------
 # Hugging Face defaults to /root/.cache/huggingface, which is the CONTAINER
@@ -59,21 +64,22 @@ fi
 # volume mounts, so point the cache there: attach a network volume at pod
 # creation and the second launch onward skips the download.
 # Without a volume attached this is simply a directory, and nothing breaks.
-export HF_HOME=/workspace/hf-cache
+export HF_HOME="$W/hf-cache"
 mkdir -p "$HF_HOME"
 if ! grep -q "HF_HOME" /root/.bashrc 2>/dev/null; then
-  echo 'export HF_HOME=/workspace/hf-cache' >> /root/.bashrc
+  echo "export HF_HOME=$W/hf-cache" >> /root/.bashrc
 fi
 echo "HF cache: $HF_HOME ($(du -sh "$HF_HOME" 2>/dev/null | cut -f1) present)"
 
 # ---- Piper voices ------------------------------------------------------------
 # The voice each language uses is in languages.toml; fetch-voices.sh skips files
 # already on the volume.
-VOICES_DIR=/workspace/voices bash "$SCRIPTS/fetch-voices.sh" "$LANGS"
-cd /workspace
+VOICES_DIR="$W/voices" bash "$SCRIPTS/fetch-voices.sh" "$LANGS"
+cd "$W"
 
 # ---- warm the model caches ---------------------------------------------------
 # The recogniser run.sh starts: languages.toml [models.whisper], at its pinned revision.
+vlock whisper
 WHISPER="$(python3 "$CFG" get models.whisper.model)" WHISPER_REV="$(python3 "$CFG" get models.whisper.revision)" \
 python3 - <<'EOF'
 import os
@@ -84,10 +90,11 @@ WhisperModel(os.environ["WHISPER"], device="cuda", compute_type="float16", revis
 # 11 GB on a 50 GB volume for nothing.
 print("models cached")
 EOF
+vunlock whisper
 
 # ---- idle stop: idle-stop.sh (runpod-start.sh starts it too, for images that
 # skip this provisioner). One copy only.
-if ! pgrep -f "idle-stop[.]sh" >/dev/null; then nohup bash "$SCRIPTS/idle-stop.sh" >/workspace/idle-stop.log 2>&1 & fi
+if ! pgrep -f "idle-stop[.]sh" >/dev/null; then LOG_DIR="$LOG_DIR" nohup bash "$SCRIPTS/idle-stop.sh" >"$LOG_DIR/idle-stop.log" 2>&1 & fi
 
 echo
 echo "Provisioned. Run the server:"
@@ -95,7 +102,7 @@ echo "Provisioned. Run the server:"
 # voices/ by default, and this script puts the voices in /workspace/voices. Leaving it
 # off starts a server that loads, says "ready", and is silently text-only.
 echo "  python3 $ROOT/server/server.py --langs $LANGS \\"
-echo "    --voices-dir /workspace/voices"
+echo "    --voices-dir $W/voices"
 echo
 echo "Reach it through RunPod's HTTPS proxy (port 8790 exposed as HTTP), with the token:"
 echo "  wss://<pod-id>-8790.proxy.runpod.net    Authorization: Bearer <token>"

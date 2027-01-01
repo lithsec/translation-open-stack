@@ -8,7 +8,7 @@ obligation, but a redistributable one.
 """
 from engines import register
 from engines.base import Voice
-from engines.common import is_gpu, on_device, peak_normalise, to_pcm16, trim_silence
+from engines.common import is_gpu, on_device, peak_normalise, to_pcm16, trim_silence, why
 
 
 @register
@@ -71,5 +71,5 @@ class Coqui(Voice):
             rate = int(syn.output_sample_rate)
             return to_pcm16(trim_silence(peak_normalise(pcm), rate), rate)
         except Exception as e:
-            print(f"[stack] Coqui {lang} failed ({e}) — falling back", flush=True)
+            print(f"[stack] Coqui {lang} failed ({why(e)}) — falling back", flush=True)
             return None

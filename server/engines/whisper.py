@@ -15,8 +15,8 @@ from engines import register
 from engines.base import Recognizer
 from engines.common import is_nonspeech, content_units, ct2_device, SHORT_NOISE_P, SHORT_NOISE_UNITS
 
-# LITHOS_SEG_STATS=1 prints every segment's confidence numbers (the data the
-# gates below were tuned on).
+# LITHOS_SEG_STATS=1 prints every segment's confidence numbers and its length,
+# never its text (the data the gates below were tuned on).
 SEG_STATS = bool(os.environ.get("LITHOS_SEG_STATS"))
 
 
@@ -110,26 +110,26 @@ class Whisper(Recognizer):
             no_speech = getattr(sg, "no_speech_prob", 0.0)
             logprob = getattr(sg, "avg_logprob", 0.0)
             if SEG_STATS:
-                print("[segstat] p=%.3f logprob=%.3f dur=%.2f comp=%.2f | %s" % (
+                print("[segstat] p=%.3f logprob=%.3f dur=%.2f comp=%.2f | %d chars" % (
                     no_speech, logprob,
                     getattr(sg, "end", 0.0) - getattr(sg, "start", 0.0),
                     getattr(sg, "compression_ratio", 0.0),
-                    sg.text.strip()[:60]), flush=True)
+                    len(sg.text.strip())), flush=True)
             if no_speech > 0.9 and logprob < -1.0:
                 print(f"[stack] dropped non-speech segment (p={no_speech:.2f}, "
-                      f"logprob={logprob:.2f}): {sg.text.strip()[:50]}", flush=True)
+                      f"logprob={logprob:.2f}): {len(sg.text.strip())} chars", flush=True)
                 continue
             # The content gate, for the case the confidence gate cannot see: a
             # cough transcribed as "Cough, cough, cough." is CONFIDENT, and it
             # reached the Spanish listeners as "Tos, tos, tos."
             if is_nonspeech(sg.text):
                 print(f"[stack] dropped annotation (p={no_speech:.2f}): "
-                      f"{sg.text.strip()[:50]}", flush=True)
+                      f"{len(sg.text.strip())} chars", flush=True)
                 continue
             if (content_units(sg.text) <= SHORT_NOISE_UNITS
                     and no_speech > SHORT_NOISE_P):
                 print(f"[stack] dropped short noise (p={no_speech:.2f}): "
-                      f"{sg.text.strip()[:50]}", flush=True)
+                      f"{len(sg.text.strip())} chars", flush=True)
                 continue
             kept.append((sg.text.strip(), float(getattr(sg, "end", 0.0))))
         text = " ".join(t for t, _ in kept).strip()

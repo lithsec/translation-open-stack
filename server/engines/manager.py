@@ -37,7 +37,7 @@ from concurrent.futures import Future
 import engines
 import licences
 from engines.base import AudioStream
-from engines.common import gpu_used_mb, split_sentences, voice_sentences
+from engines.common import gpu_used_mb, split_sentences, voice_sentences, why
 
 # The fallbacks: always loaded, and what serves a language whose configured
 # engine is not running.
@@ -253,8 +253,8 @@ class EngineSet:
                 lines = licences.served_lines(self.ctx.table[lang][name])
                 for i, value in enumerate(lines):
                     li = licences.lookup(name, value)
-                    why = licences.review_note(self.reviews, name, value) or "COMMERCIAL_ALLOW_UNCLEAR=1"
-                    note = f": ❓ loaded after review ({why})" if li.cls == licences.UNCLEAR else ""
+                    reason = licences.review_note(self.reviews, name, value) or "COMMERCIAL_ALLOW_UNCLEAR=1"
+                    note = f": ❓ loaded after review ({reason})" if li.cls == licences.UNCLEAR else ""
                     order = f" (server {i + 1} of {len(lines)})" if len(lines) > 1 else ""
                     print(f"[licence] {lang}: translator {name} {licences.served_model(value)}{order} "
                           f"{licences.SYMBOL[li.cls]} {li.licence}{note}", flush=True)
@@ -367,7 +367,7 @@ class EngineSet:
             try:
                 got = eng.translate(pivot, via, targets, text=text if pivot is sentences else None, **extra) or {}
             except Exception as e:
-                print(f"[stack] {eng.title or name} failed ({e}) — MADLAD instead", flush=True)
+                print(f"[stack] {eng.title or name} failed ({why(e)}) — MADLAD instead", flush=True)
                 got = {}
             for lg in targets:
                 out[lg] = got.get(lg) or base.translate_text(text, lg)

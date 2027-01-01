@@ -39,7 +39,7 @@ environment (RunPod).
 | `SRCS` | all 25 | Languages people may speak. |
 | `EDITION` | `nonprofit` | `nonprofit`, `commercial` or `both` ([licences.md §2](licences.md#2-editions-what-edition-changes); `both`: each connection is translated and voiced by its token's edition, [user guide](user-guide.md#one-server-for-both-editions)). |
 | `COMMERCIAL_ALLOW_UNCLEAR` | unset | `1` = admit every ❓ item in commercial at once, with a loud warning at start-up and in `check`. Prefer `[licence_review]`. |
-| `LLMMT` | `auto` | RunPod start (`scripts/start-llmmt.sh`): `auto` = start Gemma 4 31B in vLLM on :8101 when a GPU has room beside the stack (one card of 80 GB+, or 96 GB+ with `OMNI_LARGE=1`; or the last of several cards); `gemma`, `milmmt` or `gemma,milmmt` = those without the check; `0` = none. With `EDITION=commercial`, Gemma only: `milmmt` is skipped (MiLMMT-46 is under the Gemma terms, left out of commercial). Also `LLMMT_LOG` (`/workspace/llmmt.log`), `VLLM_VENV` (`/workspace/vllm-venv`), `GEMMA_GB` (`36`). |
+| `LLMMT` | `auto` | RunPod start (`scripts/start-llmmt.sh`): `auto` = start Gemma 4 31B in vLLM on :8101 when a GPU has room beside the stack (one card of 80 GB+, or 96 GB+ with `OMNI_LARGE=1`; or the last of several cards); `gemma`, `milmmt` or `gemma,milmmt` = those without the check; `0` = none. With `EDITION=commercial`, Gemma only: `milmmt` is skipped (MiLMMT-46 is under the Gemma terms, left out of commercial). Also `LLMMT_LOG` (`/workspace/logs/<pod id>/llmmt.log` on RunPod), `VLLM_VENV` (`/workspace/vllm-venv`), `GEMMA_GB` (`36`). |
 | `LLMMT_HEALTH` | `1` | `0` = don't check the `llmmt` servers; treat every one as up. |
 | `LLMMT_WORKERS` | `64` | Concurrent requests to the `llmmt` servers. |
 | `MADLAD` | `7b` | `3b` = the smaller fallback translator, for a 32 GB card (`[models.madlad3b]`). |
@@ -75,7 +75,7 @@ environment (RunPod).
 | `VOXCPM_TIMEOUT_S` | `30` | Connect/read timeout for one request to an instance. |
 | `VOXCPM_STATS_S` | `60` | Most frequent `VoxCPM2 stats` log line (per instance: served, peak in flight, errors; overflow), while there is traffic. |
 | `VOXCPM_VENV` | `/workspace/venv_voxcpm` (`/opt/venv_voxcpm` in the image) | VoxCPM2's own virtualenv. |
-| `VOXCPM_LOG` | `/workspace/voxcpm.log` | Log of the first instance; the others log to `voxcpm-<port>.log` beside it. |
+| `VOXCPM_LOG` | `/workspace/logs/<pod id>/voxcpm.log` on RunPod, else `/workspace/voxcpm.log` | Log of the first instance; the others log to `voxcpm-<port>.log` beside it. |
 | `VOXCPM_REF_DIR` | `/workspace/voices/voxcpm` | Reference voices the service clones (`<lang>.wav`). |
 | `ESPEAK` | `1` | `0` = no eSpeak NG last-resort voice (VoxCPM2 overflow is then silent; fa, ro text only in commercial). |
 | `ESPEAK_SPEED` | `160` | eSpeak NG speaking rate, words per minute. |
@@ -100,6 +100,7 @@ environment (RunPod).
 |---|---|---|
 | `STACK_PORT` | `8790` | Docker only: host port. |
 | `STACK_IDLE_MIN` | `15` | RunPod only: stop the pod after this many idle minutes (counted from ready). |
+| `LOG_KEEP_DAYS` | `7` | RunPod only: how long the logs of a pod that no longer runs stay in `/workspace/logs`. |
 | `STACK_MAX_UPTIME_H` | `8` | RunPod only: stop the pod after this many hours regardless. |
 
 ### Paths, caches and builds
@@ -138,7 +139,7 @@ package, and then every Hugging Face download fails.
 | `LITHOS_AGREE_MAX_CALLS` | `8` | Agree: translation calls per turn before it waits for the end. |
 | `LITHOS_MT_BEAM` | `4` | MADLAD beam size. |
 | `LITHOS_TTS_WORKERS` | `8` | Voice synthesis threads. |
-| `LITHOS_SEG_STATS` | unset | `1` = log every Whisper segment's confidence numbers. |
+| `LITHOS_SEG_STATS` | unset | `1` = log every Whisper segment's confidence numbers and length (never its text). |
 | `LITHOS_ROOM_HEARTBEAT` | unset | `1` = a periodic per-room log line. |
 
 Each is explained where it is read: `server/pipeline.py` (the `LITHOS_STREAM_*`,
@@ -721,8 +722,9 @@ network volume):
 | `/workspace/torch-cache`, `/workspace/fairseq2-cache` | Silero VAD, Omnilingual (Docker) |
 | `/workspace/venv_voxcpm` | VoxCPM2's virtualenv (RunPod; the image has its own) |
 | `/workspace/translation-open-stack` | This repository (RunPod) |
-| `/workspace/voxcpm.log`, `/workspace/voxcpm-<port>.log` | VoxCPM2 instances' logs |
-| `/workspace/stack.log`, `/workspace/idle-stop.log` | The stack's and the idle stop's logs (RunPod; under Docker, `docker compose logs`) |
+| `/workspace/logs/<pod id>/` | RunPod: that pod's logs (`stack.log`, `llmmt.log`, `llmmt-<model>.log`, `voxcpm.log`, `voxcpm-<port>.log`, `fatiman.log`, `krama.log`, `fclao.log`, `idle-stop.log`). Deleted by the next pod that starts once its pod has not run for `LOG_KEEP_DAYS` (7). Elsewhere these files are in `/workspace` itself, and the stack's own output goes where you send it (`docker compose logs`) |
+| `/workspace/stack.log` | RunPod: where the start command sends every pod's output; it only says which pod logs where |
+| `/workspace/.locks` | Who is building or downloading something for the whole volume, and what has started once (`scripts/volume.sh`) |
 | `/workspace/.stack-token`, `/workspace/.stack-signing-key`, `/workspace/.stack-report-url` | Optional credential and report files (RunPod) |
 
 A volume prepared for the non-profit edition holds MMS and ⛔ Piper voices:

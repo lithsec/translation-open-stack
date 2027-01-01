@@ -252,7 +252,7 @@ made apostrophes and angle brackets made look-alikes.)
   forgets them, so the issuer registers them again (before each room, or when
   a connection is refused with "not registered"). Ids are 1-32 of `a-z 0-9 _ -`;
   at most 64 packs, 32,000 characters each; the server's own ids can't be
-  replaced. Only ids and hashes reach the log.
+  replaced. Only a pack's hash reaches the log.
 - **Choosing a closed pack:** the issuer signs the connection's token with
   `"setting": "<id>"`. That connection (and, as the primary, its room) gets the
   pack; a `?setting=` naming another is refused (4400), and so is a claim

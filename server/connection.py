@@ -9,6 +9,7 @@ import asyncio, json, re, time
 from concurrent.futures import ThreadPoolExecutor
 
 from engines.base import AudioStream, RATE
+from engines.common import why
 
 
 # What one connection may send (docs/dev/protocol.md, "Limits and close codes"). A 100 ms
@@ -25,7 +26,7 @@ AUDIO_BURST_S = 60.0
 # and 4408 (session time limit), which guarded() sends.
 CLOSE_BAD_REQUEST = 4400   # a query parameter the server does not accept
 CLOSE_TOO_FAST = 4413      # audio faster than AUDIO_MAX_SPEED x real time
-# ?room= ids: a name, not free text (they reach the log).
+# ?room= ids: a name, not free text (the log shows a stand-in, common.log_tag).
 ROOM_ID_RE = re.compile(r"[A-Za-z0-9_-]{1,64}")
 # ?cands=: at most this many conversation languages.
 MAX_CANDS = 8
@@ -124,6 +125,6 @@ async def speak_to(ws, pipe, text, lang, edition=None):
         try:
             audio = await asyncio.wrap_future(fut)
         except Exception as e:
-            print(f"[stack] tts failed ({lang}): {e}", flush=True)
+            print(f"[stack] tts failed ({lang}): {why(e)}", flush=True)
             continue
         await send_speech(ws, audio)

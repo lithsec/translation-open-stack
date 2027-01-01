@@ -27,7 +27,7 @@ import subprocess
 
 from engines import register
 from engines.base import Voice
-from engines.common import to_pcm16, peak_normalise
+from engines.common import to_pcm16, peak_normalise, why
 
 # Our language -> eSpeak NG voice (`espeak-ng --voices=<lang>`; eSpeak's own
 # voices only, never MBROLA `mb-*`). Checked against espeak-ng 1.51 (Ubuntu
@@ -126,7 +126,7 @@ class ESpeak(Voice):
         try:
             pcm, rate = _wav_pcm(self._run(text, lang))
         except Exception as e:
-            print(f"[stack] eSpeak NG {lang} failed ({e})", flush=True)
+            print(f"[stack] eSpeak NG {lang} failed ({why(e)})", flush=True)
             return None
         if not len(pcm):
             return None

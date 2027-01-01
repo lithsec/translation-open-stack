@@ -264,7 +264,7 @@ class KramaBatch:
             self._capture_one(B, sec)
             self.torch.cuda.synchronize()
         except Exception as e:   # that bucket stays eager; the others still get theirs
-            self.log(f"graph ({B}, {sec}s) not captured: {type(e).__name__}: {str(e)[:120]}")
+            self.log(f"graph ({B}, {sec}s) not captured: {type(e).__name__}")
         self.graphs_s += time.time() - t
         if not self.pending_graphs:
             self.log(f"captured {len(self.graphs)} CUDA graphs in {self.graphs_s:.1f}s, while serving")

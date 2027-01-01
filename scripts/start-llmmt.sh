@@ -37,10 +37,16 @@
 # First start: vLLM in its own venv on the volume (VLLM_VENV, ~10 GB, ~5 min), Gemma's weights (~20 GB to
 # HF_HOME), and vLLM's first compile (~12 min); later starts reuse all three. vLLM needs ninja on PATH for
 # FlashInfer, and its FlashInfer sampler off on these images (eval/2026-10-de-ru-ro).
+#
+# What it keeps: no prompt, no translation. vLLM 0.31.0 logs neither by default (--enable-log-requests and
+# --enable-log-outputs are off; its access log has paths only); they are switched off here by name so that
+# neither another default nor an environment variable of the pod's can turn them on.
 set -uo pipefail
+# shellcheck source=volume.sh
+. "$(cd "$(dirname "$0")" && pwd)/volume.sh"   # W, LOG_DIR, vlock
 LLMMT="${LLMMT:-auto}"
-LLMMT_LOG="${LLMMT_LOG:-/workspace/llmmt.log}"
-VLLM_VENV="${VLLM_VENV:-/workspace/vllm-venv}"
+LLMMT_LOG="${LLMMT_LOG:-$LOG_DIR/llmmt.log}"
+VLLM_VENV="${VLLM_VENV:-$W/vllm-venv}"
 VLLM_VERSION="${VLLM_VERSION:-0.31.0}"
 GEMMA_QUANT="${GEMMA_QUANT:-w4}"
 GEMMA_MODEL="google/gemma-4-31B-it-qat-w4a16-ct"   # the id languages.toml's lines name, whatever the weights
@@ -100,14 +106,22 @@ echo "== llmmt: ${models[*]} on GPU $gpu (${total} GB, vLLM share $util); Gemma 
 
 (
   set -e
-  export HF_HOME="${HF_HOME:-/workspace/hf-cache}" VLLM_USE_FLASHINFER_SAMPLER=0 CUDA_VISIBLE_DEVICES="$gpu"
-  export VLLM_CACHE_ROOT="${VLLM_CACHE_ROOT:-/workspace/vllm-cache}"
+  export HF_HOME="${HF_HOME:-$W/hf-cache}" VLLM_USE_FLASHINFER_SAMPLER=0 CUDA_VISIBLE_DEVICES="$gpu"
+  export VLLM_CACHE_ROOT="${VLLM_CACHE_ROOT:-$W/vllm-cache}"
+  # Nothing of what it translates is written down, and no usage report leaves the pod.
+  export VLLM_LOGGING_LEVEL=INFO VLLM_DEBUG_LOG_API_SERVER_RESPONSE=False VLLM_SERVER_DEV_MODE=0 VLLM_TRACE_FUNCTION=0
+  export VLLM_NO_USAGE_STATS=1
+  ulimit -c 0 2>/dev/null || true      # a core dump is the process's memory, prompts included
+  vlock vllm-venv
   if [ ! -x "$VLLM_VENV/bin/vllm" ] || ! "$VLLM_VENV/bin/python" -c "import vllm, sys; sys.exit(vllm.__version__ != '$VLLM_VERSION')"; then
     echo "== $(date -u +%T) installing vLLM $VLLM_VERSION in $VLLM_VENV"
     python3 -m venv "$VLLM_VENV"
     "$VLLM_VENV/bin/pip" install -q "vllm==$VLLM_VERSION" ninja
   fi
+  vunlock vllm-venv
   export PATH="$VLLM_VENV/bin:$PATH"
+  gpu_name="$(nvidia-smi --query-gpu=name --format=csv,noheader 2>/dev/null | tr '\n' ' ' || true)"
+  started=()
   for m in "${models[@]}"; do
     names=()
     case "$m" in
@@ -117,8 +131,28 @@ echo "== llmmt: ${models[*]} on GPU $gpu (${total} GB, vLLM share $util); Gemma 
       milmmt) model=$MILMMT_MODEL port=8102 ;;
       *) echo "== llmmt: unknown model '$m' (gemma, milmmt)"; continue ;;
     esac
+    # The first start of a model downloads and compiles into caches every pod on the volume uses: one pod
+    # at a time, until it answers.
+    seen="$W/.locks/started-$(echo "$model $VLLM_VERSION $total $gpu_name" | cksum | tr ' ' -)"
+    [ -e "$seen" ] || vlock "vllm-$m"
     echo "== $(date -u +%T) starting $model on :$port"
     nohup vllm serve "$model" --port "$port" --host 127.0.0.1 --gpu-memory-utilization "$util" \
-      --max-model-len 8192 --enable-prefix-caching ${names[@]+"${names[@]}"} > "${LLMMT_LOG%.log}-$m.log" 2>&1 < /dev/null &
+      --max-model-len 8192 --enable-prefix-caching \
+      --no-enable-log-requests --no-enable-log-outputs --no-log-error-stack ${names[@]+"${names[@]}"} > "${LLMMT_LOG%.log}-$m.log" 2>&1 < /dev/null &
+    [ -e "$seen" ] && continue
+    started+=("$m $port $! $seen")
+  done
+  # Hold the locks until each answers, or has given up, for an hour at most.
+  for _ in $(seq 1 360); do
+    [ "${#started[@]}" -gt 0 ] || break
+    sleep "${LLMMT_POLL_S:-10}"
+    left=()
+    for s in "${started[@]}"; do
+      read -r m port pid seen <<< "$s"
+      if curl -sf -m 5 "http://127.0.0.1:$port/health" > /dev/null; then touch "$seen" || true; vunlock "vllm-$m"
+      elif ! _vlock_alive "$pid"; then vunlock "vllm-$m"
+      else left+=("$s"); fi
+    done
+    started=(${left[@]+"${left[@]}"})
   done
 ) >> "$LLMMT_LOG" 2>&1 &

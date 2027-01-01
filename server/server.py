@@ -40,7 +40,7 @@ import stack_config
 # module (the tests load it by path and read srv.Room, srv.Pipeline, ...).
 from engines.base import Context, AudioStream, RATE, VAD_RATE  # noqa: F401
 from engines.manager import EngineSet  # noqa: F401
-from engines.common import float_to_pcm16, hf_snapshot  # noqa: F401
+from engines.common import float_to_pcm16, hf_snapshot, hush_libraries, why  # noqa: F401
 # Re-exported for tests: tests/test_nonspeech.py reads these from server.py,
 # tests/test_stack_config.py reads HYMT_NAMES.
 from engines.common import (  # noqa: F401
@@ -118,7 +118,7 @@ async def guarded(ws, pipe):
         try:
             await asyncio.wait_for(handle_prompts(ws, who), 300)
         except Exception as e:
-            print(f"[stack] /prompts ended: {type(e).__name__}: {clean(e, 200)}")
+            print(f"[stack] /prompts ended: {why(e)}")
         return
     sub, via, claim = stack_auth.credentials_for(ws.request.headers, url.path, parse_qs(url.query))
     if sub is None:
@@ -132,10 +132,10 @@ async def guarded(ws, pipe):
               f"{'/'.join(pipe.editions)}", flush=True)
         await ws.close(code=CLOSE_EDITION, reason=f"this stack does not serve the {claim} edition")
         return
-    why = LIMITS.admit(sub)
-    if why:
-        print(f"[stack] refused {who}: {why}", flush=True)
-        await ws.close(code=4429, reason=why)
+    full = LIMITS.admit(sub)
+    if full:
+        print(f"[stack] refused {who}: {full}", flush=True)
+        await ws.close(code=4429, reason=full)
         return
     if via in ("path", "query"):
         print(f"[stack] {who} sent its token in the URL — clients should use the Authorization header", flush=True)
@@ -146,7 +146,7 @@ async def guarded(ws, pipe):
         print(f"[stack] {who}: session time limit reached", flush=True)
         await ws.close(code=4408, reason="session time limit")
     except Exception as e:
-        print(f"[stack] client ended: {type(e).__name__}: {clean(e, 200)}")
+        print(f"[stack] client ended: {why(e)}")
     finally:
         LIMITS.release(sub)
 
@@ -318,6 +318,7 @@ async def main():
     pipeline.MAX_UTTERANCE_S = args.max_utterance_s
 
     warmup(pipe, langs)
+    hush_libraries()    # from here on a library's message may quote speech
     global LIMITS
     import stack_auth
     LIMITS = stack_auth.Limits()

@@ -28,7 +28,7 @@ from urllib.parse import urlparse
 
 from engines import register
 from engines.base import Voice, RATE
-from engines.common import peak_normalise, to_pcm16, trim_silence
+from engines.common import peak_normalise, to_pcm16, trim_silence, why
 
 STOCK_VOICES = ("female1", "female2", "female3", "female4", "female5", "female6", "man1", "man2", "man3")
 DEFAULT_VOICE = "female6"
@@ -122,7 +122,7 @@ class Fatiman(Voice):
         except Exception as e:
             self.failures += 1
             if self.failures <= 3 or self.failures % 50 == 0:
-                print(f"[stack] Fatiman {lang} failed ({type(e).__name__}: {e}) — next voice "
+                print(f"[stack] Fatiman {lang} failed ({why(e)}) — next voice "
                       f"({self.failures} so far)", flush=True)
             return None
         if not chunks:

@@ -38,6 +38,9 @@ ROOT="$(cd "$DIR/.." && pwd)"   # the repository: server/ lives there
 # STACK_PROFILE: the hardware profile's script defaults (profiles/<name>.toml [env]).
 # shellcheck source=profile-env.sh
 . "$DIR/profile-env.sh"
+# shellcheck source=volume.sh
+. "$DIR/volume.sh"              # LOG_DIR: this pod's own on RunPod, $W elsewhere
+ulimit -c 0 2>/dev/null || true # no core dumps: one holds the process's memory, speech included
 # A crash inside a native library (a GPU runtime, a model loader) prints the Python
 # stack of every thread instead of only "Segmentation fault".
 export PYTHONFAULTHANDLER="${PYTHONFAULTHANDLER:-1}"
@@ -123,7 +126,7 @@ fi
 #     every commercial chain); with no voice after VoxCPM2 (km lo tl) up to VOXCPM_WAIT_S (15 s).
 # Instances listen on 8791, 8792, ...; the server gets every URL that came up.
 VOXCPM_VENV="${VOXCPM_VENV:-$W/venv_voxcpm}"
-VOXCPM_LOG="${VOXCPM_LOG:-$W/voxcpm.log}"
+VOXCPM_LOG="${VOXCPM_LOG:-$LOG_DIR/voxcpm.log}"
 # nvidia-smi numbers GPUs by PCI bus, CUDA by default fastest first: make CUDA_VISIBLE_DEVICES mean
 # the same GPU to both.
 export CUDA_DEVICE_ORDER="${CUDA_DEVICE_ORDER:-PCI_BUS_ID}"
@@ -182,8 +185,8 @@ if [ "${FATIMAN:-1}" = 1 ] && [[ ",$LANGS," == *,ht,* ]] && [ -x "$FATIMAN_VENV/
   fi
   HF_HUB_OFFLINE=1 PORT="$FATIMAN_PORT" STT_TOKEN="$FATIMAN_TOKEN" FATIMAN_DIR="${FATIMAN_DIR:-$W/models/fatiman}" \
     TTS_VOICES="${FATIMAN_VOICES:-female6,man2}" \
-    "$FATIMAN_VENV/bin/python" -u "$ROOT/services/fatiman-tts/server.py" > "${FATIMAN_LOG:-$W/fatiman.log}" 2>&1 &
-  echo "starting Fatiman (Haitian Creole voice) on :$FATIMAN_PORT (log: ${FATIMAN_LOG:-$W/fatiman.log})"
+    "$FATIMAN_VENV/bin/python" -u "$ROOT/services/fatiman-tts/server.py" > "${FATIMAN_LOG:-$LOG_DIR/fatiman.log}" 2>&1 &
+  echo "starting Fatiman (Haitian Creole voice) on :$FATIMAN_PORT (log: ${FATIMAN_LOG:-$LOG_DIR/fatiman.log})"
   export FATIMAN_URL="http://127.0.0.1:$FATIMAN_PORT" FATIMAN_TOKEN
 elif [ "${FATIMAN:-1}" = 1 ] && [[ ",$LANGS," == *,ht,* ]]; then
   echo "note: Fatiman not installed (bash scripts/prepare-fatiman.sh) — Haitian Creole speaks with Coqui OpenBible / MMS"
@@ -210,7 +213,7 @@ KRAMA_VENV="${KRAMA_VENV:-$W/venv_krama}"
 KRAMA_ON="${KRAMA:-auto}"; [ "$KRAMA_ON" = auto ] && { [ "$EDITION" = commercial ] && KRAMA_ON=0 || KRAMA_ON=1; }
 if [ "${LIVE_STT:-1}" = 1 ] && [ "$KRAMA_ON" = 1 ] && [[ ",$SRCS," == *,km,* || ",$LANGS," == *,km,* ]]; then
   if [ -x "$KRAMA_VENV/bin/python" ] && [ -f "${KRAMA_PT_DIR:-$W/models/krama-pt}/model.safetensors" ]; then
-    start_live krama "${KRAMA_PORT:-8797}" "$KRAMA_VENV/bin/python" "$ROOT/services/krama-stt" "${KRAMA_LOG:-$W/krama.log}" \
+    start_live krama "${KRAMA_PORT:-8797}" "$KRAMA_VENV/bin/python" "$ROOT/services/krama-stt" "${KRAMA_LOG:-$LOG_DIR/krama.log}" \
       KRAMA_PT_DIR="${KRAMA_PT_DIR:-$W/models/krama-pt}" KRAMA_GPU_MEM_GB="${KRAMA_GPU_MEM_GB:-4}"
     export KRAMA_URL="http://127.0.0.1:${KRAMA_PORT:-8797}"
   else
@@ -219,7 +222,7 @@ if [ "${LIVE_STT:-1}" = 1 ] && [ "$KRAMA_ON" = 1 ] && [[ ",$SRCS," == *,km,* || 
 fi
 if [ "${LIVE_STT:-1}" = 1 ] && [ "${FCLAO:-1}" = 1 ] && [[ ",$SRCS," == *,lo,* || ",$LANGS," == *,lo,* ]]; then
   if [ -f "${FCLAO_DIR:-$W/models/fc-lao}/stream.json" ]; then
-    start_live "FastConformer Lao" "${FCLAO_PORT:-8798}" python3 "$ROOT/services/lao-stt" "${FCLAO_LOG:-$W/fclao.log}" \
+    start_live "FastConformer Lao" "${FCLAO_PORT:-8798}" python3 "$ROOT/services/lao-stt" "${FCLAO_LOG:-$LOG_DIR/fclao.log}" \
       MODEL_DIR="${FCLAO_DIR:-$W/models/fc-lao}" LAO_BLANK_PENALTY="${LAO_BLANK_PENALTY:-1,3,14}" LAO_FINAL_BEAM=0 \
       STT_MAX_CONNECTIONS="${FCLAO_STREAMS:-8}"     # Live Translation's stock-fixed decoding
     export FCLAO_URL="http://127.0.0.1:${FCLAO_PORT:-8798}"

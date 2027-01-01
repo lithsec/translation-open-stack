@@ -15,6 +15,12 @@ ROOT="$(cd "$DIR/.." && pwd)"
 VENV="${FATIMAN_VENV:-$W/venv_fatiman}"
 export FATIMAN_DIR="${FATIMAN_DIR:-$W/models/fatiman}"
 export HF_HOME="${HF_HOME:-$W/hf-cache}"
+# One pod installs at a time, until this script ends. (The image build has only this script, and no volume.)
+if [ "${FATIMAN_VENV_ONLY:-0}" != 1 ]; then
+  # shellcheck source=volume.sh
+  . "$DIR/volume.sh"
+  vlock fatiman
+fi
 # The pins Live Translation's shared GPU measured (services/fatiman-tts/requirements.txt);
 # torch comes from the stack (the same 2.8.0) through --system-site-packages.
 REQ="$ROOT/services/fatiman-tts/requirements.txt"

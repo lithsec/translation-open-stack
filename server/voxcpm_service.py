@@ -49,7 +49,7 @@ import numpy as np
 
 # server/ is on sys.path (this script's directory); engines.common imports only
 # the standard library at load time, so it is safe in VoxCPM2's own virtualenv.
-from engines.common import float_to_pcm16
+from engines.common import float_to_pcm16, hush_libraries, why
 
 MODEL_ID = "openbmb/VoxCPM2"
 
@@ -226,7 +226,7 @@ class Handler(BaseHTTPRequestHandler):
                 raise ValueError("empty text")
             voice = voice_for(str(body.get("lang", "")))
         except Exception as e:
-            return self.plain(500, str(e))
+            return self.plain(500, why(e))
         if not self.take():
             return
         if body.get("stream"):
@@ -250,7 +250,7 @@ class Handler(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(pcm)
         except Exception as e:
-            self.plain(500, str(e))
+            self.plain(500, why(e))
 
     def plain(self, code, msg):
         msg = msg.encode()[:300]
@@ -299,7 +299,7 @@ class Handler(BaseHTTPRequestHandler):
             # or the model failed mid-sentence. Headers are out, so no 500: the stream ends
             # without its last chunk, which the client reads as a broken stream.
             if not isinstance(e, (BrokenPipeError, ConnectionResetError)):
-                print(f"[voxcpm] stream failed: {e}", flush=True)
+                print(f"[voxcpm] stream failed: {why(e)}", flush=True)
             self.close_connection = True
             return
         finally:
@@ -313,4 +313,11 @@ class Handler(BaseHTTPRequestHandler):
             self.close_connection = True
 
 
-ThreadingHTTPServer((args.host, args.port), Handler).serve_forever()
+class Server(ThreadingHTTPServer):
+    def handle_error(self, request, client_address):
+        """One line instead of socketserver's traceback, which could quote the sentence."""
+        print(f"[voxcpm] connection failed: {why(sys.exc_info()[1])}", flush=True)
+
+
+hush_libraries()    # loaded and warm: from here on a library's message may quote a sentence
+Server((args.host, args.port), Handler).serve_forever()

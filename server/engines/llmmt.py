@@ -75,7 +75,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from engines import register
 from engines.base import Translator
-from engines.common import join_sentences
+from engines.common import join_sentences, why
 from gathering import line_for, render
 
 NAMES = {
@@ -326,11 +326,11 @@ class LlmMT(Translator):
                         self._set(server, False)   # unreachable: the next server or translator until it answers
                         nxt = self.server_for(src, tgt)
                     if nxt is not None and nxt != server and self._is_up(nxt):
-                        print(f"[stack] llmmt {src}->{tgt} failed ({e}) — {nxt[2]} instead", flush=True)
+                        print(f"[stack] llmmt {src}->{tgt} failed ({why(e)}) — {nxt[2]} instead", flush=True)
                         retry[tgt] = (nxt, [self.pool.submit(self.call, nxt, s, src, tgt, context)
                                             for s in sentences])
                     else:
-                        print(f"[stack] llmmt {src}->{tgt} failed ({e}) — MADLAD instead", flush=True)
+                        print(f"[stack] llmmt {src}->{tgt} failed ({why(e)}) — MADLAD instead", flush=True)
                     continue
                 if all(got):
                     prev = _context(context, tgt)[1]

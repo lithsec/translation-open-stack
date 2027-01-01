@@ -19,6 +19,12 @@ W="${STACK_HOME:-/workspace}"
 DIR="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$DIR/.." && pwd)"
 export HF_HOME="${HF_HOME:-$W/hf-cache}"
+# One pod installs at a time, until this script ends. (The image build has only this script, and no volume.)
+if [ "${LIVE_STT_VENV_ONLY:-0}" != 1 ]; then
+  # shellcheck source=volume.sh
+  . "$DIR/volume.sh"
+  vlock live-stt
+fi
 LANGS="${LANGS:-km,lo}"
 WANT="${LIVE_STT:-}"
 if [ -z "$WANT" ]; then

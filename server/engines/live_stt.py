@@ -40,6 +40,7 @@ from urllib.parse import urlparse
 
 from engines import register
 from engines.base import Recognizer
+from engines.common import why
 
 RATE = 16000
 
@@ -84,7 +85,7 @@ class LiveStream:
             sock = connect(_ws(self.url, f"/listen?lang={self.lang}&rate={RATE}"), additional_headers=headers,
                            open_timeout=self.connect_timeout, close_timeout=1, max_size=1 << 22)
         except Exception as e:
-            self._fail(f"{type(e).__name__}: {e}")
+            self._fail(f"{why(e)}")
             return
         with sock as ws:                    # the socket lives as long as this receiver
             self.ws = ws
@@ -93,7 +94,7 @@ class LiveStream:
                 if hello.get("type") != "hello":
                     raise RuntimeError(f"no hello ({hello.get('type')})")
             except Exception as e:
-                self._fail(f"{type(e).__name__}: {e}")
+                self._fail(f"{why(e)}")
                 return
             self.ready.set()
             threading.Thread(target=self._send, daemon=True, name=f"live-{self.lang}-send").start()
@@ -108,10 +109,10 @@ class LiveStream:
                     elif t == "flushed":
                         self.flushed.set()
                     elif t == "error":
-                        print(f"[stack] live {self.lang}: service error ({m.get('detail', '')})", flush=True)
+                        print(f"[stack] live {self.lang}: the service reported an error", flush=True)
             except Exception as e:
                 if not self.closed:
-                    self._fail(f"{type(e).__name__}: {e}")
+                    self._fail(f"{why(e)}")
                     return
             if not self.closed:
                 self._fail("the service closed the stream")
@@ -124,7 +125,7 @@ class LiveStream:
             try:
                 self.ws.send(item)
             except Exception as e:
-                self._fail(f"send: {type(e).__name__}: {e}")
+                self._fail(f"send: {why(e)}")
                 return
 
     def feed(self, pcm16k):

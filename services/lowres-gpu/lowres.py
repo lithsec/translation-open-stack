@@ -86,6 +86,7 @@ take to come up), LOWRES_HOLD_S (90: how long a request waits for a loading engi
 """
 import asyncio
 import json
+import logging
 import os
 import shlex
 import signal
@@ -774,6 +775,8 @@ async def main():
     # The port opens now, before any engine is up: Cloud Run's startup probe (TCP) passes at once, and each
     # engine is served as soon as it is ready; requests for one still loading are held (Router.wait_ready).
     port = int(os.environ.get("PORT", "8080"))
+    # websockets logs a failed handler with its traceback, which may quote a message passing through.
+    logging.disable(logging.CRITICAL)
     async with websockets.serve(router.handle, "0.0.0.0", port, **serve_options(router)):
         log(f"listening on :{port} {time.time() - t0:.1f} s after start; engines loading: {', '.join(names)}")
         watch = asyncio.ensure_future(watch_up(router, names, exited, wait_s, t0))
