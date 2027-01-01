@@ -7,6 +7,7 @@ import hashlib
 import os
 import re
 import threading
+import unicodedata
 
 from engines.base import RATE, VAD_RATE  # noqa: F401  (re-exported for engines)
 
@@ -365,6 +366,47 @@ def ends_abbreviation(text):
     return bool(_ABBREVIATION.search(text))
 
 
+def ends_sentence(text):
+    """Whether `text` ends with the end of a sentence, a closing quote or bracket after it or not."""
+    text = text.rstrip().rstrip("\"'\u201d\u2019\u00bb)]\u300d\u300f\uff09")
+    return text[-1:] in tuple(SENTENCE_STOPS) and not ends_abbreviation(text)
+
+
+# What a language model writes around a translation: a note about it, a rule, a heading, a list, a fence. A note opens
+# a line or a bracket, or follows a sentence's end.
+_NOTE = (r"(?:(?:translator(?:['\u2019]s)?\s+|translation\s+)?note|explanation|nota(?:\s+d[eo]l?\s+traduc?tor)?|remarque|"
+         r"n\.\s?d\.\s?t|notă|hinweis|anmerkung|catatan|ghi chú|примечание|примітка|ملاحظة|توجه|नोट|टिप्पणी|注释|注意|注|"
+         r"참고|비고|កំណត់ចំណាំ|ចំណាំ|ໝາຍເຫດ|nòt)")
+_NOTE_AT = re.compile(rf"(?:^|\n|(?<=[{SENTENCE_STOPS}\"'\u201d\u00bb)])\s)[ \t*_>]*{_NOTE}[*_]*\s*[:：]|"
+                      rf"[*_]*[(\[（【][\s*_]*{_NOTE}\b", re.I)
+_MARKDOWN_AT = re.compile(r"(?:^|\n)[ \t]*(?:\*{3,}|_{3,}|-{3,}|```)|\s\*{3,}[ \t]*\n|(?:^|\n)[ \t]*(?:#{1,6} |> |\* \*?|- \*)")
+_NOTE_WORD = re.compile(rf"(?<!\w){_NOTE}[*_]*\s*[:：]|[(\[（【]\s*{_NOTE}\b", re.I)
+
+
+# ...or in front of it: what it says of the text, or that here is the translation; and what such an opening ends with.
+_TEXT = r"(?:text|sentence|phrase|passage|input|prefix|transcript(?:ion)?|source)"
+_ABOUT_AT = re.compile(
+    rf"\s*[\"'*_(\[]*(?:(?:the|this|your)\s+(?:(?:provided|given|supplied|source|input|original)\s+)*{_TEXT}\s+"
+    rf"(?:(?:you\s+)?(?:have\s+)?(?:provided|gave|supplied|given)\b|(?:is|appears|seems|looks)\b[^.:\n]*\b(?:in|like)\s+\w+[^.:\n]*,?\s+not\b|"
+    rf"(?:is|appears|seems)\s+(?:to\s+be\s+)?(?:incomplete|unclear|garbled|already)\b)|"
+    rf"(?:the|this|your)\s+(?:provided|given|supplied)\s+{_TEXT}\b|"
+    r"here(?:'s|\u2019s|\s+is)\s+(?:the|a|your)\b[^:\n]*\btranslation\b|"
+    r"(?:the\s+)?(?:\w+\s+)?translation(?:\s+(?:in)?to\s+[^:\n]{1,30})?\s*[:：]|translated\s+(?:in)?to\s+[^:\n]{1,60}[:：]|"
+    r"(?:i\s*(?:'|\u2019)?a?m\s+(?:sorry|unable)|sorry|i\s+can(?:no|'|\u2019)t|i\s+can\s+not|as\s+an\s+ai)\b[^.\n]*\b(?:translat|provide|language model))", re.I)
+_IT_READS = re.compile(r"(?:\btranslat(?:ed|ion|es|ing)\b[^:\n]{0,80}|\b(?:it|this|which|that)\s+(?:reads|says|means|would\s+be|is)\b[^:\n]{0,20})[*_]*[:：][*_]*", re.I)
+
+
+def only_translation(text, source):
+    """A language model's answer without what it says about it: up to its first line of anything else (a note, a rule,
+    markdown), and after an opening that speaks of the text ("The text provided is in ..., it reads:"). "" when that is
+    all it is. A note the speaker made ("Note: ..." in the source) stays."""
+    if _ABOUT_AT.match(text):
+        reads = list(_IT_READS.finditer(text))
+        text = text[reads[-1].end():].strip().strip("\"\u201c\u201d") if reads else ""
+    cuts = [m.start() for m in (_MARKDOWN_AT.search(text), None if _NOTE_WORD.search(source) else _NOTE_AT.search(text)) if m]
+    return (text[:min(cuts)] if cuts else text).strip().strip("*_").strip()
+
+
 def _rejoin_abbreviations(parts):
     out = []
     for p in parts:
@@ -410,6 +452,20 @@ def voice_sentences(text):
 
 
 # ---------------------------------------------------------------- non-speech
+
+# The languages served here that are written in Latin letters.
+LATIN_LANGS = {"en", "es", "fr", "pt", "it", "de", "ro", "id", "vi", "tl", "sw", "tr", "ht", "pl", "nl", "cs", "ms"}
+
+
+def wrong_script(text, lang):
+    """Whether a recogniser wrote a language of Latin letters in others: Haitian Creole came out in Arabic ones once,
+    and the translator remarked on it aloud. Half the letters or more: a foreign name among them is not that."""
+    if lang not in LATIN_LANGS:
+        return False
+    letters = [c for c in text if c.isalpha()]
+    return bool(letters) and 2 * sum(c not in "ªº" and not unicodedata.name(c, "LATIN").startswith("LATIN")
+                                     for c in letters) >= len(letters)
+
 
 # What whisper says when it hears a cough.
 #

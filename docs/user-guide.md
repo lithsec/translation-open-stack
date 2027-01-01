@@ -683,7 +683,7 @@ On RunPod, with live Khmer and Haitian Creole's Fatiman voice (3.8 GB each),
 it measured **44.5 GB** warm on an A100.
 The languages themselves cost little; the large models are fixed. A 48 GB
 card leaves room for activations under load. On 80 GB+, Gemma 4 31B takes
-32 GB more. At 8 bits it takes 44 GB, and Hy-MT2 is not loaded (`HYMT`, about
+32 GB more. At 8 bits it takes 49 GB (44 at least), and Hy-MT2 is not loaded (`HYMT`, about
 8 GB less): a card of 83 GB or more (85 for `GEMMA_QUANT=auto` to choose it).
 
 **A slow language is late alone.** Each language of a room is translated and

@@ -56,9 +56,9 @@ def test_commercial_starts_gemma_not_milmmt():
 
 
 def test_gemma_fp8_needs_44_gb_of_room():
-    """GEMMA_QUANT=fp8 (eval/2026-12-gemma-precision-domain): ~32 GB of weights, so GEMMA_GB 44 by default."""
-    assert "gemma on GPU 0 (95 GB, vLLM share 0.46); Gemma weights fp8" in plan("95", GEMMA_QUANT="fp8", HYMT="1")   # 45+44+2
-    assert "gemma on GPU 0 (93 GB, vLLM share 0.47); Gemma weights fp8" in plan("93", GEMMA_QUANT="fp8", HYMT="1")   # H100 NVL
+    """GEMMA_QUANT=fp8 (eval/2026-12-gemma-precision-domain): ~32 GB of weights, so 44 GB at least."""
+    assert "gemma on GPU 0 (95 GB, vLLM share 0.51); Gemma weights fp8" in plan("95", GEMMA_QUANT="fp8", HYMT="1")   # 45+44+2
+    assert "gemma on GPU 0 (93 GB, vLLM share 0.49); Gemma weights fp8" in plan("93", GEMMA_QUANT="fp8", HYMT="1")   # H100 NVL
     assert "no room" in plan("90", GEMMA_QUANT="fp8", HYMT="1")
     assert "no room" in plan("95", GEMMA_QUANT="fp8", OMNI_LARGE="1", HYMT="1")   # 53 + 44 + 2 = 99
     # In Hy-MT2's place (HYMT=auto), 8 less: 83, and 91 with the 7B. Never one 80 GB card.
@@ -66,8 +66,24 @@ def test_gemma_fp8_needs_44_gb_of_room():
     assert "Gemma weights fp8" in plan("93", GEMMA_QUANT="fp8", OMNI_LARGE="1")
     assert "no room" in plan("90", GEMMA_QUANT="fp8", OMNI_LARGE="1")
     assert "no room" in plan("47 47", GEMMA_QUANT="fp8")                # its own card needs 44 + 4
-    assert "gemma on GPU 1 (80 GB, vLLM share 0.85); Gemma weights fp8" in plan("48 80", GEMMA_QUANT="fp8")
+    assert "gemma on GPU 1 (80 GB, vLLM share 0.92); Gemma weights fp8" in plan("48 80", GEMMA_QUANT="fp8")
     assert "Gemma weights w4" in plan("96")
+
+
+def test_fp8_takes_49_gb_where_the_card_has_them():
+    """What it takes, the stack and 4 GB are never more than the card; and no card that had room at 44 loses it."""
+    import re
+
+    def fp8(total, stack, **env):
+        out = plan(str(total), GEMMA_QUANT="auto", **env)
+        gb = float(re.search(r"vLLM share ([\d.]+)\); Gemma weights fp8", out)[1]) * total
+        assert gb + stack + 4 <= total + 0.5 and gb >= 43.5
+        return round(gb)
+    assert fp8(95, 37) == fp8(93, 37) == fp8(141, 37) == 49              # RTX PRO 6000, H100 NVL, H200
+    assert fp8(95, 45, OMNI_LARGE="1") == 46 and fp8(93, 45, OMNI_LARGE="1") == 44 and fp8(85, 37) == 44
+    assert "vLLM share 0.46)" in plan("95", GEMMA_QUANT="fp8", GEMMA_GB="44")          # as asked
+    assert "gemma on GPU 1 (48 GB, vLLM share 0.92)" in plan("48 48", GEMMA_QUANT="fp8")
+    assert "vLLM share 0.34); Gemma weights w4" in plan("95") and "vLLM share 0.85); Gemma weights w4" in plan("48 48")
 
 
 def test_the_live_recognisers_are_counted():
@@ -86,7 +102,7 @@ def test_gemma_auto_takes_the_best_that_fits():
     for edition in ("nonprofit", "commercial", "both"):
         def auto(gpus, **env):
             return plan(gpus, GEMMA_QUANT="auto", EDITION=edition, **env)
-        assert "gemma on GPU 0 (95 GB, vLLM share 0.46); Gemma weights fp8" in auto("95")
+        assert "gemma on GPU 0 (95 GB, vLLM share 0.52); Gemma weights fp8" in auto("95")
         # An 80 GB card: 4 bits, in commercial too, where 8 bits would fit with 2 to spare but not 4.
         assert "gemma on GPU 0 (80 GB, vLLM share 0.40); Gemma weights w4" in auto("80")
         assert "Gemma weights fp8" in auto("93", OMNI_LARGE="1")              # 45 + 44 + 4: an H100 NVL with the 7B
