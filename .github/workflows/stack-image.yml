@@ -149,7 +149,7 @@ jobs:
                 \"numpy\", numpy.__version__, \"scipy\", scipy.__version__)
           "
             "$VOXCPM_VENV/bin/python" -c "import nanovllm_voxcpm, soundfile; print(\"nano-vllm-voxcpm ok\")"
-            "$VLLM_VENV/bin/vllm" --version
+            "$VLLM_VENV/bin/python" -c "import torch, vllm, vllm._C_stable_libtorch; print(\"vllm\", vllm.__version__, \"torch\", torch.__version__)"
             (cd services/krama-stt && "$KRAMA_VENV/bin/python" -c "import krama_batch as k; print(\"krama code ok:\", k.load_krama_asr(\"/none\").__file__)")
           '
 
