@@ -6,7 +6,7 @@ session usually needs one of them. Last in the chain, behind Piper.
 """
 from engines import register
 from engines.base import Voice
-from engines.common import peak_normalise, to_pcm16, trim_silence, why
+from engines.common import hf_snapshot, locked_revision, peak_normalise, to_pcm16, trim_silence, why
 
 
 @register
@@ -39,6 +39,9 @@ class MMS(Voice):
             if lang not in self.cache:
                 from transformers import VitsModel, AutoTokenizer
                 print(f"[stack] loading {mid}…")
+                rev = locked_revision(mid)
+                if rev:
+                    mid = hf_snapshot(mid, rev, allow_patterns=["*.json", "*.safetensors"])
                 self.cache[lang] = (AutoTokenizer.from_pretrained(mid),
                                     VitsModel.from_pretrained(mid).eval().to(self.device))
             tok, model = self.cache[lang]

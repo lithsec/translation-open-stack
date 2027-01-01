@@ -26,6 +26,7 @@ Hy-MT2 as it helped a cloud LLM (judge 2.15-2.21 -> 2.52-2.67 on short
 pieces, eval/2026-10-continuous-ht) is not known until a GPU run compares the
 two prompts; docs/dev/protocol.md says how.
 """
+import os
 import threading
 
 from engines import register
@@ -110,8 +111,17 @@ class HyMT(Translator):
         print(f"[stack] loading Hy-MT2 from {path}…", flush=True)
         tok = AutoTokenizer.from_pretrained(path, local_files_only=True)
         tok.padding_side = "left"
+        kw = {}
+        if os.environ.get("HYMT_LOAD_NF4") == "1":
+            # The release itself, made 4-bit as it loads, as prepare-mt.sh does before it saves it: a start that
+            # trusts nothing on the volume can check the release's files (models.lock), not a build's.
+            import torch
+            from transformers import BitsAndBytesConfig
+            kw["quantization_config"] = BitsAndBytesConfig(
+                load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_compute_dtype=torch.bfloat16,
+                bnb_4bit_use_double_quant=True)
         model = AutoModelForCausalLM.from_pretrained(path, local_files_only=True,
-                                                     device_map=self.device).eval()
+                                                     device_map=self.device, **kw).eval()
         self.hymt = (tok, model)
         self.available = True
 

@@ -32,12 +32,13 @@ Nothing here logs audio or text.
 """
 from __future__ import annotations
 
-import importlib.util
+import hashlib
 import os
 import queue
 import sys
 import threading
 import time
+import types
 
 import numpy as np
 
@@ -47,6 +48,8 @@ import krama_live as kl
 PT_REPO = "Nukthean/krama-asr-khmer"
 PT_REVISION = "1813eb4dbf20fb5f800aa99a1ea9523dd592b13a"
 PT_FILES = ["model.safetensors", "config.json", "vocab.json", "krama_asr.py"]
+# The model's own code, which this service runs: only these bytes, wherever they are (models.lock has the same).
+PT_CODE_SHA256 = "a9af40fb1c4f3a9e8a7ab684321f5745cbd34b5a9e0d2e16b1455d1d65427a8a"
 PT_DIR = os.environ.get("KRAMA_PT_DIR", "/opt/models/krama-pt")
 
 DEFAULT_LEN_BUCKETS = (3.0, 6.0, 9.0, 12.5)
@@ -105,10 +108,17 @@ def bucket_of(n, buckets):
 
 
 def load_krama_asr(model_dir):
-    spec = importlib.util.spec_from_file_location("krama_asr", os.path.join(model_dir, "krama_asr.py"))
-    k = importlib.util.module_from_spec(spec)
+    """The model's code as a module: KRAMA_CODE (the stack's image has it, apart from the weights) or the model
+    directory's. Read once, and what was hashed is what runs."""
+    path = os.environ.get("KRAMA_CODE") or os.path.join(model_dir, "krama_asr.py")
+    with open(path, "rb") as fh:
+        code = fh.read()
+    if hashlib.sha256(code).hexdigest() != PT_CODE_SHA256:
+        raise SystemExit(f"[krama] {path} is not the pinned krama_asr.py: refusing to run it")
+    k = types.ModuleType("krama_asr")
+    k.__file__ = path
     sys.modules["krama_asr"] = k
-    spec.loader.exec_module(k)
+    exec(compile(code, path, "exec"), k.__dict__)
     return k
 
 

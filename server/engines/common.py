@@ -15,6 +15,23 @@ def hf_snapshot(repo, revision, **kw):
     return snapshot_download(repo, revision=revision, **kw)
 
 
+def locked_revision(repo):
+    """The revision models.lock pins for a repository a language names without one (its voice); None: no pin."""
+    import model_lock
+    return model_lock.revision(repo)
+
+
+def locked_bytes(path, repo, name):
+    """The file at `path`, read once and refused when it is not the one models.lock has for `name` of `repo`: for a
+    file that is a program (or configuration that builds objects), whatever disk it is on."""
+    import model_lock
+    with open(path, "rb") as f:
+        data = f.read()
+    if hashlib.sha256(data).hexdigest() != model_lock.sha256_of(repo, name):
+        raise RuntimeError(f"{name} of {repo} is not the file in models.lock")
+    return data
+
+
 # ---------------------------------------------------------------- what the log may say
 #
 # The server keeps none of the audio or text it handles (docs/user-guide.md,

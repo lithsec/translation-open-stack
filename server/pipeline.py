@@ -19,7 +19,7 @@ from concurrent.futures import ThreadPoolExecutor
 import stack_config
 from engines.base import Context, VAD_RATE
 from engines.manager import EngineSet
-from engines.common import hf_snapshot, why
+from engines.common import hf_snapshot, locked_bytes, locked_revision, why
 
 # Per-language model choices (voice chain, recogniser, translator): the defaults
 # in stack_config.py, overridden by languages.toml / $STACK_CONFIG. Nothing below
@@ -193,8 +193,20 @@ class Pipeline:
                   "STACK_PROFILE is exported if you use one.")
         vad = MODELS["vad"]
         hub = f"{vad['repo']}:{vad['ref']}" if vad["ref"] else vad["repo"]
-        print(f"[stack] loading Silero VAD ({hub})…")
-        self.vad, _ = torch.hub.load(hub, "silero_vad", trust_repo=True)
+        # The image has this revision's code and model (Dockerfile, SILERO_HUB_DIR); else torch.hub's cache.
+        baked = os.environ.get("SILERO_HUB_DIR", "")
+        try:
+            with open(os.path.join(baked, ".revision")) as f:
+                baked = baked if baked and f.read().strip() == hub else ""
+        except OSError:
+            baked = ""
+        if not baked and os.environ.get("STACK_UNTRUSTED_VOLUME") == "1":
+            raise SystemExit(f"[stack] this image does not have Silero VAD at {hub}; refusing to download a program")
+        print(f"[stack] loading Silero VAD ({hub}{', from the image' if baked else ''})…")
+        if baked:
+            self.vad, _ = torch.hub.load(baked, "silero_vad", source="local")
+        else:
+            self.vad, _ = torch.hub.load(hub, "silero_vad", trust_repo=True)
         self.srcs = srcs or ["en"]
 
         # One engine set per edition this server serves (EDITION=both: two, see
@@ -246,6 +258,9 @@ class Pipeline:
                     # hyperparams.yaml names the repo again (pretrained_path) for
                     # its checkpoints, so point that at the snapshot too.
                     local = hf_snapshot(lid["repo"], lid["revision"])
+                    # HyperPyYAML builds what this file names, so it is a program.
+                    if lid["revision"] == locked_revision(lid["repo"]):
+                        locked_bytes(os.path.join(local, "hyperparams.yaml"), lid["repo"], "hyperparams.yaml")
                     self.lid = EncoderClassifier.from_hparams(
                         source=local, savedir="/tmp/voxlingua-ecapa", overrides={"pretrained_path": local},
                         run_opts=lid_opts)
@@ -391,11 +406,14 @@ class Pipeline:
         (asr = ...; Whisper when it names none, or its engine is not running)."""
         return self.engines.transcribe(pcm16k, src, want_segments=want_segments)
 
-    def live_for(self, src):
+    def live_for(self, src, edition=None):
         """The live recogniser a simultaneous room with this fixed source streams to, or None."""
         if not src or src == "auto":
             return None
-        return self.engines.live_for(src)
+        eng = self.engines.live_for(src)
+        # EDITION=both: the recognisers are the non-profit set's, and a commercial room may hear only through
+        # those its own edition allows (krama's licence is unclear). None: the room takes its own turns.
+        return eng if eng is not None and self.voices(edition).may_hear(eng) else None
 
     def translate(self, text, lang, src=None, context=None, edition=None):
         return self.translate_batch(text, [lang], src, context, edition)[0]

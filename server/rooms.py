@@ -641,7 +641,7 @@ def start_live(pipe, room, src, room_id):
     12 s) goes to the worker as a "live" job with its own audio, and is
     translated and voiced like an utterance (room_utterance(heard=...)). A
     failure hands the room back to its own turns until LIVE_RETRY_S has passed."""
-    eng = pipe.live_for(src)
+    eng = pipe.live_for(src, room.edition)
     if eng is None:
         room.live_retry_at = float("inf")      # nothing to try: never look again for this room
         return

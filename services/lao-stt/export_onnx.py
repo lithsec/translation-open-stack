@@ -22,6 +22,7 @@ The model: LuoYiSULIXAY/fastconformer-streaming-lao at MODEL_REVISION (CC-BY-4.0
 import hashlib
 import json
 import logging
+import math
 import os
 import shutil
 import sys
@@ -105,10 +106,33 @@ def load_model(src=None):
     return m
 
 
+def same_positions(enc):
+    """NeMo's table of positions (sines and cosines), which the graphs hold as a constant, by its own float32 formula
+    but each step computed in float64 and rounded. torch's own float32 functions differ in the last bit between
+    machines, and the export would then have another hash on each (models.lock lists one)."""
+    import numpy as np
+    import torch
+    pe = enc.pos_enc.pe
+    n, d = (pe.shape[1] + 1) // 2, pe.shape[2]
+    scale = np.float32(-(math.log(10000.0) / d))
+    div = np.array([math.exp(float(np.float32(i) * scale)) for i in range(0, d, 2)], np.float32)
+    at = (np.arange(n - 1, -n, -1, dtype=np.float32)[:, None] * div).astype(np.float64)
+    table = np.empty((2 * n - 1, d), np.float32)
+    table[:, 0::2] = np.vectorize(math.sin)(at)
+    table[:, 1::2] = np.vectorize(math.cos)(at)
+    table = torch.from_numpy(table)[None]
+    worst = float((table - pe).abs().max())
+    if table.shape != pe.shape or worst > 1e-3:
+        raise SystemExit(f"[export] the position table is not NeMo's (max |diff| {worst:.2e})")
+    print(f"[export] position table: max |diff| to this machine's own {worst:.2e}", flush=True)
+    enc.pos_enc.pe = table.to(pe.dtype)
+
+
 def export(m, out, tmp):
     import numpy as np
     import torch
     enc = m.encoder
+    same_positions(enc)
     m.set_export_config({"decoder_type": "rnnt", "cache_support": "True"})
     m.export(os.path.join(tmp, "main.onnx"), check_trace=False)          # encoder-main.onnx, decoder_joint-main.onnx
     # The first chunk: the same graph with no pre-encode drop. setup_streaming_params() resets the drop (and export

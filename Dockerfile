@@ -74,6 +74,16 @@ COPY scripts/prepare-live-stt.sh scripts/
 COPY services/krama-stt/requirements.txt services/krama-stt/
 RUN LIVE_STT_VENV_ONLY=1 LIVE_STT=krama bash scripts/prepare-live-stt.sh && rm -rf /root/.cache
 
+# vLLM, for Gemma 4 beside the stack (scripts/start-llmmt.sh): its own virtualenv, torch included, because it needs
+# another torch than the stack's. In the image, not on the volume: no pod runs a program another pod could have
+# written there. Its own layer (~10 GB), before anything that changes often.
+ENV VLLM_VENV=/opt/vllm-venv
+COPY constraints-vllm.txt ./
+RUN python3 -m venv "$VLLM_VENV" \
+ && "$VLLM_VENV/bin/pip" install -q -c constraints-vllm.txt vllm==0.31.0 ninja \
+ && rm -rf /root/.cache \
+ && "$VLLM_VENV/bin/python" -c "import importlib.metadata as m; print('vllm', m.version('vllm'), 'torch', m.version('torch'))"
+
 # Fail the BUILD if anything the server needs is missing, rather than at the
 # moment someone starts speaking. Every import listed has broken this stack at
 # least once.
@@ -97,14 +107,30 @@ RUN bash scripts/collect-gpl-source.sh /opt/stack/licences
 COPY . ./
 RUN chmod +x scripts/*.sh scripts/runpod/*.sh
 
+# Programs that come with a model, at their pinned revisions, so they are not read from the volume either.
+#   Silero VAD: what torch.hub would download (languages.toml [models.vad]); git checks the commit's content.
+#   krama's model code: one file, by the sha256 services/krama-stt/krama_batch.py runs it by.
+ENV SILERO_HUB_DIR=/opt/silero-vad KRAMA_CODE=/opt/krama/krama_asr.py
+RUN repo="$(python3 server/stack_config.py get models.vad.repo)" && ref="$(python3 server/stack_config.py get models.vad.ref)" \
+ && git init -q "$SILERO_HUB_DIR" && cd "$SILERO_HUB_DIR" \
+ && git fetch -q --depth 1 "https://github.com/$repo" "$ref" && git checkout -q FETCH_HEAD \
+ && [ "$(git rev-parse HEAD)" = "$ref" ] && rm -rf .git && echo "$repo:$ref" > .revision \
+ && python3 -c "import torch; torch.hub.load('$SILERO_HUB_DIR', 'silero_vad', source='local'); print('silero ok')"
+RUN python3 -c "import sys; sys.path.insert(0, 'server'); import model_lock as m, urllib.request, hashlib, os; \
+f = [f for f in m.read()['krama'].files if f.path.endswith('/krama_asr.py')][0]; \
+b = urllib.request.urlopen(f.url, timeout=60).read(); \
+assert hashlib.sha256(b).hexdigest() == f.sha256, 'krama_asr.py is not the locked file'; \
+os.makedirs('/opt/krama'); open('/opt/krama/krama_asr.py', 'wb').write(b); print('krama code ok')"
+
 # An unprivileged user for the Docker / compose path (docker-compose.yml runs
 # the stack as it). The image's default user stays root ON PURPOSE: RunPod's
 # start command replaces CMD and must exec /start.sh, whose sshd needs root, and
 # RunPod mounts its network volume at /workspace owned by root. Everything the
-# stack writes at run time goes to /workspace (models, caches, logs) or $HOME.
+# stack writes at run time goes to /workspace (models, caches, logs) or $HOME, and with
+# STACK_UNTRUSTED_VOLUME=1 to /var/lib/stack only.
 RUN groupadd --gid 10001 stack \
  && useradd --uid 10001 --gid stack --create-home --home-dir /home/stack --shell /bin/bash stack \
- && mkdir -p /workspace && chown stack:stack /workspace
+ && mkdir -p /workspace /var/lib/stack && chown stack:stack /workspace /var/lib/stack
 
 # Models, voices and caches: the volume. HF_HOME matches the pods'.
 ENV HF_HOME=/workspace/hf-cache

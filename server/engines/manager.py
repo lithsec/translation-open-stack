@@ -307,6 +307,10 @@ class EngineSet:
                 return eng
         return None
 
+    def may_hear(self, eng):
+        """Whether this set's edition allows a recogniser another edition's set loaded (EDITION=both)."""
+        return self._allowed(eng.name, None, type(eng))
+
     # ------------------------------------------------------------ translation
 
     def translator_choices(self, lang, src=None):

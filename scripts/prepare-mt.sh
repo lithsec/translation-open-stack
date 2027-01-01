@@ -5,6 +5,7 @@
 #
 #   bash scripts/prepare-mt.sh            # -> /workspace/mt/{hymt2-7b-nf4,madlad7b-ct2}
 #   MADLAD=3b bash scripts/prepare-mt.sh  # MADLAD 3B instead of 7B (32 GB cards), -> /workspace/madlad-ct2
+#   MT_ONLY=madlad bash scripts/prepare-mt.sh    # not Hy-MT2, so no GPU is needed (fill-volume.sh)
 #   HYMT_QUANT=bf16 bash scripts/prepare-mt.sh   # Hy-MT2 at full precision (~15 GB of GPU memory), no
 #                                         # bitsandbytes: AMD cards, where its 4-bit build may not run
 #
@@ -95,7 +96,7 @@ if [ "${MADLAD:-7b}" != 3b ] && ! built "$DEST/madlad7b-ct2" "$MADLAD_REPO" "$MA
   install_build "$DEST/madlad7b-ct2.tmp" "$DEST/madlad7b-ct2"
 fi
 
-if [ "$HYMT_QUANT" = bf16 ] && ! built "$DEST/hymt2-7b-bf16" "$HYMT_REPO" "$HYMT_REV" config.json; then
+if [ "${MT_ONLY:-}" != madlad ] && [ "$HYMT_QUANT" = bf16 ] && ! built "$DEST/hymt2-7b-bf16" "$HYMT_REPO" "$HYMT_REV" config.json; then
   echo "== Hy-MT2 7B -> bfloat16 (full precision, no bitsandbytes)"
   HYMT_OUT="$DEST/hymt2-7b-bf16" HYMT_REPO="$HYMT_REPO" HYMT_REV="$HYMT_REV" python3 - <<'PY'
 import os, shutil, torch
@@ -113,7 +114,7 @@ PY
   install_build "$DEST/hymt2-7b-bf16.tmp" "$DEST/hymt2-7b-bf16"
 fi
 
-if [ "$HYMT_QUANT" = nf4 ] && ! built "$DEST/hymt2-7b-nf4" "$HYMT_REPO" "$HYMT_REV" config.json; then
+if [ "${MT_ONLY:-}" != madlad ] && [ "$HYMT_QUANT" = nf4 ] && ! built "$DEST/hymt2-7b-nf4" "$HYMT_REPO" "$HYMT_REV" config.json; then
   echo "== Hy-MT2 7B -> 4-bit NF4"
   # Quoted heredoc: the values come from the environment, not spliced into the source.
   HYMT_OUT="$DEST/hymt2-7b-nf4" HYMT_REPO="$HYMT_REPO" HYMT_REV="$HYMT_REV" python3 - <<'PY'

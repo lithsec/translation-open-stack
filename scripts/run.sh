@@ -105,6 +105,11 @@ fi
 # HYMT_QUANT=bf16 (AMD; prepare-mt.sh): the full-precision build; otherwise the 4-bit one.
 HYMT_DIR="$W/mt/hymt2-7b-nf4"
 [ "${HYMT_QUANT:-nf4}" = bf16 ] && HYMT_DIR="$W/mt/hymt2-7b-bf16"
+if [ "${STACK_UNTRUSTED_VOLUME:-0}" = 1 ]; then
+  # The release, checked (untrusted-start.sh), and made 4-bit as it loads (engines/hymt.py).
+  HYMT_DIR="$W/$(python3 "$ROOT/server/model_lock.py" dir hymt)"
+  [ "${HYMT_QUANT:-nf4}" = bf16 ] || export HYMT_LOAD_NF4=1
+fi
 if [ -f "$HYMT_DIR/config.json" ]; then
   MT_ARGS+=(--hymt "$HYMT_DIR"); stamp "$HYMT_DIR" hymt
 else

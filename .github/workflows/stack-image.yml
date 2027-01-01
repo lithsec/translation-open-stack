@@ -12,7 +12,7 @@
 # (/opt/stack/licences, scripts/collect-gpl-source.sh).
 name: Stack image
 
-# Manual only (Actions → Stack image → Run workflow). The image is ~23 GB and
+# Manual only (Actions → Stack image → Run workflow). The image is ~32 GB and
 # the build is long; running it on every push spent Actions minutes nobody
 # asked for. Build it when you mean to. The quick checks (unit tests, config,
 # shell syntax) run on every push and PR in checks.yml.
@@ -87,6 +87,7 @@ jobs:
           run() { docker run --rm --entrypoint bash lithos-stack:ci -c "$1"; }
           run 'pip freeze' > packages/stack.txt
           run '"$VOXCPM_VENV/bin/pip" freeze --local' > packages/voxcpm-venv.txt
+          run '"$VLLM_VENV/bin/pip" freeze' > packages/vllm-venv.txt
           run 'pip check; echo "pip check exit $?"' > packages/pip-check.txt 2>&1 || true
           run 'python3 --version' > packages/python.txt
           cat packages/pip-check.txt
@@ -104,7 +105,8 @@ jobs:
               return out
           bad = []
           for want_f, got_f in (("constraints.txt", "packages/stack.txt"),
-                                ("constraints-voxcpm.txt", "packages/voxcpm-venv.txt")):
+                                ("constraints-voxcpm.txt", "packages/voxcpm-venv.txt"),
+                                ("constraints-vllm.txt", "packages/vllm-venv.txt")):
               want, got = pins(want_f), pins(got_f)
               bad += [f"{want_f}: {n} pinned {v}, image has {got[n]}" for n, v in want.items() if n in got and got[n] != v]
               bad += [f"{got_f}: {n}=={v} is not in {want_f}" for n, v in got.items() if n not in want]
@@ -147,7 +149,44 @@ jobs:
                 \"numpy\", numpy.__version__, \"scipy\", scipy.__version__)
           "
             "$VOXCPM_VENV/bin/python" -c "import nanovllm_voxcpm, soundfile; print(\"nano-vllm-voxcpm ok\")"
+            "$VLLM_VENV/bin/python" -c "import torch, vllm, vllm.entrypoints.cli.serve; print(\"vllm\", vllm.__version__, \"torch\", torch.__version__)"
+            (cd services/krama-stt && "$KRAMA_VENV/bin/python" -c "import krama_batch as k; print(\"krama code ok:\", k.load_krama_asr(\"/none\").__file__)")
           '
+
+      # STACK_UNTRUSTED_VOLUME=1 on a volume that is not right: nothing loads, /health is 503 with the reason, and
+      # the volume is as it was. Then a few small models for real: filled, checked, copied, and loaded offline.
+      - name: An untrusted volume is checked, and refused
+        if: ${{ !cancelled() }}
+        run: |
+          mkdir -p vol/models && echo planted > vol/models/silero_vad.onnx && echo secret-from-the-volume > vol/.stack-token
+          find vol -type f | sort | xargs sha256sum > before.txt
+          docker run -d --name untrusted -e STACK_UNTRUSTED_VOLUME=1 -e RUNPOD_POD_ID=ci -e STACK_TOKEN=ci -p 8790:8790 \
+            -v "$PWD/vol:/workspace" lithos-stack:ci bash -c 'bash /opt/stack/scripts/runpod/runpod-start.sh > /workspace/stack.log 2>&1 & exec sleep 600'
+          for _ in $(seq 60); do code=$(curl -s -o body.json -w '%{http_code}' localhost:8790/health || true); [ "$code" = 503 ] && break; sleep 1; done
+          cat body.json; docker logs untrusted
+          [ "$code" = 503 ] && grep -q "silero_vad.onnx" body.json
+          docker logs untrusted 2>&1 | grep -q "REFUSED to start"
+          [ ! -s vol/stack.log ] && sudo rm vol/stack.log      # the start command's own, empty
+          find vol -type f | sort | xargs sha256sum | diff before.txt - && [ "$(find vol | wc -l)" = 4 ]
+          docker rm -f untrusted
+          docker run --rm -i -v "$PWD/vol:/workspace" lithos-stack:ci bash -euo pipefail -s <<'SH'
+          s=lid,silero-onnx,mms-tgl
+          python3 server/model_lock.py fill --volume /workspace --sections $s
+          python3 server/model_lock.py stage --volume /workspace --to /var/lib/stack --sections $s
+          export HF_HOME=/var/lib/stack/hf-cache HF_HUB_OFFLINE=1
+          cd server && python3 - <<'PY'
+          from engines.common import hf_snapshot, locked_revision
+          from transformers import AutoTokenizer, VitsModel
+          from speechbrain.inference.classifiers import EncoderClassifier
+          repo = "facebook/mms-tts-tgl"
+          p = hf_snapshot(repo, locked_revision(repo), allow_patterns=["*.json", "*.safetensors"])
+          out = VitsModel.from_pretrained(p)(**AutoTokenizer.from_pretrained(p)("magandang umaga", return_tensors="pt"))
+          repo = "speechbrain/lang-id-voxlingua107-ecapa"
+          p = hf_snapshot(repo, locked_revision(repo))
+          EncoderClassifier.from_hparams(source=p, savedir="/tmp/lid", overrides={"pretrained_path": p})
+          print("loaded offline from the checked copies:", tuple(out.waveform.shape))
+          PY
+          SH
 
       # docker-compose.yml runs the stack as the image's unprivileged user; the
       # image's default user stays root for RunPod (see the Dockerfile).
