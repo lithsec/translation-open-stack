@@ -215,12 +215,17 @@ The shipped choices, from the full stack live on two clip sets
 | en → de, ru, zh, vi, tl ¹ | Gemma 4 31B | Hy-MT2 |
 | en → uk, ar, fa ² | Gemma 4 31B | Hy-MT2 |
 | en → sw ² | Gemma 4 31B | MADLAD |
+| en ↔ ro ([tied live, ahead typed](../eval/2026-10-de-ru-ro/)) | Gemma 4 31B | MADLAD |
 | ja, ru → en | Gemma 4 31B | Hy-MT2 |
+| en ↔ it, ko, id, tr, bn, ur, hi ([live](../eval/2026-11-more-languages/)) | Gemma 4 31B | Hy-MT2 |
 | zh, vi, tl, ar, fa → en ¹ | Gemma 4 31B | Hy-MT2 |
 | en ↔ ht | Gemma 4 31B | MADLAD into ht, Hy-MT2 (after MADLAD's pivot) into en |
 | en ↔ lo | MiLMMT-46 12B (`llmmt`, port 8102); Gemma 4 31B when MiLMMT doesn't answer, and in commercial | MADLAD into lo, Hy-MT2 into en |
-| es, pt, fr, de, km → en | Hy-MT2 | — |
-| every other pair | Hy-MT2, or MADLAD | — |
+| es, pt, fr, de, uk, km, sw → en | Hy-MT2 (sw after MADLAD's pivot) | — |
+
+**With Gemma at 8 bits** and `HYMT=auto` every direction of every language, also between two languages other than
+English, goes to Gemma first and MADLAD behind it (Lao to MiLMMT where that runs): `tests/test_gemma_routes.py` lists
+them all.
 
 ¹ From Lithos Talk's route table: Gemma 4 within 5 points of gpt-5.6-sol and
 scoring at least 80, measured hosted in bf16 on Azure or MAI transcripts. Not yet measured on

@@ -326,7 +326,10 @@ def test_translation_matches_the_old_code():
                         ref_hy.load()
                         ref_hy.fail = fail
                         want = reference_translate_batch(
-                            ref_mad, hymt_on, lambda s, t: ref_hy.translate(s, None, t), text, langs, src)
+                            # Changed since: Romanian names MADLAD for into-English, so its English no longer goes
+                            # through Hy-MT2 (English to English) as well.
+                            ref_mad, hymt_on and (src, langs) != ("ro", ["en"]),
+                            lambda s, t: ref_hy.translate(s, None, t), text, langs, src)
                         got = es.translate_batch(text, langs, src)
                         assert got == want, (hymt_on, fail, src, text, langs, got, want)
                         # ...and the same decodes, in the same batches (the translators run side by side now).
