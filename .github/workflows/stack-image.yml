@@ -160,15 +160,15 @@ jobs:
         run: |
           mkdir -p vol/models && echo planted > vol/models/silero_vad.onnx && echo secret-from-the-volume > vol/.stack-token
           find vol -type f | sort | xargs sha256sum > before.txt
-          docker run -d --name u -e STACK_UNTRUSTED_VOLUME=1 -e RUNPOD_POD_ID=ci -e STACK_TOKEN=ci -p 8790:8790 \
+          docker run -d --name untrusted -e STACK_UNTRUSTED_VOLUME=1 -e RUNPOD_POD_ID=ci -e STACK_TOKEN=ci -p 8790:8790 \
             -v "$PWD/vol:/workspace" lithos-stack:ci bash -c 'bash /opt/stack/scripts/runpod/runpod-start.sh > /workspace/stack.log 2>&1 & exec sleep 600'
           for _ in $(seq 60); do code=$(curl -s -o body.json -w '%{http_code}' localhost:8790/health || true); [ "$code" = 503 ] && break; sleep 1; done
-          cat body.json; docker logs u
+          cat body.json; docker logs untrusted
           [ "$code" = 503 ] && grep -q "silero_vad.onnx" body.json
-          docker logs u 2>&1 | grep -q "REFUSED to start"
+          docker logs untrusted 2>&1 | grep -q "REFUSED to start"
           [ ! -s vol/stack.log ] && sudo rm vol/stack.log      # the start command's own, empty
           find vol -type f | sort | xargs sha256sum | diff before.txt - && [ "$(find vol | wc -l)" = 4 ]
-          docker rm -f u
+          docker rm -f untrusted
           docker run --rm -i -v "$PWD/vol:/workspace" lithos-stack:ci bash -euo pipefail -s <<'SH'
           s=lid,silero-onnx,mms-tgl
           python3 server/model_lock.py fill --volume /workspace --sections $s
