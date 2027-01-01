@@ -110,7 +110,11 @@ if [ "${STACK_UNTRUSTED_VOLUME:-0}" = 1 ]; then
   HYMT_DIR="$W/$(python3 "$ROOT/server/model_lock.py" dir hymt)"
   [ "${HYMT_QUANT:-nf4}" = bf16 ] || export HYMT_LOAD_NF4=1
 fi
-if [ -f "$HYMT_DIR/config.json" ]; then
+# HYMT=0: not loaded; each language that names it uses its LLM server, then MADLAD (server/stack_config.py,
+# without_hymt). auto: loaded here; the RunPod starts make it 0 when Gemma runs at 8 bits (start-llmmt.sh).
+if [ "${HYMT:-auto}" = 0 ]; then
+  echo "without Hy-MT2 (HYMT=0): its languages use Gemma (llmmt) while it answers, else MADLAD"
+elif [ -f "$HYMT_DIR/config.json" ]; then
   MT_ARGS+=(--hymt "$HYMT_DIR"); stamp "$HYMT_DIR" hymt
 else
   echo "note: Hy-MT2 not built (bash scripts/prepare-mt.sh) — MADLAD translates every language"

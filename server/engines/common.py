@@ -2,11 +2,40 @@
 non-speech filter. Moved here unchanged from server.py (2026-09-29), so every
 engine gets the same seams, the same levels and the same filtering. The
 Omnilingual repetition guard joined them from services/omni-stt (2026-10-22)."""
+import contextvars
 import hashlib
 import os
 import re
+import threading
 
 from engines.base import RATE, VAD_RATE  # noqa: F401  (re-exported for engines)
+
+
+def at_once(jobs):
+    """Run these functions at the same time (the last in this thread) and merge the dicts they return. Threads of
+    their own, not a pool: the jobs wait for one another's models, and a full pool would never let them."""
+    jobs = list(jobs)
+    got = [None] * len(jobs)
+
+    def run(i):
+        try:
+            got[i] = jobs[i]()
+        except Exception as e:
+            got[i] = e
+    threads = [threading.Thread(target=contextvars.copy_context().run, args=(run, i), daemon=True)
+               for i in range(len(jobs) - 1)]
+    for t in threads:
+        t.start()
+    if jobs:
+        run(len(jobs) - 1)
+    for t in threads:
+        t.join()
+    out = {}
+    for g in got:
+        if isinstance(g, Exception):
+            raise g
+        out.update(g)
+    return out
 
 
 def hf_snapshot(repo, revision, **kw):

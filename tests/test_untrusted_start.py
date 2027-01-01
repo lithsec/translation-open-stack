@@ -109,6 +109,8 @@ exec sleep 60
         except ProcessLookupError:
             pass
         p.wait()
+    # The server and vLLM run in groups of their own: whatever still has this pod's directory in its command.
+    subprocess.run(["pkill", "-9", "-f", str(tmp_path)], check=False)
 
 
 def health(port):
@@ -229,8 +231,9 @@ def test_without_a_volume_everything_is_downloaded_and_the_token_goes_no_further
     assert until(lambda: "ready after" in pod.console() and "vllm serve" in read(pod.own / "vllm.ran")), pod.log()
     import model_lock
     lock = model_lock.read()
-    for s in CORE + ("krama", "fclao", "gemma-fp8"):
+    for s in [s for s in CORE if s != "hymt"] + ["krama", "fclao", "gemma-fp8"]:
         assert tree(pod.own / lock[s].dir), s
+    assert not (pod.own / lock["hymt"].dir).exists() and "HYMT=0\n" in read(pod.own / "run.sh.env")   # Gemma's 8 bits
     assert not (pod.own / lock["gemma-w4"].dir).exists()
     assert Mirror.asked == {(f"/m/{RIGHT}", True)}
     assert os.listdir(pod.volume) == ["stack.log"] and read(pod.volume / "stack.log") == ""
@@ -256,6 +259,83 @@ n=$(( $(cat {pod.own}/starts 2>/dev/null || echo 0) + 1 )); echo $n > {pod.own}/
     reason = json.loads(health(pod.port)[1])["reason"]
     assert "stopped twice while it started (exit 1)" in reason and "sentence" not in reason + pod.console()
     assert read(pod.own / "starts") == "2\n" and read(pod.own / "refused")       # idle-stop.sh stops the pod by it
+
+
+def alive(pid):
+    return subprocess.run(["ps", "-o", "stat=", "-p", str(pid)], capture_output=True, text=True).stdout.strip()[:1] not in ("", "Z")
+
+
+def test_a_server_that_died_leaves_nothing_running(pod):
+    """VoxCPM2's model runs in a child of its service, and one that outlived its server held 10 GB. Here the child
+    does not go when asked, either."""
+    f = pod.repo / "scripts" / "run.sh"
+    f.write_text(f"""#!/usr/bin/env bash
+echo "$STACK_HOME" > /dev/null
+( trap '' TERM; bash -c 'trap "" TERM; while :; do sleep 0.2; done' voxcpm-child & echo $! >> {pod.own}/children; wait ) &
+sleep 0.5
+n=$(wc -l < {pod.own}/children)
+[ "$n" -gt 1 ] || exit 1
+touch "$STACK_HOME/up"
+exec sleep 60
+""")
+    pod(STACK_TOKEN="t", STACK_POLL_S="0.1", END_GROUP_S="1")
+    assert until(lambda: "ready after" in pod.console()), pod.log()
+    first, second = (int(x) for x in read(pod.own / "children").split())
+    assert not alive(first) and alive(second)
+
+
+GEMMA_STUB = """#!/usr/bin/env bash
+echo "$*" >> {own}/vllm.ran
+n=$(wc -l < {own}/vllm.ran)
+rm -f {own}/gemma-up
+{what}
+touch {own}/gemma-up
+exec sleep 60
+"""
+
+
+@pytest.mark.parametrize("error,free,share,length", [
+    # what vLLM said on the 80 GB card while the stack was still loading; then there is room: the same again
+    ("ValueError: Free memory on device (35.4/79.25 GiB) on startup is less than desired GPU memory utilization", 45000, "0.40", 8192),
+    ("ValueError: Free memory on device (30.0/79.25 GiB) is less than desired", 32000, "0.37", 4096),        # less is free
+    ("ValueError: To serve at least one request (5.2 GiB KV cache is needed), larger than the available KV cache memory", 45000,
+     "0.40", 4096),
+    ("KeyError: 'a secret sentence'", 45000, "0.40", 8192)])
+def test_gemma_is_started_again_with_what_is_free(pod, error, free, share, length):
+    venv = pod.own.parent / "venv" / "bin"
+    venv.mkdir(parents=True)
+    (venv / "vllm").write_text(GEMMA_STUB.format(own=pod.own, what=f'[ "$n" -gt 1 ] || {{ echo "{error}"; exit 1; }}'))
+    (venv / "python").write_text("#!/bin/sh\n")
+    for p in venv.iterdir():
+        p.chmod(0o755)
+    (pod.path / "curl").write_text("""#!/bin/sh
+case "$*" in *:8101/*) [ -e "$STACK_HOME/gemma-up" ] ;; *) [ -e "$STACK_HOME/up" ] ;; esac
+""")
+    pod(STACK_TOKEN="t", LLMMT="auto", VLLM_VENV=str(venv.parent), LLMMT_GPUS_GB="80", LLMMT_POLL_S="0.1",
+        LLMMT_FREE_MIB=str(free), END_GROUP_S="1")
+    assert until(lambda: read(pod.own / "llmmt-state") == "serving w4\n"), pod.log() + read(pod.own / "logs/pod1/llmmt.log")
+    first, second = read(pod.own / "vllm.ran").splitlines()
+    assert "--gpu-memory-utilization 0.40 --max-model-len 8192" in first
+    assert f"--gpu-memory-utilization {share} --max-model-len {length}" in second
+    assert "secret" not in read(pod.own / "logs/pod1/llmmt.log")
+
+
+def test_gemma_that_never_starts_is_given_up_and_said_so(pod):
+    venv = pod.own.parent / "venv" / "bin"
+    venv.mkdir(parents=True)
+    (venv / "vllm").write_text(GEMMA_STUB.format(own=pod.own, what="echo 'torch.OutOfMemoryError: CUDA out of memory.'; exit 1"))
+    (venv / "python").write_text("#!/bin/sh\n")
+    for p in venv.iterdir():
+        p.chmod(0o755)
+    (pod.path / "curl").write_text("""#!/bin/sh
+case "$*" in *:8101/*) exit 1 ;; *) [ -e "$STACK_HOME/up" ] ;; esac
+""")
+    pod(STACK_TOKEN="t", LLMMT="auto", VLLM_VENV=str(venv.parent), LLMMT_GPUS_GB="80", LLMMT_POLL_S="0.1",
+        LLMMT_FREE_MIB="45000", END_GROUP_S="1")
+    assert until(lambda: read(pod.own / "llmmt-state") == "failed\n"), pod.log() + read(pod.own / "logs/pod1/llmmt.log")
+    shares = [x.split("--gpu-memory-utilization ")[1].split()[0] for x in read(pod.own / "vllm.ran").splitlines()]
+    assert shares == ["0.40", "0.40", "0.39", "0.38"]
+    assert "ready after" in pod.console() and "REFUSED" not in pod.console()       # the stack serves without it
 
 
 def test_the_switches_are_0_or_1(pod):
@@ -301,3 +381,19 @@ exec {sys.executable} "$@"
     else:
         pod(STACK_FILL="1", **more).wait(timeout=60)
     assert read(pod.volume / "transfer") == "prepare-mt.sh 0\nprepare-live-stt.sh 0\n"
+
+
+def test_gemma_at_8_bits_takes_hymts_place(pod):
+    """HYMT=auto: with FP8 chosen, Hy-MT2 is neither copied nor given to the server; a broken copy does not matter."""
+    import model_lock
+    vllm = pod.repo / "venv/bin/vllm"
+    vllm.parent.mkdir(parents=True)
+    vllm.touch(mode=0o755)
+    run = pod.repo / "scripts/run.sh"
+    run.write_text(run.read_text().replace("touch ", 'echo "hymt=$HYMT"\ntouch ', 1))
+    d = model_lock.read()["hymt"].dir
+    (pod.volume / d / "config.json").write_bytes(b"wrong")
+    pod(STACK_TOKEN="t", LLMMT="auto", GEMMA_QUANT="auto", LLMMT_GPUS_GB="95", LLMMT_DRY_RUN="1",
+        VLLM_VENV=str(pod.repo / "venv"))
+    assert until(lambda: "ready after" in pod.console()), pod.log()
+    assert "without Hy-MT2" in pod.log() and "hymt=0\n" in pod.log() and not (pod.own / d).exists()

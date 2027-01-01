@@ -358,7 +358,9 @@ protect a running pod from whoever runs it
 ([What the server keeps](#what-the-server-keeps)).
 
 A server that stops while it is starting is started once more; if it stops
-again, the pod refuses as above instead of running on with nothing in it.
+again, the pod refuses as above instead of running on with nothing in it. Gemma
+that fails is tried four times in all, while Hy-MT2 and MADLAD do its languages.
+`GET /status` ([protocol](dev/protocol.md)) says which translators are up.
 
 ### A pod with no volume
 
@@ -677,9 +679,17 @@ start, so switching back costs nothing. `VOXCPM_REV` wins over `[models.voxcpm]`
 
 **What one GPU holds.** With all 25 languages the stack holds **about 33 GB
 at idle** (about 26 GB for the server, 7 GB for the VoxCPM2 voice service).
+On RunPod, with live Khmer and Haitian Creole's Fatiman voice (3.8 GB each),
+it measured **44.5 GB** warm on an A100.
 The languages themselves cost little; the large models are fixed. A 48 GB
 card leaves room for activations under load. On 80 GB+, Gemma 4 31B takes
-about 36 GB more.
+32 GB more. At 8 bits it takes 44 GB, and Hy-MT2 is not loaded (`HYMT`, about
+8 GB less): a card of 83 GB or more.
+
+**A slow language is late alone.** Each language of a room is translated and
+spoken on its own, so Khmer, which Hy-MT2 writes slowly, does not hold Spanish.
+A language that cannot keep up with the speaker drops its own oldest sentences
+(the log says `km behind, dropped ...`).
 
 **How many rooms.** One RTX PRO 6000 (96 GB) with Gemma 4 serves about
 **8 rooms of 4 languages** (32 listeners) at once, adding at most a second

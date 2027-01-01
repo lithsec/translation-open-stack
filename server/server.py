@@ -52,8 +52,9 @@ from translation_context import TranslationMemory  # noqa: F401
 #   pipeline.py    the shared models (Pipeline), the turn rules and tunables, forced cuts
 #   connection.py  per-connection limits and close codes, clean(), the send helpers
 #   rooms.py       Room, ROOMS, handle_room and the room_* coroutines
+#   lanes.py       Lane: one listening language of a room, translated and spoken on its own
 #   handlers.py    handle() (request parsing, the hello), solo and --streaming connections
-# This file: the token and limits gate (guarded), warm-up, /health, flags, main().
+# This file: the token and limits gate (guarded), warm-up, /health, /status, flags, main().
 import pipeline, rooms  # noqa: F401,E401  (srv.pipeline, srv.rooms: where main() and the tests set things)
 from pipeline import (  # noqa: F401
     LANG_CONFIG, LANG_CONFIG_SRC, _T, MODELS, DEVICES, LICENCE_REVIEW,
@@ -149,6 +150,26 @@ async def guarded(ws, pipe):
         print(f"[stack] client ended: {why(e)}")
     finally:
         LIMITS.release(sub)
+
+
+def status_report(pipe):
+    """GET /status: which translator serves each language now (out of and into English, per edition), the LLM servers'
+    state, and what start-llmmt.sh last said of Gemma (one word, scripts/start-llmmt.sh, state)."""
+    out = {"into": {ed: {lg: vs.translator_for(lg, "en").name for lg in pipe.langs if lg != "en"}
+                    for ed, vs in pipe.voice_sets.items()},
+           "from": {ed: {lg: vs.translator_for("en", lg).name for lg in pipe.srcs if lg != "en"}
+                    for ed, vs in pipe.voice_sets.items()},
+           "translators": {n: e.available for n, e in pipe.engines.engines["translator"].items()},
+           "llm_servers": []}
+    for vs in pipe.voice_sets.values():
+        llm = vs.get("translator", "llmmt")
+        out["llm_servers"] += [x for x in (llm.status() if llm else []) if x not in out["llm_servers"]]
+    try:
+        with open(os.environ.get("STACK_LLMMT_STATE", "")) as f:
+            out["gemma"] = f.read(40).strip()
+    except OSError:
+        pass
+    return out
 
 
 def warmup(pipe, langs):
@@ -337,11 +358,13 @@ async def main():
         if request.path == "/health":
             return connection.respond(HTTPStatus.OK, "ok\n")
         # GET /clients: who is connected now, for the deployment's key holder only (a "status" token), so the Lithos
-        # server can refuse to stop a pod another room is using. Anyone else gets 404, as before.
-        if request.path == "/clients":
+        # server can refuse to stop a pod another room is using. Anyone else gets 404, as before. GET /status, for the
+        # same holder: which translators are up. /health stays 200 without Gemma: the stack translates without it.
+        if request.path in ("/clients", "/status"):
             if stack_auth.status_subject(request.headers) is None:
                 return connection.respond(HTTPStatus.NOT_FOUND, "not found\n")
-            r = connection.respond(HTTPStatus.OK, json.dumps(stack_auth.clients_report(LIMITS)) + "\n")
+            report = stack_auth.clients_report(LIMITS) if request.path == "/clients" else status_report(pipe)
+            r = connection.respond(HTTPStatus.OK, json.dumps(report) + "\n")
             r.headers["Content-Type"] = "application/json"
             return r
         return None

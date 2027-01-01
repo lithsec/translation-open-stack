@@ -18,7 +18,8 @@
 # taken out of the environment here, before anything else starts.
 #
 # A server that stops while it starts is started once more, then this refuses as above. One that stops after it was
-# ready is started again.
+# ready is started again. Each time everything the last one had started (VoxCPM2, krama, Fatiman) is stopped first.
+# Gemma 4 is looked after by start-llmmt.sh, which says how it is in $STACK_LLMMT_STATE (GET /status on the server).
 #
 # Needs the stack's own image, a volume filled by scripts/fill-volume.sh, and room on the container's disk for the
 # models: about 45 GB, and 23 GB more with Gemma 4 in 4-bit (33 GB in 8-bit). docs/user-guide.md, "A volume you
@@ -33,8 +34,8 @@ LOCAL="${STACK_LOCAL:-/var/lib/stack}"
 PORT=8790
 umask 077
 mkdir -p "$LOCAL"
-export STACK_REFUSED_FILE="$LOCAL/refused"
-rm -f "$STACK_REFUSED_FILE" "$LOCAL/refused-llmmt"
+export STACK_REFUSED_FILE="$LOCAL/refused" STACK_LLMMT_STATE="$LOCAL/llmmt-state"
+rm -f "$STACK_REFUSED_FILE" "$LOCAL/refused-llmmt" "$STACK_LLMMT_STATE"
 # The start command sends this output to a file on the volume. On RunPod, go on in our own file; the few lines
 # of say() also go to the container's own output, which RunPod shows in its console.
 if [ -n "${RUNPOD_POD_ID:-}" ]; then exec > "$LOCAL/stack.log" 2>&1; fi
@@ -44,6 +45,8 @@ say() {
 }
 # shellcheck source=report.sh
 . "$DIR/report.sh"
+# shellcheck source=group.sh
+. "$DIR/group.sh"
 refuse() {      # [reason]: without one, what model_lock.py wrote
   [ -z "${1:-}" ] || echo "$1" > "$STACK_REFUSED_FILE"
   [ -s "$STACK_REFUSED_FILE" ] || echo "the models could not be checked" > "$STACK_REFUSED_FILE"
@@ -82,6 +85,11 @@ if [ -n "${RUNPOD_POD_ID:-}" ] && ! pgrep -f "idle-stop[.]sh" >/dev/null; then
   LOG_DIR="$LOG_DIR" nohup bash "$DIR/idle-stop.sh" > "$LOG_DIR/idle-stop.log" 2>&1 &
 fi
 
+# Whether Hy-MT2 is fetched and loaded: not when Gemma at 8 bits takes its languages (start-llmmt.sh, HYMT).
+HYMT="$(bash "$DIR/start-llmmt.sh" hymt)" || refuse "HYMT must be auto, 1 or 0"
+export HYMT
+if [ "$HYMT" = 0 ]; then say "without Hy-MT2: Gemma translates its languages, and MADLAD until Gemma answers"; fi
+
 T0=$SECONDS
 from=(--volume "$VOLUME")
 if [ "${STACK_DOWNLOAD:-0}" = 1 ]; then
@@ -96,15 +104,14 @@ say "models checked after $((SECONDS - T0)) s; starting the stack (edition ${EDI
 STACK_MODELS_TOKEN="$MODELS_TOKEN" STACK_VOLUME="$VOLUME" bash "$DIR/start-llmmt.sh" || say "llmmt: start failed; its directions use Hy-MT2 or MADLAD"
 
 T1=$SECONDS told=0 failed=0 SERVER=""
-trap 'trap - TERM INT; [ -z "$SERVER" ] || kill "$SERVER" 2>/dev/null; exit 143' TERM INT
+trap 'trap - TERM INT; [ -z "$SERVER" ] || end_group "$SERVER"; exit 143' TERM INT
 while :; do
-  bash "$DIR/run.sh" "$LANGS" "$SRCS" &
+  "${OWN_GROUP[@]}" bash "$DIR/run.sh" "$LANGS" "$SRCS" &
   SERVER=$! up=""
   while kill -0 "$SERVER" 2>/dev/null; do
     if [ -s "$STACK_REFUSED_FILE" ]; then
       # Found while it served (Gemma's weights): stop everything, as a start would have.
-      kill "$SERVER" 2>/dev/null || true
-      pkill -f "$ROOT/(server|services)/[^ ]*[.]py" 2>/dev/null || true
+      end_group "$SERVER"
       wait "$SERVER" 2>/dev/null || true
       refuse
     fi
@@ -119,6 +126,7 @@ while :; do
   done
   code=0; wait "$SERVER" || code=$?
   say "the server stopped (exit $code)"
+  end_group "$SERVER"
   # Twice in a row without five minutes of service: it will not get better. Nobody should pay for that, or wait.
   if [ -n "$up" ] && [ $((SECONDS - up)) -ge 300 ]; then failed=0; else failed=$((failed + 1)); fi
   if [ "$failed" -ge 2 ]; then

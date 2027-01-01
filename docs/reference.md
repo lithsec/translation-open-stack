@@ -39,8 +39,9 @@ environment (RunPod).
 | `SRCS` | all 25 | Languages people may speak. |
 | `EDITION` | `nonprofit` | `nonprofit`, `commercial` or `both` ([licences.md §2](licences.md#2-editions-what-edition-changes); `both`: each connection is translated and voiced by its token's edition, [user guide](user-guide.md#one-server-for-both-editions)). |
 | `COMMERCIAL_ALLOW_UNCLEAR` | unset | `1` = admit every ❓ item in commercial at once, with a loud warning at start-up and in `check`. Prefer `[licence_review]`. |
-| `LLMMT` | `auto` | RunPod start (`scripts/start-llmmt.sh`): `auto` = start Gemma 4 31B in vLLM on :8101 when a GPU has room beside the stack (one card of 80 GB+, or 96 GB+ with `OMNI_LARGE=1`; or the last of several cards); `gemma`, `milmmt` or `gemma,milmmt` = those without the check; `0` = none. With `EDITION=commercial`, Gemma only: `milmmt` is skipped (MiLMMT-46 is under the Gemma terms, left out of commercial). Also `LLMMT_LOG` (`/workspace/logs/<pod id>/llmmt.log` on RunPod), `VLLM_VENV` (`/opt/vllm-venv` in the image, else `/workspace/vllm-venv`), `GEMMA_GB` (`36`; `48` with fp8). |
+| `LLMMT` | `auto` | RunPod start (`scripts/start-llmmt.sh`): `auto` = start Gemma 4 31B in vLLM on :8101 when a GPU has room beside the stack (one card of 80 GB+, or 96 GB+ with `OMNI_LARGE=1`; or the last of several cards); `gemma`, `milmmt` or `gemma,milmmt` = those without the check; `0` = none. With `EDITION=commercial`, Gemma only: `milmmt` is skipped (MiLMMT-46 is under the Gemma terms, left out of commercial). Also `LLMMT_LOG` (`/workspace/logs/<pod id>/llmmt.log` on RunPod), `VLLM_VENV` (`/opt/vllm-venv` in the image, else `/workspace/vllm-venv`), `GEMMA_GB` (`32`; `44` with fp8), `GEMMA_MAX_LEN` (`8192` tokens, the longest request with its answer: a prompt pack may be 32,000 characters). With `STACK_UNTRUSTED_VOLUME=1` or `STACK_DOWNLOAD=1`, a vLLM that dies or is not up after `LLMMT_START_S` (`1200`) seconds is started again, `LLMMT_TRIES` (`4`) times in all, with the memory that is free; `GET /status` says how it went ([protocol](dev/protocol.md#connect)). |
 | `GEMMA_QUANT` | `w4` | Gemma 4's weights: `w4` (4-bit), `fp8` (8-bit, [below](#translators-per-direction)), or `auto`: fp8 where it has room, else w4, else none. |
+| `HYMT` | `auto` | Hy-MT2: `auto` = loaded, except when the RunPod start chooses Gemma's 8-bit weights: then Gemma takes its directions, into and out of each language, MADLAD stands in until Gemma answers and when it stops, and about 8 GB of GPU memory is free for Gemma. `1` = always loaded; `0` = never. |
 | `LLMMT_HEALTH` | `1` | `0` = don't check the `llmmt` servers; treat every one as up. |
 | `LLMMT_WORKERS` | `64` | Concurrent requests to the `llmmt` servers. |
 | `MADLAD` | `7b` | `3b` = the smaller fallback translator, for a 32 GB card (`[models.madlad3b]`). |
@@ -207,7 +208,8 @@ The shipped choices, from the full stack live on two clip sets
 
 | Direction | Translator | Without its LLM server |
 |---|---|---|
-| en → es, pt, fr, ja, km | Gemma 4 31B (`llmmt`, port 8101) | Hy-MT2 |
+| en → es, pt, fr, ja | Gemma 4 31B (`llmmt`, port 8101) | Hy-MT2 |
+| en → km | Gemma 4 31B at 8 bits only (`llmmt_weights = "fp8"`) | Hy-MT2, also beside the 4-bit build |
 | en → de, ru, zh, vi, tl ¹ | Gemma 4 31B | Hy-MT2 |
 | en → uk, ar, fa ² | Gemma 4 31B | Hy-MT2 |
 | en → sw ² | Gemma 4 31B | MADLAD |
@@ -235,9 +237,11 @@ vllm serve xiaomi-research/MiLMMT-46-12B-v1.0 --port 8102 ...
 
 **Gemma at 8 bits** (`GEMMA_QUANT=fp8` for `start-llmmt.sh`): `RedHatAI/gemma-4-31B-it-FP8-dynamic` (Apache 2.0,
 ~32 GB of weights) instead of the 4-bit build. On a private domain test it scored as full precision did, and out of English
-into Khmer far above 4-bit (major errors 7% against 43%); elsewhere the three were close
-(`eval/2026-12-gemma-precision-domain`). It needs 48 GB beside the stack: a 96 GB card without Omnilingual's 7B, or
-a GPU of its own of 52 GB or more, not one 80 GB card. By hand, serve it under the id the language lines name:
+into Khmer far above 4-bit (major errors 7% against 43%; Hy-MT2 11%); elsewhere the three were close
+(`eval/2026-12-gemma-precision-domain`). So Khmer names `llmmt_weights = "fp8"`: the stack reads from the server's
+`/v1/models` which build it serves, and translates into Khmer with Hy-MT2 unless it is this one. It takes 44 GB, and
+Hy-MT2 is then not loaded (`HYMT`): beside the other 37 GB of the stack it fits an H100 NVL (94 GB) or a 96 GB card, also
+with Omnilingual's 7B, or a GPU of its own of 48 GB, not one 80 GB card. By hand, serve it under both ids:
 
 ```
 vllm serve RedHatAI/gemma-4-31B-it-FP8-dynamic --served-model-name google/gemma-4-31B-it-qat-w4a16-ct \
@@ -247,7 +251,7 @@ vllm serve RedHatAI/gemma-4-31B-it-FP8-dynamic --served-model-name google/gemma-
 The stack asks each named server for `/models` at start and every 30 s. While
 one doesn't answer, its pairs use the language's next server line (Lao: Gemma 4
 after MiLMMT-46), else the next translator in the list, and the log says so (`[stack] llmmt: <url> (<model>) not answering — ...`).
-`LLMMT_HEALTH=0` skips the checks. `EDITION=commercial` classifies each server
+`LLMMT_HEALTH=0` skips the checks (a language with `llmmt_weights` then does not use the server). `EDITION=commercial` classifies each server
 by the model it names (`server/licences.py`): Gemma 4 (Apache 2.0, ✅) serves
 its directions as in nonprofit; MiLMMT-46 (Google's Gemma Terms of Use,
 restricted, ❓) is left out until `[licence_review]` names

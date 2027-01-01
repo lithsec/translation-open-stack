@@ -28,7 +28,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 KINDS = ("recognizer", "translator", "voice")
 # Modules here that are helpers, not engines.
-_NOT_ENGINES = {"base", "common", "manager"}
+_NOT_ENGINES = {"base", "common", "manager", "batcher"}
 
 # Per-language keys that are not engine names.
 _RESERVED = {"asr", "translator", "voice", "models", "commercial", "licence_review"}

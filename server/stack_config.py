@@ -188,7 +188,7 @@ DEFAULTS = {
            "asr": "omni:hat_Latn", "translator": ["llmmt", "madlad"], "llmmt": GEMMA,
            "translator_to_en": ["llmmt", "hymt"], "madlad": "ht", **LONG_TURNS},
     "km": {"voxcpm": True, "mms": "facebook/mms-tts-khm", "asr": "omni:khm_Khmr", "krama": True, "omni": "large",
-           **LONG_TURNS, "translator": "hymt", "llmmt": GEMMA, "translator_to_en": "hymt",
+           **LONG_TURNS, "translator": ["llmmt", "hymt"], "llmmt": GEMMA, "llmmt_weights": "fp8", "translator_to_en": "hymt",
            "madlad": "km"},
     "lo": {"voxcpm": True, "mms": "facebook/mms-tts-lao", "asr": "omni:lao_Laoo", "fclao": True, "omni": "large",
            **LONG_TURNS, "translator": ["llmmt", "madlad"], "llmmt": [MILMMT, GEMMA],
@@ -243,7 +243,7 @@ TURN_KEYS = {"endpoint_ms": (100, 3000), "max_utterance_s": (3, 30), "long_utter
 TRANSLATOR_KEYS = ("translator", "translator_to_en")
 # The keys a language table may use: these, plus every registered engine that
 # takes a per-language value (keys()).
-BASE_KEYS = {"asr": str, "translator": (str, list), "translator_to_en": (str, list), "voice": list, "commercial": dict, **{k: int for k in TURN_KEYS}}
+BASE_KEYS = {"asr": str, "translator": (str, list), "translator_to_en": (str, list), "llmmt_weights": str, "voice": list, "commercial": dict, **{k: int for k in TURN_KEYS}}
 
 
 def _engines():
@@ -782,7 +782,24 @@ def load(path=None, profile=None):
             table[lang] = {**table.get(lang, {}), **over}
         validate(table)
         src = f"{src} + profile {prof['name']}"
+    if os.environ.get("HYMT") == "0":
+        table, src = without_hymt(table), f"{src}, without Hy-MT2"
     return table, src
+
+
+def without_hymt(table):
+    """The table for a start that does not load Hy-MT2 (HYMT=0, which the RunPod starts set when Gemma runs at 8 bits:
+    scripts/start-llmmt.sh). Every direction that named it, into a language or into English, goes to the language's
+    LLM server while that answers, then to MADLAD."""
+    out = {}
+    for lang, entry in table.items():
+        entry = out[lang] = dict(entry)
+        for key in TRANSLATOR_KEYS:
+            names = translator_choices(entry, key) or (["hymt"] if key == "translator" else [])
+            if "hymt" in names:
+                entry[key] = list(dict.fromkeys(["llmmt" if n == "hymt" else n for n in names if n != "madlad"]
+                                                + ["madlad"]))
+    return out
 
 
 def _merge_models(models, given, where):
@@ -1132,7 +1149,8 @@ def _translator_title(name, entry):
     if name == "llmmt" and entry.get("llmmt"):
         def title(line):
             model = str(line).split()[-1].lower()
-            return ("Gemma 4" if "gemma-4" in model else "MiLMMT" if "milmmt" in model else model) + " (llmmt)"
+            return ("Gemma 4" if "gemma-4" in model else "MiLMMT" if "milmmt" in model else model) + " (llmmt" \
+                + (f", {entry['llmmt_weights']} only)" if entry.get("llmmt_weights") else ")")
         return " › ".join(title(line) for line in _licences().served_lines(entry["llmmt"]))
     return TITLES.get(name, name)
 

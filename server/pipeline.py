@@ -18,6 +18,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 import stack_config
 from engines.base import Context, VAD_RATE
+from engines.batcher import PRIORITY
 from engines.manager import EngineSet
 from engines.common import hf_snapshot, locked_bytes, locked_revision, why
 
@@ -150,6 +151,9 @@ MADLAD_ONLY = _T["MADLAD_ONLY"]         # kept on MADLAD even where Hy-MT2 suppo
 # language could not START until another finished, which hid the benefit of
 # running the voices concurrently and made that look like a dead end.
 TTS_POOL = ThreadPoolExecutor(max_workers=int(os.environ.get("LITHOS_TTS_WORKERS", "8")))
+# Translations under way: one thread per language of each room (rooms.py, Lane), which mostly waits for a model.
+# Not asyncio's own pool, which hears and detects languages: a slow translator would fill it.
+MT_POOL = ThreadPoolExecutor(max_workers=128, thread_name_prefix="mt")
 
 
 class Pipeline:
@@ -418,13 +422,18 @@ class Pipeline:
     def translate(self, text, lang, src=None, context=None, edition=None):
         return self.translate_batch(text, [lang], src, context, edition)[0]
 
-    def translate_batch(self, text, langs, src=None, context=None, edition=None):
+    def translate_batch(self, text, langs, src=None, context=None, edition=None, priority=False):
         """Every target language at once, one batch per translator (engines/manager.py),
         by the translators of the connection's `edition` (voices(): EDITION=both
         routes each edition by its own table). `context`: TranslationMemory.before(src),
         the previous pieces for a client that asked (?context=1); None, and nothing
-        changes, otherwise."""
-        return self.voices(edition).translate_batch(text, langs, src, context=context)
+        changes, otherwise. `priority`: for a ?priority=1 listener, so before the
+        work that waits for the same model (engines/batcher.py)."""
+        reset = PRIORITY.set(priority)
+        try:
+            return self.voices(edition).translate_batch(text, langs, src, context=context)
+        finally:
+            PRIORITY.reset(reset)
 
     def agree_turn(self, src, lang, context=None, edition=None):
         """An agree.AgreeTurn for src -> lang when that direction may agree (agree.eligible) and Gemma

@@ -188,7 +188,8 @@ def needed(lock, env=None):
     named("omnilingual", models["omnilingual"]["card"])
     if env.get("OMNI_LARGE") == "1":
         named("omnilingual-large", models["omnilingual_large"]["card"])
-    hf(models["hymt"]["repo"], models["hymt"]["revision"])
+    if env.get("HYMT") != "0":
+        hf(models["hymt"]["repo"], models["hymt"]["revision"])
     m = "madlad3b" if env.get("MADLAD") == "3b" else "madlad"
     named(m, f"{models[m]['repo']}@{models[m]['revision']}")
     reviews = c.load_reviews()

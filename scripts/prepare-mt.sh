@@ -38,6 +38,7 @@ if [ -w /root ]; then SCRATCH="${MT_SCRATCH:-/root/mt-build}"; else SCRATCH="${M
 # nf4: 4-bit with bitsandbytes (~5.5 GB of GPU memory; NVIDIA). bf16: full precision, no bitsandbytes (~15 GB).
 HYMT_QUANT="${HYMT_QUANT:-nf4}"
 case "$HYMT_QUANT" in nf4|bf16) ;; *) echo "HYMT_QUANT must be nf4 or bf16 (got '$HYMT_QUANT')" >&2; exit 1 ;; esac
+[ "${HYMT:-auto}" != 0 ] || MT_ONLY=madlad      # a start that will not load it (run.sh)
 # Pinned upstream revisions (languages.toml [models]): change them deliberately, never float to "main".
 HYMT_REPO="$(python3 "$CFG" get models.hymt.repo)";         HYMT_REV="$(python3 "$CFG" get models.hymt.revision)"
 MADLAD_REPO="$(python3 "$CFG" get models.madlad.repo)";     MADLAD_REV="$(python3 "$CFG" get models.madlad.revision)"

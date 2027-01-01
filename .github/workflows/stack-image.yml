@@ -127,6 +127,8 @@ jobs:
             python3 -m pip install -q pytest
             python3 -m pytest -q -p no:cacheprovider tests/test_stack_auth.py tests/test_stack_config.py \
                 tests/test_nonspeech.py tests/test_streaming.py tests/test_engines.py tests/test_capacity.py
+            # Hy-MT2's shared batches, on a tiny model through the transformers this image has.
+            python3 -m pytest -q -p no:cacheprovider tests/test_lanes.py -k hymt
             python3 server/stack_config.py check
             # What a published image owes: the GPL licence and source, and the licence page.
             test -s licences/GPL-3.0.txt && test -s licences/README.txt && test -s docs/licences.md

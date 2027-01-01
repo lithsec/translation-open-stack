@@ -50,12 +50,12 @@ def test_builtin_keys_are_the_old_keys():
     `llmmt`, the LLM translator server a language uses; and since 2026-10-23
     a translator may be a list, and `translator_to_en` names the into-English one; and since
     2026-12-19 `fatiman`, Haitian Creole's Fatiman-TTS-v2 voice, and `krama` / `fclao`, the live
-    recognisers of Khmer and Lao)."""
+    recognisers of Khmer and Lao; and since 2027-01-01 `llmmt_weights`, the weights a language needs of its LLM server)."""
     assert c.keys() == {"kokoro": str, "voxcpm": bool, "coqui": str, "piper": str, "mms": str, "asr": str,
                         "translator": (str, list), "translator_to_en": (str, list), "madlad": str, "voice": list, "commercial": dict, "espeak": bool,
                         "omni": str, "endpoint_ms": int, "max_utterance_s": int, "long_utterance_s": int,
                         "long_endpoint_ms": int, "min_speech_ms": int, "llmmt": (str, list),
-                        "fatiman": str, "krama": bool, "fclao": bool}
+                        "fatiman": str, "krama": bool, "fclao": bool, "llmmt_weights": str}
 
 
 def test_default_voice_order():
@@ -329,8 +329,8 @@ def test_translation_matches_the_old_code():
                             ref_mad, hymt_on, lambda s, t: ref_hy.translate(s, None, t), text, langs, src)
                         got = es.translate_batch(text, langs, src)
                         assert got == want, (hymt_on, fail, src, text, langs, got, want)
-                        # ...and the same decodes, in the same order and batches.
-                        assert es.engines["translator"]["madlad"].calls == ref_mad.calls, (src, text, langs)
+                        # ...and the same decodes, in the same batches (the translators run side by side now).
+                        assert sorted(es.engines["translator"]["madlad"].calls) == sorted(ref_mad.calls), (src, text, langs)
 
 
 def test_pivot_goes_through_english():
@@ -416,13 +416,11 @@ def direction_set(up):
 def test_translators_are_chosen_per_direction():
     """The shipped choices (eval/2026-10-full-stack), with the LLM servers up:
     Gemma/MiLMMT out of English and for ja/ht/lo into English; Hy-MT2 into
-    English from es and km, and out of English into km (Gemma left English
-    untranslated there, eval/2026-12-open-new-models); [de], which names
-    nothing new, stays on Hy-MT2."""
+    English from es and km; into km Gemma too, which the engine offers only with
+    its 8-bit weights (test_llmmt.py); [de], whose server is down here, on Hy-MT2."""
     es = direction_set(up={"es", "ja", "ht", "lo", "km"})
-    for tgt in ("es", "ja", "ht", "lo"):
+    for tgt in ("es", "ja", "ht", "lo", "km"):
         assert es.translator_for(tgt, "en").name == "llmmt", tgt
-    assert es.translator_for("km", "en").name == "hymt"
     assert es.translator_for("de", "en").name == "hymt"
     for src in ("ja", "ht", "lo"):
         assert es.translator_for("en", src).name == "llmmt", src

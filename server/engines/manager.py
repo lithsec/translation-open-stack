@@ -6,7 +6,7 @@ Pipeline (server/pipeline.py) owns one EngineSet. It decides, per language:
                 is running and supports it; otherwise Whisper.
   translation   translator = "<name>" for each TARGET language (default
                 "hymt"), if running and supporting it; otherwise MADLAD. One
-                batched call per engine; MADLAD pivots sources an engine does
+                batched call per engine, all engines at the same time; MADLAD pivots sources an engine does
                 not know into English first, and fills in any target an engine
                 leaves out.
   voice         the chain: `voice = [...]` in the language's table if given,
@@ -37,7 +37,7 @@ from concurrent.futures import Future
 import engines
 import licences
 from engines.base import AudioStream
-from engines.common import gpu_used_mb, split_sentences, voice_sentences, why
+from engines.common import at_once, gpu_used_mb, split_sentences, voice_sentences, why
 
 # The fallbacks: always loaded, and what serves a language whose configured
 # engine is not running.
@@ -339,10 +339,12 @@ class EngineSet:
         return self.engines["translator"][FALLBACK_TRANSLATOR]
 
     def translate_batch(self, text, langs, src=None, context=None):
-        """ONE batched call per translator for every target language — the
-        second half of the economic claim. Seven sequential decodes serialized
-        the GPU and put the last language ~15s behind the first; a batch of
-        seven is one forward pass per step and they all finish together.
+        """ONE batched call per translator for every target language, and the
+        translators at the same time: a slow one (Khmer on Hy-MT2) costs the
+        others nothing but the card they share. A room asks for one language at
+        a time (rooms.py, Lane), so that none waits for another; the engines
+        put what arrives together back into one batch (engines/batcher.py, or
+        vLLM).
 
         `context` (server/translation_context.py: the previous pieces and their
         translations, when the client asked for them) goes only to an engine
@@ -356,11 +358,10 @@ class EngineSet:
         groups = {}
         for lg in langs:
             groups.setdefault(self.translator_for(lg, src).name, []).append(lg)
-        out = {}
-        # MADLAD's own languages first, as before the split.
-        if base.name in groups:
-            out.update(base.translate(sentences, src, groups.pop(base.name), text=text))
-        for name, targets in groups.items():
+
+        def one(name, targets):
+            if name == base.name:
+                return base.translate(sentences, src, targets, text=text)
             eng = self.engines["translator"][name]
             # A source this engine does not know (a Haitian Creole speaker for
             # Hy-MT2) pivots through English, MADLAD's strongest direction.
@@ -378,8 +379,9 @@ class EngineSet:
             except Exception as e:
                 print(f"[stack] {eng.title or name} failed ({why(e)}) — MADLAD instead", flush=True)
                 got = {}
-            for lg in targets:
-                out[lg] = got.get(lg) or base.translate_text(text, lg)
+            return {lg: got.get(lg) or base.translate_text(text, lg) for lg in targets}
+
+        out = at_once([lambda n=name, t=targets: one(n, t) for name, targets in groups.items()])
         return [out[lg] for lg in langs]
 
     # ------------------------------------------------------------ voices

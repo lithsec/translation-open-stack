@@ -25,13 +25,20 @@ still set by the sentence, not the prompt. UNMEASURED: whether this helps
 Hy-MT2 as it helped a cloud LLM (judge 2.15-2.21 -> 2.52-2.67 on short
 pieces, eval/2026-10-continuous-ht) is not known until a GPU run compares the
 two prompts; docs/dev/protocol.md says how.
+
+Batches: whatever waits, from every room, is decoded together (engines/batcher.py),
+and each sentence is handed back at its own end, not at the end of the longest in
+the batch. The LONG languages have a batch of their own each, run beside the others:
+a sentence takes this tokenizer 8 times as many tokens in Khmer as in English (median
+of 40; Bengali 6, Hindi 5, Urdu 4, Persian 3, the rest 1-3), so a Khmer one holds
+everything that shares a batch or a queue with it.
 """
 import os
-import threading
 
 from engines import register
 from engines.base import Translator
-from engines.common import join_sentences, why
+from engines.batcher import Batcher
+from engines.common import at_once, join_sentences, why
 
 # Code -> the language name its prompt uses (the model card's 36 plus English).
 HYMT_NAMES = {
@@ -43,6 +50,12 @@ HYMT_NAMES = {
     "ta": "Tamil", "uk": "Ukrainian", "bo": "Tibetan", "kk": "Kazakh", "mn": "Mongolian", "ug": "Uyghur",
     "yue": "Cantonese",
 }
+# Languages that take 4 or more of this tokenizer's tokens per English token (km bn hi ur measured on the sentences
+# in eval/; the others by their scripts): decoded in a batch of their own, one per language.
+LONG = frozenset({"km", "my", "bo", "ug", "bn", "hi", "ur", "gu", "te", "ta", "mr"})
+# Most new tokens per source token: only a runaway meets it. The most seen: km 14.5 (its median 8.4; none of 40 was
+# over 10 x + 64, 25 were over 5 x + 64), bn 9.9, hi 8.5, ur 6.6, every other language 5.1.
+CAP_LONG, CAP = 10, 6
 
 # The stack's instruction (the model card's), unchanged since the first run.
 INSTRUCTION = ("Translate the following text into {lang}. Note that you should only output "
@@ -97,7 +110,7 @@ class HyMT(Translator):
     def __init__(self, ctx):
         super().__init__(ctx)
         self.hymt = None
-        self._lock = threading.Lock()
+        self._batchers = {}
 
     def supports(self, lang):
         return self.available and lang in HYMT_NAMES
@@ -125,31 +138,66 @@ class HyMT(Translator):
         self.hymt = (tok, model)
         self.available = True
 
+    def batcher(self, lang):
+        """The queue `lang` is decoded in: its own for a LONG one, else the one the others share."""
+        key = lang if lang in LONG else "all"
+        # setdefault: two threads asking at once get the same one
+        return self._batchers.get(key) or self._batchers.setdefault(key, Batcher(self.generate, f"hymt-{key}"))
+
     def translate(self, sentences, src, targets, text=None, context=None):
-        """Hy-MT2 over every (language, sentence) pair in one left-padded batch;
-        {lang: joined translation}, or {} on failure (MADLAD then serves).
-        `context` (engines/base.py), when given, goes into each prompt as
-        context only; the answer is still each sentence's own translation."""
-        import torch
+        """Hy-MT2 over every (language, sentence) pair, batched with whatever else
+        waits; {lang: joined translation}, without the languages that failed
+        (MADLAD then serves them). `context` (engines/base.py), when given, goes
+        into each prompt as context only; the answer is still each sentence's own
+        translation."""
         try:
-            tok, model = self.hymt
-            pairs = [(lg, x) for lg in targets for x in sentences]
-            prompts = [tok.apply_chat_template([{"role": "user", "content": prompt(lg, x, context)}],
-                                               tokenize=False, add_generation_prompt=True) for lg, x in pairs]
-            with self._lock, torch.inference_mode():
-                inp = tok(prompts, return_tensors="pt", padding=True, add_special_tokens=False).to(model.device)
-                inp.pop("token_type_ids", None)
-                # Generous on purpose: the cap only matters for a runaway, but some
-                # scripts need far more tokens than the English source: Khmer took
-                # 136 for an 18-token sentence, and a 3x cap cut every one short.
-                longest = max(len(tok.encode(x, add_special_tokens=False)) for x in sentences)
-                gen = model.generate(**inp, max_new_tokens=min(1024, longest * 10 + 64), do_sample=False,
-                                     repetition_penalty=1.05)
-            texts = [tok.decode(g[inp["input_ids"].shape[1]:], skip_special_tokens=True).strip() for g in gen]
-            if context:
-                texts = [only_new(t, lg, context) for (lg, _), t in zip(pairs, texts)]
-            n = len(sentences)
-            return {lg: join_sentences(texts[i * n:(i + 1) * n], lg) for i, lg in enumerate(targets)}
+            tok, _ = self.hymt
+            longest = max(len(tok.encode(x, add_special_tokens=False)) for x in sentences)
+            queues = {}
+            for lg in targets:
+                queues.setdefault(id(self.batcher(lg)), (self.batcher(lg), []))[1].append(lg)
         except Exception as e:
             print(f"[stack] Hy-MT2 failed ({why(e)}) — MADLAD instead", flush=True)
             return {}
+
+        def one(batcher, langs):
+            try:
+                items = [(tok.apply_chat_template([{"role": "user", "content": prompt(lg, x, context)}],
+                                                  tokenize=False, add_generation_prompt=True),
+                          min(1024, longest * (CAP_LONG if lg in LONG else CAP) + 64)) for lg in langs for x in sentences]
+                texts = batcher.call(items)
+            except Exception as e:
+                print(f"[stack] Hy-MT2 failed ({why(e)}) — MADLAD instead", flush=True)
+                return {}
+            if context:
+                texts = [only_new(t, lg, context) for lg, t in zip((lg for lg in langs for _ in sentences), texts)]
+            n = len(sentences)
+            return {lg: join_sentences(texts[i * n:(i + 1) * n], lg) for i, lg in enumerate(langs)}
+        return at_once([lambda b=b, langs=langs: one(b, langs) for b, langs in queues.values()])
+
+    def generate(self, items, done):
+        """One left-padded greedy decode of (prompt, most new tokens) items; done(i, text)
+        at each one's own end."""
+        import torch
+        from transformers import StoppingCriteria, StoppingCriteriaList
+        tok, model = self.hymt
+        inp = tok([p for p, _ in items], return_tensors="pt", padding=True, add_special_tokens=False).to(model.device)
+        inp.pop("token_type_ids", None)
+        start = inp["input_ids"].shape[1]
+        ends = model.generation_config.eos_token_id
+        ends = set(ends if isinstance(ends, (list, tuple)) else [ends])
+        out = [None] * len(items)
+
+        class Ends(StoppingCriteria):
+            def __call__(self, ids, scores, **kw):
+                n = ids.shape[1] - start
+                for i, last in enumerate(ids[:, -1].tolist()):
+                    if out[i] is None and (last in ends or n >= items[i][1]):
+                        out[i] = tok.decode(ids[i, start:], skip_special_tokens=True).strip()
+                        done(i, out[i])
+                return torch.tensor([o is not None for o in out], device=ids.device)
+
+        with torch.inference_mode():
+            model.generate(**inp, max_new_tokens=max(n for _, n in items), do_sample=False, repetition_penalty=1.05,
+                           stopping_criteria=StoppingCriteriaList([Ends()]))
+        return out

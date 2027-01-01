@@ -105,6 +105,9 @@ SRCS="${SRCS:-en,es,fr,pt,de,ru,uk,it,zh,ja,ko,sw,km,lo,ht,ar,hi,vi,tl,fa,id,tr,
 # Gemma 4 (and MiLMMT) in vLLM for the llmmt directions, when the GPU has room: in the background and first,
 # so its install, download and compile (~20-30 min the first time) overlap the stack's own first start; the stack
 # serves on Hy-MT2 / MADLAD until vLLM answers, then moves those directions over (LLMMT=0: none).
+# With Gemma at 8 bits Hy-MT2 is not built or loaded (HYMT=auto, start-llmmt.sh): then MADLAD serves until it answers.
+HYMT="$(LANGS="$LANGS" SRCS="$SRCS" bash "$SCRIPTS/start-llmmt.sh" hymt)"
+export HYMT
 bash "$SCRIPTS/start-llmmt.sh" || echo "== llmmt: start failed; its directions use Hy-MT2 or MADLAD"
 echo "== $(date -u) provisioning"
 python3 -c "import faster_whisper, kokoro, piper" 2>/dev/null || bash "$DIR/provision-runpod.sh" "$LANGS"

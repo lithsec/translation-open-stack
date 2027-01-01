@@ -14,27 +14,44 @@
 #           milmmt is skipped here, with a log line, even when LLMMT names it. In nonprofit, auto starts Gemma
 #           only too: Lao uses it until a MiLMMT server answers.
 #
-# Room, for auto: the stack holds about 33 GB with all 25 languages (docs/user-guide.md, "GPUs and capacity"),
-# 4 GB more with krama, which hears Khmer live (its cap, KRAMA_GPU_MEM_GB; FastConformer Lao runs on the CPU), 1 GB
-# more with Fatiman (Haitian Creole's voice), 20 GB more with Omnilingual's 7B card (OMNI_LARGE=1), and Gemma 4 31B 4-bit takes GEMMA_GB (36) with an
-# 8192-token context, as vLLM's share GEMMA_GB / total; SPARE_GB (4) more stays free. Sizes are nvidia-smi's
-# MiB / 1024, rounded down: a 96 GB card reports 97887 MiB, so 95 here; an 80 GB card 81920, so 80.
-# One GPU: total >= stack + Gemma + 4, so 80 GB cards without the 7B (38 + 36 + 4 = 78 <= 80) and 96 GB cards
-# with it (53 + 36 + 4 = 93 <= 95, vLLM share 36 / 95 = 0.38); not 80 GB cards with it (93 > 80). Why 4 is enough
-# there: the stack sizes are upper bounds. On the 96 GB card with the 7B, MADLAD 7B and VoxCPM2 the stack held 46 GB, not
-# 53 (so krama and Fatiman are inside that 53 and are not added to it), and with Gemma at share 0.41 (GEMMA_GB=39)
-# the card peaked at 95.9 of 97.9 GB (eval/2026-11-commercial-edition); auto's 0.38 leaves about 3 GB more than that. Without the 7B, a 96 GB card sat at ~69 GB with Gemma
-# (eval/2026-10-room-capacity). Several GPUs: Gemma goes on the last one, if it has GEMMA_GB + 4 (+ 16 with
-# STACK_PROFILE=cuda-2gpu, which puts recognition and the voices there).
+# Room, for auto, in GiB. The stack once warm, with all 25 languages (EDITION=both, without Omnilingual's 7B) held
+# 44.5 on an 80 GB A100 (January 2027): the server 26.5, VoxCPM2 9.9, krama (hears Khmer live) 3.8 and Fatiman
+# (Haitian Creole's voice) 3.8; FastConformer Lao runs on the CPU. So 37, and 4 each for krama and Fatiman when they
+# run. With Omnilingual's 7B card (OMNI_LARGE=1) 53 in all, as before: measured in commercial, 46 with the 7B and
+# without those two (eval/2026-11-commercial-edition); not measured with EDITION=both. SPARE_GB (2) more stays free
+# beside the rounding. Gemma takes GEMMA_GB, as vLLM's share GEMMA_GB / total:
+#   w4   32: 23.5 that is not cache (weights 19.8, the rest for running) and 8 or more of cache. One request of
+#        8192 tokens, the longest allowed, needs 5-7; a sentence takes a few hundred, so some 30 fit at once.
+#   fp8  44: 12 more of weights (31.7), the same cache. Less than 42 would not hold the longest request.
+# Sizes are nvidia-smi's MiB / 1024, rounded down: a 96 GB card is 95 here, an H100 NVL 93, an 80 GB card 79 or 80.
+# One GPU: total >= stack + Gemma + 2, so w4 on 80 GB (45 + 32 + 2 = 79), and with the 7B on 96 GB (53 + 32 + 2 = 87).
+# fp8 (45 + 44 + 2 = 91, with the 7B 99) needs less when it replaces Hy-MT2 (HYMT, below).
+# Several GPUs: Gemma goes on the last one, if it has GEMMA_GB + 4 (+ 16 with STACK_PROFILE=cuda-2gpu, which puts
+# recognition and the voices there).
+#
+# HYMT      auto (default): without Hy-MT2 when Gemma at 8 bits is chosen (below): what it translated, in both
+#           directions, goes to Gemma, with MADLAD behind it, and its memory counts as free (HYMT_GB, 8: about 9 were
+#           seen). 1: with it, always; 0: never. With 4-bit Gemma or none, auto keeps it. The start asks
+#           `start-llmmt.sh hymt` before it fetches or loads a model; that prints 1 (load it) or 0. So fp8 needs 83
+#           (37 + 44 + 2) on one card, and with the 7B 91 (45 + 44 + 2).
+#
+# GEMMA_MAX_LEN (8192) is prompt and answer together. The stack's own prompts stay under about 2,500 (600 characters
+# of earlier text, 300 of its translation, the sentence, 600 tokens of answer), but a prompt pack may have a line of
+# 32,000 characters (server/gathering.py), so 8192 stays. A shorter limit frees no cache; it only lets vLLM start
+# with less, so a start that found too little memory is tried again with 4096 (below).
 #
 # GEMMA_QUANT  auto: fp8 where it has room, else w4, else none: for pods that get whatever card is free.
 #           w4 (default): Google's 4-bit QAT weights (google/gemma-4-31B-it-qat-w4a16-ct, ~20 GB).
-#           fp8: RedHatAI/gemma-4-31B-it-FP8-dynamic (Apache-2.0, ~32 GB), and GEMMA_GB 48 unless set. On a domain test
-#           it scored as full precision did and far above 4-bit out of English into Khmer (major errors 7% against
-#           43%); into English and into Lao the three were close (eval/2026-12-gemma-precision-domain). It is served
-#           under languages.toml's model id too (--served-model-name), so no language line changes. Room: 38 + 48 + 4
-#           = 90 GB, so a 96 GB card without Omnilingual's 7B (OMNI_LARGE=0, not cuda-80gb), or a GPU of its own with
-#           52 GB or more (48 + 4); not one 80 GB card, and not 96 GB with the 7B (105 > 95).
+#           fp8: RedHatAI/gemma-4-31B-it-FP8-dynamic (Apache-2.0, ~32 GB). On a domain test it scored as full
+#           precision did and far above 4-bit out of English into Khmer (major errors 7% against 43%); into English
+#           and into Lao the three were close (eval/2026-12-gemma-precision-domain). Khmer goes to Gemma only with
+#           these (llmmt_weights in languages.toml). It is served under languages.toml's model id too
+#           (--served-model-name), so no language line changes. A GPU of its own needs 48 GB (44 + 4).
+#
+# On a pod nobody watches (STACK_UNTRUSTED_VOLUME=1, which STACK_DOWNLOAD=1 sets too) a Gemma that stops, or has not
+# answered after LLMMT_START_S (1200), is started again, up to LLMMT_TRIES (4) times in a row: the first may have
+# raced the stack for the card, so the next wait until the stack is up, and then ask for what is free. What it is
+# doing goes to $STACK_LLMMT_STATE in a word or two: off, no room, starting, serving w4|fp8, retrying, failed.
 #
 # vLLM: the stack's image has it (VLLM_VENV=/opt/vllm-venv); on another image it is installed on the volume at the
 # first start (~10 GB, ~5 min). The weights are the revision models.lock names (~20 GB to HF_HOME, the first time).
@@ -50,26 +67,45 @@ set -uo pipefail
 MODELS_TOKEN="${STACK_MODELS_TOKEN:-}"; unset STACK_MODELS_TOKEN      # for model_lock.py below, not for vLLM
 # shellcheck source=volume.sh
 . "$(cd "$(dirname "$0")" && pwd)/volume.sh"   # W, LOG_DIR, vlock
+# shellcheck source=group.sh
+. "$(cd "$(dirname "$0")" && pwd)/group.sh"    # OWN_GROUP, end_group
+state() { [ -z "${STACK_LLMMT_STATE:-}" ] || echo "$*" > "$STACK_LLMMT_STATE"; }
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+HYMT="${HYMT:-auto}"
+case "$HYMT" in auto|0|1) ;; *) echo "== llmmt: HYMT must be auto, 1 or 0 (got '$HYMT')" >&2; exit 1 ;; esac
+if [ "${1:-}" = hymt ]; then
+  if [ "$HYMT" = auto ]; then
+    HYMT=1
+    # Not for a Gemma that cannot start: a pod that serves others' volumes installs no vLLM.
+    if [ "${STACK_UNTRUSTED_VOLUME:-0}" != 1 ] || [ -x "${VLLM_VENV:-$W/vllm-venv}/bin/vllm" ]; then
+      plan="$(LLMMT_DRY_RUN=1 STACK_LLMMT_STATE='' bash "$0" || true)"
+      if grep -qE '^== llmmt: (.* )?gemma .*on GPU .*Gemma weights fp8;' <<< "$plan"; then HYMT=0; fi
+    fi
+  fi
+  echo "$HYMT"; exit 0
+fi
 LLMMT="${LLMMT:-auto}"
 LLMMT_LOG="${LLMMT_LOG:-$LOG_DIR/llmmt.log}"
 VLLM_VENV="${VLLM_VENV:-$W/vllm-venv}"
 VLLM_VERSION="${VLLM_VERSION:-0.31.0}"
 GEMMA_QUANT="${GEMMA_QUANT:-w4}"
+GEMMA_MAX_LEN="${GEMMA_MAX_LEN:-8192}"
 GEMMA_MODEL="google/gemma-4-31B-it-qat-w4a16-ct"   # the id languages.toml's lines name, whatever the weights
-SPARE_GB=4
+SPARE_GB=2
 MILMMT_MODEL="xiaomi-research/MiLMMT-46-12B-v1.0"
 serves() { [[ ",${LANGS:-$1},${SRCS:-$1}," == *",$1,"* ]]; }      # all 25 when neither is set
-STACK_GB=33
+STACK_GB=37
 krama="${KRAMA:-auto}"
 [ "$krama" != auto ] || { [ "${EDITION:-nonprofit}" = commercial ] && krama=0 || krama=1; }     # as run.sh
 if [ "${LIVE_STT:-1}" = 1 ] && [ "$krama" = 1 ] && serves km; then
   STACK_GB=$((STACK_GB + $(awk -v g="${KRAMA_GPU_MEM_GB:-4}" 'BEGIN { print int(g) + (g > int(g)) }')))
 fi
-if [ "${FATIMAN:-1}" = 1 ] && serves ht; then STACK_GB=$((STACK_GB + 1)); fi
+if [ "${FATIMAN:-1}" = 1 ] && serves ht; then STACK_GB=$((STACK_GB + 4)); fi
 [ "${OMNI_LARGE:-0}" = 1 ] && STACK_GB=53
+HYMT_GB="${HYMT_GB:-8}"
+[ "$HYMT" != 0 ] || STACK_GB=$((STACK_GB - HYMT_GB))
 
-if [ "$LLMMT" = 0 ]; then echo "== llmmt: off (LLMMT=0)"; exit 0; fi
+if [ "$LLMMT" = 0 ]; then echo "== llmmt: off (LLMMT=0)"; state off; exit 0; fi
 
 # GPU totals in GB, one per line (LLMMT_GPUS_GB="96" or "48 48" stands in for nvidia-smi, for tests).
 gpus=${LLMMT_GPUS_GB:-$(nvidia-smi --query-gpu=memory.total --format=csv,noheader,nounits 2>/dev/null | awk '{printf "%d ", $1/1024}')}
@@ -83,12 +119,15 @@ room() {
   if [ "$n" -ge 2 ] && [ "${GB[$((n - 1))]}" -ge $(($1 + 4 + shared)) ]; then echo $((n - 1))
   elif [ "$n" -ge 1 ] && [ "${GB[0]}" -ge $((STACK_GB + $1 + SPARE_GB)) ]; then echo 0; fi
 }
+with_hymt=$STACK_GB
+# fp8 takes Hy-MT2's place, unless HYMT=1.
+case "$GEMMA_QUANT" in auto|fp8) [ "$HYMT" != auto ] || STACK_GB=$((STACK_GB - HYMT_GB)) ;; esac
 if [ "$GEMMA_QUANT" = auto ]; then
-  if [ -n "$(room "${GEMMA_GB:-48}")" ]; then GEMMA_QUANT=fp8; else GEMMA_QUANT=w4; fi
+  if [ -n "$(room "${GEMMA_GB:-44}")" ]; then GEMMA_QUANT=fp8; else GEMMA_QUANT=w4 STACK_GB=$with_hymt; fi
 fi
 case "$GEMMA_QUANT" in
-  w4)  GEMMA_WEIGHTS=$GEMMA_MODEL; GEMMA_GB="${GEMMA_GB:-36}" ;;
-  fp8) GEMMA_WEIGHTS="RedHatAI/gemma-4-31B-it-FP8-dynamic"; GEMMA_GB="${GEMMA_GB:-48}" ;;
+  w4)  GEMMA_WEIGHTS=$GEMMA_MODEL; GEMMA_GB="${GEMMA_GB:-32}" LEAST_GB=28 ;;
+  fp8) GEMMA_WEIGHTS="RedHatAI/gemma-4-31B-it-FP8-dynamic"; GEMMA_GB="${GEMMA_GB:-44}" LEAST_GB=40 ;;
   *) echo "== llmmt: GEMMA_QUANT must be w4 or fp8, or auto (got '$GEMMA_QUANT')"; exit 1 ;;
 esac
 # A pod that serves others' volumes starts unattended: a forced Gemma still has to fit there.
@@ -97,6 +136,7 @@ if [ "$LLMMT" = auto ] || { [ "$LLMMT" = gemma ] && [ "${STACK_UNTRUSTED_VOLUME:
   if [ -z "$gpu" ]; then
     echo "== llmmt: no room for Gemma 4 31B (GPUs: ${gpus:-none} GB; it needs ${GEMMA_GB} GB beside the stack's" \
          "${STACK_GB} GB + ${SPARE_GB}): its directions use Hy-MT2 or MADLAD. LLMMT=gemma starts it anyway."
+    state no room
     exit 0
   fi
   models=(gemma)
@@ -124,6 +164,63 @@ else util=$(awk -v g="$GEMMA_GB" -v t="$total" 'BEGIN { printf "%.2f", g / t }')
 echo "== llmmt: ${models[*]} on GPU $gpu (${total} GB, vLLM share $util); Gemma weights $GEMMA_QUANT; log $LLMMT_LOG"
 [ "${LLMMT_DRY_RUN:-0}" = 1 ] && exit 0
 
+# vllm_serve SHARE MAX_LEN: what both starts run, in the background. Its log is this start's alone.
+vllm_serve() {
+  nohup "${OWN_GROUP[@]}" vllm serve "$serve" ${rev:+--revision "$rev" --tokenizer-revision "$rev"} \
+    --port "$port" --host 127.0.0.1 --gpu-memory-utilization "$1" \
+    --max-model-len "$2" --enable-prefix-caching \
+    --no-enable-log-requests --no-enable-log-outputs --no-log-error-stack ${names[@]+"${names[@]}"} > "$log" 2>&1 < /dev/null &
+}
+answers() { curl -sf -m 5 "http://127.0.0.1:$1/health" > /dev/null; }
+
+# Keep one model served (see the top). Its own subshell, so that the variables are its own.
+look_after() {
+  local tries=0 share="$util" len="$GEMMA_MAX_LEN" up began silent why free was
+  while :; do
+    state starting
+    echo "== $(date -u +%T) starting $model on :$port (share $share, at most $len tokens)"
+    [ "$HYMT" != 0 ] || echo "== without Hy-MT2: MADLAD translates every language until $model answers"
+    vllm_serve "$share" "$len"
+    pid=$! up="" began=$SECONDS silent=0
+    while _vlock_alive "$pid"; do
+      sleep "${LLMMT_POLL_S:-10}"
+      if answers "$port"; then
+        silent=0
+        [ -n "$up" ] || { up=$SECONDS; state "serving $GEMMA_QUANT"; echo "== $(date -u +%T) $model answers"; }
+      elif [ -n "$up" ]; then
+        silent=$((silent + 1)); [ "$silent" -lt 6 ] || { echo "== $model no longer answers"; break; }
+      elif [ $((SECONDS - began)) -gt "${LLMMT_START_S:-1200}" ]; then
+        echo "== $model did not answer in ${LLMMT_START_S:-1200} s"; break
+      fi
+    done
+    end_group "$pid"
+    if [ -n "$up" ] && [ $((SECONDS - up)) -ge 300 ]; then tries=0; else tries=$((tries + 1)); fi
+    # Only these words of its log: a crash can quote what it was translating.
+    why="$(grep -oE 'Free memory on device \([^)]*\)( on startup)? is less than desired|CUDA out of memory|No available memory for the cache blocks|larger than the available KV cache memory' "$log" | tail -n 1 || true)"
+    echo "== $(date -u +%T) $model stopped (${why:-see $log}), $tries of ${LLMMT_TRIES:-4}"
+    if [ "$tries" -ge "${LLMMT_TRIES:-4}" ]; then
+      [ "$HYMT" != 0 ] || echo "== without Hy-MT2 and Gemma, MADLAD translates every language: HYMT=1 at the next start brings Hy-MT2 back"
+      state failed; return 0
+    fi
+    state retrying
+    # The stack takes most of its memory as it loads: measure what is free after that.
+    for _ in $(seq 1 90); do answers 8790 && break; sleep "${LLMMT_POLL_S:-10}"; done
+    case "$why" in
+      '') continue ;;
+      *cache*) len=4096; continue ;;       # a share that is too small, not too large
+    esac
+    was=$share
+    free="${LLMMT_FREE_MIB:-$(nvidia-smi --query-gpu=memory.free --format=csv,noheader,nounits -i "$gpu" 2>/dev/null || true)}"
+    share="$(awk -v s="$share" -v f="${free:-0}" -v t="$total" -v least="$LEAST_GB" -v again="$tries" 'BEGIN {
+      n = f > 0 ? (f / 1024 - 1.5) / t : s - 0.02       # no reading: a little less
+      if (n > s) n = s
+      if (again > 1 && n > s - 0.01) n = s - 0.01       # there was room, and it failed again
+      if (n < least / t) n = least / t
+      printf "%.2f", n }')"
+    [ "$share" = "$was" ] || len=4096
+  done
+}
+
 (
   set -e
   export HF_HOME="${HF_HOME:-$W/hf-cache}" VLLM_USE_FLASHINFER_SAMPLER=0 CUDA_VISIBLE_DEVICES="$gpu"
@@ -135,7 +232,7 @@ echo "== llmmt: ${models[*]} on GPU $gpu (${total} GB, vLLM share $util); Gemma 
   vlock vllm-venv
   if [ ! -x "$VLLM_VENV/bin/vllm" ] || ! "$VLLM_VENV/bin/python" -c "import vllm, sys; sys.exit(vllm.__version__ != '$VLLM_VERSION')"; then
     if [ "${STACK_UNTRUSTED_VOLUME:-0}" = 1 ]; then
-      echo "== llmmt: this image has no vLLM $VLLM_VERSION in $VLLM_VENV: Gemma is left out"; exit 0
+      echo "== llmmt: this image has no vLLM $VLLM_VERSION in $VLLM_VENV: Gemma is left out"; state failed; exit 0
     fi
     echo "== $(date -u +%T) installing vLLM $VLLM_VERSION in $VLLM_VENV"
     python3 -m venv "$VLLM_VENV"
@@ -163,19 +260,20 @@ echo "== llmmt: ${models[*]} on GPU $gpu (${total} GB, vLLM share $util); Gemma 
       STACK_MODELS_TOKEN="$MODELS_TOKEN" STACK_REFUSED_FILE="$W/refused-llmmt" \
         python3 "$ROOT/server/model_lock.py" stage "${from[@]}" --to "$W" --sections "$section" || code=$?
       if [ "$code" = 3 ]; then mv "$W/refused-llmmt" "$STACK_REFUSED_FILE"; exit 1; fi     # untrusted-start.sh stops the stack
-      if [ "$code" != 0 ]; then echo "== llmmt: $m is left out (above)"; continue; fi
+      if [ "$code" != 0 ]; then echo "== llmmt: $m is left out (above)"; state failed; continue; fi
       serve="$W/$(lock dir "$section")" rev=""
       [ "${#names[@]}" -gt 0 ] || names=(--served-model-name "$model")
+      log="${LLMMT_LOG%.log}-$m.log"
+      look_after &
+      continue
     fi
     # The first start of a model downloads into the cache every pod on the volume uses: one pod at a time,
     # until it answers.
     seen="$W/.locks/started-$(echo "$model $VLLM_VERSION $total $gpu_name" | cksum | tr ' ' -)"
     [ -e "$seen" ] || vlock "vllm-$m"
     echo "== $(date -u +%T) starting $model on :$port"
-    nohup vllm serve "$serve" ${rev:+--revision "$rev" --tokenizer-revision "$rev"} \
-      --port "$port" --host 127.0.0.1 --gpu-memory-utilization "$util" \
-      --max-model-len 8192 --enable-prefix-caching \
-      --no-enable-log-requests --no-enable-log-outputs --no-log-error-stack ${names[@]+"${names[@]}"} > "${LLMMT_LOG%.log}-$m.log" 2>&1 < /dev/null &
+    log="${LLMMT_LOG%.log}-$m.log"
+    vllm_serve "$util" "$GEMMA_MAX_LEN"
     [ -e "$seen" ] && continue
     started+=("$m $port $! $seen")
   done
@@ -186,7 +284,7 @@ echo "== llmmt: ${models[*]} on GPU $gpu (${total} GB, vLLM share $util); Gemma 
     left=()
     for s in "${started[@]}"; do
       read -r m port pid seen <<< "$s"
-      if curl -sf -m 5 "http://127.0.0.1:$port/health" > /dev/null; then touch "$seen" || true; vunlock "vllm-$m"
+      if answers "$port"; then touch "$seen" || true; vunlock "vllm-$m"
       elif ! _vlock_alive "$pid"; then vunlock "vllm-$m"
       else left+=("$s"); fi
     done
