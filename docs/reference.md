@@ -66,6 +66,8 @@ environment (RunPod).
 | `KRAMA` | `auto` | krama, Khmer's live recogniser (GPU, its own venv): `auto` = on in nonprofit, off in commercial (licence unclear); `1` = on (commercial: also add `"krama"` to `[licence_review]`); `0` = off. `KRAMA_PORT` 8797, `KRAMA_GPU_MEM_GB` 4. |
 | `FCLAO` | `1` | FastConformer Lao, Lao's live recogniser (CPU, the stack's Python): `0` = off. `FCLAO_PORT` 8798, `FCLAO_DIR` the export. |
 | `LIVE_STT_RETRY_S` | `30` | After a live recogniser fails or is full, how long a room hears with its own turns before trying it again. |
+| `NEMOTRON` | `0` | `1` = start Nemotron Speech Streaming for English (GPU, in krama's venv): in rooms of the policy `alignatt` whose source is set to `en`, its words come first and Whisper hears each turn once, at its end (`services/nemotron-stt`, a trial). When it fails, Whisper's passes take over. Install with `NEMOTRON=1 bash scripts/prepare-live-stt.sh`. |
+| `NEMOTRON_DELAY_MS`, `NEMOTRON_STREAMS` | `160`, `8` | How much sound it waits for before it writes (80, 160, 560 or 1120 ms), and how many rooms it hears at once; the next ones use Whisper's passes. `NEMOTRON_PORT` 8796, `NEMOTRON_DIR` the model, `NEMOTRON_LOG`. |
 | `VOXCPM_MAX_INSTANCES` | `4` | Most instances `auto` starts. |
 | `VOXCPM_BATCH` | `16` | Sentences one instance decodes at once (nano-vllm-voxcpm). It says so on `/health` (`X-Max-Inflight`), the server sends it that many, and it answers "busy" rather than queue past them, so the server does the queueing. |
 | `VOXCPM_MAX_INFLIGHT` | unset | Caps the sentences the server sends each instance; unset, each instance's own `/health` number. |

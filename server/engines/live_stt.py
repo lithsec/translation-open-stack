@@ -102,20 +102,22 @@ class LiveStream:
                 for msg in ws:
                     if isinstance(msg, bytes):
                         continue
-                    m = json.loads(msg)
-                    t = m.get("type")
-                    if t == "final" and (m.get("text") or "").strip():
-                        self.on_final(m["text"].strip(), int(m.get("start_ms", 0)), int(m.get("end_ms", 0)))
-                    elif t == "flushed":
-                        self.flushed.set()
-                    elif t == "error":
-                        print(f"[stack] live {self.lang}: the service reported an error", flush=True)
+                    self._take(json.loads(msg))
             except Exception as e:
                 if not self.closed:
                     self._fail(f"{why(e)}")
                     return
             if not self.closed:
                 self._fail("the service closed the stream")
+
+    def _take(self, m):
+        t = m.get("type")
+        if t == "final" and (m.get("text") or "").strip():
+            self.on_final(m["text"].strip(), int(m.get("start_ms", 0)), int(m.get("end_ms", 0)))
+        elif t == "flushed":
+            self.flushed.set()
+        elif t == "error":
+            print(f"[stack] live {self.lang}: the service reported an error", flush=True)
 
     def _send(self):
         while True:

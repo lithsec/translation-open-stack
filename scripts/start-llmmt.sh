@@ -109,6 +109,7 @@ krama="${KRAMA:-auto}"
 if [ "${LIVE_STT:-1}" = 1 ] && [ "$krama" = 1 ] && serves km; then
   STACK_GB=$((STACK_GB + $(awk -v g="${KRAMA_GPU_MEM_GB:-4}" 'BEGIN { print int(g) + (g > int(g)) }')))
 fi
+if [ "${NEMOTRON:-0}" = 1 ] && serves en; then STACK_GB=$((STACK_GB + 4)); fi
 if [ "${FATIMAN:-1}" = 1 ] && serves ht; then STACK_GB=$((STACK_GB + 4)); fi
 [ "${OMNI_LARGE:-0}" = 1 ] && STACK_GB=53
 HYMT_GB="${HYMT_GB:-8}"

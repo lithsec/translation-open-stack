@@ -34,6 +34,7 @@ REVISIONS = {
     "facebook/mms-tts-lao": "6b43d7f355b5d185b1dbc8f2b804a720dbe28417",
     "facebook/mms-tts-tgl": "79182edde3d60484a9e7a666240917f454138a0b",
     "Nukthean/krama-asr-khmer": "1813eb4dbf20fb5f800aa99a1ea9523dd592b13a",        # krama_batch.py PT_REVISION
+    "nvidia/nemotron-speech-streaming-en-0.6b": "ebe59e5a817142986528bbbee5dba8db7b38ed50",    # nemotron-stt/hearing.py
     "jsbeaudry/Fatiman-TTS-v2": "e61a0a645cd616dc52fb70ff684640a1cb506bd0",        # fatiman_tts.py
 }
 META = "https://dl.fbaipublicfiles.com/mms/"
@@ -103,6 +104,7 @@ def plan():
          ["model.safetensors", "tokenizer.json", "config.template.yaml", "voices/*"]),
         ("krama", "hf", "Nukthean/krama-asr-khmer", None, "models/krama-pt",
          ["model.safetensors", "config.json", "vocab.json", "krama_asr.py"]),
+        ("nemotron", "hf", "nvidia/nemotron-speech-streaming-en-0.6b", None, "hub", ["model.safetensors", "*.json", "README.md"]),
         ("fclao", "built", "LuoYiSULIXAY/fastconformer-streaming-lao@588013019e5315d5fab95d6f1442ec0b57edd824", "-",
          "models/fc-lao", None),
         ("silero-onnx", "url", "silero-vad-v6.2", "-", "models",

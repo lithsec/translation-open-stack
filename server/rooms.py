@@ -14,6 +14,7 @@ import asyncio, json, os, time
 from engines.base import RATE, VAD_RATE
 from engines.common import ends_sentence, float_to_pcm16, log_tag, trim_piece, voice_sentences, why
 from alignatt import settled
+import first_pass
 from lanes import MAX_PENDING_UTTERANCES, Lane, Piece, Utterance
 from translation_context import TranslationMemory
 from pipeline import (PASSTHROUGH_MIN_CONF, PASSTHROUGH_MIN_S, STREAM_PASS_MS, STREAM_MAX_WORDS,
@@ -115,6 +116,10 @@ class Room:
         self.live_audio = None
         self.live_base = 0
         self.live_retry_at = 0.0
+        # A streaming recogniser that hears the turn before Whisper does (first_pass.py), or None; and the words it
+        # gave for the turn the worker is at.
+        self.first = None
+        self.first_words = []
 
     def close_live(self):
         if self.live is not None:
@@ -196,6 +201,8 @@ async def room_worker(pipe, room, src):
             kind, audio = job[0], job[1]
             if kind == "utt":
                 await room_utterance(pipe, room, audio, src)
+            elif kind == "words":
+                await room_words(pipe, room, src, audio)
             elif kind == "live":
                 await room_utterance(pipe, room, audio, src, heard=job[2])
             else:
@@ -482,6 +489,31 @@ def room_clause_flush(pipe, room, words, final, members, sentences=False):
         room.lane(pipe, lg).put(Piece(room.turn_src, segment, w))
 
 
+async def say_route(room):
+    for w in list(room.members):
+        try:
+            await w.send(json.dumps({"type": "route", "src": room.turn_src}))
+        except Exception:
+            pass
+
+
+async def room_words(pipe, room, src, words):
+    """The turn so far from the streaming recogniser (first_pass.py), whose words do not change: what a pass does
+    with what two hearings agree on."""
+    if not room.members:
+        return
+    if room.turn_src is None:
+        room.turn_src = src
+        await say_route(room)
+    room.first_words = words
+    await room_flush(pipe, room, words, False)
+
+
+def room_spoke(room):
+    """Whether anything of the turn under way has been said in some language."""
+    return bool(room.spoken_words) or any(t and t.get("turn") and t["turn"].spoken for t in room.agree.values())
+
+
 async def room_pass(pipe, room, audio, src, final, ctx=None):
     """One pass over the turn so far: re-transcribe, commit, speak.
 
@@ -522,11 +554,7 @@ async def room_pass(pipe, room, audio, src, final, ctx=None):
                 # transcribed by the wrong model is not recoverable once
                 # spoken. Wait for the next pass.
                 return
-        for _, w in members:
-            try:
-                await w.send(json.dumps({"type": "route", "src": room.turn_src}))
-            except Exception:
-                pass
+        await say_route(room)
 
     fixed = (ctx or {}).get("fixed") or []
     sure = []               # of each word, for the policy that asks (alignatt.settled)
@@ -538,6 +566,8 @@ async def room_pass(pipe, room, audio, src, final, ctx=None):
     # keeps everything downstream -- LocalAgreement, the clause gate, the
     # spoken-word alignment -- working on the whole turn, unchanged.
     full_text = (" ".join(fixed) + " " + text).strip() if fixed else text
+    if final and not full_text and room_spoke(room):
+        full_text = " ".join(room.first_words)      # Whisper took it for noise, but its translation has begun
     words = full_text.split()
     if room.lid_commit:
         room.last_src = room.lid_commit
@@ -602,6 +632,7 @@ async def room_pass(pipe, room, audio, src, final, ctx=None):
         room.translated_n = 0
         room.spoken_words = []
         room.agree = {}
+        room.first_words = []
         room.turn_src = None
     elif room.translated_n > spoke:
         print("[stack] commit %d->%d words at %.1fs buffered (%.2fs)" % (
@@ -690,9 +721,14 @@ async def handle_room(ws, pipe, key, lang, src, stream=False, priority=False, co
         room.context = TranslationMemory(context, setting=setting)   # ?setting=: the primary's, like context
         room.queue = asyncio.Queue()
         room.worker = asyncio.create_task(room_worker(pipe, room, src))
+        url = first_pass.wanted(src, policy) if stream else None
+        if url:
+            room.first = first_pass.FirstPass(
+                url, os.environ.get("LIVE_STT_TOKEN", "").strip(), asyncio.get_running_loop(),
+                lambda words: room.queue.put_nowait(("words", words)), room_id)
         if os.environ.get("LITHOS_ROOM_HEARTBEAT") == "1":
             room.heartbeat = asyncio.create_task(room_heartbeat(room, room_id))
-    mode = ("simultaneous, " + room.policy) if room.stream else "utterance"
+    mode = ("simultaneous, " + room.policy + (", nemotron hears first" if room.first else "")) if room.stream else "utterance"
     print(f"[stack] room {room_id}: +{lang}{' (primary, ' + mode + ')' if is_primary else ''}")
 
     try:
@@ -736,11 +772,17 @@ async def handle_room(ws, pipe, key, lang, src, stream=False, priority=False, co
                     room.buf = room.buf[-(VAD_RATE // 2):]
                     room.turn_gen += 1   # origin moved: no stale trim may land
                     continue
+                if room.first:
+                    if room.first.open:
+                        room.first.block(room.buf[-len(pcm16):], prob > 0.5)
+                    else:
+                        room.first.begin(room.buf)
                 if room.stream and room.speech_seen:
                     room.since_asr_ms += chunk_ms
                     # Coalesce: never stack passes behind a slow one, or the
                     # commits fall further behind the speaker every second.
                     if (room.since_asr_ms >= STREAM_PASS_MS
+                            and not (room.first and room.first.hearing)
                             and len(room.buf) >= VAD_RATE and room.queue.empty()):
                         room.since_asr_ms = 0.0
                         room.queue.put_nowait(("pass", room.buf.copy(), False,
@@ -784,6 +826,8 @@ async def handle_room(ws, pipe, key, lang, src, stream=False, priority=False, co
                             "raw": room.trimmed_audio}
                 room.fixed_words, room.trimmed_audio = [], []
                 room.turn_gen += 1
+                if room.first:
+                    room.first.end(again=forced)
                 if room.stream:
                     room.queue.put_nowait(("pass", utterance, True, trim_ctx))
                     room.since_asr_ms = 0.0
@@ -801,6 +845,10 @@ async def handle_room(ws, pipe, key, lang, src, stream=False, priority=False, co
         room.priority_ws.discard(ws)
         if room.primary is ws:
             room.close_live()      # its audio was this connection's
+            if room.first:
+                room.first.end()
+                if not room.members:
+                    room.first.close()
             # PROMOTE a survivor: the primary is the only connection whose audio
             # is processed, so without one the room goes deaf while the other
             # members stay connected. A room outlives any one connection (the app
@@ -821,7 +869,7 @@ async def handle_room(ws, pipe, key, lang, src, stream=False, priority=False, co
                 # speaker's first words must not be glued onto its tail.
                 room.buf = np.zeros(0, dtype=np.float32)
                 room.fixed_words, room.trimmed_audio = [], []
-                room.agree, room.hearings = {}, []
+                room.agree, room.hearings, room.first_words = {}, [], []
                 room.turn_gen += 1
                 room.quiet_ms = 0.0
                 room.speech_seen = False

@@ -61,7 +61,7 @@ echo "== $(date -u) translators (first run: ~20-40 min)"
 bash "$DIR/prepare-mt.sh"
 echo "== $(date -u) VoxCPM2 weights and reference voices"
 if [ "${VOXCPM:-1}" = 1 ]; then bash "$DIR/prepare-voices.sh"; fi
-if [ "${LIVE_STT:-1}" = 1 ] && [[ ",$LANGS,$SRCS," == *,km,* || ",$LANGS,$SRCS," == *,lo,* ]]; then
+if { [ "${LIVE_STT:-1}" = 1 ] && [[ ",$LANGS,$SRCS," == *,km,* || ",$LANGS,$SRCS," == *,lo,* ]]; } || [ "${NEMOTRON:-0}" = 1 ]; then
   echo "== $(date -u) live recognisers (krama, FastConformer Lao)"
   LANGS="$LANGS,$SRCS" bash "$DIR/prepare-live-stt.sh" || echo "note: live recognisers not prepared — km/lo stream with Omnilingual's turns"
 fi

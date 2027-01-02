@@ -239,6 +239,19 @@ if [ "${LIVE_STT:-1}" = 1 ] && [ "${FCLAO:-1}" = 1 ] && [[ ",$SRCS," == *,lo,* |
     echo "note: FastConformer Lao not exported (bash scripts/prepare-live-stt.sh, HF_TOKEN) — Lao streams with Omnilingual's turns"
   fi
 fi
+# A streaming recogniser for English in simultaneous rooms of the alignatt policy (server/first_pass.py), a trial: off
+# unless NEMOTRON=1. krama's venv has the transformers it needs.
+if [ "${NEMOTRON:-0}" = 1 ] && [[ ",$SRCS," == *,en,* ]]; then
+  NEMOTRON_DIR="${NEMOTRON_DIR:-$W/$(python3 "$ROOT/server/model_lock.py" dir nemotron)}"
+  if [ -x "$KRAMA_VENV/bin/python" ] && [ -f "$NEMOTRON_DIR/model.safetensors" ]; then
+    start_live nemotron "${NEMOTRON_PORT:-8796}" "$KRAMA_VENV/bin/python" "$ROOT/services/nemotron-stt" \
+      "${NEMOTRON_LOG:-$LOG_DIR/nemotron.log}" NEMOTRON_DIR="$NEMOTRON_DIR" NEMOTRON_DELAY_MS="${NEMOTRON_DELAY_MS:-160}" \
+      STT_MAX_CONNECTIONS="${NEMOTRON_STREAMS:-8}"
+    export NEMOTRON_URL="http://127.0.0.1:${NEMOTRON_PORT:-8796}"
+  else
+    echo "note: nemotron not installed (NEMOTRON=1 bash scripts/prepare-live-stt.sh) — English streams with Whisper's passes"
+  fi
+fi
 [ "$live_started" = 1 ] && export LIVE_STT_TOKEN
 
 # eSpeak NG: the last voice of every language it speaks (VoxCPM2's overflow; fa and ro in
