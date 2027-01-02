@@ -3,9 +3,8 @@
 A translation is often longer to say than its source, and each clip waits until the ones before it are over. So a
 language's voice falls behind a speaker who does not pause, and it stays behind. A Pace, one per language of a room,
 estimates how far: the seconds of voice sent that a listener who plays them one after another has still to hear. The
-next clips are then said faster, by SPEEDS, at the same pitch: with the voice's own speed where it has one
-(engines.base.Voice.paced), else by cutting the sound into short frames and laying them closer together where they fit
-best (Stretch). One clip differs from the one before by STEP at most.
+next clips are then made faster, by SPEEDS, at the same pitch: the sound of every voice is cut into short frames, which
+are laid closer together where they fit best (Stretch). One clip differs from the one before by STEP at most.
 """
 import os
 import time

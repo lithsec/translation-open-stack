@@ -103,27 +103,17 @@ def test_short_silent_and_untouched():
     assert not any(silence) and len(silence) < 2 * RATE / 1.25
 
 
-def test_a_voices_own_speed_is_used_where_it_has_one():
+def test_each_sentence_of_any_voice_gets_its_speed():
     es = make_set()
-    asked = []
 
-    class Own(Voice):
-        name, paced = "own", True
-
-        def synthesise(self, text, lang, speed=1.0):
-            asked.append(speed)
-            return SECOND
-
-    class Plain(Own):
-        name, paced = "plain", False
+    class Plain(Voice):
+        name = "plain"
 
         def synthesise(self, text, lang):
             return SECOND
-    es._chains["es"], es._chains["fr"] = [Own(es.ctx)], [Plain(es.ctx)]
-    own = [f.result() for f in es.synthesise_futures("Uno. Dos.", "es", _Pool(), [1.1, 1.2])]
-    assert asked == [1.1, 1.2] and own == [SECOND, SECOND]
-    plain = [len(f.result()) for f in es.synthesise_futures("Un. Deux.", "fr", _Pool(), [1.0, 1.3])]
-    assert plain[0] == len(SECOND) and plain[1] == pytest.approx(len(SECOND) / 1.3, rel=0.05)
+    es._chains["fr"] = [Plain(es.ctx)]
+    got = [len(f.result()) for f in es.synthesise_futures("Un. Deux.", "fr", _Pool(), [1.0, 1.3])]
+    assert got[0] == len(SECOND) and got[1] == pytest.approx(len(SECOND) / 1.3, rel=0.05)
 
 
 # ---------------------------------------------------------------- in a room

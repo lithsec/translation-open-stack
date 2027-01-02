@@ -53,7 +53,7 @@ class Kokoro(Voice):
         except Exception as e:
             print(f"[stack] Kokoro unavailable ({e}) — falling back to Piper", flush=True)
 
-    def synthesise(self, text, lang, speed=1.0):
+    def synthesise(self, text, lang):
         """Kokoro at the pipeline's own 24kHz — no resample, so no edge ringing."""
         code, voice = self.voices[lang]
         try:
@@ -69,7 +69,7 @@ class Kokoro(Voice):
             # Kokoro's pipeline is not thread-safe: one language's sentences go
             # through it one at a time (lock_policy "language").
             with self.lock(lang):
-                chunks = [a for _, _, a in pipe(text, speed=speed, voice=os.path.join(voices, f"{voice}.pt") if voices else voice)]
+                chunks = [a for _, _, a in pipe(text, voice=os.path.join(voices, f"{voice}.pt") if voices else voice)]
             if not chunks:
                 return None
             pcm = np.concatenate([

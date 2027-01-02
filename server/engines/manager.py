@@ -440,10 +440,9 @@ class EngineSet:
         for eng in self.chain(lang):
             if eng.name in exclude:
                 continue
-            paced = speed != 1 and eng.paced
-            out = eng.synthesise(text, lang, speed=speed) if paced else eng.synthesise(text, lang)
+            out = eng.synthesise(text, lang)
             if out is not None:
-                return out if paced else faster(out, speed)
+                return faster(out, speed)
         return None
 
     def synthesise_futures(self, text, lang, pool, speeds=None):
