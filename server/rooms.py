@@ -341,9 +341,9 @@ def resume_point(spoken, words):
     tail = [key(w) for w in spoken[-3:] if key(w)]
     if tail:
         low = [key(w) for w in words]
-        for k in range(len(low) - len(tail), -1, -1):
-            if low[k:k + len(tail)] == tail:
-                return k + len(tail)
+        ends = [k + len(tail) for k in range(len(low) - len(tail) + 1) if low[k:k + len(tail)] == tail]
+        if ends:        # said twice in the turn: the one where the spoken words should end, not the last
+            return min(ends, key=lambda end: abs(end - len(spoken)))
     return min(len(spoken), len(words))
 
 
