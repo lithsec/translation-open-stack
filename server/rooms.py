@@ -12,7 +12,7 @@ Part of the server (server/server.py is the entry point).
 import asyncio, json, os, time
 
 from engines.base import RATE, VAD_RATE
-from engines.common import ends_sentence, float_to_pcm16, log_tag, why
+from engines.common import ends_sentence, float_to_pcm16, log_tag, voice_sentences, why
 from lanes import MAX_PENDING_UTTERANCES, Lane, Piece, Utterance
 from translation_context import TranslationMemory
 from pipeline import (PASSTHROUGH_MIN_CONF, PASSTHROUGH_MIN_S, STREAM_PASS_MS, STREAM_MAX_WORDS,
@@ -79,6 +79,8 @@ class Room:
         # policy (?policy=): "clause", "sentence" or "agree" (agree.py: lang -> AgreeTurn for this turn).
         self.stream = False
         self.policy = "clause"
+        # Simultaneous mode only, the opener's too: a language whose voice is behind is spoken faster (pace.py).
+        self.catch_up = False
         self.agree = {}
         self.since_asr_ms = 0.0
         self.last_pass = ""       # previous pass's text, for LocalAgreement
@@ -347,15 +349,19 @@ def resume_point(spoken, words):
     return min(len(spoken), len(words))
 
 
-async def room_speak(pipe, room, lg, w, tr, end=" "):
+async def room_speak(pipe, room, lg, w, tr, end=" ", pace=None):
     """Send one piece of translation, text then speech, to everyone listening to lg (w): each sentence the
-    moment it is ready, in order. When its first audio was ready (perf_counter), or None."""
+    moment it is ready, in order. When its first audio was ready (perf_counter), or None. `pace`: this language's
+    (pace.py), which says how fast and is told what was said."""
     out, first = Fanout(w), None
     try:
         await out.send(json.dumps({"type": "transcript", "delta": tr + end}))
     except Exception:
         return first
-    for fut in pipe.synthesise_futures(tr, lg, room.edition):
+    said = voice_sentences(tr)
+    speeds = pace.speeds(said) if pace else []
+    how = {"speeds": speeds} if pace else {}
+    for i, fut in enumerate(pipe.synthesise_futures(tr, lg, room.edition, **how)):
         try:
             audio = await asyncio.wrap_future(fut)
         except Exception as e:
@@ -363,10 +369,15 @@ async def room_speak(pipe, room, lg, w, tr, end=" "):
             continue
         if audio:
             first = first or time.perf_counter()
+            before, at = out.audio_bytes, time.perf_counter()
             try:
+                if pace and speeds[i] != pace.speed:
+                    await out.send(json.dumps({"type": "pace", "speed": speeds[i]}))
                 await send_speech(out, audio)
             except Exception:
                 break
+            if pace:
+                pace.said((out.audio_bytes - before) / 2 / RATE, said[i], speeds[i], at)
     return first
 
 
@@ -637,7 +648,7 @@ def feed_live(room, pcm16k):
 
 
 async def handle_room(ws, pipe, key, lang, src, stream=False, priority=False, context=False, policy="clause",
-                      setting=None):
+                      setting=None, catch_up=False):
     """One connection in the room `key`: (token subject, ?room= id, edition). The
     edition is part of the key, so a room's voices are always its members' edition."""
     import numpy as np
@@ -659,6 +670,7 @@ async def handle_room(ws, pipe, key, lang, src, stream=False, priority=False, co
         room.primary = ws
         room.stream = stream
         room.policy = policy
+        room.catch_up = stream and catch_up
         room.context = TranslationMemory(context, setting=setting)   # ?setting=: the primary's, like context
         room.queue = asyncio.Queue()
         room.worker = asyncio.create_task(room_worker(pipe, room, src))

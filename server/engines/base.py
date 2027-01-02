@@ -247,6 +247,9 @@ class Voice(Engine):
     # A streaming voice (stream() below) takes its sentences in streaming mode,
     # ahead of the rest of the chain, which becomes its fallback. VoxCPM2.
     streaming = False
+    # True: synthesise() takes `speed=` (1.1: a tenth faster, the pitch unchanged), for a room that catches up
+    # (pace.py). What the others say is made faster afterwards.
+    paced = False
     # A last-resort voice (eSpeak NG) is appended to the end of every chain
     # whose language it supports(), even after an explicit `voice = [...]`:
     # languages.toml does not have to name it. `<name> = false` in a
