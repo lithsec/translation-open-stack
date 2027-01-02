@@ -13,10 +13,11 @@ A lane is two tasks: one translates, one speaks, so the next piece is being tran
 Part of the server (server/server.py is the entry point).
 """
 import asyncio
+import os
 import time
 from collections import deque
 
-from engines.common import why
+from engines.common import ends_sentence, why
 from pace import Pace
 from pipeline import MT_POOL
 from translation_context import TranslationMemory
@@ -30,6 +31,9 @@ CATCH_UP_CHARS = 600
 MAX_UNSPOKEN = 2
 # A piece that reaches its voice later than this after it was heard gets a line in the log.
 LATE_S = 5.0
+# Simultaneous mode: tell a translator that reads context (Gemma) when a pause cut a piece off inside a sentence. Alone,
+# "Not everyone who came early," was spoken as "Everyone who ..." (engines/llmmt.py UNFINISHED).
+UNFINISHED = os.environ.get("LITHOS_UNFINISHED", "0").lower() not in ("0", "", "false")
 
 
 class Utterance:
@@ -149,6 +153,8 @@ class Lane:
         def whole(text):
             return self.pipe.translate_batch(text, [lang], p.src, context, room.edition, **first)[0]
         if p.turn is None:
+            if UNFINISHED and p.utterance is None and not ends_sentence(p.text):
+                context = {**(context or {}), "unfinished": True}
             out = whole(p.text)
             self.memory.after(p.src, p.text, {lang: out})
             return out
