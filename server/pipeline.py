@@ -417,10 +417,10 @@ class Pipeline:
         # Cut in the gap after the word, not on its last sample.
         return min(len(pcm16k), int((best[1] + 0.08) * VAD_RATE)), best[0]
 
-    def transcribe(self, pcm16k, src="en", want_segments=False):
+    def transcribe(self, pcm16k, src="en", want_segments=False, confidence=None):
         """Text heard, by the recogniser languages.toml names for `src`
-        (asr = ...; Whisper when it names none, or its engine is not running)."""
-        return self.engines.transcribe(pcm16k, src, want_segments=want_segments)
+        (asr = ...; Whisper when it names none, or its engine is not running). `confidence`: see engines/manager.py."""
+        return self.engines.transcribe(pcm16k, src, want_segments=want_segments, confidence=confidence)
 
     def live_for(self, src, edition=None):
         """The live recogniser a simultaneous room with this fixed source streams to, or None."""

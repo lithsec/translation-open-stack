@@ -13,6 +13,7 @@ import asyncio, json, os, time
 
 from engines.base import RATE, VAD_RATE
 from engines.common import ends_sentence, float_to_pcm16, log_tag, trim_piece, voice_sentences, why
+from alignatt import settled
 from lanes import MAX_PENDING_UTTERANCES, Lane, Piece, Utterance
 from translation_context import TranslationMemory
 from pipeline import (PASSTHROUGH_MIN_CONF, PASSTHROUGH_MIN_S, STREAM_PASS_MS, STREAM_MAX_WORDS,
@@ -84,6 +85,7 @@ class Room:
         self.agree = {}
         self.since_asr_ms = 0.0
         self.last_pass = ""       # previous pass's text, for LocalAgreement
+        self.hearings = []        # the turn as each pass heard it, for alignatt.settled
         self.translated_n = 0     # words already translated AND spoken
         # The actual words spoken, for aligning the next pass by TEXT rather
         # than by a count that a re-transcription can invalidate.
@@ -402,7 +404,10 @@ async def room_flush(pipe, room, words, final):
                 # Decided at the turn's first pass with any words; None: this direction keeps the clause rule. The
                 # lane makes the turn itself, once it has said the one before (whose words are its context).
                 room.agree[lg] = {"policy": room.policy} if made(room.turn_src, lg, None, room.edition) else None
-        room_agree_flush(pipe, room, words, final, [(lg, w) for lg, w in members if room.agree.get(lg) is not None])
+        said = words
+        if room.policy == "alignatt" and not final and room.hearings:
+            said = settled(room.hearings)       # it speaks within a sentence: more certain words than the others need
+        room_agree_flush(pipe, room, said, final, [(lg, w) for lg, w in members if room.agree.get(lg) is not None])
         members = [(lg, w) for lg, w in members if room.agree.get(lg) is None]
     if members:
         sentences = room.policy in ("sentence", "alignatt") or (room.policy == "agree" and STREAM_REST == "sentence")
@@ -524,8 +529,10 @@ async def room_pass(pipe, room, audio, src, final, ctx=None):
                 pass
 
     fixed = (ctx or {}).get("fixed") or []
+    sure = []               # of each word, for the policy that asks (alignatt.settled)
+    how = {"confidence": sure} if room.policy == "alignatt" and not final else {}
     text, segs = await loop.run_in_executor(
-        None, lambda: pipe.transcribe(audio, room.turn_src, want_segments=True))
+        None, lambda: pipe.transcribe(audio, room.turn_src, want_segments=True, **how))
     # With trimming, `audio` is only the tail of the turn; the fixed words are
     # transcription whose audio has already left the window. Prepending them
     # keeps everything downstream -- LocalAgreement, the clause gate, the
@@ -540,6 +547,7 @@ async def room_pass(pipe, room, audio, src, final, ctx=None):
     else:
         committed = common_prefix_words(room.last_pass, full_text)
         room.last_pass = full_text
+        room.hearings.append((words, [1.0] * (len(words) - len(sure)) + sure))
     if final and full_text:
         for _, w in members:
             try:
@@ -590,6 +598,7 @@ async def room_pass(pipe, room, audio, src, final, ctx=None):
             turn_s, len(words), time.perf_counter() - t0,
             "" if room.turn_src is None else " | src " + room.turn_src), flush=True)
         room.last_pass = ""
+        room.hearings = []
         room.translated_n = 0
         room.spoken_words = []
         room.agree = {}
@@ -812,7 +821,7 @@ async def handle_room(ws, pipe, key, lang, src, stream=False, priority=False, co
                 # speaker's first words must not be glued onto its tail.
                 room.buf = np.zeros(0, dtype=np.float32)
                 room.fixed_words, room.trimmed_audio = [], []
-                room.agree = {}
+                room.agree, room.hearings = {}, []
                 room.turn_gen += 1
                 room.quiet_ms = 0.0
                 room.speech_seen = False

@@ -418,6 +418,12 @@ def only_translation(text, source):
     return (text[:min(cuts)] if cuts else text).strip().strip("*_").strip()
 
 
+def unbracket(text, source):
+    """Without the square brackets an editor puts around a word of their own, when the source has none: a model that
+    learned from printed quotations writes them, and a listener's voice reads them."""
+    return text if "[" in source else text.replace("[", "").replace("]", "")
+
+
 def _rejoin_abbreviations(parts):
     out = []
     for p in parts:

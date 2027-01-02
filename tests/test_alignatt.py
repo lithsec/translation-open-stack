@@ -76,11 +76,74 @@ def test_a_piece_ends_at_a_sentence_end_and_not_inside_a_name():
         words = text.split()
         return " ".join(words[:t.piece([(w, [], 0) for w in words])])
     assert piece("la casa era muy vieja. Nosotros siempre") == "la casa era muy vieja."
-    assert piece("la casa era vieja. Nosotros siempre vivimos cerca") == "la casa era vieja. Nosotros siempre vivimos cerca"
+    assert piece("la casa era vieja. Nosotros siempre vivimos cerca") == "la casa era vieja."
     assert piece("ayer por la noche vino Ana", "Torres") == "ayer por la noche vino"
     assert piece("ayer por la noche vino Ana T.", "Torres") == "ayer por la noche vino"
     assert piece("ayer por la noche dijo: «", "vamos") == "ayer por la noche dijo:"
     assert piece("ayer por la noche vino Ana", "con") == "ayer por la noche vino Ana"
+
+
+def settled(*hearings):
+    """A word in brackets is one the recogniser is not sure of."""
+    return " ".join(alignatt.settled([([w.strip("()") for w in h.split()], [0.3 if "(" in w else 0.9 for w in h.split()])
+                                      for h in hearings]))
+
+
+def test_words_settle_when_two_hearings_agree():
+    assert settled("The boat") == ""
+    assert settled("The boat", "The boat leaves") == "The boat"
+    assert settled("the Boat,", "The boat leaves at") == "The boat"            # case and commas change nothing
+    assert settled("The boat leaves", "The boat leaves") == "The boat leaves"
+
+
+def test_a_word_heard_two_ways_waits_for_three():
+    once = ["The goat is", "The boat is sold", "The goat sold the"]
+    assert settled(*once[:2]) == "The"
+    assert settled(*once, "The goat sold the farm") == "The"                   # twice, but it was a boat before
+    assert settled(*once, *["The goat sold the farm"] * 2) == "The goat sold the farm"
+    assert settled("The goat", "The boat leaves", "The boat leaves") == "The boat leaves"      # the end of a hearing
+
+
+def test_a_word_that_comes_and_goes_holds_up_only_itself():
+    heard = ["Yes. We sold the boat", "We sold the boat in", "Yes. We sold the boat in May", "Yes. We sold the boat in May"]
+    assert settled(*heard[:3]) == settled(*heard) == ""
+    assert settled(*heard, heard[3]) == "Yes. We sold the boat in May"
+    assert settled(*heard[:2], *["We sold the boat in May"] * 2) == "We sold the boat in May"
+
+
+def test_a_word_the_recogniser_is_not_sure_of_waits_for_four():
+    assert settled("The (goat) is", "The goat is") == "The"
+    assert settled("The goat is", "The (goat) is") == "The"
+    assert settled("The (goat) is", "The goat is", "The goat is") == "The goat is"      # sure twice by now
+    assert settled(*["The (goat) is"] * 3) == "The" and settled(*["The (goat) is"] * 4) == "The goat is"
+
+
+def test_a_full_stop_that_comes_late_is_a_change():
+    assert settled("We had tea", "We had tea.", "We had tea. Bread") == "We had tea."     # the audio stopped there
+    list_ = "They brought us tea, bread and"
+    assert settled(list_, list_) == list_
+    late = "They brought us tea. Bread and butter"
+    for n in (1, 2):
+        assert settled(list_, list_, *[late] * n) == "They brought us"
+    assert settled(list_, list_, *[late] * 3) == late
+    assert settled("Meet Dr. Lee at", "Meet Dr. Lee at noon") == "Meet Dr. Lee at"
+
+
+def test_an_editors_brackets_are_not_spoken():
+    from engines.common import unbracket
+    assert unbracket("Vieron [barcos] viejos", "They saw old ones") == "Vieron barcos viejos"
+    assert unbracket("Vieron [barcos] viejos", "They saw old [boats]") == "Vieron [barcos] viejos"
+
+
+def test_in_fewer_words_while_the_lane_says_so():
+    t, asked = turn(TARGET), []
+    go_on = t.gemma.go_on
+    t.gemma.go_on = lambda head, *a, **k: asked.append(head) or go_on(head, *a, **k)
+    t.step(SOURCE[:6])
+    t.tight = True
+    t.finish(" ".join(SOURCE))
+    assert asked[0] == alignatt.instruction("English", "Spanish")
+    assert asked[1] == alignatt.TIGHT.format(b="Spanish") + asked[0] and "negation" in asked[1]
 
 
 def test_a_sentence_the_speaker_has_not_ended_is_not_ended():
@@ -211,3 +274,45 @@ def test_in_a_room_every_word_is_said_once_whenever_it_fails(srv, monkeypatch, f
     assert text(said, "es") == want and text(said, "ht") == want
     if fail_after is None:
         assert len(said["es"]) > len(said["ht"])         # sooner than whole sentences
+
+
+def test_a_room_speaks_only_settled_words(srv):
+    """Hearings as a recogniser gives them: a wrong word that two in a row have, and an earlier one had not."""
+    heard = ["They sold the boat at", "They sold the goat at", "They sold the goat at the", "They sold the goat at the old",
+             "They sold the boat at the old harbour", "They sold the boat at the old harbour today."]
+    log = []
+
+    class Ws:
+        async def send(self, data):
+            if isinstance(data, str) and '"delta"' in data:
+                log.append(json.loads(data)["delta"].strip())
+
+    class Pipe(Room):
+        def transcribe(self, audio, src, want_segments=False, confidence=None):
+            assert (confidence is None) == (len(heard) == 1)            # not needed when the turn is over
+            return heard.pop(0), []
+
+        def synthesise_futures(self, text, lang, edition=None, **kw):
+            return []
+
+    async def go():
+        import numpy as np
+        room = srv.Room()
+        room.stream, room.policy, room.members = True, "alignatt", {Ws(): "es"}
+        while heard:
+            await srv.room_pass(Pipe(), room, np.zeros(32000, dtype=np.float32), "en", len(heard) == 1)
+            await room.drain()
+        room.close_lanes()
+        return room
+    room = asyncio.run(go())
+    assert " ".join(log) == "THEY SOLD THE BOAT AT THE OLD HARBOUR TODAY."
+    assert room.hearings == []
+
+
+def test_how_sure_whisper_is_of_each_word():
+    from types import SimpleNamespace as N
+    from engines.whisper import word_confidence
+    parts = [N(word=" Ana", probability=0.9), N(word=" left", probability=0.8), N(word="-over", probability=0.4),
+             N(word=" tea.", probability=0.7)]
+    assert word_confidence(N(text=" Ana left-over tea.", words=parts)) == [0.9, 0.4, 0.7]
+    assert word_confidence(N(text=" Ana left over tea.", words=parts)) == [1.0] * 4      # they do not add up

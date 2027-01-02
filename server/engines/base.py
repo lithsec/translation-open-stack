@@ -165,6 +165,10 @@ class Recognizer(Engine):
         """Serve this source language? Default: every language whose asr names this engine."""
         return self.ctx.table.get(lang, {}).get("asr", "").split(":", 1)[0] == self.name
 
+    # True: transcribe() takes `confidence=`, a list that it fills with a probability for each word of the text
+    # (simultaneous mode's alignatt policy waits longer for a word that is doubtful).
+    word_confidence = False
+
     def arg_for(self, lang):
         """The <arg> of asr = "<name>:<arg>" for this language, or None."""
         asr = self.ctx.table.get(lang, {}).get("asr", "")

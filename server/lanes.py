@@ -17,7 +17,7 @@ import os
 import time
 from collections import deque
 
-from engines.common import ends_sentence, why
+from engines.common import ends_sentence, unbracket, why
 from pace import Pace
 from pipeline import MT_POOL
 from translation_context import TranslationMemory
@@ -164,9 +164,9 @@ class Lane:
                               self.pipe.agree_turn(p.src, lang, context, room.edition))
         turn = p.turn["turn"]
         if not p.final:
-            return turn.step(p.words) if turn else ""
-        out = turn.finish(p.text, whole) if turn else whole(p.text)     # None: Gemma stopped answering meanwhile
-        self.memory.after(p.src, p.text, {lang: " ".join(turn.spoken) if turn and turn.spoken else out})
+            return unbracket(turn.step(p.words), p.text) if turn else ""
+        out = unbracket(turn.finish(p.text, whole), p.text) if turn else whole(p.text)    # None: Gemma stopped answering
+        self.memory.after(p.src, p.text, {lang: unbracket(" ".join(turn.spoken), p.text) if turn and turn.spoken else out})
         return out
 
     async def _speak(self):

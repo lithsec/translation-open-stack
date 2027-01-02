@@ -20,6 +20,19 @@ from engines.common import is_nonspeech, content_units, ct2_device, SHORT_NOISE_
 SEG_STATS = bool(os.environ.get("LITHOS_SEG_STATS"))
 
 
+def word_confidence(segment):
+    """How sure the model was of each word of a segment's text: its least sure part's probability. 1.0 for all when the
+    parts do not add up to the words."""
+    out = []
+    for part in segment.words or []:
+        if out and not part.word.startswith(" "):
+            out[-1] = min(out[-1], part.probability)
+        else:
+            out.append(part.probability)
+    n = len(segment.text.split())
+    return out if len(out) == n else [1.0] * n
+
+
 @register
 class Whisper(Recognizer):
     name = "whisper"
@@ -84,7 +97,9 @@ class Whisper(Recognizer):
                                    vad_parameters=dict(min_silence_duration_ms=300), word_timestamps=True)
         return [(w.word, w.end) for sg in segs for w in (sg.words or [])]
 
-    def transcribe(self, pcm16k, lang="en", want_segments=False):
+    word_confidence = True
+
+    def transcribe(self, pcm16k, lang="en", want_segments=False, confidence=None):
         # condition_on_previous_text=False: with it on, one hallucinated
         # sign-off conditions the next utterance and the model keeps saying it.
         # no_speech_threshold drops segments the model itself rates as silence,
@@ -97,6 +112,8 @@ class Whisper(Recognizer):
                     no_speech_threshold=0.6, temperature=0,
                     vad_filter=True,
                     vad_parameters=dict(min_silence_duration_ms=300))
+        if confidence is not None:
+            opts["word_timestamps"] = True      # 10-24 ms a pass on an RTX PRO 6000; the text stays the same
         if lang == "en" or self.asr_multi is None:
             segs, _ = self.asr.transcribe(pcm16k, language="en", **opts)
         else:
@@ -132,5 +149,7 @@ class Whisper(Recognizer):
                       f"{len(sg.text.strip())} chars", flush=True)
                 continue
             kept.append((sg.text.strip(), float(getattr(sg, "end", 0.0))))
+            if confidence is not None:
+                confidence += word_confidence(sg)
         text = " ".join(t for t, _ in kept).strip()
         return (text, kept) if want_segments else text

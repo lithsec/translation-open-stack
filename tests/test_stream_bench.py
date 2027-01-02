@@ -28,6 +28,14 @@ def test_sooner_is_against_the_first_file():
     assert "+2.0 s" in out and "4.0     4.0  uno dos" in out
 
 
+def test_what_was_faster_and_tighter():
+    lang = {"texts": [[1, "uno", False], [3, "dos", True]], "clips": [[1, 4, 1.0], [3, 4, 1.1], [5, 2, 1.3]]}
+    m = stream_bench.measure(10, lang)
+    assert (m["sped"], round(m["speed"], 3), m["speed_max"], m["tight"]) == (0.6, 1.167, 1.3, 1)
+    out = stream_bench.compare([{"policy": "sentence", "seconds": 10, "langs": {"es": lang}}], text=True)
+    assert "60% faster, by 17% (most 30%)   1 tight" in out and "dos (tight)" in out
+
+
 def test_a_run_plays_into_one_room_at_the_speed_of_speech():
     websockets = pytest.importorskip("websockets")
     asked, heard = [], bytearray()
@@ -36,6 +44,7 @@ def test_a_run_plays_into_one_room_at_the_speed_of_speech():
         asked.append(ws.request.path)
         await ws.send(json.dumps({"type": "hello", "rate": 24000}))
         if len(asked) == 2:
+            await ws.send(json.dumps({"type": "pace", "speed": 1.2}))
             await ws.send(json.dumps({"type": "transcript", "delta": "un deux"}))
             await ws.send(b"\0\0" * 2400)
         async for m in ws:
@@ -44,9 +53,10 @@ def test_a_run_plays_into_one_room_at_the_speed_of_speech():
     async def go():
         async with websockets.serve(stack, "127.0.0.1", 0) as s:
             port = s.sockets[0].getsockname()[1]
-            return await stream_bench.play(f"ws://127.0.0.1:{port}", "", b"\1\0" * 12000, "alignatt", ["es", "fr"], "en", 0.3)
+            return await stream_bench.play(f"ws://127.0.0.1:{port}", "", b"\1\0" * 12000, "alignatt", ["es", "fr"], "en", 0.3,
+                                           {"catch_up": 1})
     run = asyncio.run(go())
     assert run["seconds"] == 0.5 and bytes(heard).startswith(b"\1\0" * 12000)
-    assert run["langs"]["fr"]["clips"][0][1] == 0.1 and run["langs"]["fr"]["texts"][0][1] == "un deux"
+    assert run["langs"]["fr"]["clips"][0][1:] == [0.1, 1.2] and run["langs"]["fr"]["texts"][0][1] == "un deux"
     assert run["langs"]["es"] == {"texts": [], "clips": []}
-    assert all("stream=1&policy=alignatt" in p for p in asked) and asked[0].split("room=")[1] == asked[1].split("room=")[1]
+    assert all("stream=1&policy=alignatt&catch_up=1" in p for p in asked) and asked[0].split("room=")[1] == asked[1].split("room=")[1]

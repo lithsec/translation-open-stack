@@ -7,6 +7,13 @@ decoder-only models: Fuxa and Macháček, 2026, https://arxiv.org/abs/2606.03967
 at least HOLD more behind them are spoken; the first that leans on the newest ones, and all after it, wait for the next
 pass. So a word is spoken as soon as what it depends on was said, and never because two guesses happened to agree.
 
+Words of the source count once they have settled (settled()). Whisper hears the turn again every 900 ms and changes its
+mind about the newest words: of those under 0.5 s old, 27% are another word at the end of the turn, 3% up to 1 s, and
+under 1% from then on (nine recordings of English, 7,700 words). Two hearings in a row, as the other policies ask, let
+2.0 wrong words in a thousand through in the recordings that the rule was not chosen on, and 14 in the two harder ones it
+was; the rule here 1.1 and 6.5, for 0.2 and 0.3 s more on average. Three in a row for every word cost 0.8 s. A wrong
+word that the last hearing of a turn has is spoken by every policy.
+
 The heads are found for each pair by tools/gemma_heads.py and listed in server/alignatt_heads.json; a pair that is not
 there waits for the end of a sentence, as with the policy "sentence". So does the rest of a turn in which anything
 here fails. vLLM must run with services/gemma-attention (scripts/start-llmmt.sh starts it so for this policy).
@@ -16,6 +23,7 @@ import os
 import re
 import socket
 import urllib.request
+from difflib import SequenceMatcher
 
 from engines.common import ends_sentence, only_translation, why
 
@@ -23,6 +31,12 @@ HEADS_FILE = os.environ.get("LITHOS_ALIGNATT_HEADS") or os.path.join(os.path.dir
                                                                      "alignatt_heads.json")
 # How many committed source words must follow the last one a spoken word may have read.
 HOLD = int(os.environ.get("LITHOS_ALIGNATT_HOLD") or 1)
+# How many hearings in a row must have a source word; one that an earlier hearing heard otherwise; and one of which the
+# recogniser was less sure than this (settled()).
+AGREE = int(os.environ.get("LITHOS_ALIGNATT_AGREE") or 2)
+AGREE_DISPUTED = int(os.environ.get("LITHOS_ALIGNATT_AGREE_DISPUTED") or 3)
+AGREE_UNSURE = int(os.environ.get("LITHOS_ALIGNATT_AGREE_UNSURE") or 4)
+SURE = float(os.environ.get("LITHOS_ALIGNATT_SURE") or 0.5)
 # A piece is a voice clip of its own: this many words at least, unless it ends a sentence...
 MIN_WORDS = int(os.environ.get("LITHOS_ALIGNATT_MIN_WORDS") or 4)
 # ...and it does not end on a word that leans on the next one.
@@ -45,6 +59,47 @@ LONGEST_PER_WORD, LONGEST_SPARE = 2, 8
 PROMPT = ("<bos><|turn>user\n", "<turn|>\n<|turn>model\n<|channel>thought\n<channel|>")     # Gemma 4's, not thinking
 WORD = re.compile(r"\w")
 INITIAL = re.compile(r"[A-Z]\.")
+
+
+# In front of it while the voice is behind and the room wants fewer words (a lane sets AlignTurn.tight).
+TIGHT = ("The {b} is read aloud to people who listen live, and the voice is behind the speaker. Of all the ways to say the "
+         "same in good spoken {b}, take the one that is quickest to say: short words, short constructions, nothing twice. "
+         "Shorten how it is said, never what is said: every statement, name, number, negation, reason, condition and "
+         "question stays, and so do words of degree, time and feeling (\"especially\", \"often\", \"gladly\"). Where nothing "
+         "can be shortened, translate as usual.\n\n")
+
+
+def settled(hearings):
+    """The words, from the turn's first, that the recogniser will hardly change now. `hearings`: the turn as each pass
+    heard it, [(words, how sure of each)], the newest last. A word counts once AGREE hearings in a row have it:
+    AGREE_DISPUTED when an earlier hearing had another word, or none, between the same neighbours (but for a word at
+    that hearing's end, which is often half heard), AGREE_UNSURE when the recogniser was not SURE of it.
+
+    A full stop is part of a word that others follow, so one that comes late is a change; behind the last word it says
+    only where the audio stopped (rooms.sentence_end)."""
+    newest, sure = hearings[-1]
+    letters = [_letters(w) for w in newest]
+    runs, going, disputed = [0] * len(newest), [True] * len(newest), [False] * len(newest)
+    doubtful = [q < SURE for q in sure]
+    for age, (words, confidence) in enumerate(reversed(hearings)):
+        for op, a, b, c, d in SequenceMatcher(None, letters, [_letters(w) for w in words], autojunk=False).get_opcodes():
+            for i in range(a, b):
+                j = c + i - a
+                if op == "equal" and (i + 1 == len(newest) or j + 1 == len(words)
+                                      or ends_sentence(newest[i]) == ends_sentence(words[j])):
+                    runs[i] += going[i]
+                    doubtful[i] |= age < AGREE and confidence[j] < SURE
+                else:
+                    going[i] = False
+                    disputed[i] |= op == "equal" or d < len(words) or d - c > 1
+    for i, run in enumerate(runs):
+        if run < max(AGREE, AGREE_DISPUTED if disputed[i] else 0, AGREE_UNSURE if doubtful[i] else 0):
+            return newest[:i]
+    return newest
+
+
+def _letters(word):
+    return "".join(c for c in word.casefold() if c.isalnum()) or word
 
 
 def instruction(a, b):
@@ -190,13 +245,18 @@ class AlignTurn:
 
     def __init__(self, gemma, whole, a, b, lang, head=""):
         self.gemma, self.whole, self.a, self.b, self.lang = gemma, whole, a, b, lang
-        self.head = head + instruction(a, b)
+        self.before = head
+        self.tight = False      # in fewer words from here
         self.spoken = []        # target words already spoken
         self.ids = []           # and their tokens: the model goes on from these, whatever it would write now
         self.asked_n = 0        # committed source words at the last call
         self.covered = []       # the source words, from the first to the last one a spoken word read
         self.following = ""     # the word after those that may be spoken now
         self.failed = False     # from here to the end of the turn: whole sentences
+
+    @property
+    def head(self):
+        return self.before + (TIGHT.format(b=self.b) if self.tight else "") + instruction(self.a, self.b)
 
     def step(self, committed):
         """Committed source words so far -> the target text to speak now ("" for nothing)."""
@@ -251,17 +311,16 @@ class AlignTurn:
         return allowed
 
     def piece(self, words):
-        """How many of these words to speak now: to the last sentence end, if fewer than MIN_WORDS follow it; not inside
-        a name (two capitals, or an initial), nor after an opening quote."""
+        """How many of these words to speak now: to the last sentence end, if there is one (the start of the next
+        sentence would wait for this clip anyway); not inside a name (two capitals, or an initial), nor after an
+        opening quote."""
         n, leaning = len(words), LEANING.get(self.lang, ())
         texts = [w for w, _, _ in words] + [self.following]
         while n and (texts[n - 1].lower() in leaning or not WORD.search(texts[n - 1]) or INITIAL.fullmatch(texts[n - 1])
                      or (texts[n - 1][:1].isupper() and texts[n][:1].isupper() and texts[n - 1][-1].isalpha())):
             n -= 1
         end = next((i for i in range(n, 0, -1) if ends_sentence(texts[i - 1]) and not INITIAL.fullmatch(texts[i - 1])), 0)
-        if end and n - end < MIN_WORDS:
-            return end
-        return n if n >= MIN_WORDS else 0
+        return end or (n if n >= MIN_WORDS else 0)
 
     def finish(self, sentence, whole=None):
         """The turn is over: the rest of the translation, whatever it reads."""
