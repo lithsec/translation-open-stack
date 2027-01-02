@@ -18,7 +18,7 @@ websockets = pytest.importorskip("websockets")
 support.stack_server()
 import first_pass  # noqa: E402
 import rooms  # noqa: E402
-from first_pass import FirstPass, closed  # noqa: E402
+from first_pass import FirstPass, closed, full_stops  # noqa: E402
 
 BLOCK = 1536                    # 96 ms, as AudioIn gives them
 
@@ -41,6 +41,59 @@ def test_the_newest_word_waits_until_it_is_closed():
     assert closed(words, 1.5) == ["nineteen", "years"]
     assert closed(words, 1.8) == ["nineteen", "years", "later."]
     assert closed([], 1.0) == []
+
+
+def test_full_stops_only_between_words_that_both_heard_alike():
+    def put(words, whisper):
+        ws = words.split()
+        return " ".join(closed([(w, 0, 0) for w in ws], 9, full_stops(ws, whisper.split())))
+    assert put("we sold it then we left", "We sold it. Then we left.") == "we sold it. then we left"     # not the last
+    assert put("is it sold, then we left", "Is it sold? Then we") == "is it sold? then we left"
+    assert put("we told it then we left", "We sold it. Then we") == "we told it. then we left"
+    assert put("we sold her then we left", "We sold it. Then we left") == "we sold her then we left"
+    assert put("we sold it when we left", "We sold it. Then we left") == "we sold it when we left"
+    assert put("we met dr lee and left", "We met Dr. Lee and left") == "we met dr lee and left"
+    assert put("we sold it then we left", "We sold it... then we left") == "we sold it then we left"
+    assert put("we sold it! then we", "We sold it. Then we") == "we sold it! then we"
+    assert put("", "We sold it. Then") == "" == put("", "")
+
+
+def test_full_stops_are_off_unless_asked_for(monkeypatch):
+    monkeypatch.delenv("NEMOTRON_STOPS_S", raising=False)
+    assert first_pass.stops_s() == 0
+    monkeypatch.setenv("NEMOTRON_STOPS_S", "2.7")
+    assert first_pass.stops_s() == 2.7
+
+
+def test_whisper_adds_full_stops_and_no_words(fake, capfd):
+    f, _, given = fake
+    hears = ["We sold the boat. Then we"]
+
+    async def go():
+        f.loop = asyncio.get_running_loop()
+        f.begin(np.zeros(16000))
+        assert not f.due()                              # off
+        f.every = 2.7
+        assert not f.due()
+        f.block(np.zeros(32000), True)
+        assert f.due()
+        f._words(1, 3, 0, [[w, .1, .2] for w in "we sold a boat then we".split()])
+        await f.listen(lambda audio: hears[0].split(), np.zeros(48000))
+        assert given[-1] == "we sold a boat. then we".split() and not f.due()
+        n = len(given)
+        await f.listen(lambda audio: 1 / 0, np.zeros(48000))            # Whisper fails: the words go on
+        f._words(1, 3.2, 6, [["left", 2, 2.5]])
+        assert given[-1] == "we sold a boat. then we left".split() and len(given) == n + 1
+
+        def late(audio):
+            f.loop.call_soon_threadsafe(f.end)
+            time.sleep(.1)
+            return hears[0].split()
+        await f.listen(late, np.zeros(48000))                           # the turn ended meanwhile
+        assert len(given) == n + 1 and f.stops == {}
+    asyncio.run(go())
+    out = capfd.readouterr().out
+    assert "for full stops in" in out and ": 1 new" in out and "boat" not in out
 
 
 class FakeStream:
@@ -123,6 +176,7 @@ def test_a_service_that_falls_behind_or_falls_silent_is_left(fake):
 # ---------------------------------------------------------------- a room, with a service that can die
 
 SAID = [f"w{i}" for i in range(24)]         # a word each 0.4 s
+SAID_BY_WHISPER = SAID
 
 
 class Service:
@@ -234,13 +288,13 @@ def room_run(monkeypatch, service, whisper_says=None, seconds=12):
         feed=lambda m: [np.frombuffer(m, dtype="<i2").astype(np.float32) / 32768]))
 
     def transcribe(audio, src, want_segments=False, confidence=None):
-        words = SAID[:round(float((np.abs(audio) > .01).sum()) / 16000 / .4)]
-        passes.append((confidence is None, len(words)))
+        words = SAID_BY_WHISPER[:round(float((np.abs(audio) > .01).sum()) / 16000 / .4)]
+        passes.append((want_segments and confidence is None, len(words)))
         if confidence is not None:
             confidence += [1.0] * len(words)
         elif whisper_says is not None:
             words = whisper_says
-        return " ".join(words), []
+        return (" ".join(words), []) if want_segments else " ".join(words)
 
     async def speak(pipe, room, lg, w, tr, end=" ", pace=None, piece=False):
         if tr:
@@ -282,6 +336,26 @@ def test_whisper_goes_on_when_the_service_fails_inside_a_turn(monkeypatch, how, 
     assert len(interim) >= 2 and interim[0] >= 9        # from where the turn was, not from its start again
     out = capfd.readouterr().out
     assert "nemotron stopped" in out and not any(w in out for w in SAID)
+
+
+def test_a_room_puts_whispers_full_stops_on_the_words(monkeypatch):
+    """Passes for full stops: a few in a turn, beside the words, which all come from the service. The turn's end is
+    Whisper's as before."""
+    monkeypatch.setenv("NEMOTRON_STOPS_S", "2.7")
+    monkeypatch.setattr(sys.modules[__name__], "SAID_BY_WHISPER", [w + "." if w == "w5" else w for w in SAID])
+    steps = []
+    step = Turns.step
+    monkeypatch.setattr(Turns, "step", lambda self, words: steps.append(words) or step(self, words))
+    spoken, passes = room_run(monkeypatch, Service())
+    assert [w.strip(".") for w in " ".join(spoken).split()] == SAID
+    assert 2 <= len(passes) - 1 <= 4 and steps[-1][5] == "w5." and steps[-1][:5] == SAID[:5]
+
+
+@pytest.mark.parametrize("how", ["die", "stall"])
+def test_the_fallback_is_the_same_with_passes_for_full_stops(monkeypatch, how):
+    monkeypatch.setenv("NEMOTRON_STOPS_S", "1.5")
+    spoken, _ = room_run(monkeypatch, Service(breaks=4.0, how=how))
+    assert " ".join(spoken).split() == SAID
 
 
 def test_no_service_at_all_changes_nothing(monkeypatch):

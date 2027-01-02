@@ -725,7 +725,7 @@ async def handle_room(ws, pipe, key, lang, src, stream=False, priority=False, co
         if url:
             room.first = first_pass.FirstPass(
                 url, os.environ.get("LIVE_STT_TOKEN", "").strip(), asyncio.get_running_loop(),
-                lambda words: room.queue.put_nowait(("words", words)), room_id)
+                lambda words: room.queue.put_nowait(("words", words)), room_id, every=first_pass.stops_s())
         if os.environ.get("LITHOS_ROOM_HEARTBEAT") == "1":
             room.heartbeat = asyncio.create_task(room_heartbeat(room, room_id))
     mode = ("simultaneous, " + room.policy + (", nemotron hears first" if room.first else "")) if room.stream else "utterance"
@@ -777,6 +777,9 @@ async def handle_room(ws, pipe, key, lang, src, stream=False, priority=False, co
                         room.first.block(room.buf[-len(pcm16):], prob > 0.5)
                     else:
                         room.first.begin(room.buf)
+                    if prob > 0.5 and room.first.due():     # beside the worker: the words do not wait for it
+                        room.first.listening = asyncio.create_task(room.first.listen(
+                            lambda audio: pipe.transcribe(audio, src).split(), room.buf.copy()))
                 if room.stream and room.speech_seen:
                     room.since_asr_ms += chunk_ms
                     # Coalesce: never stack passes behind a slow one, or the

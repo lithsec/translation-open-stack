@@ -338,7 +338,9 @@ class AlignTurn:
         self.spoken = []        # target words already spoken
         self.ids = []           # and their tokens: the model goes on from these, whatever it would write now
         self.asked_n = 0        # committed source words at the last call
+        self.asked_ends = 0     # and the sentence ends in them
         self.covered = []       # the source words, from the first to the last one a spoken word read
+        self.ended = []         # and whether each ended a sentence then
         self.following = ""     # the word after those that may be spoken now
         self.failed = False     # from here to the end of the turn: whole sentences
 
@@ -350,9 +352,12 @@ class AlignTurn:
         """Committed source words so far -> the target text to speak now ("" for nothing)."""
         if self.failed:
             return self.sentences(committed)
-        if len(committed) <= self.asked_n or len(committed) < len(self.covered) + HOLD + 1 or len(committed) <= MIN_WORDS:
+        ends = sum(map(ends_sentence, committed))           # one can come after its word (first_pass.full_stops)
+        if len(committed) <= self.asked_n and ends <= self.asked_ends:
             return ""
-        self.asked_n = len(committed)
+        if len(committed) < len(self.covered) + HOLD + 1 or len(committed) <= MIN_WORDS:
+            return ""
+        self.asked_n, self.asked_ends = len(committed), ends
         source = clean(committed)
         try:
             out, ended = self.gemma.go_on(self.head, source, self.ids, DRAFT_TOKENS)
@@ -368,6 +373,7 @@ class AlignTurn:
             self.spoken += [w for w, _, _ in words]
             self.ids += [i for _, ids, _ in words for i in ids]
             self.covered = committed[:max([len(self.covered)] + [reads + 1 for _, _, reads in words])]
+            self.ended += map(ends_sentence, self.covered[len(self.ended):])
         return " ".join(w for w, _, _ in words)
 
     def supported(self, out, ended, committed):
@@ -386,6 +392,8 @@ class AlignTurn:
         # Sentences may end in the translation only as often as they did in the source: the model closes an
         # unfinished one too, with a full stop that would be heard.
         ends = sum(ends_sentence(w) for w in committed[:-1]) - sum(ends_sentence(w) for w in self.spoken)
+        # Not one that came when what follows it had been spoken of already: its place has passed.
+        ends -= sum(ends_sentence(w) and not then for w, then in zip(committed, self.ended[:-1]))
         allowed, last, closed = [], len(committed) - HOLD, closes(committed, self.src)
         for word, ids, reads in words:
             if reads is None or reads >= last or closed[reads] >= len(committed):
