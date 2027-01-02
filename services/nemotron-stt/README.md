@@ -43,7 +43,8 @@ On a Mac, in the audio's own time, not the machine's. English, turns as a room c
 
 The room waits up to 0.3 s more for the newest word, which may still get letters or a full stop. In four minutes
 without speech this service wrote nothing. It finds 28% of the full stops in the talks (Whisper 94%); the end of the
-turn stands in for most of the others. With a stream begun afresh at every turn the word error rate of the talks was
+turn stands in for most of the others. Taking the rest from Whisper's passes inside the turn was tried and left out: of
+90 full stops it put between words that both had heard alike, 67 were where the speaker's text has a sentence end. With a stream begun afresh at every turn the word error rate of the talks was
 5.6%. The times leave out the GPU's own time for a step.
 
 It was not yet run on a GPU: how many rooms one card hears at once is not known.

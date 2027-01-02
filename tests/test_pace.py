@@ -42,6 +42,17 @@ def test_speed_goes_up_and_down_in_steps():
     assert p.speeds(["a" * 10] * 4) == [1.2, 1.1, 1.0, 1.0]
 
 
+def test_early_starts_sooner_and_stays_slower():
+    clock = Clock()
+    p = pace.Pace(clock=clock, early=True)
+    p.said(0.9)
+    assert p.speeds(["a"]) == [1.0]
+    p.said(0.2)
+    assert p.speeds(["a"]) == [1.1]
+    p.said(20)
+    assert p.speeds(["a" * 10] * 4) == [1.1, 1.2, 1.2, 1.2]
+
+
 def test_clips_made_at_once_wait_for_each_other():
     p, _ = paced()
     assert p.speeds(["a" * 50] * 3) == [1.0, 1.1, 1.2]             # 3.5 s each: the third waits for nearly 7
@@ -168,10 +179,21 @@ def test_a_room_catches_up(srv):
     assert [x["speed"] for x in log if isinstance(x, dict)] == [1.1, 1.2, 1.3]       # told when it changes
 
 
-@pytest.mark.parametrize("query, want", [({}, False), ({"catch_up": ["1"]}, True), ({"catch_up": ["0"]}, False)])
+def test_a_room_catches_up_early(srv):
+    pipe = Pipe()
+    spoken(srv, pipe, PIECES, catch_up="early")
+    assert pipe.speeds == [1.0, 1.1, 1.2, 1.2, 1.2]
+
+
+@pytest.mark.parametrize("value, want", [("0", False), ("", False), ("false", False), ("1", True), ("early", "early")])
+def test_what_the_switch_means(value, want):
+    assert pace.switch(value) == want
+
+
+@pytest.mark.parametrize("query, want", [({}, False), ({"catch_up": ["early"]}, "early"), ({"catch_up": ["1"]}, True), ({"catch_up": ["0"]}, False)])
 def test_switch(srv, query, want):
     import handlers
 
     class Served:
         langs, srcs = ["es"], ["en"]
-    assert handlers.parse_request({"lang": ["es"], **query}, Served())["catch_up"] is want
+    assert handlers.parse_request({"lang": ["es"], **query}, Served())["catch_up"] == want

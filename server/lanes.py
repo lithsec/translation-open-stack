@@ -75,7 +75,7 @@ class Lane:
         self.pipe, self.room, self.lang = pipe, room, lang
         # This language's own: what it translated and how, whatever the others dropped.
         self.memory = TranslationMemory(room.context.enabled, setting=room.context.setting)
-        self.pace = Pace() if room.catch_up else None
+        self.pace = Pace(early=room.catch_up == "early") if room.catch_up else None
         self.waiting = deque()
         self.unfinished = 0
         self._wake = asyncio.Event()

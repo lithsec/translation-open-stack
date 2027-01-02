@@ -173,7 +173,7 @@ def main():
     r.add_argument("--policy", action="append", required=True)
     r.add_argument("--name", help="of the file written, when it is not the policy")
     r.add_argument("--langs", default="es,fr")
-    r.add_argument("--catch-up", action="store_true")
+    r.add_argument("--catch-up", nargs="?", const="1", default="0", choices=["0", "1", "early"])
     r.add_argument("--tighten", action="store_true")
     r.add_argument("--src", default="en")
     r.add_argument("--after", type=float, default=15, help="seconds without news that end a run")
@@ -192,7 +192,7 @@ def main():
     pathlib.Path(a.out).mkdir(parents=True, exist_ok=True)
     for policy in a.policy:
         run = asyncio.run(play(a.url.rstrip("/"), os.environ.get("STACK_TOKEN", ""), audio, policy, a.langs.split(","),
-                               a.src, a.after, {"catch_up": int(a.catch_up), "tighten": int(a.tighten)}))
+                               a.src, a.after, {"catch_up": a.catch_up, "tighten": int(a.tighten)}))
         f = pathlib.Path(a.out) / f"{a.name or policy}.json"
         f.write_text(json.dumps(run, ensure_ascii=False))
         print(f"wrote {f}")

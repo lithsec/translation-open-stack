@@ -158,7 +158,7 @@ package, and then every Hugging Face download fails.
 | `GEMMA_ATTENTION_SOCKET` | `/tmp/gemma-attention/socket` | The local socket over which vLLM hands those answers to the server: numbers only, from memory, forgotten once read or after a minute. No file is written. |
 | `LITHOS_STREAM_REST` | `clause` | In an `agree` room, what the directions that cannot agree do, and all of them while Gemma does not answer: `clause`, or `sentence` = wait for the end of a sentence or of the turn. Each language waits alone. |
 | `LITHOS_CONTEXT` | `0` | `1` = clients that do not send `?context=` get the previous pieces as context; `?context=0` still turns it off. |
-| `LITHOS_CATCH_UP` | `0` | `1` = in simultaneous rooms that do not send `?catch_up=`, a language's voice that is behind speaks faster at the same pitch: 10% from 2.5 s behind, 20% from 5 s, 30% from 8 s, in steps of 10% a clip (`server/pace.py`). |
+| `LITHOS_CATCH_UP` | `0` | `1` = in simultaneous rooms that do not send `?catch_up=`, a language's voice that is behind speaks faster at the same pitch: 10% from 2.5 s behind, 20% from 5 s, 30% from 8 s, in steps of 10% a clip (`server/pace.py`). `early` = 10% from 1 s behind, 20% from 2 s, and no more: meant for `alignatt`, whose pieces are short. |
 | `LITHOS_AGREE_MAX_PENDING` | `10` | Agree: past this many untranslated words, the latest translation is spoken whole. |
 | `LLMMT_LATIN_RETRY_S` | `3` | A Khmer or Lao translation by a chat server (Gemma) with Latin letters its source does not have is asked for once more, for this many seconds at most; `0` = never. |
 | `LITHOS_AGREE_MAX_CALLS` | `8` | Agree: translation calls per turn before it waits for the end. |
