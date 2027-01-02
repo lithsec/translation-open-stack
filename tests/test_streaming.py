@@ -46,6 +46,33 @@ CASES = [
     ("Honestly my dear friends I know",
      "Honestly my dear friends I know that if you will follow",
      "that if you will follow"),
+
+    # the last words spoken come again later in the turn: what lies between is not skipped
+    ("to open the gate.",
+     "to open the gate. And when the bell rings for us to open the gate,",
+     "And when the bell rings for us to open the gate,"),
+
+    ("The tide was low. We walked out.",
+     "The tide was low. We walked out. Then the fog came and we walked out.",
+     "Then the fog came and we walked out."),
+
+    # three copies, with the first spoken, then with the first two
+    ("Row the boat.",
+     "Row the boat. When the wind turns, row the boat. When it drops, row the boat.",
+     "When the wind turns, row the boat. When it drops, row the boat."),
+
+    ("Row the boat. When the wind turns, row the boat.",
+     "Row the boat. When the wind turns, row the boat. When it drops, row the boat.",
+     "When it drops, row the boat."),
+
+    # the words before the first copy are heard again as fewer, then as more
+    ("And so now they all came to open the gate.",
+     "So they came to open the gate. And when the bell rings we come to open the gate,",
+     "And when the bell rings we come to open the gate,"),
+
+    ("They came to open the gate.",
+     "And so now they all came to open the gate. And when the bell rings we come to open the gate,",
+     "And when the bell rings we come to open the gate,"),
 ]
 
 
