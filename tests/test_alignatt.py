@@ -41,7 +41,7 @@ def turn(target, **kw):
     def whole(s):
         said.append(s)
         return f"<{s}>"
-    t = alignatt.AlignTurn(Gemma(target), whole, "English", "Spanish", "es", **kw)
+    t = alignatt.AlignTurn(Gemma(target), whole, "English", "Spanish", "en", "es", **kw)
     t.whole_said = said
     return t
 
@@ -260,10 +260,30 @@ class Room:
         return out[:limit], len(out) <= limit
 
     def align_turn(self, src, lang, context=None, edition=None, whole=None):
-        return alignatt.AlignTurn(self, whole, "English", "Spanish", lang) if lang == "es" else None
+        return alignatt.AlignTurn(self, whole, "English", "Spanish", src, lang) if lang == "es" else None
 
     def translate_batch(self, text, langs, src=None, context=None, edition=None, **kw):
         return [text.upper()]
+
+
+@pytest.mark.parametrize("words, waits_for", [
+    ("who came 19 years", [0, 1, 4, 4]),                            # "later" or "ago" is not there yet
+    ("who came 19 years later", [0, 1, 4, 4, 4]),
+    ("who came nineteen years, and", [0, 1, 3, 3, 5]),              # punctuation: nothing follows
+    ("not everyone who saw", [1, 1, 2, 3]),
+    ("near the end of the", [0, 2, 2, 5, 5]),
+    ("she never", [0, 2]),
+])
+def test_a_source_word_can_wait_for_the_one_that_says_what_it_means(words, waits_for):
+    assert alignatt.closes(words.split(), "en") == waits_for
+
+
+def test_a_number_of_years_is_not_spoken_before_the_word_behind_it():
+    source = "She has joined our choir 19 years later quite gladly.".split()
+    target = [("Se", 2), ("unió", 2), ("al", 4), ("coro", 4), ("19", 5), ("años", 6), ("después,", 7), ("bastante", 8), ("contenta.", 9)]
+    t = turn(target)
+    assert "19" not in t.step(source[:7])                           # "19 years"
+    assert t.step(source) == "19 años después, bastante"
 
 
 @pytest.mark.parametrize("fail_after", [None, 0, 1, 2, 3, 5])

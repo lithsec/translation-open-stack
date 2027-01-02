@@ -476,7 +476,8 @@ class Pipeline:
             return None
         pack, names = (context or {}).get("setting"), llmmt.NAMES
         return alignatt.AlignTurn(alignatt.Gemma(server[1], server[2], heads, pack["salt"] if pack else None), whole,
-                                  names.get(src, src), names.get(lang, lang), lang, llmmt.context_head(context, src, lang))
+                                  names.get(src, src), names.get(lang, lang), src, lang,
+                                  llmmt.context_head(context, src, lang))
 
     def synthesise_futures(self, text, lang, edition=None, speeds=None):
         """This utterance's audio, one future per sentence, in order (engines/manager.py),

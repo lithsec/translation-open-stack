@@ -50,6 +50,33 @@ LEANING = {lang: frozenset(words.split()) for lang, words in {
           "ne se très plus a ont ai avons avez est sont était étaient être tel telle tous toutes chaque bon bonne je tu il "
           "elle on nous vous ils elles y",
 }.items()}
+# A source word can wait for the one that says what it means (closes()), by source language:
+# what leans on the next word...
+OPENING = {lang: frozenset(words.split()) for lang, words in {
+    "en": "a an the this that these those my your his her its our their no not never nor neither hardly scarcely only without "
+          "of to in on at by for from with into onto upon about over under between among through during against until "
+          "toward towards and or but if than as is are was were be been being am has have had do does did will would can "
+          "could may might must shall should isn't aren't wasn't weren't don't doesn't didn't won't wouldn't can't cannot "
+          "couldn't shouldn't haven't hasn't hadn't every each any some all both more most less very so too",
+}.items()} | LEANING
+# ...and, behind a number, a stretch of time: "19 years" goes on with "later", "ago" or "old", or with none of them.
+TIME = {lang: frozenset(words.split()) for lang, words in {
+    "en": "second seconds minute minutes hour hours day days night nights week weeks month months year years decade decades "
+          "century centuries generation generations",
+    "es": "segundo segundos minuto minutos hora horas día días noche noches semana semanas mes meses año años década décadas "
+          "siglo siglos",
+    "fr": "seconde secondes minute minutes heure heures jour jours nuit nuits semaine semaines mois an ans année années "
+          "décennie décennies siècle siècles",
+}.items()}
+NUMBERS = {lang: frozenset(words.split()) for lang, words in {
+    "en": "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen "
+          "eighteen nineteen twenty thirty forty fifty sixty seventy eighty ninety hundred thousand million billion few "
+          "several many couple half dozen",
+    "es": "un una dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince veinte treinta cuarenta "
+          "cincuenta sesenta setenta ochenta noventa cien ciento mil millón millones pocos pocas varios varias muchos muchas",
+    "fr": "un une deux trois quatre cinq six sept huit neuf dix onze douze treize quatorze quinze seize vingt trente "
+          "quarante cinquante soixante cent cents mille million millions quelques plusieurs",
+}.items()}
 DRAFT_TOKENS = 32           # a step: about 20 words ahead
 ANSWER_WAIT_S = 0.5         # for the attention, once the words are there
 TIMEOUT_S = 15
@@ -96,6 +123,26 @@ def settled(hearings):
         if run < max(AGREE, AGREE_DISPUTED if disputed[i] else 0, AGREE_UNSURE if doubtful[i] else 0):
             return newest[:i]
     return newest
+
+
+def closes(words, src):
+    """For each word of `src`, the place of the last word that it must not be translated without: itself, or for one
+    that leans on the next ("not", "of the", "19") the first that does not, and behind a number and a stretch of time
+    the word that follows. A word that ends in punctuation waits for nothing. len(words): that one is not there yet."""
+    opening, numbers, time = OPENING.get(src, ()), NUMBERS.get(src, ()), TIME.get(src, ())
+    bare = [w.strip("\"'“”‘’«»()¿¡").replace("’", "'").lower() for w in words]
+    number = [w in numbers or w[:1].isdigit() for w in bare]
+    out = [len(words)] * len(words)
+    for i in range(len(words) - 1, -1, -1):
+        if bare[i][-1:] in ".,;:?!…":
+            out[i] = i
+        elif i and bare[i] in time and number[i - 1]:
+            out[i] = i + 1
+        elif number[i] or bare[i] in opening:
+            out[i] = out[i + 1] if i + 1 < len(words) else len(words)
+        else:
+            out[i] = i
+    return out
 
 
 def _letters(word):
@@ -241,10 +288,10 @@ def clean(words):
 
 class AlignTurn:
     """One target language's state for one turn. `gemma`: a Gemma; `whole(text)` translates as utterance mode does,
-    with every guard it has; `a`, `b` the languages' names; `head` what goes before the instruction."""
+    with every guard it has; `a`, `b` the languages' names, `src`, `lang` their codes; `head` what goes before the instruction."""
 
-    def __init__(self, gemma, whole, a, b, lang, head=""):
-        self.gemma, self.whole, self.a, self.b, self.lang = gemma, whole, a, b, lang
+    def __init__(self, gemma, whole, a, b, src, lang, head=""):
+        self.gemma, self.whole, self.a, self.b, self.src, self.lang = gemma, whole, a, b, src, lang
         self.before = head
         self.tight = False      # in fewer words from here
         self.spoken = []        # target words already spoken
@@ -298,9 +345,9 @@ class AlignTurn:
         # Sentences may end in the translation only as often as they did in the source: the model closes an
         # unfinished one too, with a full stop that would be heard.
         ends = sum(ends_sentence(w) for w in committed[:-1]) - sum(ends_sentence(w) for w in self.spoken)
-        allowed, last = [], len(committed) - HOLD
+        allowed, last, closed = [], len(committed) - HOLD, closes(committed, self.src)
         for word, ids, reads in words:
-            if reads is None or reads >= last:
+            if reads is None or reads >= last or closed[reads] >= len(committed):
                 break
             if ends_sentence(word):
                 if ends <= 0:
