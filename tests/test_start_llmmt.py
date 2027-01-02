@@ -152,7 +152,7 @@ def test_hymt_is_left_out_only_for_gemma_at_8_bits(tmp_path):
 
 def test_attention_is_asked_of_gemma_only_for_alignatt_at_8_bits_with_heads(tmp_path):
     heads = tmp_path / "heads.json"
-    heads.write_text('{"pairs": {"en-es": {"heads": "33.17,31.5"}, "en-fr": {"heads": "31.5,9.2"}}}')
+    heads.write_text('{"pairs": {"en-es": {"heads": "33.17,31.5"}, "en-fr": {"heads": "31.5,9.2"}, "en-de": {"heads": "40.1", "pass": false}}}')
     told = "Gemma answers what its heads 9.2,31.5,33.17 read"
     on = {"LITHOS_ALIGNATT_HEADS": str(heads), "GEMMA_QUANT": "fp8", "LITHOS_STREAM_POLICY": "alignatt"}
     assert told in plan("95", **on) and told in plan("95", **{**on, "LITHOS_STREAM_POLICY": "agree", "GEMMA_ATTENTION": "1"})

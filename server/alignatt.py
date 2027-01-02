@@ -41,6 +41,11 @@ SURE = float(os.environ.get("LITHOS_ALIGNATT_SURE") or 0.5)
 MIN_WORDS = int(os.environ.get("LITHOS_ALIGNATT_MIN_WORDS") or 4)
 # ...and it does not end on a word that leans on the next one.
 LEANING = {lang: frozenset(words.split()) for lang, words in {
+    "en": "a an the this that these those my your his her its our their no not never nor neither hardly scarcely only without "
+          "of to in on at by for from with into onto upon about over under between among through during against until "
+          "toward towards and or but if than as is are was were be been being am has have had do does did will would can "
+          "could may might must shall should isn't aren't wasn't weren't don't doesn't didn't won't wouldn't can't cannot "
+          "couldn't shouldn't haven't hasn't hadn't every each any some all both more most less very so too",
     "es": "el la los las lo un una unos unas al del a ante bajo con contra de desde en entre hacia hasta para por "
           "según sin sobre y e o u ni que si pero porque cuando como mi tu su mis tus sus se no muy más nunca ha han he "
           "hemos había es son era eran está están fue ser este esta estos estas ese esa tal tan buen gran cada yo él ella "
@@ -49,34 +54,67 @@ LEANING = {lang: frozenset(words.split()) for lang, words in {
           "que qui si car donc quand comme mon ma mes ton ta tes son sa ses notre votre leur leurs ce cet cette ces "
           "ne se très plus a ont ai avons avez est sont était étaient être tel telle tous toutes chaque bon bonne je tu il "
           "elle on nous vous ils elles y",
+    "pt": "o a os as um uma uns umas ao à aos às do da dos das no na nos nas pelo pela pelos pelas num numa de em por para "
+          "com sem sob sobre entre até desde contra e ou nem que se mas porque quando como meu minha meus minhas seu sua seus "
+          "suas nosso nossa nossos nossas este esta estes estas esse essa esses essas não nunca muito mais tão cada é são "
+          "era eram foi foram ser está estão tem têm há eu ele ela nós eles elas me te lhe lhes",
+    "it": "il lo la i gli le un uno una di a da in con su per tra fra del dello della dei degli delle al allo alla ai agli "
+          "alle dal dallo dalla dai dagli dalle nel nello nella nei negli nelle sul sullo sulla sui sugli sulle senza verso "
+          "e ed o né che se ma perché quando come mio mia miei mie tuo tua suo sua suoi sue nostro nostra nostri nostre "
+          "questo questa questi queste non mai molto più così ogni è sono era erano fu ha hanno ho essere io lui lei noi "
+          "loro mi ti si ci vi",
+    "de": "der die das den dem des ein eine einen einem einer eines kein keine keinen keinem keiner nicht nie niemals in im "
+          "an am auf aus bei beim mit nach von vom zu zum zur für durch gegen ohne um über unter vor zwischen bis seit und "
+          "oder aber sondern dass daß wenn weil als wie ob mein meine meinen sein seine seinen ihr ihre ihren unser unsere "
+          "unseren dieser diese dieses diesen diesem jeder jede jedes sehr mehr so ist sind war waren wird werden wurde "
+          "hat haben hatte ich er sie es wir mich sich uns",
+    "ro": "un o unui unei niște al a ai ale cel cea cei cele de la în din pe cu fără pentru prin spre sub peste între până "
+          "despre către și sau nici că să dacă dar când ca cum meu mea mei mele său sa săi sale nostru noastră noștri "
+          "noastre acest această acești aceste nu niciodată foarte mai tot fiecare este e sunt era erau fost fi are au am "
+          "va vor eu el ea noi ei ele se îi îl își ne le",
+    "ht": "yon yo nan pou ak san sou anba ant jiska depi kont pa janm ki ke si men paske lè kòm e epi oswa chak tout pi trè "
+          "se te ap pral gen li mwen nou ou",
 }.items()}
-# A source word can wait for the one that says what it means (closes()), by source language:
-# what leans on the next word...
-OPENING = {lang: frozenset(words.split()) for lang, words in {
-    "en": "a an the this that these those my your his her its our their no not never nor neither hardly scarcely only without "
-          "of to in on at by for from with into onto upon about over under between among through during against until "
-          "toward towards and or but if than as is are was were be been being am has have had do does did will would can "
-          "could may might must shall should isn't aren't wasn't weren't don't doesn't didn't won't wouldn't can't cannot "
-          "couldn't shouldn't haven't hasn't hadn't every each any some all both more most less very so too",
-}.items()} | LEANING
-# ...and, behind a number, a stretch of time: "19 years" goes on with "later", "ago" or "old", or with none of them.
+# A source word can wait for the one that says what it means (closes()): what leans on the next word, as above, and
+# behind a number a stretch of time: "19 years" goes on with "later", "ago" or "old", or with none of them.
 TIME = {lang: frozenset(words.split()) for lang, words in {
     "en": "second seconds minute minutes hour hours day days night nights week weeks month months year years decade decades "
           "century centuries generation generations",
-    "es": "segundo segundos minuto minutos hora horas día días noche noches semana semanas mes meses año años década décadas "
-          "siglo siglos",
+    "es": "segundo segundos minuto minutos hora horas día días noche noches semana semanas mes meses año años década "
+          "décadas siglo siglos",
     "fr": "seconde secondes minute minutes heure heures jour jours nuit nuits semaine semaines mois an ans année années "
           "décennie décennies siècle siècles",
+    "pt": "segundo segundos minuto minutos hora horas dia dias noite noites semana semanas mês meses ano anos década "
+          "décadas século séculos",
+    "it": "secondo secondi minuto minuti ora ore giorno giorni notte notti settimana settimane mese mesi anno anni "
+          "decennio decenni secolo secoli",
+    "de": "sekunde sekunden minute minuten stunde stunden tag tage tagen nacht nächte nächten woche wochen monat monate "
+          "monaten jahr jahre jahren jahrzehnt jahrzehnte jahrzehnten jahrhundert jahrhunderte jahrhunderten",
+    "ro": "secundă secunde minut minute oră ore zi zile noapte nopți săptămână săptămâni lună luni an ani deceniu decenii "
+          "secol secole",
+    "ht": "segonn minit èdtan jou nwit semèn mwa an ane dekad syèk",
 }.items()}
 NUMBERS = {lang: frozenset(words.split()) for lang, words in {
     "en": "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen "
           "eighteen nineteen twenty thirty forty fifty sixty seventy eighty ninety hundred thousand million billion few "
           "several many couple half dozen",
     "es": "un una dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince veinte treinta cuarenta "
-          "cincuenta sesenta setenta ochenta noventa cien ciento mil millón millones pocos pocas varios varias muchos muchas",
+          "cincuenta sesenta setenta ochenta noventa cien ciento mil millón millones pocos pocas varios varias muchos "
+          "muchas",
     "fr": "un une deux trois quatre cinq six sept huit neuf dix onze douze treize quatorze quinze seize vingt trente "
           "quarante cinquante soixante cent cents mille million millions quelques plusieurs",
+    "pt": "um uma dois duas três quatro cinco seis sete oito nove dez onze doze treze quinze vinte trinta quarenta "
+          "cinquenta sessenta setenta oitenta noventa cem cento mil milhão milhões poucos poucas vários várias muitos muitas",
+    "it": "un una due tre quattro cinque sei sette otto nove dieci undici dodici tredici quindici venti trenta quaranta "
+          "cinquanta sessanta settanta ottanta novanta cento mille mila milione milioni pochi poche alcuni alcune molti molte",
+    "de": "ein eine einem einer zwei drei vier fünf sechs sieben acht neun zehn elf zwölf zwanzig dreißig vierzig fünfzig "
+          "sechzig siebzig achtzig neunzig hundert tausend million millionen wenige wenigen einige einigen viele vielen",
+    "ro": "un o doi două trei patru cinci șase șapte opt nouă zece douăzeci treizeci patruzeci cincizeci șaizeci șaptezeci "
+          "optzeci nouăzeci sută sute mie mii milion milioane câțiva câteva mulți multe",
+    "ht": "yon de twa kat senk sis sèt uit nèf dis onz douz kenz ven trant karant senkant swasant san mil milyon kèk plizyè",
 }.items()}
+# Their words are not written apart, and a piece would end inside one.
+NO_SPACES = {"km", "lo", "my", "th", "zh", "ja"}
 DRAFT_TOKENS = 32           # a step: about 20 words ahead
 ANSWER_WAIT_S = 0.5         # for the attention, once the words are there
 TIMEOUT_S = 15
@@ -129,7 +167,7 @@ def closes(words, src):
     """For each word of `src`, the place of the last word that it must not be translated without: itself, or for one
     that leans on the next ("not", "of the", "19") the first that does not, and behind a number and a stretch of time
     the word that follows. A word that ends in punctuation waits for nothing. len(words): that one is not there yet."""
-    opening, numbers, time = OPENING.get(src, ()), NUMBERS.get(src, ()), TIME.get(src, ())
+    opening, numbers, time = LEANING.get(src, ()), NUMBERS.get(src, ()), TIME.get(src, ())
     bare = [w.strip("\"'“”‘’«»()¿¡").replace("’", "'").lower() for w in words]
     number = [w in numbers or w[:1].isdigit() for w in bare]
     out = [len(words)] * len(words)
@@ -155,14 +193,17 @@ def instruction(a, b):
 
 
 def heads_for(src, tgt, _cache={}):
-    """The pair's calibrated heads ({"heads": "31.5,...", "row": "before" | "self"}), or None."""
+    """The pair's calibrated heads ({"heads": "31.5,...", "row": "before" | "self"}), or None: no heads read it well
+    enough (tools/gemma_heads.py), the words of a language are not written apart, or nobody has listed those it must not
+    end a piece on."""
     if HEADS_FILE not in _cache:
         try:
             with open(HEADS_FILE, encoding="utf-8") as f:
                 _cache[HEADS_FILE] = json.load(f)["pairs"]
         except FileNotFoundError:
             _cache[HEADS_FILE] = {}
-    return _cache[HEADS_FILE].get(f"{src}-{tgt}")
+    pair = _cache[HEADS_FILE].get(f"{src}-{tgt}")
+    return pair if pair and pair.get("pass", True) and not {src, tgt} & NO_SPACES and {src, tgt} <= set(LEANING) else None
 
 
 def post(url, body, timeout=TIMEOUT_S):

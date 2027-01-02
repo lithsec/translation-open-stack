@@ -186,7 +186,7 @@ ATTENTION=()
 if [ "${LITHOS_STREAM_POLICY:-}" = alignatt ] || [ "${GEMMA_ATTENTION:-0}" = 1 ]; then
   heads="$(python3 - "${LITHOS_ALIGNATT_HEADS:-$ROOT/server/alignatt_heads.json}" 2>/dev/null <<'PY' || true
 import json, sys
-pairs = json.load(open(sys.argv[1]))["pairs"].values()
+pairs = [p for p in json.load(open(sys.argv[1]))["pairs"].values() if p.get("pass", True)]
 heads = sorted({tuple(map(int, h.split("."))) for p in pairs for h in p["heads"].split(",")})
 print(",".join(f"{a}.{b}" for a, b in heads), ",".join(str(a) for a in sorted({a for a, _ in heads})))
 PY

@@ -240,9 +240,12 @@ def test_what_goes_to_gemma_and_comes_back(answers, monkeypatch):
 
 def test_only_calibrated_pairs_have_heads(tmp_path, monkeypatch):
     f = tmp_path / "h.json"
-    f.write_text(json.dumps({"pairs": {"en-es": {"heads": "3.1"}}}))
+    f.write_text(json.dumps({"pairs": {"en-es": {"heads": "3.1"}, "en-fr": {"heads": "3.1", "pass": False},
+                                       "en-km": {"heads": "3.1", "pass": True}}}))
     monkeypatch.setattr(alignatt, "HEADS_FILE", str(f))
     assert alignatt.heads_for("en", "es") and alignatt.heads_for("es", "en") is None and alignatt.heads_for(None, "es") is None
+    assert alignatt.heads_for("en", "fr") is None           # did not pass
+    assert alignatt.heads_for("en", "km") is None           # its words are not written apart
 
 
 class Room:
