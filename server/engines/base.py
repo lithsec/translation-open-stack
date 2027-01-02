@@ -229,7 +229,8 @@ class Translator(Engine):
         "translations": {lang: that language's newest translation}}
         (server/translation_context.py: at most two pieces, bounded text). It
         is context ONLY: the answer is still the translation of `sentences`
-        and nothing else."""
+        and nothing else. "unfinished": True may come with it: a pause cut
+        the text off inside a sentence (server/lanes.py)."""
         raise NotImplementedError
 
 

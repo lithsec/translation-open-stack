@@ -142,6 +142,21 @@ CONTEXT_PIECES = ("The {a} text before this one, for context only. Do not transl
 CONTEXT_TRANSLATION = ("How the text before this one was translated into {b}, for context only. "
                        "Do not repeat it:\n\n{translation}\n\n")
 
+# For the first piece of a sentence that a pause cut in two (context["unfinished"], server/lanes.py), when it has a
+# negation. Told of negations in every cut piece, Gemma put in some that nobody had said.
+UNFINISHED = ("The {a} text below is the beginning of a sentence: the speaker paused and will go on with it. Translate "
+              "only the words that are there. Add no word for what is still to come, and leave the {b} open at the end. "
+              "Keep its negation with the word it stands with in the {a}: \"not everyone who\" is \"not everyone who\" "
+              "in {b} too, never \"everyone who\".\n\n")
+NEGATION = {"en": re.compile(r"\b(not|no|never|none|nothing|nobody|neither|nor|without|cannot)\b|n['’]t\b", re.I)}
+
+
+def sentence_contexts(context, n):
+    """The context for each of the n sentences of a piece: only the last can be unfinished."""
+    if not context or n < 2 or not context.get("unfinished"):
+        return [context] * n
+    return [{k: v for k, v in context.items() if k != "unfinished"}] * (n - 1) + [context]
+
 
 def _context(context, tgt):
     """(pieces, previous translation into tgt) from the stack's context dict."""
@@ -193,6 +208,8 @@ def request(style, model, sentence, src, tgt, context=None, own_script=False):
         head += CONTEXT_PIECES.format(a=a, pieces="\n".join(pieces))
     if previous:
         head += CONTEXT_TRANSLATION.format(b=b, translation=previous)
+    if (context or {}).get("unfinished") and src in NEGATION and NEGATION[src].search(sentence):
+        head += UNFINISHED.format(a=a, b=b)
     if own_script:     # the second question of LlmMT.call
         head += (f"Write every word in {b} letters. Latin letters are only for names and abbreviations that are "
                  f"written with them in the {a} text.\n\n")
@@ -391,6 +408,7 @@ class LlmMT(Translator):
 
     def translate(self, sentences, src, targets, text=None, context=None):
         out, others, jobs = {}, [], {}
+        contexts = sentence_contexts(context, len(sentences))
         # Every target's sentences go to the servers at once, not one target after another: vLLM batches requests
         # that arrive together, so a room heard in nine Gemma languages costs about one call's time, not nine
         # (one room in 12 languages took 5-8 s per utterance one target at a time, eval/2026-10-room-capacity).
@@ -399,7 +417,8 @@ class LlmMT(Translator):
             if server is None:
                 others.append(tgt)
                 continue
-            jobs[tgt] = (server, [self.pool.submit(self.call, server, s, src, tgt, context) for s in sentences])
+            jobs[tgt] = (server, [self.pool.submit(self.call, server, s, src, tgt, c)
+                                  for s, c in zip(sentences, contexts)])
         while jobs:
             retry = {}
             for tgt, (server, futures) in jobs.items():
@@ -412,8 +431,8 @@ class LlmMT(Translator):
                         nxt = self.server_for(src, tgt)
                     if nxt is not None and nxt != server and self._is_up(nxt):
                         print(f"[stack] llmmt {src}->{tgt} failed ({why(e)}) — {nxt[2]} instead", flush=True)
-                        retry[tgt] = (nxt, [self.pool.submit(self.call, nxt, s, src, tgt, context)
-                                            for s in sentences])
+                        retry[tgt] = (nxt, [self.pool.submit(self.call, nxt, s, src, tgt, c)
+                                            for s, c in zip(sentences, contexts)])
                     else:
                         print(f"[stack] llmmt {src}->{tgt} failed ({why(e)}) — MADLAD instead", flush=True)
                     continue
