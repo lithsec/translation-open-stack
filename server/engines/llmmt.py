@@ -163,6 +163,14 @@ def _pack(context):
     return (context or {}).get("setting")
 
 
+# A room whose voice is behind (server/pace.py) asks for this with context["tight"].
+TIGHT = ("The {b} is read aloud to people who listen live, and the voice is behind the speaker. Of all the ways to say the "
+         "same in good spoken {b}, take the one that is quickest to say: short words, short constructions, nothing twice. "
+         "Shorten how it is said, never what is said: every statement, name, number, negation, reason, condition and "
+         "question stays, and so do words of degree, time and feeling (\"especially\", \"often\", \"gladly\"). Where nothing "
+         "can be shortened, translate as usual.\n\n")
+
+
 def setting_head(context, tgt):
     """The pack's line for a chat prompt into tgt, or ""."""
     pack = _pack(context)
@@ -196,6 +204,8 @@ def request(style, model, sentence, src, tgt, context=None, own_script=False):
     if own_script:     # the second question of LlmMT.call
         head += (f"Write every word in {b} letters. Latin letters are only for names and abbreviations that are "
                  f"written with them in the {a} text.\n\n")
+    if (context or {}).get("tight"):
+        head += TIGHT.format(b=b)
     pack = _pack(context)
     if pack and pack["prompt"]:   # the pack's own instruction, {text} last (gathering.make_pack checks it)
         text = head + pack["prompt"].replace("{src}", a).replace("{tgt}", b).replace("{text}", sentence.strip())

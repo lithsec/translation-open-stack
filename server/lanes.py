@@ -17,6 +17,7 @@ import time
 from collections import deque
 
 from engines.common import why
+from pace import Pace, keeps_numbers
 from pipeline import MT_POOL
 from translation_context import TranslationMemory
 
@@ -63,6 +64,7 @@ class Piece:
         self.src, self.text, self.ws, self.utterance = src, text, list(ws), utterance
         self.words, self.final, self.turn = words, final, turn
         self.at = time.perf_counter()
+        self.tight = False          # asked for in fewer words (pace.py)
 
 
 class Lane:
@@ -70,6 +72,7 @@ class Lane:
         self.pipe, self.room, self.lang = pipe, room, lang
         # This language's own: what it translated and how, whatever the others dropped.
         self.memory = TranslationMemory(room.context.enabled, setting=room.context.setting)
+        self.pace = Pace(room.catch_up, room.tighten) if room.catch_up or room.tighten else None
         self.waiting = deque()
         self.unfinished = 0
         self._wake = asyncio.Event()
@@ -143,16 +146,27 @@ class Lane:
         """Translate one piece (in a thread of MT_POOL), with this language's own context."""
         p, lang, room = piece, self.lang, self.room
         context = self.memory.before(p.src)
+        # In fewer words while the voice is behind: whole pieces, and the turns that can.
+        tight = self.pace.shorter() if self.pace else False
 
         def whole(text):
+            if p.tight:
+                out = self.pipe.translate_batch(text, [lang], p.src, {**(context or {}), "tight": True},
+                                                room.edition, **first)[0]
+                if out and keeps_numbers(text, out):
+                    return out
+                p.tight = False
             return self.pipe.translate_batch(text, [lang], p.src, context, room.edition, **first)[0]
         if p.turn is None:
+            p.tight = tight
             out = whole(p.text)
             self.memory.after(p.src, p.text, {lang: out})
             return out
         if "turn" not in p.turn:
             p.turn["turn"] = self.pipe.agree_turn(p.src, lang, context, room.edition)
         turn = p.turn["turn"]
+        if hasattr(turn, "tight"):
+            turn.tight = p.tight = tight
         if not p.final:
             return turn.step(p.words) if turn else ""
         out = turn.finish(p.text, whole) if turn else whole(p.text)     # None: Gemma stopped answering meanwhile
@@ -167,9 +181,11 @@ class Lane:
             if late > LATE_S:
                 print(f"[stack] room {self.room.name}: {self.lang} {late:.1f}s behind, {len(self.waiting)} waiting",
                       flush=True)
+            how = {"end": ""} if piece.utterance else {}
+            if self.pace:
+                how.update(pace=self.pace, tight=piece.tight)
             try:
-                first_audio = await rooms.room_speak(self.pipe, self.room, self.lang, piece.ws,
-                                                     text, **({"end": ""} if piece.utterance else {}))
+                first_audio = await rooms.room_speak(self.pipe, self.room, self.lang, piece.ws, text, **how)
             except Exception as e:
                 print(f"[stack] speaking failed ({self.lang}): {why(e)}", flush=True)
             self._finish(piece, first_audio)
