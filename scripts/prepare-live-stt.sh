@@ -31,9 +31,11 @@ if [ -z "$WANT" ]; then
   [[ ",$LANGS," == *,km,* ]] && WANT="krama"
   [[ ",$LANGS," == *,lo,* ]] && WANT="${WANT:+$WANT,}fclao"
 fi
+# English for rooms of the alignatt policy, a trial (server/first_pass.py).
+if [ "${NEMOTRON:-0}" = 1 ] && [[ ",$LANGS," == *,en,* ]]; then WANT="${WANT:+$WANT,}nemotron"; fi
 SILERO="$W/models/silero_vad.onnx"
 
-if [[ ",$WANT," == *,krama,* ]]; then
+if [[ ",$WANT," == *,krama,* || ",$WANT," == *,nemotron,* ]]; then
   VENV="${KRAMA_VENV:-$W/venv_krama}"
   REQ="$ROOT/services/krama-stt/requirements.txt"
   if [ ! -x "$VENV/bin/python" ] || ! "$VENV/bin/python" -c "import transformers, sys; sys.exit(not transformers.__version__.startswith('5.'))" 2>/dev/null; then
@@ -42,7 +44,7 @@ if [[ ",$WANT," == *,krama,* ]]; then
     "$VENV/bin/pip" -q install -c "$REQ" transformers safetensors huggingface_hub soundfile soxr
     "$VENV/bin/python" -c "import transformers, numpy, torch; print('krama venv ok: transformers', transformers.__version__, 'numpy', numpy.__version__, 'torch', torch.__version__)"
   fi
-  if [ "${LIVE_STT_VENV_ONLY:-0}" != 1 ]; then
+  if [ "${LIVE_STT_VENV_ONLY:-0}" != 1 ] && [[ ",$WANT," == *,krama,* ]]; then
     export KRAMA_PT_DIR="${KRAMA_PT_DIR:-$W/models/krama-pt}"
     if [ -f "$KRAMA_PT_DIR/model.safetensors" ] && [ -f "$SILERO" ]; then
       echo "== krama weights already in $KRAMA_PT_DIR"
@@ -54,6 +56,11 @@ if [[ ",$WANT," == *,krama,* ]]; then
   fi
 fi
 [ "${LIVE_STT_VENV_ONLY:-0}" = 1 ] && exit 0
+
+if [[ ",$WANT," == *,nemotron,* ]]; then
+  # Checked against models.lock; what is there already stays.
+  python3 "$ROOT/server/model_lock.py" fill --volume "$W" --sections nemotron
+fi
 
 if [[ ",$WANT," == *,fclao,* ]]; then
   OUT="${FCLAO_DIR:-$W/models/fc-lao}"

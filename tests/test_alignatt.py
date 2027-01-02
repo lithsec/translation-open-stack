@@ -62,6 +62,25 @@ def test_words_wait_for_the_source_words_they_read():
     assert t.spoken == [w for w, _ in TARGET] and not t.whole_said
 
 
+def test_a_full_stop_that_comes_after_its_word_lets_the_sentence_end():
+    """Nemotron's words with Whisper's full stops (first_pass.full_stops): no new word, but something new to say."""
+    target = [("Vimos", 1), ("la", 2), ("casa.", 3), ("Nos", 4), ("gustó", 5), ("mucho", 7)]
+    before, after = "We saw the house we liked it".split(), "We saw the house. we liked it".split()
+    t = turn(target)
+    assert t.step(before) == "" and t.step(before) == "" and len(t.gemma.calls) == 1
+    assert t.step(after) == "Vimos la casa." and len(t.gemma.calls) == 2
+
+
+def test_a_full_stop_that_comes_when_its_place_has_passed_ends_no_later_sentence():
+    target = [("Vimos", 1), ("la", 2), ("casa", 3), ("nos", 4), ("gustó", 5), ("mucho", 6), ("ayer.", 8), ("Sí", 9)]
+    before = "We saw the house we liked it very much".split()
+    after = "We saw the house. we liked it very much yesterday evening".split()
+    t = turn(target)
+    assert t.step(before) == "Vimos la casa nos gustó mucho"
+    assert t.step(after) == ""
+    assert t.step([*after[:-1], "evening.", "Then", "we"]) == "ayer."
+
+
 def test_a_piece_does_not_end_on_a_word_that_leans_on_the_next():
     words = [(w, [0], 0) for w in "Vimos casas viejas cerca de la".split()]
     assert turn([]).piece(words) == 4 and turn([]).piece(words[:3]) == 0

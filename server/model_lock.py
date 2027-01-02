@@ -220,13 +220,15 @@ def needed(lock, env=None):
         want += ["krama", "silero-onnx"]
     if live and env.get("FCLAO", "1") == "1" and "lo" in langs + srcs:
         want += [s for s in ("fclao", "silero-onnx") if s not in want]
+    if env.get("NEMOTRON") == "1" and "en" in srcs:
+        want.append("nemotron")
     return want, piper, problems
 
 
 # What a start goes on without when the volume does not have it (never when it has another file in its place):
 # its languages then use their next recogniser or translator. The Lao export needs a login to make
 # (scripts/fill-volume.sh); Gemma is only ever an addition.
-OPTIONAL = {"fclao", "gemma-w4", "gemma-fp8", "milmmt"}
+OPTIONAL = {"fclao", "nemotron", "gemma-w4", "gemma-fp8", "milmmt"}
 
 
 # ---------------------------------------------------------------- reading, hashing, copying

@@ -469,6 +469,7 @@ def test_every_service_withholds_its_libraries_messages():
                       ("services/omni-stt/server.py", "hush_libraries()"),
                       ("services/krama-stt/server.py", "quiet_libraries()"),
                       ("services/lao-stt/server.py", "quiet_libraries()"),
+                      ("services/nemotron-stt/server.py", "quiet_libraries()"),
                       ("services/fatiman-tts/server.py", "quiet_libraries()"),
                       ("services/lowres-gpu/lowres.py", "logging.disable(logging.CRITICAL)")):
         with open(os.path.join(ROOT, rel), encoding="utf-8") as fh:

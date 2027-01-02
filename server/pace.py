@@ -1,33 +1,44 @@
-"""Catching up, for simultaneous rooms (?stream=1): ?catch_up=1 or LITHOS_CATCH_UP=1, off by default.
+"""Catching up, for simultaneous rooms (?stream=1): ?catch_up=1 or LITHOS_CATCH_UP=1, off by default;
+"early" instead of 1 starts sooner and stays slower.
 
 A translation is often longer to say than its source, and each clip waits until the ones before it are over. So a
 language's voice falls behind a speaker who does not pause, and it stays behind. A Pace, one per language of a room,
 estimates how far: the seconds of voice sent that a listener who plays them one after another has still to hear. The
-next clips are then made faster, by SPEEDS, at the same pitch: the sound of every voice is cut into short frames, which
-are laid closer together where they fit best (Stretch). One clip differs from the one before by STEP at most.
+next clips are then made faster, by SPEEDS or EARLY, at the same pitch: the sound of every voice is cut into short
+frames, which are laid closer together where they fit best (Stretch). One clip differs from the one before by STEP at
+most.
 """
 import os
 import time
 
 from engines.base import RATE, AudioStream
 
-CATCH_UP_DEFAULT = os.environ.get("LITHOS_CATCH_UP", "0").lower() not in ("0", "", "false")
+
+def switch(value):
+    """What ?catch_up= or LITHOS_CATCH_UP asks for: False, True or "early"."""
+    value = value.lower()
+    return value if value == "early" else value not in ("0", "", "false")
+
+
+CATCH_UP_DEFAULT = switch(os.environ.get("LITHOS_CATCH_UP", "0"))
 # (seconds behind, speed): the last one reached counts. Faster than this is hard to follow.
 SPEEDS = ((2.5, 1.1), (5.0, 1.2), (8.0, 1.3))
+# For policies with many short pieces (alignatt): each waits a little, and few are ever 2.5 s behind.
+EARLY = ((1.0, 1.1), (2.0, 1.2))
 STEP = 0.1
 # Seconds of voice for a character of text, until this language's own clips say better.
 SECONDS_PER_CHAR = 0.07
 
 
-def speed_for(behind):
-    return next((speed for s, speed in reversed(SPEEDS) if behind >= s), 1.0)
+def speed_for(behind, speeds=SPEEDS):
+    return next((speed for s, speed in reversed(speeds) if behind >= s), 1.0)
 
 
 class Pace:
-    """How far one language's voice is behind, and how fast it speaks. `clock`: for tests."""
+    """How far one language's voice is behind, and how fast it speaks. `early`: by EARLY. `clock`: for tests."""
 
-    def __init__(self, clock=time.perf_counter):
-        self.clock = clock
+    def __init__(self, clock=time.perf_counter, early=False):
+        self.clock, self.table = clock, EARLY if early else SPEEDS
         self.over_at = 0.0          # when a listener has heard everything sent
         self.speed = 1.0            # of the last clip
         self.per_char = SECONDS_PER_CHAR
@@ -39,7 +50,7 @@ class Pace:
         """The speed of each of these clips, which are made at once: each waits for those before it too."""
         out, behind, speed = [], self.behind(), self.speed
         for text in texts:
-            want = speed_for(behind)
+            want = speed_for(behind, self.table)
             speed = round(min(speed + STEP, max(speed - STEP, want)), 2)
             out.append(speed)
             behind += len(text) * self.per_char / speed

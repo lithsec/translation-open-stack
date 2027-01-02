@@ -120,7 +120,7 @@ bash "$SCRIPTS/prepare-mt.sh"
 bash "$SCRIPTS/prepare-voices.sh"
 # What hears Khmer and Lao live, and Haitian Creole's first voice, as docker-entrypoint.sh prepares them: once.
 # Without one of them its language keeps the recogniser or voice it had.
-if [ "${LIVE_STT:-1}" = 1 ] && [[ ",$LANGS,$SRCS," == *,km,* || ",$LANGS,$SRCS," == *,lo,* ]]; then
+if { [ "${LIVE_STT:-1}" = 1 ] && [[ ",$LANGS,$SRCS," == *,km,* || ",$LANGS,$SRCS," == *,lo,* ]]; } || [ "${NEMOTRON:-0}" = 1 ]; then
   LANGS="$LANGS,$SRCS" bash "$SCRIPTS/prepare-live-stt.sh" || echo "note: live recognisers not prepared: km and lo keep Omnilingual's turns"
 fi
 if [ "${FATIMAN:-1}" = 1 ] && [[ ",$LANGS," == *,ht,* ]]; then

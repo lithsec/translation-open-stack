@@ -66,6 +66,9 @@ environment (RunPod).
 | `KRAMA` | `auto` | krama, Khmer's live recogniser (GPU, its own venv): `auto` = on in nonprofit, off in commercial (licence unclear); `1` = on (commercial: also add `"krama"` to `[licence_review]`); `0` = off. `KRAMA_PORT` 8797, `KRAMA_GPU_MEM_GB` 4. |
 | `FCLAO` | `1` | FastConformer Lao, Lao's live recogniser (CPU, the stack's Python): `0` = off. `FCLAO_PORT` 8798, `FCLAO_DIR` the export. |
 | `LIVE_STT_RETRY_S` | `30` | After a live recogniser fails or is full, how long a room hears with its own turns before trying it again. |
+| `NEMOTRON` | `0` | `1` = start Nemotron Speech Streaming for English (GPU, in krama's venv): in rooms of the policy `alignatt` whose source is set to `en`, its words come first and Whisper hears each turn once, at its end (`services/nemotron-stt`, a trial). When it fails, Whisper's passes take over. Install with `NEMOTRON=1 bash scripts/prepare-live-stt.sh`. |
+| `NEMOTRON_DELAY_MS`, `NEMOTRON_STREAMS` | `160`, `8` | How much sound it waits for before it writes (80, 160, 560 or 1120 ms), and how many rooms it hears at once; the next ones use Whisper's passes. `NEMOTRON_PORT` 8796, `NEMOTRON_DIR` the model, `NEMOTRON_LOG`. |
+| `NEMOTRON_STOPS_S` | `0` | Seconds between passes of Whisper over the turn so far, only for its full stops: where both heard the same words, they are put on Nemotron's, which has few. `0` = none. A trial (2.7): about a third of those it adds stand where the speaker's text has no sentence end. |
 | `VOXCPM_MAX_INSTANCES` | `4` | Most instances `auto` starts. |
 | `VOXCPM_BATCH` | `16` | Sentences one instance decodes at once (nano-vllm-voxcpm). It says so on `/health` (`X-Max-Inflight`), the server sends it that many, and it answers "busy" rather than queue past them, so the server does the queueing. |
 | `VOXCPM_MAX_INFLIGHT` | unset | Caps the sentences the server sends each instance; unset, each instance's own `/health` number. |
@@ -156,7 +159,7 @@ package, and then every Hugging Face download fails.
 | `GEMMA_ATTENTION_SOCKET` | `/tmp/gemma-attention/socket` | The local socket over which vLLM hands those answers to the server: numbers only, from memory, forgotten once read or after a minute. No file is written. |
 | `LITHOS_STREAM_REST` | `clause` | In an `agree` room, what the directions that cannot agree do, and all of them while Gemma does not answer: `clause`, or `sentence` = wait for the end of a sentence or of the turn. Each language waits alone. |
 | `LITHOS_CONTEXT` | `0` | `1` = clients that do not send `?context=` get the previous pieces as context; `?context=0` still turns it off. |
-| `LITHOS_CATCH_UP` | `0` | `1` = in simultaneous rooms that do not send `?catch_up=`, a language's voice that is behind speaks faster at the same pitch: 10% from 2.5 s behind, 20% from 5 s, 30% from 8 s, in steps of 10% a clip (`server/pace.py`). |
+| `LITHOS_CATCH_UP` | `0` | `1` = in simultaneous rooms that do not send `?catch_up=`, a language's voice that is behind speaks faster at the same pitch: 10% from 2.5 s behind, 20% from 5 s, 30% from 8 s, in steps of 10% a clip (`server/pace.py`). `early` = 10% from 1 s behind, 20% from 2 s, and no more: meant for `alignatt`, whose pieces are short. |
 | `LITHOS_AGREE_MAX_PENDING` | `10` | Agree: past this many untranslated words, the latest translation is spoken whole. |
 | `LLMMT_LATIN_RETRY_S` | `3` | A Khmer or Lao translation by a chat server (Gemma) with Latin letters its source does not have is asked for once more, for this many seconds at most; `0` = never. |
 | `LITHOS_AGREE_MAX_CALLS` | `8` | Agree: translation calls per turn before it waits for the end. |
