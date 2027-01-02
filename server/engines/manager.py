@@ -38,6 +38,7 @@ import engines
 import licences
 from engines.base import AudioStream
 from engines.common import at_once, gpu_used_mb, split_sentences, voice_sentences, why, wrong_script
+from pace import faster
 
 # The fallbacks: always loaded, and what serves a language whose configured
 # engine is not running.
@@ -429,8 +430,8 @@ class EngineSet:
         names = [e.name for e in self.chain(lang)]
         return name in names and names.index(name) < len(names) - 1
 
-    def synthesise(self, text, lang, exclude=()):
-        """24 kHz mono PCM16 bytes, or None when this language is text-only."""
+    def synthesise(self, text, lang, exclude=(), speed=1.0):
+        """24 kHz mono PCM16 bytes, or None when this language is text-only. `speed`: 1.1 is a tenth faster (pace.py)."""
         # Empty or punctuation-only text crashes VITS-family TTS (MMS:
         # "narrow(): length must be non-negative") — and there is nothing to
         # say anyway.
@@ -441,10 +442,10 @@ class EngineSet:
                 continue
             out = eng.synthesise(text, lang)
             if out is not None:
-                return out
+                return faster(out, speed)
         return None
 
-    def synthesise_futures(self, text, lang, pool):
+    def synthesise_futures(self, text, lang, pool, speeds=None):
         """Submit this utterance sentence-by-sentence and return the futures,
         in order, immediately.
 
@@ -459,8 +460,11 @@ class EngineSet:
         Sentences are independent, so they go out to a pool and decode
         concurrently; yielding the futures in order keeps playback sequential
         while the tail of the utterance is still being made.
+
+        `speeds`: one for each of them (pace.py); None: as the voice speaks.
         """
         sentences = voice_sentences(text)
+        speeds = speeds or [1.0] * len(sentences)
         streamer = next((e for e in self.chain(lang) if e.streaming), None)
         if streamer is not None:
             # A streaming voice (VoxCPM2) sends each sentence as it is
@@ -471,11 +475,11 @@ class EngineSet:
             # on its own thread (server.send_speech), not on `pool`: a stream
             # may wait seconds for a VoxCPM2 slot, and the fallback runs there.
             done = []
-            for sent in sentences:
+            for sent, speed in zip(sentences, speeds):
                 f = Future()
                 fallback = (lambda s=sent: self.synthesise(s, lang, exclude=(streamer.name,)))
-                f.set_result(AudioStream(streamer.stream(sent, lang, fallback)))
+                f.set_result(faster(AudioStream(streamer.stream(sent, lang, fallback)), speed))
                 done.append(f)
             return done
-        return [pool.submit(self.synthesise, sent, lang) for sent in sentences]
+        return [pool.submit(self.synthesise, sent, lang, (), speed) for sent, speed in zip(sentences, speeds)]
 

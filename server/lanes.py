@@ -17,6 +17,7 @@ import time
 from collections import deque
 
 from engines.common import why
+from pace import Pace
 from pipeline import MT_POOL
 from translation_context import TranslationMemory
 
@@ -70,6 +71,7 @@ class Lane:
         self.pipe, self.room, self.lang = pipe, room, lang
         # This language's own: what it translated and how, whatever the others dropped.
         self.memory = TranslationMemory(room.context.enabled, setting=room.context.setting)
+        self.pace = Pace() if room.catch_up else None
         self.waiting = deque()
         self.unfinished = 0
         self._wake = asyncio.Event()
@@ -167,9 +169,11 @@ class Lane:
             if late > LATE_S:
                 print(f"[stack] room {self.room.name}: {self.lang} {late:.1f}s behind, {len(self.waiting)} waiting",
                       flush=True)
+            how = {"end": ""} if piece.utterance else {}
+            if self.pace:
+                how["pace"] = self.pace
             try:
-                first_audio = await rooms.room_speak(self.pipe, self.room, self.lang, piece.ws,
-                                                     text, **({"end": ""} if piece.utterance else {}))
+                first_audio = await rooms.room_speak(self.pipe, self.room, self.lang, piece.ws, text, **how)
             except Exception as e:
                 print(f"[stack] speaking failed ({self.lang}): {why(e)}", flush=True)
             self._finish(piece, first_audio)

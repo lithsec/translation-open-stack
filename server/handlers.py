@@ -12,6 +12,7 @@ from translation_context import TranslationMemory
 import gathering
 from pipeline import CONTEXT_DEFAULT, STREAM_POLICIES, STREAM_POLICY, endpointing, min_speech_ms, short_turn, quietest_cut, common_prefix_words, \
     forced_cut
+from pace import CATCH_UP_DEFAULT
 from connection import AudioMeter, CLOSE_BAD_REQUEST, MAX_CANDS, ROOM_ID_RE, clean, speak_to, too_fast
 from rooms import handle_room
 
@@ -183,7 +184,7 @@ def parse_request(q, pipe, setting_claim=None):
     flag = lambda name, default="0": arg(name, default) not in ("0", "", "false")  # noqa: E731
     return {"setting": setting, "setting_id": setting_id, "lang": lang, "src": src, "route_to": route == "to", "cands": cands, "room": room,
             "stream": flag("stream"), "priority": flag("priority"), "context": flag("context", "1" if CONTEXT_DEFAULT else "0"),
-            "policy": policy}
+            "policy": policy, "catch_up": flag("catch_up", "1" if CATCH_UP_DEFAULT else "0")}
 
 
 def pack_label(req):
@@ -239,7 +240,7 @@ async def handle(ws, pipe, sub="open", edition=None, setting_claim=None):
         # Shared-pipeline mode (see Room). src is fixed per room. The room is
         # this subject's: another token's ?room=main is a different room.
         await handle_room(ws, pipe, (sub, req["room"], edition), lang, src, req["stream"], req["priority"],
-                          req["context"], req["policy"], setting=req["setting"])
+                          req["context"], req["policy"], setting=req["setting"], catch_up=req["catch_up"])
         return
 
     if getattr(pipe, "streaming", False):

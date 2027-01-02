@@ -461,10 +461,10 @@ class Pipeline:
         return agree.AgreeTurn(lambda prompt: eng.ask(src, lang, prompt), names.get(src, src),
                                names.get(lang, lang), llmmt.context_head(context, src, lang))
 
-    def synthesise_futures(self, text, lang, edition=None):
+    def synthesise_futures(self, text, lang, edition=None, speeds=None):
         """This utterance's audio, one future per sentence, in order (engines/manager.py),
-        in the connection's edition."""
-        return self.voices(edition).synthesise_futures(text, lang, TTS_POOL)
+        in the connection's edition. `speeds`: how fast to say each (pace.py)."""
+        return self.voices(edition).synthesise_futures(text, lang, TTS_POOL, speeds)
 
     def synthesise(self, text, lang, edition=None):
         """24 kHz mono PCM16 bytes, or None when this language is text-only."""

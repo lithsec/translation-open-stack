@@ -71,6 +71,7 @@ class Fanout:
 
     def __init__(self, targets):
         self.targets = list(targets)
+        self.audio_bytes = 0        # sent so far
 
     async def send(self, data):
         for w in list(self.targets):
@@ -80,6 +81,8 @@ class Fanout:
                 self.targets.remove(w)
         if not self.targets:
             raise ConnectionError("no listener left")
+        if isinstance(data, bytes):
+            self.audio_bytes += len(data)
 
 
 async def send_json(targets, obj):
