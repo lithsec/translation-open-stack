@@ -288,17 +288,17 @@ class Echo:
         return [text.upper()]
 
 
-def play(srv, monkeypatch, pipe, langs, turns, gap=0.002, before_turn=None):
+def play(srv, monkeypatch, pipe, langs, turns, gap=0.002, before_turn=None, policy="agree"):
     """Speak the turns a word at a time. {lang: [(what was said, at)]}"""
     said = {lg: [] for lg in langs}
 
-    async def speak(p, room, lg, w, tr, end=" "):
+    async def speak(p, room, lg, w, tr, end=" ", piece=False):
         said[lg].append((tr, time.monotonic()))
     monkeypatch.setattr(srv.rooms, "room_speak", speak)
 
     async def run():
         room = srv.Room()
-        room.policy, room.members = "agree", {f"ws-{lg}": lg for lg in langs}
+        room.policy, room.members = policy, {f"ws-{lg}": lg for lg in langs}
         for i, turn in enumerate(turns):
             if before_turn:
                 before_turn(i)

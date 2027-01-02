@@ -302,15 +302,21 @@ class EngineSet:
             return eng
         return self.engines["recognizer"][FALLBACK_RECOGNIZER]
 
-    def transcribe(self, pcm16k, src="en", want_segments=False):
+    def transcribe(self, pcm16k, src="en", want_segments=False, confidence=None):
         """What `src`'s recogniser hears. Text in letters that language is not written in (common.wrong_script) is not
-        used: Whisper hears the audio again, told the language, and if it writes them too, nothing was heard."""
+        used: Whisper hears the audio again, told the language, and if it writes them too, nothing was heard.
+        `confidence`: a list that gets a probability for each word, from a recogniser that has them."""
+        def hear(eng):
+            more = {"confidence": confidence} if confidence is not None and eng.word_confidence else {}
+            if more:
+                confidence.clear()
+            return eng.transcribe(pcm16k, src, want_segments=want_segments, **more)
         eng, again = self.recognizer_for(src), self.engines["recognizer"][FALLBACK_RECOGNIZER]
-        heard = eng.transcribe(pcm16k, src, want_segments=want_segments)
+        heard = hear(eng)
         if not wrong_script(heard[0] if want_segments else heard, src):
             return heard
         if eng is not again:
-            heard = again.transcribe(pcm16k, src, want_segments=want_segments)
+            heard = hear(again)
             if not wrong_script(heard[0] if want_segments else heard, src):
                 print(f"[stack] {eng.name} wrote {src} in another script: {again.name} heard it again", flush=True)
                 return heard

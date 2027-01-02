@@ -328,6 +328,17 @@ def trim_silence(pcm, rate, lead_ms=TRIM_LEAD_MS, tail_ms=TRIM_TAIL_MS):
     return pcm[a:b]
 
 
+def trim_piece(audio, text, rate=24000):
+    """One clip of simultaneous mode (PCM16 bytes saying `text`) without the silence its voice puts around it: a
+    sentence comes in several clips there, and Kokoro, measured on es and fr, adds 180-400 ms in front and 105-405
+    behind each. The pause after a sentence's end stays."""
+    import numpy as np
+    pcm = np.frombuffer(audio, dtype="<i2").astype("float32") / 32768
+    tail = len(pcm) * 1000 / rate if ends_sentence(text) else TRIM_TAIL_MS
+    out = trim_silence(pcm, rate, tail_ms=tail)
+    return audio if len(out) == len(pcm) else to_pcm16(out, rate)
+
+
 # The streaming soft limiter and fixed gain for VoxCPM2 live in
 # server/voxcpm_service.py: that service runs in its own virtualenv and
 # process, so it cannot import this module.
@@ -405,6 +416,12 @@ def only_translation(text, source):
         text = text[reads[-1].end():].strip().strip("\"\u201c\u201d") if reads else ""
     cuts = [m.start() for m in (_MARKDOWN_AT.search(text), None if _NOTE_WORD.search(source) else _NOTE_AT.search(text)) if m]
     return (text[:min(cuts)] if cuts else text).strip().strip("*_").strip()
+
+
+def unbracket(text, source):
+    """Without the square brackets an editor puts around a word of their own, when the source has none: a model that
+    learned from printed quotations writes them, and a listener's voice reads them."""
+    return text if "[" in source else text.replace("[", "").replace("]", "")
 
 
 def _rejoin_abbreviations(parts):

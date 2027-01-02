@@ -179,6 +179,28 @@ fi
 if [ "${#GB[@]}" -ge 2 ] && [ "${STACK_PROFILE:-}" != cuda-2gpu ]; then util=$([ "${#models[@]}" -ge 2 ] && echo 0.42 || echo 0.85)
 else util=$(awk -v g="$GEMMA_GB" -v t="$total" 'BEGIN { printf "%.2f", g / t }'); fi
 if [ "$GEMMA_QUANT" = fp8 ] && [ "$util" = 0.85 ]; then util=0.92; fi      # a 48 GB card of its own: 44 of it
+# For the policy alignatt (server/alignatt.py, a trial): vLLM also keeps what enters the layers of the calibrated heads,
+# and answers what they read (services/gemma-attention). 8-bit weights only, and 1 GB more that is not cache. Prefill
+# in one piece: vLLM asks for it in this mode.
+ATTENTION=()
+if [ "${LITHOS_STREAM_POLICY:-}" = alignatt ] || [ "${GEMMA_ATTENTION:-0}" = 1 ]; then
+  heads="$(python3 - "${LITHOS_ALIGNATT_HEADS:-$ROOT/server/alignatt_heads.json}" 2>/dev/null <<'PY' || true
+import json, sys
+pairs = [p for p in json.load(open(sys.argv[1]))["pairs"].values() if p.get("pass", True)]
+heads = sorted({tuple(map(int, h.split("."))) for p in pairs for h in p["heads"].split(",")})
+print(",".join(f"{a}.{b}" for a, b in heads), ",".join(str(a) for a in sorted({a for a, _ in heads})))
+PY
+)"
+  if [ "$GEMMA_QUANT" != fp8 ] || [ -z "${heads% *}" ]; then
+    echo "== llmmt: no attention from Gemma (it needs fp8 and calibrated heads): alignatt waits for whole sentences"
+  else
+    ATTENTION=(--no-enable-chunked-prefill --max-num-batched-tokens "$GEMMA_MAX_LEN"
+      --speculative-config "{\"method\": \"extract_hidden_states\", \"num_speculative_tokens\": 1, \"draft_model_config\": {\"hf_config\": {\"eagle_aux_hidden_state_layer_ids\": [${heads#* }]}}}"
+      --kv-transfer-config "{\"kv_connector\": \"GemmaAttention\", \"kv_role\": \"kv_producer\", \"kv_connector_module_path\": \"gemma_attention\", \"kv_connector_extra_config\": {\"heads\": \"${heads% *}\", \"socket\": \"${GEMMA_ATTENTION_SOCKET:-/tmp/gemma-attention/socket}\"}}")
+    FP8_NOT_CACHE_GB=$((FP8_NOT_CACHE_GB + 1))
+    echo "== llmmt: Gemma answers what its heads ${heads% *} read"
+  fi
+fi
 # cache_of SHARE: the bytes of cache fp8 is told to take at that share; nothing (vLLM measures) for a share too small.
 cache_of() { awk -v s="$1" -v t="$total" -v o="$FP8_NOT_CACHE_GB" 'BEGIN { c = s * t - o; if (c >= 6) printf "%.0f", c * 1024 * 1024 * 1024 }'; }
 echo "== llmmt: ${models[*]} on GPU $gpu (${total} GB, vLLM share $util); Gemma weights $GEMMA_QUANT; log $LLMMT_LOG"
@@ -192,6 +214,7 @@ vllm_serve() {
   if [ "$port" = 8101 ] && [ "$GEMMA_QUANT" = fp8 ]; then
     local cache; cache="$(cache_of "$1")"; [ -z "$cache" ] || fixed=(--kv-cache-memory-bytes "$cache")
   fi
+  [ "$port" != 8101 ] || [ "${#ATTENTION[@]}" -eq 0 ] || fixed+=("${ATTENTION[@]}")
   nohup "${OWN_GROUP[@]}" vllm serve "$serve" ${rev:+--revision "$rev" --tokenizer-revision "$rev"} \
     --port "$port" --host 127.0.0.1 --gpu-memory-utilization "$1" \
     --max-model-len "$2" ${fixed[@]+"${fixed[@]}"} --enable-prefix-caching \
@@ -255,6 +278,7 @@ look_after() {
   # Nothing of what it translates is written down, and no usage report leaves the pod.
   export VLLM_LOGGING_LEVEL=INFO VLLM_DEBUG_LOG_API_SERVER_RESPONSE=False VLLM_SERVER_DEV_MODE=0 VLLM_TRACE_FUNCTION=0
   export VLLM_NO_USAGE_STATS=1
+  [ "${#ATTENTION[@]}" -eq 0 ] || export PYTHONPATH="$ROOT/services/gemma-attention${PYTHONPATH:+:$PYTHONPATH}"
   ulimit -c 0 2>/dev/null || true      # a core dump is the process's memory, prompts included
   vlock vllm-venv
   if [ ! -x "$VLLM_VENV/bin/vllm" ] || ! "$VLLM_VENV/bin/python" -c "import vllm, sys; sys.exit(vllm.__version__ != '$VLLM_VERSION')"; then
